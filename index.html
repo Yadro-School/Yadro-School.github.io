@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* журнал: без пустого места — колонки выравнены по верху, виджеты по содержимому (ПК) */
 @media(min-width:1101px){
 .jr-u{align-items:start!important;align-content:start!important}
@@ -6823,7 +6823,8 @@ function renderOverview(){
   const lastG = STATS.map(s => { const g = (ALLG[s.id] || []).slice().sort((a, b) => b.date - a.date)[0]; return g ? { s, g } : null; }).filter(Boolean).sort((a, b) => b.g.date - a.g.date).slice(0, 8);
   const dueTxt = d => { const n = diff(d); return n < 0 ? "просрочено" : n === 0 ? "сегодня" : n === 1 ? "завтра" : n === 2 ? "послезавтра" : `${d.getDate()} ${MS[d.getMonth()]}`; };
   document.getElementById("overview").innerHTML = `${ovAlertHtml()}${ovNowHtml()}${ovTodayHtml()}${ovInfoHtml()}
-    <div class="ovc">
+    <div class="ovc c3">
+      ${gnCardHtml()}
       <section class="panel ovc-p"><div class="panel-head"><h2>Сначала сделать</h2><button class="link" data-go="homework">Все</button></div>
         ${soon.length ? `<ul class="ovl">${soon.map(h => { const n = diff(h.dueD); return `<li><button type="button" class="ovl-r ${n === 1 ? "tmr" : ""}" data-hwgo="${h.id}"><span class="ovl-s">${esc(subjName(h.s))}</span><span class="ovl-t">${esc(h.text)}</span><em class="${n < 0 ? "bad" : n <= 1 ? "hot" : ""}">${dueTxt(h.dueD)}</em></button></li>`; }).join("")}</ul>` : `<p class="empty">Всё сделано.</p>`}</section>
       <section class="panel ovc-p"><div class="panel-head"><h2>Контрольные впереди</h2><button class="link" data-go="tests">Все</button></div>
@@ -6832,6 +6833,9 @@ function renderOverview(){
         ${(() => { const grp = new Map(); STATS.forEach(s => { const fv = s.official ?? (s.att ? s.final : null); const k = fv == null ? -1 : fv; if(!grp.has(k)) grp.set(k, []); grp.get(k).push(s); }); return `<ul class="ovfin">${[...grp.entries()].sort((a, b) => b[0] - a[0]).map(([k, L]) => `<li><button type="button" class="ovf-r" data-fin="${k}" aria-label="${k < 0 ? "Без итога" : "Итог " + dv(k)}: ${L.length} — открыть в оценках"><b class="g ${band(k < 0 ? 5 : k)} ${k < 0 ? "na" : ""}">${k < 0 ? "—" : dv(k)}</b><span class="ovf-t"><span class="ovf-c">${k < 0 ? "Итога пока нет" : "Итог " + dv(k)} · ${L.length} ${plural(L.length, ["предмет", "предмета", "предметов"])}</span><span class="ovf-n">${L.sort((a, b) => a.name.localeCompare(b.name, "ru")).map(x => esc(subjShort(x.name))).join(", ")}</span></span><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.500 8 6l-3.500 3.500"/></svg></button></li>`).join("")}</ul><p class="ovf-h">Нажмите на строку — откроются только эти предметы.</p>`; })()}</section>` : ""}
     </div>
     ${ovNewsHtml()}`;
+  /* сборка 666: компактнее — «Неделя в цифрах» встаёт под напоминание, без пустой колонки */
+  try { const ov = document.getElementById("overview"), td = ov.querySelector(".ov-top .ovtd"), ovi = ov.querySelector(".ovi"), wk = ovi && ovi.children.length === 3 ? ovi.children[1] : null;
+    if(td && wk){ const col = document.createElement("div"); col.className = "ov-col"; td.replaceWith(col); col.append(td, wk); ovi.classList.add("c2"); } } catch(e) {}
 }
 
 /* ================= Задания ================= */
@@ -8293,7 +8297,7 @@ const AGENTS = () => [
   { id: "schedule", cat: "Сбор данных", name: "Агент расписания", st: "ok", stText: "Работает", run: "open",
     role: "Читает PDF, Excel, Google-таблицы, фото и сканы и собирает из них неделю уроков нужного класса.",
     from: ["PDF", "Excel / CSV", "Google Таблицы", "Фото и сканы"], to: ["Расписание", "Главное"],
-    who: "Claude на странице, по кнопке «Загрузить расписание»",
+    who: "Сервер: Google-таблица каждые 30 минут; файл — кнопкой «Загрузить расписание» (YandexGPT)",
     tech: ["разбор файла → структура недели", "сверка с текущим расписанием", "запись в хранилище платформы"],
     last: () => SCHED_META && SCHED_META.at ? `Последний импорт: ${SCHED_META.source}, ${fmtWhen(SCHED_META.at)}` : "Импортов ещё не было, стоит расписание из примера",
     action: { label: "Открыть импорт", attr: "data-agent-open=\"schedule\"" } },
@@ -8314,17 +8318,17 @@ const AGENTS = () => [
   { id: "grades_in", cat: "Сбор данных", name: "Агент оценок", st: "ok", stText: "Работает", run: "ai", tpl: "grades_ocr",
     role: "Распознаёт оценки со скриншотов и выгрузок ЭПОС, пока нет прямого доступа к API.",
     from: ["Скриншоты ЭПОС", "Выгрузки", "Фото"], to: ["Оценки"],
-    who: "Claude на странице, по кнопке",
+    who: "YandexGPT через сервер, по кнопке: фото или скриншот",
     tech: ["распознавание таблицы на изображении", "предмет · дата · балл · коэффициент", "вывод списком для проверки человеком"] },
   { id: "hw_in", cat: "Сбор данных", name: "Агент домашки", st: "ok", stText: "Работает", run: "ai", tpl: "homework",
     role: "Разбирает задания из ЭПОС, чатов класса и фото доски: предмет, что задано, срок.",
     from: ["ЭПОС", "Чат класса", "Фото доски"], to: ["Домашка"],
-    who: "Claude на странице, по кнопке",
+    who: "YandexGPT через сервер, по кнопке: фото доски или текст",
     tech: ["выделение заданий из свободного текста", "определение срока по дню урока", "пометка обязательных работ"] },
   { id: "changes", cat: "Сбор данных", name: "Агент замен", st: "ok", stText: "Работает", run: "ai", tpl: "changes",
     role: "Сравнивает новое расписание с текущим и показывает замены, переносы и отмены уроков.",
     from: ["Google Таблица", "Excel", "PDF"], to: ["Расписание"],
-    who: "Claude на странице, по кнопке",
+    who: "Сервер, каждые 30 минут, без ИИ",
     tech: ["разбор новой версии", "сравнение по дням и номерам уроков", "список отличий без перезаписи данных"] },
   /* ---- аналитика ---- */
   { id: "trajectory", cat: "Сбор данных", name: "Агент «Траектория»", st: "idea", stText: "Идея", run: "none",
@@ -8343,7 +8347,7 @@ const AGENTS = () => [
   { id: "prep", cat: "Аналитика", name: "Тренер по контрольным", st: "ok", stText: "Работает", run: "ai", tpl: "prep",
     role: "Составляет план повторения и короткий тест перед ближайшей контрольной.",
     from: ["Контрольные", "Оценки"], to: ["Подготовка"],
-    who: "Claude на странице, по кнопке",
+    who: "YandexGPT через сервер, по кнопке",
     tech: ["берёт тему и дату работы из платформы", "план по дням до работы", "5 вопросов для самопроверки"] },
   /* ---- система ---- */
   { id: "sysctl", cat: "Система", name: "Контролёр системы", st: "ok", stText: "Работает", run: "local",
@@ -8378,7 +8382,7 @@ const AGENTS = () => [
   { id: "bot", cat: "Связь", name: "Чат-бот помощник", st: "ok", stText: "Работает", run: "ai", tpl: "chatbot",
     role: "Отвечает на вопросы по данным ученика: что задано, какая оценка нужна, когда контрольная.",
     from: ["Все разделы"], to: ["Чаты"],
-    who: "Claude на странице",
+    who: "YandexGPT через сервер, в чате",
     tech: ["видит расписание, оценки, домашку и контрольные", "отвечает только по данным платформы", "живёт в разделе «Чаты»"] },
   { id: "qa", cat: "Система", name: "Тестировщик", st: "ok", stText: "Работает", run: "none",
     role: "После каждого обновления сам прогоняет список проверок по всему, что исправлено и добавлено, и показывает итог. Ещё: проверяет изменённые места на телефоне и на ПК, в светлой и тёмной теме, под разными ролями, со свёрнутыми и раскрытыми блоками. Ищет обрезанный текст, наложения, выход за край и ошибки скриптов.",
@@ -8404,7 +8408,26 @@ const AGENTS = () => [
     who: "Сервер платформы, по таймерам 7:00 и 19:00 по Перми; команды /plan и /zavtra в боте",
     tech: ["сайт владельца раз в полчаса передаёт план на 10 дней", "утром: уроки, работы и сдачи дня", "вечером: несданное и работы на завтра", "токен бота только на сервере"],
     needs: tgLinked() ? undefined : ["Привязать Telegram-бот на вкладке «Безопасность»"],
-    last: () => rmdLast() }
+    last: () => rmdLast() },
+  { id: "gnote", cat: "Для людей", name: "Новая оценка", st: "ok", stText: "Работает", run: "none",
+    role: "Как только в журнале появляется оценка, ученик и родитель видят уведомление. Родитель может поставить оценке ♥.",
+    from: ["Журнал"], to: ["Главное", "Уведомления браузера"],
+    who: "На странице ученика и родителя: проверка каждые 2 минуты; в Telegram — с сервером v21",
+    tech: ["сравнивает оценки с тем, что ученик уже видел", "первый вход ничего не присылает, только запоминает", "уведомление браузера, если разрешено", "♥ хранится у родителя; ученику видно с сервером v21"],
+    last: () => gnLast() },
+  { id: "pweek", cat: "Для людей", name: "Сводка родителю", st: "ok", stText: "Работает", run: "none",
+    role: "Неделя ребёнка на главной у родителя: средний и его изменение, оценки по предметам, долги по домашке.",
+    from: ["Оценки", "Домашка"], to: ["Главное родителя"],
+    who: "На странице родителя; письмо или Telegram по пятницам — с сервером v21",
+    tech: ["неделя с понедельника по воскресенье", "средний — как в разделе «Оценки»", "предметы со снижением — первыми"],
+    last: () => "Считается при каждом входе родителя" },
+  { id: "risk", cat: "Для людей", name: "Зона риска", st: "wait", stText: "Нужен сервер v21", run: "none",
+    role: "Учителю: кто из его классов проседает — средний упал на 1 балл, два долга подряд или пропуски.",
+    from: ["Журнал", "Домашка"], to: ["Главное учителя", "Telegram"],
+    who: "Сервер, по понедельникам в 8:00",
+    tech: ["сравнивает средний за 3 недели с прошлыми", "смотрит долги и пропуски", "пишет учителю коротко и по делу"],
+    needs: ["Сервер v21 с агентом «Зона риска»"],
+    last: () => "Ждёт сервер v21" }
 ];
 /* Каталог шаблонов: что агент делает, что нужно для подключения и где что сделать */
 const TEMPLATES = [
@@ -9645,9 +9668,10 @@ addEventListener("resize", () => drawFlow());
 
 /* ---------- агенты: группы, лента работы за сутки, Механик (сборка 624) ---------- */
 const AG3 = { open: {}, mx: null, slots: {}, sel: null };
-const AG3_GR = [["att", "Требуют внимания", "Ждут сервера или доступа"], ["data", "Данные и расписание", "Берут данные, считают оценки"], ["help", "Помощь ученикам", "Чат, напоминания, новости"], ["plat", "Платформа и безопасность", "Проверки, копии, обновления"], ["mine", "Свои агенты", "Созданы на платформе"]];
+const AG3_GR = [["att", "Требуют внимания", "Ждут сервера, доступа или починки"], ["people", "Для людей", "Ученикам, родителям, учителям"], ["ai", "ИИ на сервере", "YandexGPT: фото, текст, чат"], ["data", "Сбор данных", "Расписание, замены, новости, ЭПОС"], ["plat", "Система", "Проверки, копии, доступ, обновления"], ["mine", "Свои агенты", "Созданы на платформе"]];
+const AG3_PEOPLE = ["notify", "gnote", "pweek", "risk", "grades", "prep"], AG3_AI = ["grades_in", "hw_in", "bot", "mod"];
 const AG3_T = { ok: "Работал", warn: "Замечание", fail: "Сбой", o: "Запусков не было" };
-const ag3Grp = a => { const st = agStatus(a).st; if(st !== "ok") return "att"; if(!a.builtin) return "mine"; if(a.id === "news" || a.cat === "Связь") return "help"; return a.cat === "Сбор данных" || a.cat === "Аналитика" ? "data" : "plat"; };
+const ag3Grp = a => { const st = agStatus(a).st; if(st !== "ok") return "att"; if(!a.builtin) return "mine"; if(AG3_PEOPLE.includes(a.id) || a.cat === "Для людей") return "people"; if(AG3_AI.includes(a.id)) return "ai"; return a.cat === "Сбор данных" ? "data" : "plat"; };
 const ag3hm = t => { const d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); };
 function ag3Slots(list){
   const H = 1800000, end = Math.ceil(Date.now() / H) * H, start = end - 48 * H, S = [];
@@ -9698,12 +9722,9 @@ function mkMech(all){
   const I = ag3Inc(all), fx = I.filter(x => x.fixed).length, need = I.filter(x => !x.fixed && x.st === "fail").length;
   const fixT = []; all.forEach(a => { const R = AGR.runs[a.id] || []; R.forEach((r, i) => { if(r.st !== "fail" || r.t < Date.now() - 864e5) return; const nx = R.slice(i + 1).find(q => q.st === "ok"); if(nx) fixT.push(nx.t - r.t); }); });
   const avg = fixT.length ? Math.round(fixT.reduce((a, b) => a + b, 0) / fixT.length / 6e4) : null;
-  const li = x => { const open = AG3.mx === x.key, tag = x.fixed ? ["ok", "Исправлено"] : x.st === "fail" ? ["w", "Нужен ты"] : ["w", "Замечание"];
-    return `<li class="mx-i${!x.fixed && x.st === "fail" ? " need" : ""}${open ? " open" : ""}"><button type="button" class="mx-r" data-mx3="${esc(x.key)}" aria-expanded="${open}"><i class="zd ${x.st === "fail" ? "r" : "y"}"></i><span><b>${esc(x.a.name)}${x.n > 1 ? " · ×" + x.n : ""}</b><small>${ag3hm(x.t)} · ${esc(x.note)}</small></span><em class="${tag[0]}">${tag[1]}</em><svg class="mx-ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>${open ? `<div class="mx-d"><p class="mx-why">${x.fixed ? "Следующий запуск прошёл без ошибок. Делать ничего не нужно." : "<b>Что случилось:</b> " + esc(mxDiag(x.note).what) + ". <b>Что делать:</b> " + esc(mxDiag(x.note).fix)}</p>${x.fixed ? "" : `<pre class="mx-pr">${esc(ag3Prompt(x))}</pre>`}<div class="mx-b">${x.fixed ? "" : `<button type="button" class="pr" data-mx3-cp="${esc(x.key)}">Скопировать промпт</button>`}<button type="button" data-mx3-ag="${esc(x.a.id)}">Открыть агента</button></div></div>` : ""}</li>`; };
-  return `<section class="mx" id="mx3"><div class="mx-h"><span class="mx-av"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-1.5 1.5-2.6-.4-6.8 6.8a2.1 2.1 0 0 1-3-3l6.8-6.8-.4-2.6L15 7z"/><path d="M5 5l3 3M4 9l1-1M9 4 8 5"/></svg><i></i></span><div class="mx-t"><b>Механик</b><small>Следит за ${all.length} ${plural(all.length, ["агентом", "агентами", "агентами"])}${MXS.mode === "auto" ? " · чинить сам начнёт на сервере" : ""}</small></div>
+  return `<section class="mx" id="mx3"><div class="mx-h"><span class="mx-av"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-1.5 1.5-2.6-.4-6.8 6.8a2.1 2.1 0 0 1-3-3l6.8-6.8-.4-2.6L15 7z"/><path d="M5 5l3 3M4 9l1-1M9 4 8 5"/></svg><i></i></span><div class="mx-t"><b>Механик</b><small>${I.length ? `За сутки ${I.length} ${plural(I.length, ["сбой", "сбоя", "сбоев"])}: ${fx} ${plural(fx, ["починен", "починены", "починены"])}${need ? `, ${need} ${need === 1 ? "ждёт" : "ждут"} тебя` : ""}${avg != null ? ` · в среднем за ${avg} мин` : ""}` : `Следит за ${all.length} ${plural(all.length, ["агентом", "агентами", "агентами"])}`}</small></div>
     <div class="mx-sg" role="group"><button type="button" class="${MXS.mode === "auto" ? "on" : ""}" data-mxm="auto" title="Когда агенты переедут на сервер, Механик будет чинить сам">Чинит сам</button><button type="button" class="${MXS.mode === "ask" ? "on" : ""}" data-mxm="ask" title="Механик только сообщает и готовит промпт">Спрашивает меня</button></div><button type="button" class="mx-tg${MXS.tg ? " on" : ""}" data-mxtg title="Сообщения Механика в Telegram-бот — задача плана"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg>Пишет в Telegram</button></div>
-    <div class="mx-k"><div><b>${I.length}</b><small>${plural(I.length, ["сбой", "сбоя", "сбоев"])} за сутки</small></div><div class="ok"><b>${fx}</b><small>исправлено</small></div><div class="w"><b>${need}</b><small>ждёт тебя</small></div><div><b>${avg != null ? avg + " мин" : "—"}</b><small>среднее время починки</small></div></div>
-    ${I.length ? `<ul class="mx-l">${I.slice(0, 6).map(li).join("")}</ul>` : `<p class="mk-nodata">${AGR.loaded ? "За сутки сбоев не было." : "Загружаю историю запусков…"}</p>`}</section>`;
+    ${I.length ? `<ul class="mxc-l">${I.slice(0, 6).map(mxCard).join("")}</ul>` : `<p class="mk-nodata">${AGR.loaded ? "За сутки сбоев не было: всё работает." : "Загружаю историю запусков…"}</p>`}</section>`;
 }
 document.addEventListener("click", e => {
   let x;
@@ -9824,7 +9845,7 @@ document.addEventListener("click", e => {
     return; }
   if((x = e.target.closest("[data-ag3-s]")) || ((x = e.target.closest(".ag2-wb")) && (x = [...x.querySelectorAll("[data-ag3-s]")].find(i => { const r = i.getBoundingClientRect(); return e.clientX >= r.left - 3 && e.clientX <= r.right + 3; })))){ ag3PopShow(x); return; }
   if(!e.target.closest("#ag3-pop")) ag3PopHide();
-  if((x = e.target.closest("[data-ag3-gt]"))){ const sec = x.parentNode, gid = sec.dataset.ag3G, was = sec.classList.contains("open"); AG3.open[gid] = !was; if(was && AG.run && [...sec.querySelectorAll("[data-ag-open]")].some(b => b.dataset.agOpen === AG.run)) AG.run = null; AGV.anim = !was; renderAgents(); return; }
+  if((x = e.target.closest("[data-ag3-gt]"))){ const sec = x.parentNode, gid = sec.dataset.ag3G, was = sec.classList.contains("open"); AG3.open[gid] = !was ? true : false; if(was && AG.run && [...sec.querySelectorAll("[data-ag-open]")].some(b => b.dataset.agOpen === AG.run)) AG.run = null; AGV.anim = !was; renderAgents(); return; }
   if((x = e.target.closest("[data-mx3-cp]"))){ const inc = ag3Inc([...BUILTIN(), ...AG.list]).find(q => q.key === x.dataset.mx3Cp); if(inc) ag3Copy(x, ag3Prompt(inc)); return; }
   if((x = e.target.closest("[data-mx3-ag]"))){ const id = x.dataset.mx3Ag; AG.run = id; AG.out = ""; AG.err = ""; AGV.flt = "all"; renderAgents(); const r = [...document.querySelectorAll("#adm-ag [data-ag-open]")].find(b => b.dataset.agOpen === id); if(r) r.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   if((x = e.target.closest("[data-mx3]"))){ AG3.mx = AG3.mx === x.dataset.mx3 ? null : x.dataset.mx3; renderAgents(); return; }
@@ -9832,6 +9853,34 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if(e.key === "Escape") ag3PopHide(); const h = e.target.closest && e.target.closest("[data-ag3-gt]"); if(h && e.target === h && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); h.click(); } });
 window.addEventListener("scroll", () => { const p = document.getElementById("ag3-pop"); if(p && !p.hidden && Date.now() - (+p.dataset.t || 0) > 250) ag3PopHide(); }, true);
 window.addEventListener("resize", ag3PopHide);
+/* Вкладка «Агенты» (сборка 666): сводка состояния, карточки Механика «что случилось → что сделано», строка результата и 24 последних запуска у каждого агента */
+const mxCard = x => { const d = mxDiag(x.note), tag = x.fixed ? ["ok", "Починено"] : x.st === "fail" ? ["w", "Нужен ты"] : ["m", "Замечание"];
+  return `<li class="mxc ${tag[0]}"><button type="button" class="mxc-b" data-mxc><span class="mxc-h"><time>${ag3hm(x.t)}</time><b>${esc(x.a.name)}${x.n > 1 ? " ×" + x.n : ""}</b><em>${tag[1]}</em></span><span class="mxc-w">${esc(d.what.charAt(0).toUpperCase() + d.what.slice(1))}.</span><span class="mxc-f">${x.fixed ? "Следующий запуск прошёл: работает." : esc(d.fix)}</span></button></li>`; };
+const agLine = (a, lastTxt, desc) => { const R = AGR.runs[a.id] || [], r = R[R.length - 1];
+  const t = r && r.note ? r.note : lastTxt || desc || ""; return String(t).replace(/\s+/g, " ").trim(); };
+const agDots = a => { const R = (AGR.runs[a.id] || []).slice(-24), r = R[R.length - 1];
+  if(!R.length) return "";
+  const cl = { ok: "ok", warn: "w", fail: "r" };
+  return `<span class="agd" aria-label="Последние запуски: ${R.filter(x => x.st === "ok").length} из ${R.length} без замечаний">${R.map(x => `<i class="${cl[x.st] || ""}"></i>`).join("")}<em>${esc(fmtAgo(r.t))}</em></span>`; };
+const fmtAgo = t => { const m = Math.round((Date.now() - t) / 6e4); if(m < 1) return "сейчас"; if(m < 60) return m + " мин назад"; const h = Math.round(m / 60); if(h < 24) return h + " ч назад"; return ag3hm(t) + ", " + new Date(t).getDate() + "." + ("0" + (new Date(t).getMonth() + 1)).slice(-2); };
+function agHealth(all){
+  const ok = all.filter(a => agStatus(a).st === "ok").length, n = all.length, I = ag3Inc(all), fx = I.filter(x => x.fixed).length;
+  const waitA = all.filter(a => ["wait", "fail"].includes(agStatus(a).st)), needI = I.filter(x => !x.fixed && x.st === "fail");
+  const need = waitA.length + needI.filter(x => !waitA.some(a => a.id === x.a.id)).length;
+  const first = needI[0] ? needI[0].a.name : waitA[0] ? waitA[0].name + ": " + String((waitA[0].needs || [])[0] || agStatus(waitA[0]).t || "").toLowerCase() : "";
+  let lt = 0, la = null; all.forEach(a => (AGR.runs[a.id] || []).forEach(r => { if(r.t > lt){ lt = r.t; la = a; } }));
+  const C = 2 * Math.PI * 17, f = n ? ok / n : 0;
+  return `<section class="agh" aria-label="Состояние агентов">
+    <div class="agh-t"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle class="v" cx="22" cy="22" r="17" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg><div><b>${ok} из ${n}</b><small>работают без замечаний</small></div></div>
+    <div class="agh-t"><div><b>${I.length}${I.length ? ` <span class="ok">${fx === I.length ? "все починены" : fx + " починено"}</span>` : ""}</b><small>${I.length ? plural(I.length, ["сбой", "сбоя", "сбоев"]) + " за сутки" : "сбоев за сутки нет"}</small></div></div>
+    <div class="agh-t${need ? " w" : ""}"><div><b>${need}</b><small>${need ? (need === 1 ? "ждёт тебя: " : "ждут тебя, первый: ") + esc(first) : "ничего не ждёт тебя"}</small></div></div>
+    <div class="agh-t"><div><b>${lt ? ag3hm(lt) : "—"}</b><small>${la ? "последний запуск: " + esc(la.name) : AGR.loaded ? "запусков пока не было" : "загружаю историю…"}</small></div></div>
+  </section>`;
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-mxc]")){ mxOpen("all", null); return; }
+  if(e.target.closest("[data-sy-tg]")){ AGV.sys = !AGV.sys; renderAgents(); return; }
+});
 function renderAgents(){
   const el = document.getElementById("adm-ag"); if(!el) return;
   try { ag3PopHide(); } catch(e) {}
@@ -9869,7 +9918,7 @@ function renderAgents(){
       : `${mode === "ai" ? `<button type="button" data-ag-go="${a.id}" ${AG.busy ? "disabled" : ""}>${icR}${AG.busy ? "Работает…" : "Запустить"}</button>${AG.busy ? `<button type="button" data-ag-stop>Остановить</button>` : ""}` : ""}<button type="button" data-ag-edit="${a.id}">${icS}Настроить</button><button type="button" data-ag-toggle="${a.id}">${a.enabled === false ? "Включить" : "Выключить"}</button>${AG.confirmDel === a.id ? `<button type="button" data-ag-del="${a.id}">Точно удалить</button><button type="button" data-ag-delno>Нет</button>` : `<button type="button" data-ag-delask="${a.id}">Удалить</button>`}`;
     const how = agJob(a.id) ? "Работает на сервере сам, по расписанию. «Запустить сейчас» — проверить без ожидания." : a.id === "updater" ? "Проверка идёт автоматически." : a.id === "notify" ? "Сам по таймерам; в боте /plan и /zavtra." : a.id === "news" ? "Сам каждое утро; в боте /news." : (mode === "none" && a.builtin ? "Запуск появится, когда будет сервер." : "");
     const okR = R.filter(r => r.st === "ok").length;
-    return `<div class="ag2-c${open ? " open" : ""}" data-k="${st.st === "ok" ? "g" : "w"}"><div class="ag2-r" data-ag-open="${a.id}" role="button" tabindex="0" aria-expanded="${open}"><i class="zd ${dotC(st.st)}"></i><div><b>${esc(a.name)}</b><small>${esc(desc)}</small></div>${spark(a)}<span class="ag2-p ${st.st === "ok" && !(agJob(a.id) || {}).off ? "ok" : "w"}">${(agJob(a.id) || {}).off ? "На паузе" : esc(st.t)}</span><span class="ag2-rb" aria-hidden="true">${icR}</span></div>
+    return `<div class="ag2-c${open ? " open" : ""}" data-k="${st.st === "ok" ? "g" : "w"}"><div class="ag2-r" data-ag-open="${a.id}" role="button" tabindex="0" aria-expanded="${open}"><i class="zd ${dotC(st.st)}"></i><div><b>${esc(a.name)}</b><small>${esc(agLine(a, lastTxt, desc))}</small>${agDots(a)}</div><span class="ag2-p ${st.st === "ok" && !(agJob(a.id) || {}).off ? "ok" : "w"}">${(agJob(a.id) || {}).off ? "На паузе" : esc(st.t)}</span><span class="ag2-rb" aria-hidden="true">${icR}</span></div>
       ${open ? `<div class="ag2-d"><p class="ag2-m">${esc(desc)}${desc && !/[.!?]$/.test(desc) ? "." : ""} ${esc(agJob(a.id) ? how : needT || lastTxt || how || (st.st === "ok" ? "Работает." : ""))}</p>
         <div class="ag2-k"><div><small>${agJob(a.id) ? "Расписание" : "Где работает"}</small><b>${agJob(a.id) ? "Сервер, " + esc(agJob(a.id).when) + (agJob(a.id).off ? " · пауза" : "") : esc(String(a.who || (a.builtin ? "На странице" : "Создан на платформе")).split(/[,;]/)[0])}</b></div><div><small>Последний запуск</small><b>${last ? esc(fmtWhen(new Date(last.t).toISOString())) : "не запускался"}</b></div><div><small>Отклик</small><b>${last && last.ms != null ? last.ms + " мс" : "—"}</b></div></div>
         <div class="ag2-b">${agSrvBtns(a)}${runBtn}<button type="button" data-ag2-log="${a.id}" aria-expanded="${AGV.lg === a.id}">${icL}Журнал${R.length ? " · " + okR + "/" + R.length : ""}</button></div>
@@ -9884,21 +9933,22 @@ function renderAgents(){
   const sev = a => { const k = agStatus(a).st; return SEV[k] != null ? SEV[k] : 4; };
   const sorted = all.slice().sort((x, y) => sev(x) - sev(y) || x.name.localeCompare(y.name, "ru"));
   const nWait = sorted.filter(a => sev(a) < 4).length, nOk = sorted.filter(a => sev(a) === 4).length;
-  if(!["all", "wait", "ok"].includes(AGV.flt)) AGV.flt = "all";
-  const shown = sorted.filter(a => AGV.flt === "all" || (AGV.flt === "wait" ? sev(a) < 4 : sev(a) === 4));
+  if(!["all", "wait", "ok", "people", "ai", "data", "plat"].includes(AGV.flt)) AGV.flt = "all";
+  const shown = sorted.filter(a => AGV.flt === "all" || (AGV.flt === "wait" ? sev(a) < 4 : AGV.flt === "ok" ? sev(a) === 4 : ag3Grp(a) === AGV.flt));
   const sysT = c => `<div class="sy-t" title="${esc(c.n)}"><i class="zd ${c.st === "ok" ? "g" : c.st === "fail" ? "r" : "w"}"></i><span>${esc(c.l.replace("Ядро платформы", "Ядро").replace("Источник данных", "Источник"))}</span><b>${esc(c.v)}</b></div>`;
   const grp = AG3_GR.map(([gid, name, sub]) => {
     const L = shown.filter(a => ag3Grp(a) === gid); if(!L.length) return "";
-    const allG = all.filter(a => ag3Grp(a) === gid), ok = allG.filter(a => agStatus(a).st === "ok").length, open = !!AG3.open[gid] || L.some(a => a.id === AG.run);
+    const allG = all.filter(a => ag3Grp(a) === gid), ok = allG.filter(a => agStatus(a).st === "ok").length, open = AG3.open[gid] !== false || L.some(a => a.id === AG.run);
     const S = AG3.slots[gid] = ag3Slots(allG), cm = { ok: "", warn: "y", fail: "r", o: "o" }, C = 2 * Math.PI * 11, f = allG.length ? ok / allG.length : 0;
     return `<section class="ag2-gr${open ? " open" : ""}" data-ag3-g="${gid}"><button type="button" class="ag2-gh" data-ag3-gt aria-expanded="${open}"><svg class="ag2-ring" viewBox="0 0 28 28"><circle class="t" cx="14" cy="14" r="11"/><circle class="p" cx="14" cy="14" r="11" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="ag2-gn"><b>${name}</b><small>${sub}</small></span><span class="ag2-w"><span class="ag2-wb">${S.map((x, k) => `<i class="${cm[x.st]}" data-ag3-s="${gid}|${k}" data-tip="${AG3_T[x.st]}|${ag3hm(x.t)}–${ag3hm(x.t + 1800000)}"></i>`).join("")}</span><span class="ag2-wt"><span style="left:0">${ag3hm(S[0].t)}</span><span style="left:25%">${ag3hm(S[12].t)}</span><span style="left:50%">${ag3hm(S[24].t)}</span><span style="left:75%">${ag3hm(S[36].t)}</span><span style="left:100%">сейчас</span></span></span>${(() => { const nf = S.filter(x => x.st === "fail").length, nw = S.filter(x => x.st === "warn").length, bad = nf || nw || ok !== allG.length; return `<span class="ag2-p ${bad ? "w" : "ok"}" title="${nf ? "Сбоев за сутки: " + nf : nw ? "Замечаний за сутки: " + nw : "Сбоев за сутки нет"}">${ok} из ${allG.length}${nf ? " · сбой" : nw ? " · замечание" : ""}</span>`; })()}<svg class="ag2-chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ag2-g"${open ? "" : " hidden"}>${L.map(row).join("")}</div></section>`;
   }).join("");
   el.innerHTML = mkWrap("agt", `
     ${AG.wizard ? `<div class="wiz-wrap ${AG.wizIn ? "wiz-in" : ""}"><div class="wiz-inner">${wizardHtml()}</div></div>` : ""}
     ${AGR.stop ? `<section class="ag2-stopb" role="status"><i></i><div><b>Агенты остановлены</b><small>С ${new Date(AGR.stop.at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · ${esc(AGR.stop.by || "администратор")}. Таймер и ручной запуск ничего не делают. Вернуть: кнопка справа или /stop в Telegram</small></div><button type="button" data-ag-stop>Вернуть работу</button></section>` : ""}
-    <section class="ag2-sys"><div class="sy-h"><b>Система</b><span class="zwn">${head[0] === "ok" ? "● всё в норме" : "● " + head[1]}</span><div class="sy-b">${AGR.v15 ? (AGV.stopAsk ? `<span class="sy-ask">Остановить всех агентов?</span><button type="button" class="sy-stop on" data-ag-stop="1">Остановить</button><button type="button" data-ag-stop="no">Отмена</button>` : `<button type="button" class="sy-stop${AGR.stop ? " on" : ""}" data-ag-stop>${AGR.stop ? "Вернуть работу" : "Аварийная остановка"}</button>`) : ""}<button type="button" data-sys-run>Проверить</button><button type="button" data-ag-local="backup">Копия данных</button></div></div><div class="sy-g">${sc.map(sysT).join("")}</div></section>
+    ${agHealth(all)}
+    <section class="ag2-sys${AGV.sys ? " open" : ""}"><div class="sy-h"><button type="button" class="sy-tg" data-sy-tg aria-expanded="${!!AGV.sys}"><b>Система</b><span class="zwn">${head[0] === "ok" ? "● всё в норме" : "● " + head[1]}</span><svg class="ag2-chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sy-b">${AGR.v15 ? (AGV.stopAsk ? `<span class="sy-ask">Остановить всех агентов?</span><button type="button" class="sy-stop on" data-ag-stop="1">Остановить</button><button type="button" data-ag-stop="no">Отмена</button>` : `<button type="button" class="sy-stop${AGR.stop ? " on" : ""}" data-ag-stop>${AGR.stop ? "Вернуть работу" : "Аварийная остановка"}</button>`) : ""}<button type="button" data-sys-run>Проверить</button><button type="button" data-ag-local="backup">Копия данных</button></div></div><div class="sy-g"${AGV.sys ? "" : " hidden"}>${sc.map(sysT).join("")}</div></section>
     ${mkMech(all)}
-    <div class="ag2" id="ag2"><div class="ag2-top">${[["all", "Все", sorted.length], ["wait", "Ждут", nWait], ["ok", "Работают", nOk]].map(f => `<button type="button" class="ag2-f${AGV.flt === f[0] ? " on" : ""}" data-agfl="${f[0]}">${f[1]}<i>${f[2]}</i></button>`).join("")}<span class="ag2-lg"><i style="background:var(--ok)"></i>работал<i style="background:#EBA83A"></i>замечание<i style="background:#D9483B"></i>сбой<i style="background:var(--pl2)"></i>простой<em>сутки, шаг 30 мин</em></span></div>${grp || `<p class="mk-nodata">Таких агентов нет</p>`}</div>
+    <div class="ag2" id="ag2"><div class="ag2-top">${[["all", "Все", sorted.length], ["wait", "Внимание", nWait], ["people", "Для людей", sorted.filter(a => ag3Grp(a) === "people").length], ["ai", "ИИ", sorted.filter(a => ag3Grp(a) === "ai").length], ["data", "Данные", sorted.filter(a => ag3Grp(a) === "data").length], ["plat", "Система", sorted.filter(a => ag3Grp(a) === "plat").length]].filter(f => f[0] === "all" || f[2]).map(f => `<button type="button" class="ag2-f${AGV.flt === f[0] ? " on" : ""}" data-agfl="${f[0]}">${f[1]}<i>${f[2]}</i></button>`).join("")}<span class="ag2-lg"><i style="background:var(--ok)"></i>работал<i style="background:#EBA83A"></i>замечание<i style="background:#D9483B"></i>сбой<i style="background:var(--pl2)"></i>простой<em>сутки, шаг 30 мин</em></span></div>${grp || `<p class="mk-nodata">Таких агентов нет</p>`}</div>
     ${!AG.loaded ? `<p class="mk-nodata">Загружаю созданных агентов…</p>` : AG.store !== "db" ? `<p class="mk-nodata">Созданные агенты хранятся только в этом браузере.</p>` : ""}
     <div class="ag2-x"><button type="button" class="ag2-xh${AGV.log ? " open" : ""}" data-ag2-x aria-expanded="${!!AGV.log}"><b>Журнал событий</b><i class="zmut">${LOG.list.length}</i>${ERRS.items && ERRS.items.length ? `<em class="er-n">ошибок сервера: ${ERRS.items.length}</em>` : ""}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ag2-xb" id="ag-log-w"${AGV.log ? "" : " hidden"}><div class="er-sw" role="group" aria-label="Что показать">${[["site", "События сайта", LOG.list.length], ["srv", "Ошибки сервера", ERRS.items ? ERRS.items.length : "…"]].map(t => `<button type="button" class="${(AGV.lt || "site") === t[0] ? "on" : ""}" data-ag-lt="${t[0]}">${t[1]}<i>${t[2]}</i></button>`).join("")}</div>${(AGV.lt || "site") === "srv" ? `<div class="mk-lq"><input type="text" id="ag-err-q" placeholder="Поиск по ошибкам" autocomplete="off" aria-label="Поиск по ошибкам сервера" value="${esc(AGV.eq || "")}"><button type="button" class="zb" data-err-re>Обновить</button><button type="button" class="zb" data-err-clear>${AGV.errAsk ? "Точно очистить?" : "Очистить"}</button></div><ul class="zevl" id="ag-err">${errRows()}</ul>` : `<div class="mk-lq"><input type="text" id="ag-log-q" placeholder="Поиск по журналу" autocomplete="off" aria-label="Поиск по журналу событий"><button type="button" class="zb" data-log-clear>Очистить</button></div><ul class="zevl" id="ag-log">${mkLogRows()}</ul>`}</div></div>`);
   AGV.anim = false;
@@ -10251,8 +10301,12 @@ function realMode(m){
 }
 async function gradesForMe(uid){
   if(!DB || !uid) return;
+  gnStart(uid);
   try {
     const snap = await DB.collection("grades/" + uid).get(); const out = {};
+    const sig = JSON.stringify(snap.docs.map(d => [d.id, d.data()])); GN.at = Date.now();
+    if(sig === GN.sig) return;                       // ничего не изменилось: не перерисовываем страницу
+    GN.sig = sig;
     snap.docs.forEach(d => { const x = d.data(); if(!x || !x.key || !x.D) return; const subj = String(x.key).split("|")[0];
       (out[subj] = out[subj] || []);
       (x.D.cols || []).forEach(c => { const v = (x.D.marks || {})[c.id]; if(v == null) return; const [dd0, mm0] = String(c.d || "").split("."); const kind = KIND[c.k] || KIND[""];
@@ -10261,8 +10315,79 @@ async function gradesForMe(uid){
     Object.keys(DATA.subjects).forEach(id => { ALLG[id] = (out[id] || []).sort((a, b) => a.date - b.date); });
     STATS.length = 0; try { statsFor(CUR).forEach(x => STATS.push(x)); } catch(_) {}
     try { Object.keys(ST).forEach(k => { delete ST[k]; }); STATS.forEach(x => { ST[x.id] = x; }); } catch(_) {}
+    try { gnCheck(uid); } catch(_) {}
     try { renderAll(); } catch(e) {}
   } catch(e) {}
+}
+/* ---- Новая оценка (сборка 666): ученик и родитель сразу видят новые оценки, родитель ставит ♥ ----
+   Сравниваем оценки с теми, что этот человек уже видел (хранится в браузере). Первый вход только запоминает.
+   ♥ лежит в likes/<id ученика>; пока сервер этот путь не принимает — у родителя в data/users/<его id>/likes. */
+const GN = { uid: "", sig: "", at: 0, fresh: [], likes: {}, likeAt: "", timer: 0, n24: 0 };
+const gnPerm = () => { try { return typeof Notification === "undefined" ? "none" : Notification.permission; } catch(e) { return "none"; } };
+function gnKeys(){
+  const cnt = {}, out = [];
+  Object.keys(ALLG).forEach(sid => (ALLG[sid] || []).forEach(g => { const b = sid + "|" + isoDate(g.date) + "|" + (g.k || "") + "|" + g.v; cnt[b] = (cnt[b] || 0) + 1; out.push({ key: b + "#" + cnt[b], sid, g }); }));
+  return out;
+}
+function gnStart(uid){
+  if(GN.uid === uid) return; GN.uid = uid;
+  try { GN.fresh = JSON.parse(localStorage.getItem("yadro-gn-f-" + uid) || "[]").filter(x => Date.now() - x.t < 3 * 864e5); } catch(e) { GN.fresh = []; }
+  clearInterval(GN.timer); GN.timer = setInterval(() => { if(!document.hidden) gradesForMe(uid); }, 120000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - GN.at > 30000) gradesForMe(uid); });
+  gnLikesLoad();
+}
+function gnCheck(uid){
+  const K = gnKeys(), sk = "yadro-gn-" + uid; let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(sk) || "null"); } catch(e) {}
+  try { localStorage.setItem(sk, JSON.stringify(K.map(x => x.key))); } catch(e) {}
+  if(!Array.isArray(seen)) return;                   // первый вход: только запоминаем
+  const S = new Set(seen), add = K.filter(x => !S.has(x.key));
+  if(!add.length) return;
+  add.forEach(x => GN.fresh.push({ key: x.key, t: Date.now() }));
+  GN.fresh = GN.fresh.slice(-30); try { localStorage.setItem("yadro-gn-f-" + uid, JSON.stringify(GN.fresh)); } catch(e) {}
+  const who = ME_ROLE === "parent" ? (DATA.studentName || "Ребёнок") + ": " : "";
+  const txt = add.slice(0, 3).map(x => subjName(x.sid) + " — " + dv(x.g.v)).join(", ") + (add.length > 3 ? " и ещё " + (add.length - 3) : "");
+  tgToast((add.length === 1 ? "Новая оценка. " : "Новые оценки. ") + who + txt);
+  if(gnPerm() === "granted" && document.hidden){ try { new Notification(add.length === 1 ? "Ядро: новая оценка" : "Ядро: новые оценки", { body: who + txt, icon: "icon-192.png", tag: "yadro-grade" }); } catch(e) {} }
+  try { actLog("other", "Новые оценки: " + txt); } catch(e) {}
+}
+const gnLast = () => GN.at ? "Проверено в " + ag3hm(GN.at) + (GN.fresh.length ? " · новых за 3 дня: " + GN.fresh.length : "") : "Работает у ученика и родителя после входа";
+const gnLikeDocs = () => { const me = ME_INFO && ME_INFO.id; return [GN.uid ? "likes/" + GN.uid : "", ME_ROLE === "parent" && me ? "data/users/" + me + "/likes" : ""].filter(Boolean); };
+async function gnLikesLoad(){
+  if(!DB) return;
+  for(const path of gnLikeDocs()){
+    try { const d = await DB.doc(path).get(); if(d.exists){ GN.likes = Object.assign({}, (d.data() || {}).m || {}); GN.likeAt = path; break; } if(!GN.likeAt) GN.likeAt = path; } catch(e) {}
+  }
+  try { renderOverview(); } catch(e) {}
+}
+async function gnLike(key){
+  if(ME_ROLE !== "parent") return;
+  const on = !GN.likes[key]; if(on) GN.likes[key] = Date.now(); else delete GN.likes[key];
+  try { renderOverview(); } catch(e) {}
+  const data = { m: GN.likes, by: (ME_INFO && ME_INFO.name) || "Родитель", t: Date.now() };
+  for(const path of gnLikeDocs()){
+    try { await DB.doc(path).set(data); GN.likeAt = path; return; } catch(e) {}
+  }
+  tgToast("Не сохранилось: нет связи с сервером");
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-mq-tg]"); if(!b) return; const li = b.closest(".mq-i"); const on = !li.classList.contains("open"); li.classList.toggle("open", on); b.setAttribute("aria-expanded", on); b.textContent = on ? "Свернуть" : "Ответы"; });
+document.addEventListener("click", e => {
+  let x;
+  if((x = e.target.closest("[data-gn-like]"))){ gnLike(x.dataset.gnLike); return; }
+  if(e.target.closest("[data-gn-perm]")){ try { Notification.requestPermission().then(() => renderOverview()); } catch(_) {} return; }
+});
+function gnCardHtml(){
+  if(stfOn()) return "";
+  const par = ME_ROLE === "parent", fr = new Set(GN.fresh.map(x => x.key)), wk = addDays(TODAY, -7);
+  const L = gnKeys().filter(x => x.g.date >= wk).sort((a, b) => b.g.date - a.g.date || fr.has(b.key) - fr.has(a.key));
+  const vals = L.map(x => x.g), avg = vals.length ? vals.reduce((a, g) => a + g.v * g.w, 0) / vals.reduce((a, g) => a + g.w, 0) : null;
+  const row = x => { const liked = !!GN.likes[x.key], nw = fr.has(x.key);
+    return `<li class="gn-r${nw ? " nw" : ""}">${gradeChip(x.g)}<span class="gn-s"><b>${esc(subjName(x.sid))}</b><small>${esc([x.g.label, x.g.date.getDate() + " " + MS[x.g.date.getMonth()]].filter(Boolean).join(" · "))}</small></span>${nw ? `<em class="gn-new">новая</em>` : ""}${par
+      ? `<button type="button" class="gn-like${liked ? " on" : ""}" data-gn-like="${esc(x.key)}" aria-pressed="${liked}" aria-label="${liked ? "Убрать ♥" : "Поставить ♥"}" data-tip="${liked ? "Вы отметили" : "Похвалить"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`
+      : liked ? `<span class="gn-like on" data-tip="Родитель отметил"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>` : ""}</li>`; };
+  const perm = gnPerm() === "default" && ME_ROLE ? `<button type="button" class="link" data-gn-perm>Уведомлять</button>` : `<button class="link" data-go="grades">Все</button>`;
+  return `<section class="panel ovc-p gn"><div class="panel-head"><h2>${par ? "Оценки за неделю" : "Новые оценки"}</h2>${perm}</div>${L.length ? `<p class="gn-sum">${L.length} ${plural(L.length, ["оценка", "оценки", "оценок"])} за 7 дней · средний ${da(avg)}${GN.fresh.length ? ` · новых ${fr.size}` : ""}</p>` : ""}
+    ${L.length ? `<ul class="gn-l">${L.slice(0, 6).map(row).join("")}</ul>${L.length > 6 ? `<button class="link gn-more" data-go="grades">Ещё ${L.length - 6}</button>` : ""}` : `<p class="muted">За неделю оценок нет.</p>`}</section>`;
 }
 let SCH_LIVE = null;
 async function schForStudent(cls, sheetOnly){
@@ -11458,7 +11583,7 @@ function monDetailHtml(g){
   return head + `<div class="panel ms-tasks"><div class="ms-th"><div class="mv-sum"><button type="button" class="ok ${f === "ok" ? "on" : ""}" data-mvf="ok"><b>${ok}</b> верно</button><button type="button" class="bad ${f === "bad" ? "on" : ""}" data-mvf="bad"><b>${qs.length - ok}</b> ошибок</button><button type="button" class="${f === "all" ? "on" : ""}" data-mvf="all"><b>${Math.round(ok / qs.length * 100)}%</b> выполнено</button></div>
     <div class="mv-grid">${qs.map(q => `<button type="button" class="mv-t ${q.ok ? "ok" : "bad"} ${MONS.cur === q.n ? "cur" : ""}" data-mvq="${q.n}" data-tip="${esc("Задание №" + q.n + " · " + (q.ok ? "верно" : "ошибка") + "|Ваш ответ: вариант " + q.a)}">${q.n}</button>`).join("")}</div>
     <div class="mv-f" role="group"><button type="button" class="${f === "all" ? "on" : ""}" data-mvf="all">Все · ${qs.length}</button><button type="button" class="${f === "ok" ? "on" : ""}" data-mvf="ok">Верно · ${ok}</button><button type="button" class="${f === "bad" ? "on" : ""}" data-mvf="bad">Ошибки · ${qs.length - ok}</button></div></div>
-    <ol class="mq">${qs.map(q => `<li class="mq-i ${q.ok ? "ok" : "bad"} ${MONS.cur === q.n ? "cur" : ""}" data-n="${q.n}" ${show(q) ? "" : "hidden"}><div class="mq-h"><span class="mq-n">${q.n}</span><span class="mq-st">${q.ok ? "Верно" : q.a ? "Ошибка" : "Нет ответа"}</span><em>${q.ok ? "+" + q.p + " балл" : "0 баллов"}</em></div>
+    <ol class="mq">${qs.map(q => `<li class="mq-i ${q.ok ? "ok" : "bad"} ${MONS.cur === q.n ? "cur" : ""}" data-n="${q.n}" ${show(q) ? "" : "hidden"}><div class="mq-h"><span class="mq-n">${q.n}</span><span class="mq-st">${q.ok ? "Верно" : q.a ? "Ошибка" : "Нет ответа"}</span><em>${q.ok ? "+" + q.p + " балл" : "0 баллов"}</em>${q.ok ? `<button type="button" class="mq-tg" data-mq-tg aria-expanded="false">Ответы</button>` : ""}</div>
       <div class="mq-t">${q.t === "TABLE" ? tbl : txt(q.t)}</div>
       <ol class="mq-os">${(q.o || []).map((_, k) => opt(q, k)).join("")}</ol>
       ${q.sol ? `<div class="mq-sw"><button type="button" class="mq-sb" data-mq-sol aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg><span class="x1">Показать решение</span><span class="x2">Скрыть решение</span></button><button type="button" class="mq-sb mq-ai" data-mq-ai="${q.n}" data-tip="Подробный разбор · скоро|ИИ-помощник объяснит решение по шагам прямо здесь"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z"/><path d="M18 14l.9 2.5 2.5.9-2.5.9L18 20.8l-.9-2.5-2.5-.9 2.5-.9z"/></svg>Разобрать подробно<em>скоро</em></button><div class="mq-ax"><div class="mq-ai-in"><div class="mq-ai-b"><b>Подробный разбор скоро появится</b><span>Здесь откроется пошаговое объяснение от ИИ-помощника: что дано, какую формулу применить, каждый шаг вычислений и где обычно ошибаются. Можно будет задать вопрос по заданию.</span></div></div></div><div class="mq-sx"><div class="mq-si"><p>${txt(q.sol)}</p></div></div></div>` : ""}</li>`).join("")}</ol></div>`;
@@ -14496,7 +14621,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "665";
+const BUILD = "666";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -17818,6 +17943,90 @@ html[data-theme="dark"] .btn{background:rgba(255,255,255,.07);border-color:rgba(
 .btn:not(:disabled):hover{transform:translateY(-1px)}
 .btn:not(:disabled):active{transform:scale(.97)}
 :root[data-motion="off"] .btn{transition:none!important;transform:none!important}
+
+/* ---- сборка 666: вкладка «Агенты» одним экраном ---- */
+:is(#admin,#mk-layer) .mk.mk-agt .agh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-width:0}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t svg{width:40px;height:40px;flex:none}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t circle{fill:none;stroke:var(--pl2);stroke-width:5}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t circle.v{stroke:var(--ok);stroke-linecap:round}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t b .ok{font-size:12.5px;font-weight:500;color:var(--ok)}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t small{display:block;font-size:12px;color:var(--mut);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t.w{background:color-mix(in srgb,#EBA83A 12%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,#EBA83A 40%,transparent)}
+:is(#admin,#mk-layer) .mk.mk-agt .agh-t.w b{color:#C9821A}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-sys{padding:8px 14px;gap:8px}
+:is(#admin,#mk-layer) .mk.mk-agt .sy-tg{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer}
+:is(#admin,#mk-layer) .mk.mk-agt .sy-tg .ag2-chv{transition:transform .2s}:is(#admin,#mk-layer) .mk.mk-agt .ag2-sys.open .sy-tg .ag2-chv{transform:rotate(180deg)}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-l{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-b{width:100%;height:100%;text-align:left;display:flex;flex-direction:column;gap:5px;padding:11px 13px;border-radius:14px;background:var(--pl);border:0;font:inherit;color:var(--ink);cursor:pointer;transition:background .15s,transform .1s}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-b:hover{background:color-mix(in srgb,var(--ink) 7%,var(--pl))}:is(#admin,#mk-layer) .mk.mk-agt .mxc-b:active{transform:scale(.985)}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc.w .mxc-b{box-shadow:inset 0 0 0 1px color-mix(in srgb,#EBA83A 45%,transparent)}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-h{display:flex;align-items:center;gap:8px;min-width:0}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-h time{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-h b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-h em{margin-left:auto;font-style:normal;font-size:11px;padding:2px 9px;border-radius:99px;white-space:nowrap;color:var(--ok);box-shadow:inset 0 0 0 1px currentColor}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc.w .mxc-h em{color:#C9821A}:is(#admin,#mk-layer) .mk.mk-agt .mxc.m .mxc-h em{color:var(--mut)}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-w{font-size:12.5px;color:var(--mut);line-height:1.4}
+:is(#admin,#mk-layer) .mk.mk-agt .mxc-f{font-size:12.5px;line-height:1.4}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-g{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-c .ag2-r{grid-template-columns:10px minmax(0,1fr) auto 30px;align-items:start}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-c .ag2-r>.zd{margin-top:6px}
+:is(#admin,#mk-layer) .mk.mk-agt .agd{display:flex;align-items:center;gap:3px;margin-top:7px}
+:is(#admin,#mk-layer) .mk.mk-agt .agd i{width:5px;height:5px;border-radius:2px;background:var(--pl2);flex:none}
+:is(#admin,#mk-layer) .mk.mk-agt .agd i.ok{background:var(--ok)}:is(#admin,#mk-layer) .mk.mk-agt .agd i.w{background:#EBA83A}:is(#admin,#mk-layer) .mk.mk-agt .agd i.r{background:#D9483B}
+:is(#admin,#mk-layer) .mk.mk-agt .agd em{margin-left:auto;padding-left:8px;font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-c{padding:10px 12px;border-radius:16px}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-c .ag2-r{grid-template-columns:10px minmax(0,1fr) auto}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-c .ag2-rb{display:none}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-c .ag2-r small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;margin-top:2px}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-c .ag2-p{height:22px;padding:0 8px;font-size:11.5px}
+@media (max-width:900px){:is(#admin,#mk-layer) .mk.mk-agt .agh{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---- сборка 666: новые оценки и ♥ родителя ---- */
+@media(min-width:1180px){.ovc.c3{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.gn-sum{margin:-2px 8px 6px;font-size:12.5px;color:var(--muted)}
+.gn-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.gn-r{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:12px;transition:background-color .18s}
+.gn-r:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.gn-r.nw{background:color-mix(in srgb,var(--pen) 9%,transparent)}
+.gn-s{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.gn-s b{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gn-s small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gn-new{font-style:normal;font-size:11px;font-weight:500;color:var(--pen);white-space:nowrap}
+.gn-like{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:99px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:transform .15s,color .15s,background .15s}
+button.gn-like:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}button.gn-like:active{transform:scale(.88)}
+.gn-like svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.gn-like.on{color:#E0566B}.gn-like.on svg{fill:currentColor}
+span.gn-like{width:24px;height:24px;cursor:default}
+.gn-more{margin:4px 8px 0}
+
+/* ---- сборка 666: онлайн-уроки по ссылке ---- */
+.vc-wrap{display:flex;flex-direction:column;gap:14px;max-width:900px}
+.vc-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+@media(max-width:600px){.vc-row .vc-r{grid-column:2/-1;justify-content:flex-start}}
+.vcn-h{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vcn-pl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.vcn-p{height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
+.vcn-p.on{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 10%,transparent)}
+.vcn-mk{display:inline-flex;align-items:center;text-decoration:none;margin-bottom:10px}
+.vcn-u{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.vcn-u input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 12px}
+.vcn-u input:focus{outline:2px solid var(--pen);outline-offset:1px}
+.vcn-st{margin:6px 0 0;font-size:12.5px;color:var(--muted)}.vcn-st.ok{color:var(--good)}.vcn-st.w{color:var(--bad)}
+
+/* ---- сборка 666: мониторинг компактнее — верные задания свёрнуты, ошибки раскрыты ---- */
+.mq-i.ok:not(.open) .mq-os,.mq-i.ok:not(.open) .mq-sw{display:none}
+.mq-i.ok:not(.open){padding:10px 16px}
+.mq-i.ok:not(.open) .mq-h{margin-bottom:4px}
+.mq-i.ok:not(.open) .mq-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:14px}
+.mq-tg{margin-left:6px;height:28px;padding:0 11px;border-radius:99px;border:0;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.mq-tg:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+
+/* ---- сборка 666: главная компактнее ---- */
+.ov-col{display:flex;flex-direction:column;gap:16px;min-width:0}.ov-col>.panel{margin:0}
+@media(min-width:1001px){.ovi.c2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:600px){.dr-s{-webkit-hyphens:auto;hyphens:auto}:is(#admin,#mk-layer) .mk.mk-agt .sy-h{flex-wrap:wrap}:is(#admin,#mk-layer) .mk.mk-agt .sy-b{flex-wrap:wrap;margin-left:0}:is(#admin,#mk-layer) .mk.mk-agt .sy-b button{white-space:nowrap}}
 </style>
 <script>
 /* ===== сборка 661: онлайн-уроки, библиотека учебников, замены и загрузка расписания ===== */
@@ -17902,7 +18111,7 @@ function vcLessonsToday(d){
   let L = [];
   try { L = (holidayOf(date) ? [] : lessonsFor(date)).filter(x => x.sub && x.num); } catch(e) {}
   return L.map(x => {
-    const on = VCS.lessons.find(v => v.date === iso && v.cls === myCls() && +v.num === +x.num);
+    const on = vcAll().find(v => v.date === iso && v.cls === myCls() && +v.num === +x.num);
     return { ...x, vc: on || null };
   });
 }
@@ -17916,7 +18125,24 @@ const vcState = v => {
   if(b != null && m < b) return "live";
   return "past";
 };
-function vcMyLesson(id){ return VCS.lessons.find(x => x.id === id) || null; }
+function vcMyLesson(id){ return vcAll().find(x => x.id === id) || null; }
+/* Онлайн-уроки по ссылке (сборка 666): учитель создаёт встречу в Яндекс Телемосте или Zoom и прикрепляет ссылку к уроку.
+   Уроки лежат в общей базе online/<id>; пока сервер этот путь не принимает — только в браузере учителя. */
+const VC_PLAT = {
+  telemost: { n: "Яндекс Телемост", short: "Телемост", make: "https://telemost.yandex.ru/", re: /^https:\/\/telemost(\.360)?\.yandex\.ru\/j\/\d{6,30}\/?$/ },
+  zoom: { n: "Zoom", short: "Zoom", make: "https://zoom.us/meeting/schedule", re: /^https:\/\/([a-z0-9-]+\.)?zoom\.us\/(j|w|my)\/[\w.\-]{3,60}(\?pwd=[\w.\-]{1,120})?$/i } };
+const vcPlatOf = u => Object.keys(VC_PLAT).find(k => VC_PLAT[k].re.test(String(u || "").trim())) || "";
+const VCN = { list: [], at: 0, srv: null };
+const vcAll = () => { const m = new Map(); [...VCS.lessons, ...VCN.list].forEach(v => { if(v && v.id) m.set(v.id, v); }); return [...m.values()]; };
+async function vcSync(){
+  if(!DB) return; VCN.at = Date.now();
+  try { const sn = await DB.collection("online").get(); VCN.list = sn.docs.map(d => d.data()).filter(v => v && v.id && vcPlatOf(v.url)); VCN.srv = true; } catch(e) { VCN.srv = false; }
+  if(state.tab === "online") try { renderOnline(); } catch(e) {}
+}
+function vcGo(v){
+  if(!v || !vcPlatOf(v.url)){ tgToast("У урока нет ссылки на встречу"); return; }
+  window.open(v.url, "_blank", "noopener");
+}
 function vcLeaveMedia(){
   try { if(ONL.stream){ ONL.stream.getTracks().forEach(t => t.stop()); } if(ONL.probe) ONL.probe.stop(); } catch(e) {}
   ONL.probe = null;
@@ -17927,38 +18153,27 @@ function vcLeaveMedia(){
 window.addEventListener("pagehide", vcLeaveMedia);
 
 function onlListHtml(){
-  const staff = vcStaffed();
-  const rows = vcLessonsToday();
-  const iso = isoDate(TODAY);
+  if(Date.now() - VCN.at > 60000) setTimeout(vcSync, 0);
+  const staff = vcStaffed(), rows = vcLessonsToday(), iso = isoDate(TODAY);
+  const pl = v => VC_PLAT[vcPlatOf(v.url)] || null;
+  const pill = (v, t0) => { const st = vcState({ ...v, t0v: t0 || v.time });
+    return st === "live" ? `<span class="vc-pill g vc-live"><i class="vc-dot"></i>Идёт</span>` : st === "open" ? `<span class="vc-pill g">Вход открыт</span>` : st === "past" ? `<span class="vc-pill">Завершён</span>` : `<span class="vc-pill a">${v.date === iso ? "Сегодня" : esc(v.date.slice(8, 10) + "." + v.date.slice(5, 7))}</span>`; };
+  const goBtn = v => { const st = vcState(v); return st === "past" ? "" : `<button type="button" class="vc-b ${st === "live" || st === "open" ? "p" : ""} vc-ra" data-vc-join="${esc(v.id)}">Войти${pl(v) ? " · " + esc(pl(v).short) : ""}</button>`; };
   const row = x => {
     const v = x.vc, a = hhmm(x.time[0]), b = hhmm(x.time[1]);
-    let right = "";
-    if(v){
-      const st = vcState({ ...v, t0v: x.time[0] });
-      if(st === "live") right = `<span class="vc-pill g vc-live"><i class="vc-dot"></i>Идёт</span><button type="button" class="vc-b p vc-ra" data-vc-join="${esc(v.id)}">Войти</button>`;
-      else if(st === "open") right = `<span class="vc-pill g">Вход открыт</span><button type="button" class="vc-b p vc-ra" data-vc-join="${esc(v.id)}">Войти</button>`;
-      else if(st === "wait") right = `<span class="vc-pill a">Онлайн · вход за ${(v.opts || {}).open || 10} мин</span>`;
-      else if(st === "past") right = `<span class="vc-pill">Завершён</span>`;
-      else right = `<span class="vc-pill a">Онлайн</span>`;
-    }
-    return `<div class="vc-row${v ? "" : " off"}"><time><b>${esc(a)}</b>${b ? esc(b) : ""}</time><span class="vc-rt"><b>${esc(x.sub.name)}</b><small>${esc([x.teacher, v ? "" : "очно"].filter(Boolean).join(" · "))}</small></span>${right}</div>`;
+    return `<div class="vc-row${v ? "" : " off"}"><time><b>${esc(a)}</b>${b ? esc(b) : ""}</time><span class="vc-rt"><b>${esc(x.sub.name)}</b><small>${esc([x.teacher, v ? (pl(v) ? pl(v).n : "онлайн") : "очно"].filter(Boolean).join(" · "))}</small></span>${v ? `<span class="vc-r">${pill(v, x.time[0])}${goBtn({ ...v, t0v: x.time[0] })}</span>` : ""}</div>`;
   };
-  const mineVc = VCS.lessons.filter(v => v.date >= iso).sort((p, q) => p.date === q.date ? String(p.time).localeCompare(String(q.time)) : p.date.localeCompare(q.date));
-  const vrow = v => {
-    const st = vcState(v);
-    const pill = st === "live" ? `<span class="vc-pill g vc-live"><i class="vc-dot"></i>Идёт</span>` : st === "past" ? `<span class="vc-pill">Завершён</span>` : `<span class="vc-pill a">${v.date === iso ? "Сегодня" : esc(v.date.slice(8, 10) + "." + v.date.slice(5, 7))}</span>`;
-    return `<div class="vc-row"><time><b>${esc(hhmm(v.time))}</b>${esc(v.cls)}</time><span class="vc-rt"><b>${esc(v.subjName)}</b><small>${[v.opts.rec ? "запись" + (v.opts.ai ? " и конспект" : "") : "без записи", v.opts.micOff ? "микрофоны выключены" : "", v.opts.wait ? "зал ожидания" : ""].filter(Boolean).join(" · ")}</small></span><span style="display:flex;gap:6px" class="vc-ra"><button type="button" class="vc-b p" data-vc-open="${esc(v.id)}">Открыть</button><button type="button" class="vc-b" data-vc-fin="${esc(v.id)}">Завершить</button><button type="button" class="vc-b gh vc-ic" data-vc-del="${esc(v.id)}" aria-label="Удалить урок" title="Удалить урок">${svg(IC.x, 15)}</button></span></div>`;
-  };
-  const doneRows = VCS.done.slice(-5).reverse().map(d => `<div class="vc-row"><time><b>${esc(hhmm(d.time))}</b>${esc(d.date.slice(8, 10) + "." + d.date.slice(5, 7))}</time><span class="vc-rt"><b>${esc(d.subjName)}</b><small>${esc(d.cls)} · было ${d.n} из ${d.total}</small></span><button type="button" class="vc-b vc-ra" data-vc-sum="${esc(d.id)}">Итоги</button></div>`).join("");
+  const lead = ["admin", "zavuch", "deputy", "director"].includes(vcRole()), meId = ME_INFO && ME_INFO.id;
+  const mine = vcAll().filter(v => v.date >= iso && (v.mine || lead || (meId && v.by === meId))).sort((p, q) => p.date === q.date ? String(p.time).localeCompare(String(q.time)) : p.date.localeCompare(q.date));
+  const vrow = v => `<div class="vc-row"><time><b>${esc(hhmm(v.time))}</b>${esc(v.cls)}</time><span class="vc-rt"><b>${esc(v.subjName)}</b><small>${esc(pl(v) ? pl(v).n : "ссылка")} · ${esc(v.url.replace(/^https:\/\//, "").replace(/\?.*$/, ""))}</small></span><span class="vc-r">${pill(v)}<button type="button" class="vc-b" data-vc-copy="${esc(v.id)}">Ссылка</button><button type="button" class="vc-b" data-vc-join="${esc(v.id)}">Открыть</button><button type="button" class="vc-b gh" data-vc-del="${esc(v.id)}" aria-label="Убрать урок" data-tip="Убрать урок">✕</button></span></div>`;
+  const shared = VCN.srv === false && staff && VCS.lessons.length ? `<p class="vc-note">Уроки пока видны только в этом браузере: общий список включится с сервером v21. Можно отправить ссылку классу в чат.</p>` : "";
   return vcHead("Видеосвязь класса", "Онлайн-уроки",
-    `<div class="vc-sub">${staff ? `<button type="button" class="vc-b p" data-vc-new>${svg(IC.plus, 16)}Новый онлайн-урок</button>` : ""}<span class="vc-pill">${esc(WDL[TODAY.getDay()])}, ${TODAY.getDate()} ${esc(MG[TODAY.getMonth()])}</span></div>`) +
-  `<div style="display:flex;flex-direction:column;gap:14px;max-width:860px">
+    `<div class="vc-sub">${staff ? `<button type="button" class="vc-b p" data-vc-new>${svg(IC.plus, 16)}Новый онлайн-урок</button>` : ""}<span class="vc-pill">${esc(WDL[TODAY.getDay()])}, ${TODAY.getDate()} ${esc(MG[TODAY.getMonth()])}</span><span class="vc-pill">Яндекс Телемост или Zoom</span></div>`) +
+  `<div class="vc-wrap">
     <section class="panel"><div class="panel-head"><h2>Сегодня · ${esc(myCls())}</h2><button class="link" data-go="schedule">Расписание</button></div>
       ${rows.length ? rows.map(row).join("") : `<p class="muted">Сегодня уроков нет.</p>`}</section>
     ${staff ? `<section class="panel"><div class="panel-head"><h2>Мои онлайн-уроки</h2></div>
-      ${mineVc.length ? mineVc.map(vrow).join("") : `<p class="muted">Нажмите «Новый онлайн-урок» — он появится здесь и у класса.</p>`}</section>` : ""}
-    ${doneRows ? `<section class="panel"><div class="panel-head"><h2>Прошедшие</h2></div>${doneRows}</section>` : ""}
-    <p class="vc-note">Звук и видео между участниками появятся после обновления сервера.</p>
+      ${mine.length ? mine.map(vrow).join("") : `<p class="muted">Нажмите «Новый онлайн-урок»: создайте встречу в Телемосте или Zoom и вставьте ссылку. Класс увидит кнопку «Войти» в своём расписании.</p>`}${shared}</section>` : ""}
   </div>`;
 }
 function onlLobbyHtml(){
@@ -18049,9 +18264,8 @@ function onlEndHtml(){
 }
 function renderOnline(){
   const el = $id("online"); if(!el) return;
-  el.innerHTML = ONL.view === "lobby" ? onlLobbyHtml() : ONL.view === "room" ? onlRoomHtml() : ONL.view === "sum" ? onlSumHtml() : ONL.view === "end" ? onlEndHtml() : onlListHtml();
-  if((ONL.view === "lobby" || ONL.view === "room") && ONL.stream){ const vv = $id("vc-prev"); if(vv && vv.srcObject !== ONL.stream) vv.srcObject = ONL.stream; }
-  if(ONL.view === "room"){ const sb = $id("vc-sb"); if(sb) sb.scrollTop = sb.scrollHeight; vcTick(); clearInterval(ONL.timer); ONL.timer = setInterval(vcTick, 1000); }
+  if(ONL.view !== "list"){ vcLeaveMedia(); ONL.view = "list"; }
+  el.innerHTML = onlListHtml();
 }
 window.renderOnline = renderOnline;
 function vcTick(){ const t = $id("vc-tmr"); if(!t){ clearInterval(ONL.timer); return; } t.textContent = mmss((Date.now() - (ONL.t0 || Date.now())) / 1000); }
@@ -18084,41 +18298,44 @@ function vcApplyTracks(){
   ONL.stream.getAudioTracks().forEach(t => t.enabled = ONL.mic);
   ONL.stream.getVideoTracks().forEach(t => t.enabled = ONL.cam);
 }
-/* создание урока учителем */
+/* создание урока учителем: урок из расписания + ссылка на встречу */
 function vcNewModal(){
-  const iso = isoDate(TODAY);
-  const st = { cls: myCls(), day: iso, sel: null, opts: { ...OPT_DEF }, all: false };
+  const st = { cls: myCls(), day: isoDate(TODAY), sel: null, plat: "telemost", url: "" };
   const days = Array.from({ length: 7 }, (_, i) => addDays(TODAY, i)).filter(d => d.getDay() !== 0);
   const draw = () => {
     const o = $id("tgm"); if(!o) return;
-    const d = new Date(st.day + "T00:00:00");
-    let L = [];
+    const d = new Date(st.day + "T00:00:00"); let L = [];
     try { L = (holidayOf(d) ? [] : lessonsFor(d)).filter(x => x.sub && x.num); } catch(e) {}
-    const lrow = x => `<button type="button" class="mt-ch ${st.sel && +st.sel.num === +x.num ? "set" : ""}" data-vcn-l="${x.num}">${x.num} · ${esc(hhmm(x.time[0]))} · ${esc(x.sub.name)}</button>`;
-    const sw = (k, t) => `<button type="button" class="pm-sw ${st.opts[k] ? "on" : ""}" role="switch" aria-checked="${!!st.opts[k]}" data-vcn-sw="${k}" style="width:100%;border:0;background:transparent;cursor:pointer;font:inherit;text-align:left"><span class="tr-t">${t}</span><span class="hws ${st.opts[k] ? "on" : ""}" style="position:relative;display:inline-block;width:40px;height:24px;border-radius:99px;background:${st.opts[k] ? "var(--pen)" : "color-mix(in srgb,var(--ink) 16%,transparent)"}"><i style="position:absolute;top:3px;left:${st.opts[k] ? "19px" : "3px"};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s"></i></span></button>`;
+    const P = VC_PLAT[st.plat], ok = !!vcPlatOf(st.url), bad = st.url && !ok;
     o.querySelector("#vcn-b").innerHTML = `
+      <p class="vcn-h">1. Урок</p>
       <div class="adm-filter" style="margin-bottom:8px">${days.map(x => { const i2 = isoDate(x); return `<button type="button" class="chip" data-vcn-d="${i2}" aria-pressed="${st.day === i2}">${key(x) === key(TODAY) ? "Сегодня" : esc(WD[x.getDay()]) + " " + x.getDate()}</button>`; }).join("")}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${L.length ? L.map(lrow).join("") : `<span class="vc-note">В этот день уроков ${esc(st.cls)} в расписании нет.</span>`}</div>
-      ${sw("wait", "Зал ожидания")}${sw("micOff", "Микрофоны при входе выключены")}${sw("rec", "Запись урока")}${sw("ai", "Конспект ИИ")}${sw("att", "Присутствие в журнал")}
-      <button type="button" class="vc-b gh" data-vcn-all style="margin-top:4px">${st.all ? "Скрыть остальные настройки" : "Все настройки · ещё 5"}</button>
-      <div ${st.all ? "" : "hidden"} style="margin-top:4px">${sw("cams", "Камеры по желанию")}${sw("chat", "Чат урока")}${sw("dm", "Личные сообщения учителю")}${sw("poll", "Опросы и реакции")}${sw("par", "Запись видна родителям")}
-        <div class="vc-chk" style="margin-top:4px"><div class="r"><span>Открыть вход</span><b>за ${st.opts.open} минут</b></div><div class="r"><span>Опоздание после</span><b>${st.opts.late} минут</b></div><div class="r"><span>Хранить запись</span><b>${st.opts.keep} дней</b></div></div></div>`;
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${L.length ? L.map(x => `<button type="button" class="mt-ch ${st.sel && +st.sel.num === +x.num ? "set" : ""}" data-vcn-l="${x.num}">${x.num} · ${esc(hhmm(x.time[0]))} · ${esc(x.sub.name)}</button>`).join("") : `<span class="vc-note">В этот день уроков ${esc(st.cls)} в расписании нет.</span>`}</div>
+      <p class="vcn-h">2. Где проводить</p>
+      <div class="vcn-pl" role="radiogroup">${Object.keys(VC_PLAT).map(k => `<button type="button" role="radio" aria-checked="${st.plat === k}" class="vcn-p${st.plat === k ? " on" : ""}" data-vcn-p="${k}">${esc(VC_PLAT[k].n)}</button>`).join("")}</div>
+      <p class="vcn-h">3. Ссылка на встречу</p>
+      <a class="vc-b gh vcn-mk" href="${P.make}" target="_blank" rel="noopener">Создать встречу в ${esc(P.short === "Zoom" ? "Zoom" : "Телемосте")} ↗</a>
+      <label class="vcn-u"><span>Вставьте ссылку из ${esc(P.short === "Zoom" ? "Zoom" : "Телемоста")}</span><input type="url" id="vcn-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="${st.plat === "zoom" ? "https://us05web.zoom.us/j/…" : "https://telemost.yandex.ru/j/…"}" value="${esc(st.url)}"></label>
+      <p class="vcn-st ${ok ? "ok" : bad ? "w" : ""}" id="vcn-st">${ok ? "Ссылка подходит: " + esc(VC_PLAT[vcPlatOf(st.url)].n) : bad ? "Это не ссылка на встречу Телемоста или Zoom" : "Ученики войдут по кнопке «Войти» в своём расписании"}</p>`;
   };
-  const o = tgModal("Новый онлайн-урок", `<p class="muted" style="margin:0 0 8px">${esc(st.cls)} · выберите урок из расписания</p><div id="vcn-b"></div>`,
+  const o = tgModal("Новый онлайн-урок", `<p class="muted" style="margin:0 0 10px">${esc(st.cls)}</p><div id="vcn-b"></div>`,
     `<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-vcn-ok>Создать урок</button>`);
   if(!o) return; draw();
+  o.addEventListener("input", e => { if(e.target.id !== "vcn-url") return; st.url = e.target.value.trim(); const k = vcPlatOf(st.url), m = $id("vcn-st"); if(k && k !== st.plat){ st.plat = k; draw(); const i = $id("vcn-url"); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
+    if(m){ m.className = "vcn-st " + (k ? "ok" : st.url ? "w" : ""); m.textContent = k ? "Ссылка подходит: " + VC_PLAT[k].n : st.url ? "Это не ссылка на встречу Телемоста или Zoom" : "Ученики войдут по кнопке «Войти» в своём расписании"; } });
   o.addEventListener("click", e => {
     const g = s => e.target.closest(s); let x;
     if(g("[data-cf-no]")){ tgModalClose(); return; }
     if((x = g("[data-vcn-d]"))){ st.day = x.dataset.vcnD; st.sel = null; draw(); return; }
-    if((x = g("[data-vcn-l]"))){ const d = new Date(st.day + "T00:00:00"); const L = lessonsFor(d).filter(y => y.sub && y.num); st.sel = L.find(y => +y.num === +x.dataset.vcnL) || null; draw(); return; }
-    if((x = g("[data-vcn-sw]"))){ st.opts[x.dataset.vcnSw] = !st.opts[x.dataset.vcnSw]; draw(); return; }
-    if(g("[data-vcn-all]")){ st.all = !st.all; draw(); return; }
+    if((x = g("[data-vcn-l]"))){ const d = new Date(st.day + "T00:00:00"); st.sel = lessonsFor(d).filter(y => y.sub && y.num).find(y => +y.num === +x.dataset.vcnL) || null; draw(); return; }
+    if((x = g("[data-vcn-p]"))){ st.plat = x.dataset.vcnP; draw(); return; }
     if(g("[data-vcn-ok]")){
       if(!st.sel){ tgToast("Выберите урок из расписания"); return; }
-      const v = { id: "v" + Date.now().toString(36), date: st.day, cls: st.cls, num: st.sel.num, sid: st.sel.sid, subjName: st.sel.sub.name, teacher: st.sel.teacher || (DATA.studentName || ""), time: st.sel.time[0] || "", dur: 40, opts: { ...st.opts }, mine: true, by: (typeof PROF !== "undefined" && PROF.me && PROF.me.name) || "" };
+      if(!vcPlatOf(st.url)){ tgToast("Вставьте ссылку на встречу Телемоста или Zoom"); const i = $id("vcn-url"); if(i) i.focus(); return; }
+      const v = { id: "v" + Date.now().toString(36), date: st.day, cls: st.cls, num: st.sel.num, sid: st.sel.sid, subjName: st.sel.sub.name, teacher: st.sel.teacher || (DATA.studentName || ""), time: st.sel.time[0] || "", dur: 40, url: st.url, plat: vcPlatOf(st.url), mine: true, by: (ME_INFO && ME_INFO.id) || "", t: Date.now() };
       VCS.lessons.push(v); vcSave(); tgModalClose(); tgToast("Онлайн-урок создан: " + v.subjName + ", " + hhmm(v.time)); renderOnline();
-      try { actLog("other", "Создан онлайн-урок «" + v.subjName + "», " + v.cls); } catch(e) {}
+      if(DB) DB.doc("online/" + v.id).set({ ...v, mine: false }).then(() => { VCN.srv = true; }).catch(() => { VCN.srv = false; renderOnline(); });
+      try { actLog("other", "Создан онлайн-урок «" + v.subjName + "», " + v.cls + ", " + VC_PLAT[v.plat].n); } catch(e) {}
     }
   });
 }
@@ -18126,10 +18343,11 @@ document.addEventListener("click", e => {
   const g = s => e.target.closest(s); let x;
   if(!g("#online") && !g("#tgm")) return;
   if(g("[data-vc-new]")){ vcNewModal(); return; }
-  if((x = g("[data-vc-join]"))){ const v = vcMyLesson(x.dataset.vcJoin); if(v){ ONL.cur = { ...v, mine: false }; ONL.view = "lobby"; ONL.hand = false; renderOnline(); vcMedia(); } return; }
+  if((x = g("[data-vc-join]"))){ vcGo(vcMyLesson(x.dataset.vcJoin)); return; }
+  if((x = g("[data-vc-copy]"))){ const v = vcMyLesson(x.dataset.vcCopy); if(v) ag3Copy(x, v.subjName + ", " + v.cls + ", " + hhmm(v.time) + ": " + v.url); return; }
   if((x = g("[data-vc-open]"))){ const v = vcMyLesson(x.dataset.vcOpen); if(v){ ONL.cur = { ...v, mine: true }; ONL.view = "room"; ONL.t0 = Date.now(); renderOnline(); vcMedia(); } return; }
   if((x = g("[data-vc-fin]"))){ const v = vcMyLesson(x.dataset.vcFin); if(v){ ONL.cur = { ...v, mine: true }; ONL.view = "sum"; renderOnline(); } return; }
-  if((x = g("[data-vc-del]"))){ const v = vcMyLesson(x.dataset.vcDel); if(v){ VCS.lessons = VCS.lessons.filter(y => y.id !== v.id); vcSave(); tgToast("Урок убран из списка"); renderOnline(); } return; }
+  if((x = g("[data-vc-del]"))){ const v = vcMyLesson(x.dataset.vcDel); if(v){ VCS.lessons = VCS.lessons.filter(y => y.id !== v.id); VCN.list = VCN.list.filter(y => y.id !== v.id); vcSave(); if(DB) DB.doc("online/" + v.id).delete().catch(() => {}); tgToast("Урок убран из списка"); renderOnline(); } return; }
   if((x = g("[data-vc-sum]"))){ const d = VCS.done.find(y => y.id === x.dataset.vcSum); if(d){ ONL.cur = { ...d, mine: true }; ONL.view = "sum"; renderOnline(); } return; }
   if(g("[data-vc-back]")){ vcLeaveMedia(); ONL.view = "list"; renderOnline(); return; }
   if(g("[data-vc-retry]")){ vcMedia(); return; }
