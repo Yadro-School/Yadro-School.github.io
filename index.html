@@ -5818,7 +5818,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
-  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|support_list$|support_close$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|support_list$|support_close$|sec_block_ip$|sec_revoke_all$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -5867,6 +5867,16 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var el = overlay(), body = el.querySelector("#yd-body"), sub = el.querySelector("#yd-sub"), email = "";
     var err = function(t){ var e = body.querySelector(".e"); if(e) e.textContent = t || ""; };
     var hasYa = location.host === "yadro-ed.ru";
+    /* сборка 668: первый экран — три способа входа; код приглашения (сотрудникам) — ссылкой ниже */
+    function stepStart(){
+      sub.textContent = "Войдите, чтобы увидеть дневник";
+      body.innerHTML = (pkOk ? '<button id="yd-pk">Войти с ключом доступа</button>' : "") + '<div style="display:grid;grid-template-columns:' + (hasYa ? "1fr 1fr" : "1fr") + ';gap:8px;margin-top:8px"><button class="g" id="yd-em" style="margin:0">Код на почту</button>' + (hasYa ? '<button class="g" id="yd-ya" style="margin:0">Яндекс ID</button>' : "") + '</div><p class="e" style="margin-top:8px"></p>' +
+        '<p class="s" style="margin-top:14px">Аккаунт создаётся только по приглашению школы: ссылке от администратора.<br><a id="yd-inv">У меня код приглашения</a></p>';
+      var pk = body.querySelector("#yd-pk"); if(pk) pk.onclick = function(){ err(""); pkLogin().catch(function(e){ err(e.message || "Не получилось войти по ключу"); }); };
+      body.querySelector("#yd-em").onclick = stepEmail;
+      var ya = body.querySelector("#yd-ya"); if(ya) ya.onclick = function(){ yaStart(); };
+      body.querySelector("#yd-inv").onclick = stepCode;
+    }
     function stepCode(){
       sub.textContent = "Введите код доступа от администратора";
       body.innerHTML = '<input id="yd-iv" maxlength="9" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="Код, например ABCD-2345"><p class="e"></p><button id="yd-go">Войти</button>' +
@@ -5888,7 +5898,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       function send(){ email = em.value.trim(); if(!email){ err("Введите почту"); return; } go.disabled = true; err("");
         call("code_send", { email: email }).then(stepMail).catch(function(e){ var m = String(e && e.message || ""); err(/лимит|много|подожд|минут|попыт/i.test(m) ? m : "Если почта привязана к аккаунту, код придёт на неё. Попробуйте ещё раз позже."); go.disabled = false; }); }
       go.onclick = send; em.onkeydown = function(e){ if(e.key === "Enter") send(); };
-      body.querySelector("#yd-back").onclick = stepCode;
+      body.querySelector("#yd-back").onclick = stepStart;
     }
     function stepMail(){
       sub.textContent = "Мы отправили код на " + email;
@@ -5904,7 +5914,17 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       tok = j.token; try { localStorage.setItem(TK, tok); } catch(e) {}
       if(j.need2){ step2(j.need2, j.user && j.user.name); return; }
       if(how === "invite" && j.user && !j.user.hasPasskey && !j.user.email && !j.user.ya){ stepBind(j.user); return; }
+      var skip = 0; try { skip = +localStorage.getItem("yd-pkskip") || 0; } catch(e) {}
+      if(pkOk && j.user && !j.user.hasPasskey && Date.now() - skip > 14 * 864e5){ stepPk(j.user); return; }
       location.reload();
+    }
+    /* сборка 668: вход в одно касание — после первого входа по коду из письма или Яндекс ID */
+    function stepPk(u){
+      sub.textContent = "Вход в одно касание";
+      body.innerHTML = '<p>' + (u && u.name ? "Здравствуйте, " + u.name.replace(/[<>&"]/g, "") + "! " : "") + 'Сохраните ключ доступа на этом устройстве: в следующий раз — лицо или отпечаток, без кодов и писем.</p><p class="e"></p>' +
+        '<button id="yd-spk">Сохранить ключ доступа</button><button class="g" id="yd-later">Позже</button><p class="s">Ключ хранится только на устройстве. Его нельзя подсмотреть или украсть письмом.</p>';
+      body.querySelector("#yd-spk").onclick = function(){ err(""); pkRegister().then(function(){ location.reload(); }).catch(function(e){ err(e.message || "Не получилось"); }); };
+      body.querySelector("#yd-later").onclick = function(){ try { localStorage.setItem("yd-pkskip", String(Date.now())); } catch(e) {} location.reload(); };
     }
     function stepBind(u){
       sub.textContent = "Как входить в следующий раз?";
@@ -5953,10 +5973,10 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     if(qc || qs.get("error")){ try { history.replaceState(null, "", location.pathname); sessionStorage.removeItem("yd-ys"); } catch(e) {} }
     if(qc && qst && want && qst === want){
       sub.textContent = "Входим через Яндекс…"; body.innerHTML = '<p class="e"></p><p class="s">Секунду…</p>';
-      call("ya_login", { code: qc }).then(function(j){ done(j, "ya"); }).catch(function(e){ stepCode(); err(e.message || "Не получилось войти через Яндекс"); });
+      call("ya_login", { code: qc }).then(function(j){ done(j, "ya"); }).catch(function(e){ stepStart(); err(e.message || "Не получилось войти через Яндекс"); });
       return;
     }
-    stepCode();
+    stepStart();
   }
 
   /* ---------- ключи доступа ---------- */
@@ -9410,6 +9430,15 @@ function authInvite(){
     .then(r => r.json()).then(j => { if(j.error) throw new Error(j.error); AUTH.user.role = j.role; AUTH.user.invite = c; authSave(); tgToast("Роль: " + j.role); renderAuth(); })
     .catch(e => tgToast("Код не подошёл"));
 }
+/* сборка 668: закрыть адрес на сутки и «выйти у всех» (сервер v21) */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-sec-blk]"), r = e.target.closest("[data-sec-rall]"); if(!b && !r) return;
+  const run = (a, body, okTxt) => window.yadroApi(a, body).then(j => tgToast(okTxt(j))).catch(x => tgToast(/Неизвестное действие/.test(String(x && x.message)) ? "Нужен сервер v21" : (x && x.message) || "Не получилось"));
+  const ask = (title, text, yes, fn) => { const o = tgModal(title, `<p class="muted" style="margin:0">${esc(text)}</p>`, `<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-sec-yes>${esc(yes)}</button>`);
+    if(!o) return; o.addEventListener("click", ev => { if(ev.target.closest("[data-cf-no]")) tgModalClose(); else if(ev.target.closest("[data-sec-yes]")){ tgModalClose(); fn(); } }); };
+  if(b){ const ip = b.dataset.secBlk; ask("Закрыть адрес?", "Вход с адреса " + ip + " будет закрыт на сутки. Уже вошедших это не выкинет.", "Закрыть на сутки", () => run("sec_block_ip", { ip, hours: 24 }, () => "Адрес закрыт на сутки")); return; }
+  ask("Выйти у всех?", "Вход закроется на всех устройствах у всех, кроме вас. Людям придётся войти заново.", "Выйти у всех", () => run("sec_revoke_all", {}, j => "Сессии закрыты: " + (j.n || 0) + ". Ваша осталась"));
+});
 function renderAuth(){
   const el = document.getElementById("auth"); if(!el) return;
   const u = AUTH.user;
@@ -9419,10 +9448,7 @@ function renderAuth(){
       ${pkOk() ? `<div class="au-card"><button type="button" class="au-opt" data-au-pke ${pkGet() ? "disabled" : ""}>${IC.key}<span><b>Вход по Face ID / отпечатку</b>${pkGet() ? "Включён на этом устройстве" : "Войдёте без Яндекса в одно касание"}</span><small>${pkGet() ? "включено" : "включить"}</small></button></div>` : ""}`
     : `<div class="au-card"><h3>Вход в Ядро</h3><p>Без паролей: через аккаунт, которым вы уже пользуетесь.</p>
       <button type="button" class="au-yb" data-au-ya ${AUTH.busy ? "disabled" : ""}>${authMark("yandex")}<span>${AUTH.busy ? "Входим…" : "Войти через Яндекс ID"}</span></button>
-      <button type="button" class="au-yb" data-au-p="sber">${authMark("sber")}<span>Войти через Сбер ID</span></button>
-      <button type="button" class="au-yb" data-au-p="tid">${authMark("tid")}<span>Войти через Т-ID</span></button>
-      <button type="button" class="au-yb" data-au-p="gosuslugi">${authMark("gosuslugi")}<span>Войти через Госуслуги</span></button>
-      <button type="button" class="au-yb" data-au-p="mailru">${authMark("mailru")}<span>Войти через Mail.ru ID</span></button></div>
+</div>
       <div class="au-card"><h3>Другие способы</h3>
       <button type="button" class="au-opt" data-au-pk ${pkGet() && pkOk() ? "" : "disabled"}>${IC.key}<span><b>Ключ доступа</b>Face ID или отпечаток на этом устройстве</span><small>${pkGet() ? "" : "сначала войдите"}</small></button>
       <button type="button" class="au-opt" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 14h2.5v2.5M20.5 14v.01M14 20.5h.01M17 20.5h3.5V18"/></svg><span><b>QR-код с телефона</b>Подтвердите вход в приложении на телефоне</span><small>скоро</small></button>
@@ -10806,7 +10832,16 @@ function lkLinks(){
 function regaApps(){
   if(REGA.list === null) return `<p class="lk-0">Загружаем…</p>`;
   const pend = REGA.list.filter(a => a.status === "pending"), dis = REGA.busy ? " disabled" : "";
-  const row = a => { const ph = REGA.photo[a.id]; return `<li class="lk-i nm"><div>${ph ? `<img alt="" src="${ph}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;float:left;margin-right:10px">` : ""}<b>${esc(a.name)}</b><small>${INV_RN[a.role] || a.role}${a.cls ? " · " + esc(a.cls) : ""}${a.phone || a.email ? " · " + esc([a.phone, a.email].filter(Boolean).join(" · ")) : ""}</small></div><div>${ph ? "" : `<button type="button" data-rega-ph="${esc(a.id)}"${dis}>Фото</button>`}<button type="button" data-rega-ok="${esc(a.id)}"${dis}>Принять</button><button type="button" data-rega-no="${esc(a.id)}"${dis}>Отклонить</button></div></li>`; };
+  /* сборка 668: автопроверки заявки с сервера v21 — подсказки рядом с «Принять / Отклонить» */
+  const regaChecks = a => { const c = a.checks; if(!c) return "";
+    const ch = (t, k) => `<span class="rg-c ${k}">${esc(t)}</span>`, out = [ch("почта подтверждена", "ok")];
+    if(c.inList === true) out.push(ch("есть в списке " + (a.cls || "класса"), "ok")); else if(c.inList === false) out.push(ch("нет в списке " + (a.cls || "класса"), "w"));
+    if(c.child) out.push(ch("ребёнок: " + c.child, "ok"));
+    if(c.ua === "script") out.push(ch("отправлено не из браузера", "w"));
+    if(c.cc && c.cc !== "RU") out.push(ch("страна: " + c.cc, "w")); else if(c.cc) out.push(ch("Россия", ""));
+    if(c.fill != null) out.push(ch("анкета за " + (c.fill < 60000 ? Math.round(c.fill / 1000) + " с" : Math.round(c.fill / 60000) + " мин"), c.fill < 20000 ? "w" : ""));
+    return `<span class="rg-cs">${out.join("")}</span>`; };
+  const row = a => { const ph = REGA.photo[a.id]; return `<li class="lk-i nm"><div>${ph ? `<img alt="" src="${ph}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;float:left;margin-right:10px">` : ""}<b>${esc(a.name)}</b><small>${INV_RN[a.role] || a.role}${a.cls ? " · " + esc(a.cls) : ""}${a.phone || a.email ? " · " + esc([a.phone, a.email].filter(Boolean).join(" · ")) : ""}</small>${regaChecks(a)}</div><div>${ph ? "" : `<button type="button" data-rega-ph="${esc(a.id)}"${dis}>Фото</button>`}<button type="button" data-rega-ok="${esc(a.id)}"${dis}>Принять</button><button type="button" data-rega-no="${esc(a.id)}"${dis}>Отклонить</button></div></li>`; };
   return `${REGA.err ? `<p class="lk-e">${esc(REGA.err)}</p>` : ""}${pend.length ? `<ul class="lk-l">${pend.map(row).join("")}</ul>` : `<p class="lk-0">Новых заявок нет</p>`}`;
 }
 function regaSup(){
@@ -14256,11 +14291,11 @@ function secJr(){
   let lastDay = "";
   const rows = list.map(({ f, w, k }) => { const op = SEC_T.fo === k, c = chip[w.r], dl = secDayLbl(f.t), hd = dl !== lastDay ? `<li class="sj-day">${esc(dl)}</li>` : ""; lastDay = dl;
     return hd + `<li class="r-${w.r} ${op ? "open" : ""}"><button type="button" class="sec-jh" data-sec-j="${esc(k)}" aria-expanded="${op}">${secFlag(f.cc)}<span class="sec-jw"><b>${esc(f.ip || "IP не определён")}</b><small>${esc([secCountry(f.cc), f.who].filter(Boolean).join(" · ") || "страна неизвестна")}</small></span><span class="sec-ja">${esc(w.t)}${f.n > 1 ? ` <i class="sec-x">×${f.n}</i>` : ""}${w.many ? ' <i class="sec-mn">перебор почт</i>' : ""}</span><em class="sec-chip ${c[1]}">${c[0]}</em><time>${secHm(f.t).replace(/^\d\d\.\d\d /, "")}</time></button>
-      <div class="sec-rb"><div><p><span>Что это</span>${esc(w.why)}</p><p><span>Что делать</span>${esc(w.todo)}</p>${f.a ? `<p><span>Запрос</span>${esc(SEC_ACT[f.a] || f.a)}${f.ua === "script" ? ", из программы" : f.ua === "browser" ? ", из браузера" : ""}</p>` : ""}</div></div></li>`; }).join("");
+      <div class="sec-rb"><div><p><span>Что это</span>${esc(w.why)}</p><p><span>Что делать</span>${esc(w.todo)}</p>${f.a ? `<p><span>Запрос</span>${esc(SEC_ACT[f.a] || f.a)}${f.ua === "script" ? ", из программы" : f.ua === "browser" ? ", из браузера" : ""}</p>` : ""}${f.ip && c[1] !== "ok" ? `<p class="sec-act"><button type="button" class="sj-clr" data-sec-blk="${esc(f.ip)}">Закрыть адрес на сутки</button></p>` : ""}</div></div></li>`; }).join("");
   const ccs = {}; byTm.forEach(x => { const c = x.f.cc || "-"; ccs[c] = (ccs[c] || 0) + 1; });
   const ccItems = [["", "Все страны", byTm.length, !CC]].concat(Object.entries(ccs).sort((a, b) => b[1] - a[1]).map(([c, n]) => [c, c === "-" ? "Не определена" : secCountry(c), n, CC === c, c === "-" ? "" : secFlag(c)]));
   const rN = { all: "Все", bad: "Отказанные", ok: "Вошедшие" };
-  const dd = D ? `<div class="sj-f">${secDd("tm", "Время", (SEC_TM.find(x => x[0] === TM) || SEC_TM[0])[1], SEC_TM.map(x => [x[0], x[1], null, x[0] === TM]))}${secDd("r", "Результат", rN[F] || "Все", [["all", "Все", byCc.length, F === "all"], ["bad", "Отказанные", nBad, F === "bad"], ["ok", "Вошедшие", nOk, F === "ok"]])}${D.geo === false ? "" : secDd("cc", "Страна", CC ? (CC === "-" ? "Не определена" : secCountry(CC)) : "Все страны", ccItems)}${items.length ? `<button type="button" class="sj-clr" data-sec-clr="log">Очистить журнал</button>` : ""}</div>` : "";
+  const dd = D ? `<div class="sj-f">${secDd("tm", "Время", (SEC_TM.find(x => x[0] === TM) || SEC_TM[0])[1], SEC_TM.map(x => [x[0], x[1], null, x[0] === TM]))}${secDd("r", "Результат", rN[F] || "Все", [["all", "Все", byCc.length, F === "all"], ["bad", "Отказанные", nBad, F === "bad"], ["ok", "Вошедшие", nOk, F === "ok"]])}${D.geo === false ? "" : secDd("cc", "Страна", CC ? (CC === "-" ? "Не определена" : secCountry(CC)) : "Все страны", ccItems)}${items.length ? `<button type="button" class="sj-clr" data-sec-clr="log">Очистить журнал</button>` : ""}<button type="button" class="sj-clr" data-sec-rall>Выйти у всех</button></div>` : "";
   return `<div class="panel-head"><h2>Журнал подключений</h2><span class="aside">${D ? (D.geo === false ? "страны отключены" : "почты скрыты") : ""}</span></div>
     ${dd}
     ${rows ? `<ul class="sec-jl sj-l">${rows}</ul>` : `<p class="empty">${D ? (items.length ? "По этим фильтрам ничего нет." : "Подключений пока не было: всё тихо.") : "Нет данных."}</p>`}`;
@@ -14693,7 +14728,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "667";
+const BUILD = "668";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -17347,7 +17382,8 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
   var ROLE = "", PREV = null;
   function formStep(role){
     ROLE = role;
-    sub.textContent = role === "parent" ? "Регистрация родителя" : "Регистрация ученика";
+    sub.textContent = (role === "parent" ? "Регистрация родителя" : "Регистрация ученика") + " · шаг 1 из 3";
+    var T0 = Date.now();
     body.innerHTML = '<div class="av"><img id="yd-reg-ava" alt="" hidden><label class="f">Выбрать фото<input id="yd-reg-f" type="file" accept="image/*" hidden></label></div>' +
       '<label for="yd-reg-n">Фамилия, имя, отчество</label><input id="yd-reg-n" type="text" autocomplete="name">' +
       '<label for="yd-reg-p">Телефон</label><input id="yd-reg-p" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00">' +
@@ -17369,13 +17405,13 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       if(!file) return err("Добавьте фото");
       if(!body.querySelector("#yd-reg-c").checked) return err("Нужно согласие на обработку данных");
       go.disabled = true; err("");
-      call("reg_apply", { token: token, name: n, phone: p, email: m, avatar: file })
+      call("reg_apply", { token: token, name: n, phone: p, email: m, avatar: file, fillMs: Date.now() - T0 })
         .then(function(j){ PREV = { n: n, p: p, m: m, file: file }; codeStep(j.appId, m); })
         .catch(function(e){ err(e.message); go.disabled = false; });
     };
   }
   function codeStep(appId, mail){
-    sub.textContent = "Введите код из письма";
+    sub.textContent = "Код из письма · шаг 2 из 3";
     body.innerHTML = '<p>Код отправлен на ' + String(mail || "почту").replace(/[<>&"]/g, "") + '. Письмо может прийти через пару минут, загляните и в «Спам».</p>' +
       '<label for="yd-reg-code">Код из письма</label><input id="yd-reg-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">' +
       '<p class="e"></p><button id="yd-reg-ok" type="button">Подтвердить</button><button id="yd-reg-back" class="x" type="button">Изменить почту</button>';
@@ -17392,8 +17428,10 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
     };
   }
   function doneStep(){
-    sub.textContent = "";
-    body.innerHTML = '<div class="ok"><b>Заявка отправлена</b>Администратор проверит её. Когда заявку одобрят, на почту придёт код для входа и инструкция.</div>';
+    sub.textContent = "Заявка на проверке · шаг 3 из 3";
+    var row = function(st, t, d){ var c = st === "ok" ? "#2E8A55" : st === "now" ? "#d9663d" : "#d5d2cb"; return '<div style="display:flex;gap:12px;align-items:flex-start;margin:0 0 12px"><span style="width:12px;height:12px;border-radius:99px;margin-top:4px;flex:none;background:' + c + (st === "now" ? ';box-shadow:0 0 0 5px rgba(217,102,61,.18)' : '') + '"></span><span><b style="font-weight:500">' + t + '</b><br><span style="font-size:12.5px;color:#8a8478">' + d + '</span></span></div>'; };
+    body.innerHTML = row("ok", "Анкета отправлена", "только что") + row("ok", "Почта подтверждена", "только что") + row("now", "Проверяет администратор", "обычно в течение дня") + row("", "Письмо с кодом входа", "после одобрения") +
+      '<p style="margin-top:6px">Страницу можно закрыть. Данные школы откроются только после одобрения. Когда заявку одобрят, на почту придёт код для первого входа.</p>';
   }
   /* ydSupport объявлен глобально в скрипте ниже (support-form); здесь ссылка на него не нужна */
   call("reg_check", { token: token })
@@ -18132,6 +18170,12 @@ span.gn-like{width:24px;height:24px;cursor:default}
 .jr-st b{display:block;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
 .jr-st span{font-size:12.5px;color:var(--muted)}
 .jr-st .w b{color:var(--bad,#C0573A)}
+
+/* сборка 668: автопроверки заявок */
+.rg-cs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;clear:both}
+.rg-c{font-size:11.5px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted)}
+.rg-c.ok{background:color-mix(in srgb,#2E8A55 14%,transparent);color:#2E7A4C}
+.rg-c.w{background:color-mix(in srgb,#C8643C 16%,transparent);color:#A24B26}
 </style>
 <script>
 /* ===== сборка 661: онлайн-уроки, библиотека учебников, замены и загрузка расписания ===== */
