@@ -14728,7 +14728,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "668";
+const BUILD = "669";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -17346,20 +17346,27 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       .then(function(j){ if(!j.ok){ var e = new Error(j.error || "Не получилось"); throw e; } return j; });
   }
   var el = document.createElement("div"); el.id = "yd-reg";
-  el.innerHTML = '<style>#yd-reg{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;padding:20px;background:#f6f4ef;color:#1f1d1a;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto}' +
-    '#yd-reg .c{width:min(420px,100%);box-sizing:border-box;padding:28px 24px;border-radius:24px;background:#fff;border:1px solid #e4dfd5;box-shadow:0 20px 60px -30px rgba(0,0,0,.35)}' +
-    '#yd-reg h1{margin:0 0 4px;font:500 28px/1.1 Georgia,serif}#yd-reg p{margin:0 0 16px;color:#8a8478;font-size:14px}' +
-    '#yd-reg label{display:block;font-size:12.5px;color:#8a8478;margin:0 0 4px}' +
-    '#yd-reg input[type=text],#yd-reg input[type=email],#yd-reg input[type=tel]{width:100%;box-sizing:border-box;height:44px;padding:0 14px;border-radius:14px;border:1px solid #d9d3c7;background:#fff;font:inherit;margin-bottom:12px;color:inherit}' +
-    '#yd-reg input:focus{outline:2px solid #d9663d;outline-offset:1px}' +
-    '#yd-reg .av{display:flex;align-items:center;gap:12px;margin-bottom:12px}#yd-reg .av img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#f1ede4}' +
-    '#yd-reg .av label.f{margin:0;padding:9px 14px;border-radius:12px;background:#f1ede4;color:#1f1d1a;cursor:pointer;font-size:14px;transition:background-color .2s}#yd-reg .av label.f:hover{background:#e7e1d4}' +
-    '#yd-reg .ck{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#3a3732;margin:4px 0 14px}#yd-reg .ck input{margin-top:3px}' +
-    '#yd-reg button{width:100%;height:46px;border-radius:14px;border:0;font:500 15px system-ui,sans-serif;cursor:pointer;background:#d9663d;color:#fff;margin-bottom:8px;transition:transform .15s,filter .2s}' +
-    '#yd-reg button:hover:not(:disabled){filter:brightness(.95)}#yd-reg button.x{background:#f1ede4;color:#1f1d1a}#yd-reg button:active:not(:disabled){transform:scale(.97)}#yd-reg button:disabled{opacity:.6;cursor:default}' +
-    '#yd-reg .e{color:#c0392b;font-size:13.5px;min-height:18px;margin:0 0 8px}#yd-reg .ok{text-align:center;padding:12px 0}#yd-reg .ok b{display:block;font:500 22px Georgia,serif;margin-bottom:8px}' +
-    '@media(prefers-color-scheme:dark){#yd-reg{background:#141311;color:#f2efe8}#yd-reg .c{background:#1e1d1a;border-color:#2e2c28}#yd-reg input{background:#161513;color:#f2efe8;border-color:#3a3833}#yd-reg .av label.f,#yd-reg button.x{background:#262522;color:#f2efe8}}' +
-    '</style><div class="c"><h1>Регистрация</h1><p id="yd-reg-sub">Проверяем ссылку…</p><div id="yd-reg-body"></div></div>';
+  el.innerHTML = '<style>' +
+    '#yd-reg{position:fixed;inset:0;z-index:2147483600;overflow:auto;background:#ECEAE5;color:#1D1C1A;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px}' +
+    '#yd-reg .c{width:min(440px,100%);box-sizing:border-box;padding:26px 22px 22px;border-radius:28px;background:#fff;display:flex;flex-direction:column;gap:14px;margin:auto 0}' +
+    '#yd-reg .hd{display:flex;align-items:center;gap:10px}#yd-reg .hd b{font-size:18px;font-weight:500}#yd-reg .hd span{margin-left:auto;font-size:12.5px;color:#6E6960}' +
+    '#yd-reg h1{margin:0;font-size:24px;font-weight:600;line-height:1.2}#yd-reg p{margin:0;color:#4A4640;font-size:14px}#yd-reg .mut{color:#6E6960;font-size:12.5px}' +
+    '#yd-reg label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#4A4640}' +
+    '#yd-reg input[type=text],#yd-reg input[type=email],#yd-reg input[type=tel]{width:100%;box-sizing:border-box;height:46px;padding:0 14px;border-radius:12px;border:1px solid #DDD9D1;background:#fff;color:#1D1C1A;font:15px Inter,system-ui,sans-serif}' +
+    '#yd-reg input:focus{outline:2px solid #C8643C;outline-offset:1px}' +
+    '#yd-reg .av{display:flex;align-items:center;gap:12px}#yd-reg .av .ph{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;background:#F6E2D7;color:#A24B26;font-weight:600;overflow:hidden}#yd-reg .av .ph img{width:100%;height:100%;object-fit:cover}' +
+    '#yd-reg .av label.f{flex-direction:row;cursor:pointer;color:#A24B26;font-weight:500;font-size:14px}#yd-reg .av .t{font-size:13px;color:#4A4640}' +
+    '#yd-reg label.cb{flex-direction:row;align-items:flex-start;gap:10px;line-height:1.4}#yd-reg label.cb input{width:20px;height:20px;margin:0;flex:none;accent-color:#C8643C}' +
+    '#yd-reg button{width:100%;height:52px;border-radius:99px;border:0;font:500 16px Inter,system-ui,sans-serif;cursor:pointer;background:#C8643C;color:#fff;transition:transform .15s,filter .2s}' +
+    '#yd-reg button:hover:not(:disabled){filter:brightness(.95)}#yd-reg button:active:not(:disabled){transform:scale(.97)}#yd-reg button:disabled{opacity:.6;cursor:default}#yd-reg button.x{background:#F1EFEA;color:#1D1C1A;height:48px;font-size:15px}' +
+    '#yd-reg .e{color:#A24B26;font-size:13.5px;min-height:18px}' +
+    '#yd-reg .cd{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#yd-reg .cd i{height:58px;border-radius:14px;background:#F6F5F2;display:grid;place-items:center;font:500 24px Inter,system-ui,sans-serif;font-style:normal}#yd-reg .cd i.on{box-shadow:inset 0 0 0 2px #C8643C}' +
+    '#yd-reg .cd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;cursor:text}' +
+    '#yd-reg .tr{background:#F6F5F2;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}#yd-reg .tr div{display:flex;gap:12px;align-items:flex-start}#yd-reg .tr s{width:12px;height:12px;border-radius:99px;margin-top:4px;flex:none;background:#D5D2CB;text-decoration:none}#yd-reg .tr s.ok{background:#2E8A55}#yd-reg .tr s.now{background:#C8643C;box-shadow:0 0 0 5px rgba(200,100,60,.18)}#yd-reg .tr b{font-weight:500}' +
+    '@media(max-width:520px){#yd-reg{padding:0;background:#fff}#yd-reg .c{border-radius:0;min-height:100%;padding:24px 20px}}' +
+    '@media(prefers-color-scheme:dark){#yd-reg,#yd-reg .c{background:#141412;color:#EDEBE6}#yd-reg{background:#0E0E0D}#yd-reg p,#yd-reg label,#yd-reg .av .t{color:#C9C4BA}#yd-reg .mut,#yd-reg .hd span{color:#9C978D}#yd-reg input[type=text],#yd-reg input[type=email],#yd-reg input[type=tel]{background:#1C1B19;color:#EDEBE6;border-color:#34322D}#yd-reg button.x{background:#2A2925;color:#EDEBE6}#yd-reg .cd i,#yd-reg .tr{background:#1C1B19}#yd-reg .av .ph{background:#3A2C25;color:#F2B08F}#yd-reg .av label.f,#yd-reg .e{color:#F2B08F}}' +
+    '@media(prefers-reduced-motion:reduce){#yd-reg button{transition:none}}' +
+    '</style><div class="c"><div class="hd"><svg width="26" height="26" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#C8643C" stroke-width="6"><ellipse rx="42" ry="15.5"/><ellipse rx="42" ry="15.5" transform="rotate(60)"/><ellipse rx="42" ry="15.5" transform="rotate(120)"/></g><circle r="8" fill="#C8643C"/></svg><b>Ядро</b><span id="yd-reg-st"></span></div><p id="yd-reg-sub" class="mut">Проверяем ссылку…</p><div id="yd-reg-body" style="display:flex;flex-direction:column;gap:14px"></div></div>';
   document.body.appendChild(el);
   var body = el.querySelector("#yd-reg-body"), sub = el.querySelector("#yd-reg-sub");
   function err(m){ var e = body.querySelector(".e"); if(e) e.textContent = m || ""; }
@@ -17379,26 +17386,29 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       img.src = url;
     });
   }
-  var ROLE = "", PREV = null;
+  var ROLE = "", PREV = null, INFO = {}, st = el.querySelector("#yd-reg-st");
+  var H = function(x){ return String(x == null ? "" : x).replace(/[<>&"]/g, function(c){ return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
   function formStep(role){
-    ROLE = role;
-    sub.textContent = (role === "parent" ? "Регистрация родителя" : "Регистрация ученика") + " · шаг 1 из 3";
-    var T0 = Date.now();
-    body.innerHTML = '<div class="av"><img id="yd-reg-ava" alt="" hidden><label class="f">Выбрать фото<input id="yd-reg-f" type="file" accept="image/*" hidden></label></div>' +
-      '<label for="yd-reg-n">Фамилия, имя, отчество</label><input id="yd-reg-n" type="text" autocomplete="name">' +
-      '<label for="yd-reg-p">Телефон</label><input id="yd-reg-p" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00">' +
-      '<label for="yd-reg-e">Почта</label><input id="yd-reg-e" type="email" autocomplete="email">' +
-      '<label class="ck"><input id="yd-reg-c" type="checkbox"><span>Я согласен(на) на обработку персональных данных для работы платформы. Текст согласия будет уточнён.</span></label>' +
-      '<p class="e"></p><button id="yd-reg-go" type="button">Отправить код на почту</button>';
-    var file = null, go = body.querySelector("#yd-reg-go");
-    if(PREV){ body.querySelector("#yd-reg-n").value = PREV.n; body.querySelector("#yd-reg-p").value = PREV.p; body.querySelector("#yd-reg-e").value = PREV.m; body.querySelector("#yd-reg-c").checked = true; file = PREV.file;
-      var im0 = body.querySelector("#yd-reg-ava"); im0.src = file; im0.hidden = false; body.querySelector("#yd-reg-e").focus(); }
+    ROLE = role; st.textContent = "шаг 1 из 3"; sub.hidden = true;
+    var until = INFO.exp ? new Date(INFO.exp) : null, hm = until ? ("0" + until.getHours()).slice(-2) + ":" + ("0" + until.getMinutes()).slice(-2) : "";
+    body.innerHTML = '<div><h1>Вас пригласили</h1><p style="margin-top:6px">' + (role === "parent" ? "Родитель" : "Ученик") + (INFO.cls ? " · " + H(INFO.cls) : "") + " · Лицей НИУ ВШЭ, Пермь" + (hm ? ". Ссылка работает до " + hm + "." : "") + '</p></div>' +
+      '<label>Фамилия, имя, отчество<input id="yd-reg-n" type="text" autocomplete="name"></label>' +
+      '<label>Телефон<input id="yd-reg-p" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></label>' +
+      '<label>Почта<input id="yd-reg-e" type="email" autocomplete="email"></label>' +
+      '<div class="av"><span class="ph" id="yd-reg-ph">?</span><span class="t">Фото для профиля, до 200 КБ<br><label class="f">Выбрать фото<input id="yd-reg-f" type="file" accept="image/*" hidden></label></span></div>' +
+      '<label class="cb"><input id="yd-reg-c" type="checkbox"><span>Согласен(на) на обработку персональных данных для работы платформы</span></label>' +
+      '<p class="e"></p><button id="yd-reg-go" type="button">Дальше</button>';
+    var file = null, go = body.querySelector("#yd-reg-go"), T0 = Date.now(), ph = body.querySelector("#yd-reg-ph"), nm = body.querySelector("#yd-reg-n");
+    var ini = function(){ if(file) return; var w = nm.value.trim().split(/\s+/).filter(Boolean); ph.textContent = w.length ? (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase() : "?"; };
+    var showPh = function(d){ ph.innerHTML = '<img alt="" src="' + d + '">'; };
+    nm.addEventListener("input", ini);
+    if(PREV){ nm.value = PREV.n; body.querySelector("#yd-reg-p").value = PREV.p; body.querySelector("#yd-reg-e").value = PREV.m; body.querySelector("#yd-reg-c").checked = true; file = PREV.file; showPh(file); body.querySelector("#yd-reg-e").focus(); }
     body.querySelector("#yd-reg-f").onchange = function(ev){
       var f = ev.target.files[0]; if(!f) return;
-      avatarFrom(f).then(function(d){ file = d; var im = body.querySelector("#yd-reg-ava"); im.src = d; im.hidden = false; err(""); }).catch(function(e){ err(e.message); });
+      avatarFrom(f).then(function(d){ file = d; showPh(d); err(""); }).catch(function(e){ err(e.message); });
     };
     go.onclick = function(){
-      var n = body.querySelector("#yd-reg-n").value.trim(), p = body.querySelector("#yd-reg-p").value.trim(), m = body.querySelector("#yd-reg-e").value.trim();
+      var n = nm.value.trim(), p = body.querySelector("#yd-reg-p").value.trim(), m = body.querySelector("#yd-reg-e").value.trim();
       if(n.split(/\s+/).length < 2) return err("Укажите фамилию, имя и отчество");
       if(!/^\+?[\d\s()\-]{10,20}$/.test(p)) return err("Проверьте номер телефона");
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return err("Введите почту полностью");
@@ -17411,31 +17421,36 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
     };
   }
   function codeStep(appId, mail){
-    sub.textContent = "Код из письма · шаг 2 из 3";
-    body.innerHTML = '<p>Код отправлен на ' + String(mail || "почту").replace(/[<>&"]/g, "") + '. Письмо может прийти через пару минут, загляните и в «Спам».</p>' +
-      '<label for="yd-reg-code">Код из письма</label><input id="yd-reg-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">' +
-      '<p class="e"></p><button id="yd-reg-ok" type="button">Подтвердить</button><button id="yd-reg-back" class="x" type="button">Изменить почту</button>';
-    var b = body.querySelector("#yd-reg-ok"), c = body.querySelector("#yd-reg-code"); c.focus();
+    st.textContent = "шаг 2 из 3";
+    var mk = String(mail || "").replace(/^(.{2})[^@]*/, "$1***");
+    body.innerHTML = '<div><h1>Код из письма</h1><p style="margin-top:6px">Отправили на ' + H(mk || "почту") + '. Код действует 10 минут.</p></div>' +
+      '<div class="cd" role="group" aria-label="Код из письма, 6 цифр"><i></i><i></i><i></i><i></i><i></i><i></i><input id="yd-reg-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Код из письма"></div>' +
+      '<p class="e"></p><button id="yd-reg-ok" type="button">Подтвердить</button><button id="yd-reg-back" class="x" type="button">Изменить почту</button>' +
+      '<p class="mut" style="text-align:center">Письма нет? Проверьте «Спам».</p>';
+    var b = body.querySelector("#yd-reg-ok"), c = body.querySelector("#yd-reg-code"), cells = body.querySelectorAll(".cd i");
+    var draw = function(){ var v = c.value.replace(/\D/g, "").slice(0, 6); if(v !== c.value) c.value = v; cells.forEach(function(x, k){ x.textContent = v[k] || ""; x.className = k === Math.min(v.length, 5) && document.activeElement === c ? "on" : ""; }); if(v.length === 6) b.click(); };
+    c.addEventListener("input", draw); c.addEventListener("focus", draw); c.addEventListener("blur", draw); c.focus(); draw();
     c.onkeydown = function(e){ if(e.key === "Enter") b.click(); };
     body.querySelector("#yd-reg-back").onclick = function(){ formStep(ROLE); };
     b.onclick = function(){
       var code = c.value.replace(/\D/g, "");
       if(code.length !== 6) return err("Введите 6 цифр");
-      b.disabled = true; err("");
+      if(b.disabled) return; b.disabled = true; err("");
       call("reg_confirm", { appId: appId, code: code })
         .then(doneStep)
-        .catch(function(e){ err(e.message); b.disabled = false; });
+        .catch(function(e){ err(e.message); b.disabled = false; c.value = ""; draw(); c.focus(); });
     };
   }
   function doneStep(){
-    sub.textContent = "Заявка на проверке · шаг 3 из 3";
-    var row = function(st, t, d){ var c = st === "ok" ? "#2E8A55" : st === "now" ? "#d9663d" : "#d5d2cb"; return '<div style="display:flex;gap:12px;align-items:flex-start;margin:0 0 12px"><span style="width:12px;height:12px;border-radius:99px;margin-top:4px;flex:none;background:' + c + (st === "now" ? ';box-shadow:0 0 0 5px rgba(217,102,61,.18)' : '') + '"></span><span><b style="font-weight:500">' + t + '</b><br><span style="font-size:12.5px;color:#8a8478">' + d + '</span></span></div>'; };
-    body.innerHTML = row("ok", "Анкета отправлена", "только что") + row("ok", "Почта подтверждена", "только что") + row("now", "Проверяет администратор", "обычно в течение дня") + row("", "Письмо с кодом входа", "после одобрения") +
-      '<p style="margin-top:6px">Страницу можно закрыть. Данные школы откроются только после одобрения. Когда заявку одобрят, на почту придёт код для первого входа.</p>';
+    st.textContent = "шаг 3 из 3";
+    var row = function(k, t, d){ return '<div><s class="' + k + '"></s><span><b>' + t + '</b><br><span class="mut">' + d + '</span></span></div>'; };
+    body.innerHTML = '<div><h1>Заявка на проверке</h1><p style="margin-top:6px">Обычно проверяют в течение дня. Когда одобрят, придёт письмо с кодом входа.</p></div>' +
+      '<div class="tr">' + row("ok", "Анкета отправлена", "только что") + row("ok", "Почта подтверждена", "только что") + row("now", "Проверяет администратор", "сейчас") + row("", "Письмо с кодом входа", "после одобрения") + '</div>' +
+      '<p>Страницу можно закрыть. Данные школы откроются только после одобрения.</p>';
   }
   /* ydSupport объявлен глобально в скрипте ниже (support-form); здесь ссылка на него не нужна */
   call("reg_check", { token: token })
-    .then(function(j){ formStep(j.role); })
+    .then(function(j){ INFO = j || {}; formStep(j.role); })
     .catch(function(e){ sub.textContent = "Ссылка не работает"; body.innerHTML = '<p class="e">' + String(e.message || "") + '</p><p>Попросите у администратора новую ссылку или <a href="#" id="yd-reg-help" style="color:#d9663d">напишите в поддержку</a>.</p>'; var h = body.querySelector("#yd-reg-help"); if(h) h.onclick = function(ev){ ev.preventDefault(); ydSupport(); }; });
 })();
 </script>
@@ -18148,23 +18163,23 @@ span.gn-like{width:24px;height:24px;cursor:default}
 .nb-p{flex:1 1 80px;min-width:60px;max-width:220px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.nb-p i{display:block;height:100%;border-radius:inherit;background:var(--good,#2E8A55)}
 .nb-due{border:0;background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--ink);font:inherit;font-size:13px;padding:5px 11px;border-radius:99px;cursor:pointer}
 .nb-kb{margin-left:auto;border:0;background:transparent;padding:4px;border-radius:8px;cursor:pointer;display:flex;gap:3px}.nb-kb:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.nowb kbd,.ck kbd{font:500 11px/1 Inter,system-ui,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:transparent}
+.nowb kbd,#ck kbd{font:500 11px/1 Inter,system-ui,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:transparent}
 @media(max-width:600px){.nb-kb{display:none}.nb-p{display:none}}
-.ck{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px}
-.ck-bg{position:absolute;inset:0;background:rgba(10,10,9,.32)}
-.ck-w{position:relative;width:min(620px,100%);background:var(--card);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 0 0 1px var(--line);overflow:hidden;opacity:0;transform:translateY(-6px) scale(.985);transition:opacity .16s,transform .16s}
-.ck.on .ck-w{opacity:1;transform:none}
-.ck-f{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted)}
-.ck-f input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:400 17px Inter,system-ui,sans-serif;outline:none}
-.ck-r{max-height:min(52vh,420px);overflow:auto;padding:6px}
-.ck-g{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
-.ck-i{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 10px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.ck-i b{font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ck-i small{color:var(--muted);font-size:12.5px;white-space:nowrap}
-.ck-i.on,.ck-i:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.ck-e{padding:14px 10px;margin:0}
-.ck-ft{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){.ck-w{transition:none}}
-[data-motion="off"] .ck-w{transition:none!important}
+#ck.ck{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px}
+#ck .ck-bg{position:absolute;inset:0;background:rgba(10,10,9,.32)}
+#ck .ck-w{position:relative;width:min(620px,100%);background:var(--card);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 0 0 1px var(--line);overflow:hidden;opacity:0;transform:translateY(-6px) scale(.985);transition:opacity .16s,transform .16s}
+#ck.ck.on .ck-w{opacity:1;transform:none}
+#ck .ck-f{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+#ck .ck-f input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:400 17px Inter,system-ui,sans-serif;outline:none}
+#ck .ck-r{max-height:min(52vh,420px);overflow:auto;padding:6px}
+#ck .ck-g{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
+#ck .ck-i{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 10px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#ck .ck-i b{font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ck-i small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+#ck .ck-i.on,#ck .ck-i:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#ck .ck-e{padding:14px 10px;margin:0}
+#ck .ck-ft{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#ck .ck-w{transition:none}}
+[data-motion="off"] #ck .ck-w{transition:none!important}
 
 .jr-st{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;padding:12px 18px;margin:0 0 12px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .jr-st b{display:block;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
