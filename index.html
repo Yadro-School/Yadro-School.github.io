@@ -10604,7 +10604,7 @@ document.addEventListener("click", e => {
 });
 function admSave(){ try { localStorage.setItem("bai-adm-users", JSON.stringify(ADM.users)); localStorage.setItem("bai-adm-perm", JSON.stringify(ADM.perm)); } catch(e) {} }
 /* меню админки: группы и подвкладки, как в макете (сборка 627) */
-const ADM_GR = [["panel", "Панель", [["panel", "Панель"]]], ["plan", "План", [["plan", "План"]]], ["users", "Пользователи", [["users", "Пользователи"], ["roles", "Роли и права"]]], ["security", "Безопасность", [["security", "Безопасность"], ["actlog", "Журнал действий"]]], ["sched", "Расписание", [["sched", "Расписание"]]], ["docs", "Правила", [["docs", "Правила"], ["reports", "Рапорты"]]], ["agents", "Агенты", [["agents", "Агенты"], ["conn", "Коннекторы"]]]];
+const ADM_GR = [["panel", "Панель", [["panel", "Панель"]]], ["plan", "План", [["plan", "План"]]], ["users", "Пользователи", [["links", "Ссылки и заявки"], ["users", "Все пользователи"], ["roles", "Роли и права"]]], ["security", "Безопасность", [["security", "Безопасность"], ["actlog", "Журнал действий"]]], ["sched", "Расписание", [["sched", "Расписание"]]], ["docs", "Правила", [["docs", "Правила"], ["reports", "Рапорты"]]], ["agents", "Агенты", [["agents", "Агенты"], ["conn", "Коннекторы"]]]];
 const ADM_ORDER = ADM_GR.flatMap(g => g[2].map(x => x[0]));
 const admGrpOf = t => ADM_GR.find(g => g[2].some(x => x[0] === t)) || ADM_GR[0];
 function admNav(){
@@ -10738,6 +10738,7 @@ function admSection(el){
   if(ADM.tab === "panel") return renderAdmPanel(el);
   if(ADM.tab === "plan") return renderAdmPlan(el);
   if(ADM.tab === "users") return renderAdmUsers(el);
+  if(ADM.tab === "links") return renderAdmLinks(el);
   if(ADM.tab === "sched") return renderAdmSched(el);
   if(ADM.tab === "docs") return renderAdmDocs(el);
   if(ADM.tab === "reports") return renderAdmReports(el);
@@ -10923,14 +10924,15 @@ function lkMake(){
   if(f.role === "parent" && !f.child){ INV.err = "Выберите ученика для родителя"; invRefresh(); return; }
   if(f.role === "student" && !picked.length){ INV.err = "Выберите класс"; invRefresh(); return; }
   const child = f.role === "parent" ? INV.users.find(u => u.id === f.child) : null;
-  const base = f.role === "student" ? picked.map(c => ({ role: "student", cls: c, child: "" })) : [{ role: "parent", cls: "", child: f.child }];
-  const jobs = []; base.forEach(b => { for(let i = 0; i < CDX.count; i++) jobs.push(b); });
+  const base = f.role === "student" ? picked.slice(0, 1).map(c => ({ role: "student", cls: c, child: "" })) : [{ role: "parent", cls: "", child: f.child }];
+  const jobs = base, name = String(LK.who || "").trim().slice(0, 60);
   INV.busy = true; invRefresh();
   jobs.reduce((p, b) => p.then(() => window.yadroApi("reg_link_make", b).then(j => {
-    LK.links.unshift({ url: location.origin + location.pathname + "?reg=" + j.token, exp: j.exp || Date.now() + 864e5, who: b.role === "student" ? "Ученик · " + cdxShort(b.cls) : "Родитель" + (child ? " · " + fioShort(child.name) : "") });
-    LK.qr = {};
+    const l = { url: location.origin + location.pathname + "?reg=" + j.token, exp: j.exp || Date.now() + 864e5, role: b.role, cls: b.cls, name, child: child ? fioShort(child.name) : "", who: b.role === "student" ? "Ученик · " + b.cls : "Родитель" + (child ? " · ребёнок " + fioShort(child.name) + (child.cls ? ", " + child.cls : "") : "") };
+    LK.links.unshift(l); LK.res = 0; LK.qr = {};
+    return regQr(l.url).then(sv => { l.svg = sv; });
   })), Promise.resolve())
-    .then(() => tgToast(jobs.length > 1 ? "Ссылки созданы: " + jobs.length : "Ссылка создана"))
+    .then(() => { LK.who = ""; tgToast("Ссылка создана"); })
     .catch(err => { INV.err = err.message; })
     .then(() => { INV.busy = false; invRefresh(); });
 }
@@ -10980,7 +10982,7 @@ function lkAcc(k, title, n, inner, hot){ const o = !!LK.acc[k]; return `<div cla
 const lkHm = t => ag3hm(t) + (new Date(t).toDateString() !== new Date().toDateString() ? " " + new Date(t).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) : "");
 function lkLinks(){
   if(!LK.links.length) return "";
-  return `<ul class="lk-l">${LK.links.map((x, i) => `<li class="lk-i"><div><b>${esc(x.url.replace(/^https?:\/\//, ""))}</b><small>${esc(x.who)} · до ${lkHm(x.exp)}</small></div><div><button type="button" data-inv-cp="${esc(x.url)}">Копировать</button><button type="button" data-lk-qr="${i}">QR</button></div>${LK.qr[i] ? `<div class="lk-qr" style="grid-column:1/-1">${LK.qr[i]}</div>` : ""}</li>`).join("")}</ul>`;
+  return `<ul class="lk-l">${LK.links.map((x, i) => `<li class="lk-i"><div><b>${esc(x.name || x.who)}</b><small>${esc(x.name ? x.who : "")}${x.name ? " · " : ""}до ${esc(lkDate(x.exp))} · ${esc(x.url.replace(/^https?:\/\//, "").slice(0, 34))}…</small></div><div><button type="button" data-lk-share="${i}">Поделиться</button><button type="button" data-lk-copy="${i}">${x.copied ? "Скопировано" : "Копировать"}</button><button type="button" data-lk-card="${i}">QR</button></div></li>`).join("")}</ul>`;
 }
 const regaWhen = t => { if(!t) return ""; const d = new Date(t), n = new Date(), y = new Date(n - 864e5); return (d.toDateString() === n.toDateString() ? "сегодня " : d.toDateString() === y.toDateString() ? "вчера " : d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + " ") + ag3hm(t); };
 const regaNote = () => (REGA.err ? `<p class="rg2-n bad" role="alert"><span>${esc(REGA.err)}</span><button type="button" data-rega-hide aria-label="Скрыть сообщение" data-tip="Скрыть">×</button></p>` : "") + (REGA.msg ? `<p class="rg2-n" role="status"><span>${esc(REGA.msg)}</span><button type="button" data-rega-hide aria-label="Скрыть сообщение" data-tip="Скрыть">×</button></p>` : "");
@@ -11042,6 +11044,90 @@ function invUser(u){
   const op = INVU.open === u.id, c = INVU.code[u.id], ways = [u.hasPasskey ? "ключ" : "", u.email ? "почта" : "", u.ya ? "Яндекс" : ""].filter(Boolean).join(", ");
   return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>` : ""}</div></li>`;
 }
+/* ---- сборка 673: новая ссылка по макету, шаблон текста, «Поделиться» с картинкой QR ---- */
+LK.tab = "rega"; LK.more = false; LK.who = ""; LK.res = -1;
+const LK_STAFF = INV_R.filter(r => r[0] !== "student" && r[0] !== "parent");
+const lkDate = t => { const d = new Date(t), n = new Date(); return ag3hm(t) + (d.toDateString() === n.toDateString() ? " сегодня" : d.toDateString() === new Date(+n + 864e5).toDateString() ? " завтра" : " " + d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })); };
+/* текст, который уходит вместе со ссылкой: копируется и отправляется через «Поделиться» */
+function lkText(l){
+  const who = l.name ? l.name + (l.role === "parent" ? " (родитель)" : "") : l.role === "parent" ? "родителя" + (l.child ? " — " + l.child : "") : "ученика " + (l.cls || "");
+  return `Ссылка для регистрации в «Ядро» — для ${who}.\n\nОткройте её, заполните анкету и подтвердите почту кодом из письма. Заявку проверит администратор — после одобрения на почту придёт код для входа.\n\nСсылка работает до ${lkDate(l.exp)} и только для одного человека.\n${l.url}`;
+}
+function lkNewHtml(f, st, err){
+  const link = lkLinkRole(f.role), multi = INV_CLR.includes(f.role), needCls = f.role === "student" || multi, child = st.find(u => u.id === f.child);
+  const sn = link ? "" : (LK_STAFF.find(r => r[0] === f.role) || [0, ""])[1];
+  const cls = needCls ? `<div><span class="lk2-lab">${multi ? "Классы · можно несколько" : "Класс"}</span><div class="lk2-cg">${cdxGroups().map(([g, l]) => `<div class="lk2-cr"><span>${g}</span>${l.map(c => `<button type="button" data-lk-cls="${esc(c)}" aria-pressed="${!!CDX.picked[c]}" class="${CDX.picked[c] ? "on" : ""}">${esc(c.replace(/^\d+\s*/, "").replace(/[«»]/g, ""))}</button>`).join("")}</div>`).join("")}</div></div>` : "";
+  const par = f.role === "parent" ? `<div><span class="lk2-lab">Ребёнок</span>${cdxDd("child", child ? esc(fioShort(child.name)) + (child.cls ? " · " + esc(child.cls) : "") : "Выберите ученика", st.length ? `<div class="dd-m"${st.length > 8 ? ' style="max-height:260px;overflow:auto"' : ""}>${st.map(u => `<button type="button" class="${f.child === u.id ? "on" : ""}" data-cdx-child="${esc(u.id)}">${esc(fioShort(u.name) + (u.cls ? " · " + u.cls : ""))}</button>`).join("")}</div>` : `<div class="dd-m"><button type="button" disabled>Учеников пока нет</button></div>`, "lk2-dd")}</div>` : "";
+  const days = link ? "" : `<div><span class="lk2-lab">Код действует</span>${cdxDd("days", (CDX_DAYS.find(d => d[0] === CDX.days) || [0, cdxDays(CDX.days * 864e5)])[1], `<div class="dd-m">${CDX_DAYS.map(d => `<button type="button" class="${CDX.days === d[0] ? "on" : ""}" data-cdx-days="${d[0]}">${d[1]}</button>`).join("")}</div>`, "lk2-dd")}</div>`;
+  const nm = `<div><label class="lk2-lab" for="lk2-who">${link ? "Для кого" : "Сотрудник"} <span>· необязательно</span></label><input id="lk2-who" class="lk2-in" ${link ? "data-lk-who" : 'data-inv-f="name"'} maxlength="60" autocomplete="off" placeholder="Фамилия и имя — попадёт в текст ссылки" value="${esc(link ? LK.who : f.name || "")}"></div>`;
+  const l = LK.res >= 0 ? LK.links[LK.res] : null;
+  const res = l && link ? `<div class="lk2-res" aria-label="Готовая ссылка"><dl><dt>Для</dt><dd><b>${esc(l.name || (l.role === "parent" ? "родителя" : "ученика"))}</b></dd><dt>Роль</dt><dd>${esc(l.who)}</dd><dt>Работает</dt><dd>24 часа — до ${esc(lkDate(l.exp))} · одна анкета</dd><dt>Ссылка</dt><dd class="lk2-url">${esc(l.url)}</dd></dl><div class="lk2-qr">${l.svg || `<span class="lk-0">QR…</span>`}</div>
+<div class="lk2-acts"><button type="button" class="zb pr" data-lk-share="${LK.res}">${LK_IC.share}Поделиться</button><button type="button" class="zb" data-lk-copy="${LK.res}">${LK_IC.copy}${l.copied ? "Скопировано" : "Копировать с текстом"}</button><button type="button" class="zb" data-lk-card="${LK.res}" data-tip="Картинка QR|Карточка с QR-кодом, названием и сроком — сохранить или переслать">${LK_IC.qr}QR картинкой</button></div>
+<p class="lk2-h">«Копировать» берёт ссылку вместе с текстом-объяснением. «Поделиться» отправит текст, ссылку и картинку с QR в Telegram, WhatsApp или почту; на компьютере картинка сохранится, а текст скопируется.</p></div>` : "";
+  return `<h3 class="lk2-t">${link ? "Новая ссылка" : "Код приглашения"}</h3>
+<div><span class="lk2-lab">Кому</span><div class="lk2-seg" role="radiogroup" aria-label="Роль">${[["student", "Ученик"], ["parent", "Родитель"]].map(([id, n]) => `<button type="button" role="radio" aria-checked="${f.role === id}" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${n}</button>`).join("")}<button type="button" class="more${link ? "" : " on wide"}" data-lk-more aria-expanded="${LK.more}" aria-label="Сотрудники" data-tip="Сотрудники|Учителю, завучу и другим — код приглашения на 7 дней">${sn ? esc(sn) : ""}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+${LK.more ? `<div class="lk2-menu" role="menu">${LK_STAFF.map(([id, n]) => `<button type="button" role="menuitem" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${esc(n)}</button>`).join("")}<small>Сотрудникам — код приглашения на 7 дней, без анкеты.</small></div>` : ""}</div></div>
+${cls}${par}${days}${nm}
+<button type="button" class="zb pr lk2-go" data-inv-new${INV.busy ? " disabled" : ""}>${INV.busy ? "Создаю…" : link ? "Создать ссылку" : "Создать код приглашения"}</button>
+<p class="lk2-h">${link ? "Ссылка на одного человека, работает 24 часа. Анкету проверите здесь же, во вкладке «Заявки»." : "Код на одного сотрудника. Он вводит его на экране входа: «У меня код приглашения»."}</p>
+${err ? `<p class="lk-e">${esc(err)}</p>` : ""}${res}`;
+}
+const LK_IC = {
+  share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  qr: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>'
+};
+/* картинка для отправки: карточка 1080×1350 — название, кому, большой QR, срок и адрес */
+async function lkCard(l){
+  const q = await regQr(l.url).then(() => window.qrcode); if(!q) throw new Error("QR не загрузился");
+  const qr = q(0, "M"); qr.addData(l.url); qr.make(); const n = qr.getModuleCount();
+  try { await Promise.all([document.fonts.load('600 64px Unbounded'), document.fonts.load('500 40px Inter'), document.fonts.load('400 34px Inter')]); } catch(e) {}
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const rr = (X, Y, w, h, r, fill) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); x.fillStyle = fill; x.fill(); };
+  x.fillStyle = "#F6F4F0"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#C8643C"; x.beginPath(); x.arc(118, 128, 26, 0, 7); x.fill();
+  x.fillStyle = "#1F1E1B"; x.font = '600 60px Unbounded, Inter, sans-serif'; x.textBaseline = "middle"; x.fillText("Ядро", 164, 130);
+  x.fillStyle = "#6F6B64"; x.font = '400 34px Inter, sans-serif'; x.fillText("Регистрация на платформе", 92, 222);
+  x.fillStyle = "#1F1E1B"; x.font = '500 48px Inter, sans-serif';
+  const who = l.name || (l.role === "parent" ? "Родитель" + (l.child ? " · " + l.child : "") : "Ученик · " + (l.cls || "")); x.fillText(who.length > 34 ? who.slice(0, 33) + "…" : who, 92, 290);
+  const S = 720, X0 = (W - S) / 2, Y0 = 370; rr(X0 - 40, Y0 - 40, S + 80, S + 80, 48, "#FFFFFF");
+  const m = S / n; x.fillStyle = "#1F1E1B"; for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(qr.isDark(r, k)) x.fillRect(Math.round(X0 + k * m), Math.round(Y0 + r * m), Math.ceil(m), Math.ceil(m));
+  x.textAlign = "center"; x.fillStyle = "#1F1E1B"; x.font = '500 38px Inter, sans-serif'; x.fillText("Наведите камеру телефона на код", W / 2, Y0 + S + 110);
+  x.fillStyle = "#A24B26"; x.font = '500 32px Inter, sans-serif'; x.fillText("Работает до " + lkDate(l.exp) + " · одна анкета", W / 2, Y0 + S + 166);
+  x.fillStyle = "#8A857D"; x.font = '400 28px Inter, sans-serif'; x.fillText(location.host || "yadro-ed.ru", W / 2, H - 56);
+  return new Promise(res => c.toBlob(b => res(b), "image/png"));
+}
+const lkSave = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+const lkFile = l => "Ядро-регистрация" + (l.name ? "-" + l.name.split(" ")[0] : l.cls ? "-" + cdxShort(l.cls) : "") + ".png";
+async function lkCopy(l, btn){
+  try { await navigator.clipboard.writeText(lkText(l)); l.copied = true; tgToast("Скопировано: ссылка и текст"); invRefresh(); setTimeout(() => { l.copied = false; if(document.getElementById("inv-p")) invRefresh(); }, 1800); }
+  catch(e){ tgToast("Не получилось скопировать — выделите ссылку вручную"); }
+}
+async function lkShare(l){
+  const text = lkText(l);
+  let blob = null; try { blob = await lkCard(l); } catch(e) {}
+  const file = blob && typeof File === "function" ? new File([blob], lkFile(l), { type: "image/png" }) : null;
+  try {
+    if(file && navigator.canShare && navigator.canShare({ files: [file], text })){ await navigator.share({ files: [file], text, title: "Регистрация в Ядро" }); return; }
+    if(navigator.share){ await navigator.share({ text, title: "Регистрация в Ядро" }); return; }
+  } catch(e){ if(e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); } catch(e) {}
+  if(blob) lkSave(blob, lkFile(l));
+  tgToast(blob ? "Текст со ссылкой скопирован, картинка QR сохранена" : "Текст со ссылкой скопирован");
+}
+document.addEventListener("click", e => {
+  const g = s => e.target.closest(s); let x;
+  if(!g("#inv-p")) return;
+  if((x = g("[data-lk-tab]"))){ LK.tab = x.dataset.lkTab; CDX.open = ""; invRefresh(); return; }
+  if(g("[data-lk-more]")){ LK.more = !LK.more; invRefresh(); return; }
+  if((x = g("[data-lk-role]"))){ const r = x.dataset.lkRole; if(INV.f.role !== r){ INV.f.role = r; CDX.picked = {}; LK.res = -1; INV.err = ""; } LK.more = false; CDX.open = ""; invRefresh(); return; }
+  if((x = g("[data-lk-cls]"))){ const c = x.dataset.lkCls; if(INV_CLR.includes(INV.f.role)){ if(CDX.picked[c]) delete CDX.picked[c]; else CDX.picked[c] = 1; } else CDX.picked = CDX.picked[c] ? {} : { [c]: 1 }; INV.err = ""; invRefresh(); return; }
+  if((x = g("[data-lk-copy]"))){ const l = LK.links[+x.dataset.lkCopy]; if(l) lkCopy(l, x); return; }
+  if((x = g("[data-lk-share]"))){ const l = LK.links[+x.dataset.lkShare]; if(l) lkShare(l); return; }
+  if((x = g("[data-lk-card]"))){ const l = LK.links[+x.dataset.lkCard]; if(!l) return; lkCard(l).then(b => { lkSave(b, lkFile(l)); tgToast("Картинка с QR сохранена"); }).catch(() => tgToast("QR не загрузился")); return; }
+  if(LK.more && !g(".lk2-seg")){ LK.more = false; invRefresh(); }
+}, true);
+document.addEventListener("input", e => { const t = e.target; if(t && t.matches && t.matches("[data-lk-who]")) LK.who = t.value; });
 function invHtml(){
   if(!window.yadroApi) return "";
   if(INV.list === null) setTimeout(invLoad, 0);
@@ -11049,16 +11135,14 @@ function invHtml(){
   const f = INV.f, st = INV.users.filter(u => u.role === "student");
   const pend = (REGA.list || []).filter(a => a.status === "pending").length, sup = (REGA.sup || []).filter(x => x.status === "open").length, act = (INV.list || []).filter(i => cdxState(i) === "act").length;
   const err = INV.err || (f.role === "parent" && !st.length && INV.list ? "Родителю нужен зарегистрированный ученик: сначала зарегистрируйте ученика." : "");
-  return `<div class="lk" id="inv-p">${cdxForm(f, st)}
-<p class="lk-e" ${err ? "" : "hidden"}>${esc(err)}</p>
-${lkLinks()}
-${INV.fresh ? `<ul class="lk-l"><li class="lk-i"><div><b>${esc(INV.fresh)}</b><small>новый код</small></div><div><button type="button" data-inv-cp="${esc(INV.fresh)}">Копировать</button></div></li></ul>` : ""}
-${REGA.rej || REGA.rep ? "" : regaNote()}
-${lkAcc("rega", "Заявки на регистрацию", REGA.list === null ? "…" : pend, regaApps(), pend)}
-${lkAcc("sup", "Обращения в поддержку", REGA.sup === null ? "…" : sup, regaSup(), sup)}
-${lkAcc("codes", "Выданные коды", INV.list === null ? "…" : act, cdxList())}
-${INV.users.length ? lkAcc("reg", "Зарегистрированы", INV.users.length, `<ul class="lk-l">${INV.users.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ru")).map(invUser).join("")}</ul>`) : ""}
-</div>`;
+  const T = [["rega", "Заявки", REGA.list === null ? "…" : pend, pend], ["links", "Ссылки", LK.links.length], ["sup", "Обращения", REGA.sup === null ? "…" : sup, sup], ["codes", "Коды", INV.list === null ? "…" : act], ["reg", "Зарегистрированы", INV.users.length]];
+  if(!T.some(t => t[0] === LK.tab)) LK.tab = "rega";
+  const body = LK.tab === "rega" ? regaApps() : LK.tab === "links" ? (lkLinks() || `<p class="lk-0">Ссылок за этот вход ещё не создавали. Созданные здесь ссылки видны до перезагрузки страницы, заявки по ним — во вкладке «Заявки».</p>`)
+    : LK.tab === "sup" ? regaSup() : LK.tab === "codes" ? cdxList()
+    : INV.users.length ? `<ul class="lk-l">${INV.users.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ru")).map(invUser).join("")}</ul>` : `<p class="lk-0">Пока никого</p>`;
+  return `<div class="lk2" id="inv-p"><section class="ac lk2-c lk2-new" aria-label="Новая ссылка">${lkNewHtml(f, st, err)}</section>
+<section class="ac lk2-c lk2-list" aria-label="Заявки, ссылки и обращения"><div class="lk2-tabs" role="tablist">${T.map(([k, n, c, hot]) => `<button type="button" role="tab" aria-selected="${LK.tab === k}" class="${LK.tab === k ? "on" : ""}" data-lk-tab="${k}">${n}<i class="${hot ? "hot" : ""}">${c}</i></button>`).join("")}</div>
+${REGA.rej || REGA.rep ? "" : regaNote()}<div class="lk2-b">${body}</div></section></div>`;
 }
 function admGrpSt(r, all){
   if(!all.length) return `<span class="zt-st">пока никого</span>`;
@@ -11107,10 +11191,11 @@ function admSide(){
 <section class="ac"><div class="ac-h"><h3>Нужно проверить</h3></div><ul class="zl">${chk("blk", "Заблокированы", "не могут войти", blocked)}${chk("nopar", "Ученики без родителей", "родитель не привязан к ученику", noPar)}${chk("nogrp", "Ученики без группы", "нет группы по английскому и информатике", noGrp)}</ul></section>
 <section class="ac"><div class="ac-h"><h3>Быстро добавить</h3></div><div class="zqa"><button type="button" data-adm-new data-adm-role="student"><b>+ Ученика</b><small>в класс</small></button><button type="button" data-adm-new data-adm-role="parent"><b>+ Родителя</b><small>к ученику</small></button></div><p class="zp">Импорт из ЭПОС появится вместе с сервером.</p></section></div>`;
 }
+/* сборка 673: «Ссылки и заявки» — отдельная вкладка по макету (решение 24): слева новая ссылка, справа один список с фильтром */
+function renderAdmLinks(el){ el.innerHTML = admHead("Ссылки и заявки") + mkWrap("lnk", invHtml()); }
 function renderAdmUsers(el){
   ADM.q = "";
   el.innerHTML = admHead("Пользователи") + mkWrap("usr", `<div id="ap-usr" class="zpn"><div class="zg3"><div class="zcol"><section class="ac zt-s" id="zcu"><div class="ac-h"><h3>Пользователи</h3></div>
-${invHtml()}
 <div id="utU"><table class="uT"><thead><tr><th>Группа</th><th>Всего</th><th>Статус</th></tr></thead><tbody id="adm-groups">${admRowsHtml()}</tbody></table>
 <p class="zu-note">Ученик видит своё, родитель только своего ребёнка, учитель свои классы, завуч и директор всю школу.</p></div></section></div>${admSide()}</div></div>`);
 }
@@ -11193,7 +11278,7 @@ document.addEventListener("click", e => {
     const jobs = f.role === "student" ? picked.map(c => ({ ...base, cls: c })) : [{ ...base, classes: INV_CLR.includes(f.role) ? picked : [], child: f.child }];
     INV.busy = true; invRefresh();
     jobs.reduce((p, b) => p.then(() => window.yadroApi("invite_create", b)), Promise.resolve())
-      .then(() => { INV.f.name = ""; CDX.flt = "act"; LK.acc.codes = true; tgToast(jobs.length * (f.role === "parent" ? 1 : CDX.count) > 1 ? "Коды созданы" : "Код создан"); }).catch(err => { INV.err = err.message; }).then(() => { INV.busy = false; INV.list = null; invLoad(true); });
+      .then(() => { INV.f.name = ""; CDX.flt = "act"; LK.acc.codes = true; LK.tab = "codes"; tgToast(jobs.length * (f.role === "parent" ? 1 : CDX.count) > 1 ? "Коды созданы" : "Код создан"); }).catch(err => { INV.err = err.message; }).then(() => { INV.busy = false; INV.list = null; invLoad(true); });
   }
 });
 
@@ -14977,7 +15062,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "672";
+const BUILD = "673";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -18760,6 +18845,67 @@ html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{c
 :is(#admin,#mk-layer) .mk .pqd-l .pqd-s{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);border-bottom:0}
 :is(#admin,#mk-layer) .mk .pqd-l .pqd-e{grid-column:1/-1;display:block;color:var(--mut);border-bottom:0}
 @media(max-width:600px){:is(#admin,#mk-layer) .mk .pqd-l{grid-template-columns:1fr}:is(#admin,#mk-layer) .mk .pqd-h{flex-direction:column}}
+/* ===== сборка 673: «Ссылки и заявки» по макету — две белые карточки, без плашек в плашках ===== */
+#inv-p.lk2{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:0;padding:0;background:none}
+#inv-p.lk2 .lk2-c{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:14px;padding:18px 20px;margin:0}
+#inv-p.lk2 .lk2-new{flex:1 1 340px;max-width:460px}
+#inv-p.lk2 .lk2-list{flex:999 1 520px}
+#inv-p.lk2 .lk2-t{margin:0;font-size:17px;font-weight:500}
+#inv-p.lk2 .lk2-lab{display:block;margin:0 0 6px;font-size:12.5px;color:var(--mut,var(--muted))}
+#inv-p.lk2 .lk2-lab span{color:var(--mut,var(--muted));opacity:.8}
+#inv-p.lk2 .lk2-seg{position:relative;display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#inv-p.lk2 .lk2-seg>button{flex:1;height:38px;border:0;border-radius:10px;background:none;color:var(--mut,var(--muted));font:500 14px var(--f-body,inherit);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background-color .15s,color .15s,transform .15s}
+#inv-p.lk2 .lk2-seg>button.on{background:var(--card,var(--surface));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#inv-p.lk2 .lk2-seg>button.more{flex:0 0 46px}#inv-p.lk2 .lk2-seg>button.more.wide{flex:1}
+@media(hover:hover){#inv-p.lk2 .lk2-seg>button:hover:not(.on){color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}}
+#inv-p.lk2 .lk2-seg>button:active{transform:scale(.97)}
+#inv-p.lk2 .lk2-menu{position:absolute;right:0;top:calc(100% + 6px);width:250px;z-index:8;display:flex;flex-direction:column;padding:6px;border-radius:16px;background:var(--card,var(--surface));box-shadow:0 14px 36px rgba(0,0,0,.18)}
+#inv-p.lk2 .lk2-menu button{height:38px;border:0;border-radius:10px;background:none;text-align:left;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+#inv-p.lk2 .lk2-menu button:hover,#inv-p.lk2 .lk2-menu button.on{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#inv-p.lk2 .lk2-menu small{display:block;padding:8px 12px 4px;margin-top:4px;font-size:12px;line-height:1.4;color:var(--mut,var(--muted));border-top:1px solid var(--line)}
+#inv-p.lk2 .lk2-cg{display:flex;flex-direction:column;gap:6px}
+#inv-p.lk2 .lk2-cr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#inv-p.lk2 .lk2-cr>span{width:22px;font-size:12.5px;font-weight:500;color:var(--mut,var(--muted))}
+#inv-p.lk2 .lk2-cr button{min-width:40px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,var(--surface));color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;transition:background-color .15s,transform .15s}
+#inv-p.lk2 .lk2-cr button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#inv-p.lk2 .lk2-cr button.on{background:color-mix(in srgb,var(--pen) 14%,transparent);border-color:color-mix(in srgb,var(--pen) 40%,transparent);color:var(--pen);font-weight:500}
+#inv-p.lk2 .lk2-cr button:active{transform:scale(.95)}
+#inv-p.lk2 .lk2-in{box-sizing:border-box;width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--surface));color:var(--ink);font:inherit;font-size:14px}
+#inv-p.lk2 .lk2-in:focus{outline:2px solid var(--pen);outline-offset:1px}
+#inv-p.lk2 .lk2-dd .dd-b{width:100%;justify-content:space-between}
+#inv-p.lk2 .lk2-go{width:100%;height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
+#inv-p.lk2 .lk2-h{margin:-6px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut,var(--muted))}
+#inv-p.lk2 .lk2-res{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;padding-top:16px;border-top:1px solid var(--line)}
+#inv-p.lk2 .lk2-res dl{flex:1 1 200px;min-width:0;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;font-size:13.5px}
+#inv-p.lk2 .lk2-res dt{color:var(--mut,var(--muted))}#inv-p.lk2 .lk2-res dd{margin:0}#inv-p.lk2 .lk2-res dd b{font-weight:500}
+#inv-p.lk2 .lk2-url{font:12.5px/1.5 ui-monospace,Menlo,monospace;word-break:break-all}
+#inv-p.lk2 .lk2-qr{flex:none;width:132px;height:132px;padding:6px;box-sizing:border-box;border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center}
+#inv-p.lk2 .lk2-qr svg{width:100%;height:100%;display:block}
+#inv-p.lk2 .lk2-acts{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+#inv-p.lk2 .lk2-acts .zb{display:inline-flex;align-items:center;gap:7px}
+#inv-p.lk2 .lk2-res .lk2-h{margin:0;width:100%}
+#inv-p.lk2 .lk2-tabs{display:flex;flex-wrap:wrap;gap:2px}
+#inv-p.lk2 .lk2-tabs button{height:34px;padding:0 13px;border:0;border-radius:999px;background:none;color:var(--mut,var(--muted));font:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background-color .15s,color .15s,transform .15s}
+#inv-p.lk2 .lk2-tabs button i{font-style:normal;font-size:12px;opacity:.75}#inv-p.lk2 .lk2-tabs button i.hot{color:var(--pen);opacity:1;font-weight:600}
+#inv-p.lk2 .lk2-tabs button.on{background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--pen);font-weight:500}
+@media(hover:hover){#inv-p.lk2 .lk2-tabs button:hover:not(.on){background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}}
+#inv-p.lk2 .lk2-tabs button:active{transform:scale(.96)}
+/* строки списков — через тонкую линию, без плашек */
+#inv-p#inv-p#inv-p.lk2 .lk2-b :is(.rg2-l,.lk-l){display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+#inv-p#inv-p#inv-p.lk2 .lk2-b :is(.rg2-i,.lk-i){background:none;box-shadow:none;border-radius:0;padding:12px 0;border-top:1px solid var(--line)}
+#inv-p#inv-p#inv-p.lk2 .lk2-b :is(.rg2-l,.lk-l)>li:first-child{border-top:0;padding-top:4px}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i small{display:block;font-size:12.5px;color:var(--mut,var(--muted));margin-top:2px}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child button{height:32px;padding:0 11px;border:0;border-radius:99px;background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+/* статусы и проверки — цветной текст с точкой */
+#inv-p#inv-p#inv-p.lk2 .rg-c{background:none;padding:0;border-radius:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500}
+#inv-p#inv-p#inv-p.lk2 .rg-c::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+#inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#1E6B40}#inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#A9502C}
+html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#7CC79A}html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#F0A07E}
+#inv-p.lk2 .rg-cs{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:5px}
+@media(max-width:640px){#inv-p.lk2 .lk2-new{max-width:none}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{grid-template-columns:minmax(0,1fr)}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child{justify-content:flex-start}}
 </style>
 <script>
 /* ===== сборка 661: онлайн-уроки, библиотека учебников, замены и загрузка расписания ===== */
