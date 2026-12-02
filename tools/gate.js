@@ -65,17 +65,20 @@ const files = [...local].filter(u => !/^(https?:|data:|blob:|mailto:|tel:|javasc
         const r = await p.evaluate(async () => { const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 0); im.onerror = () => res(false); im.src = src + (/^data:/.test(src) ? "" : "?g=" + Date.now()); });
           const out = { icons: [], imgs: [] }; for(const k of Object.keys(AUTH_ICONS)) if(!(await load(AUTH_ICONS[k]))) out.icons.push(k);
           for(const src of ["images/favicon.svg", "images/vshe-logo.png", "favicon.ico", "apple-touch-icon.png"]) if(!(await load(src))) out.imgs.push(src);
-          try { document.getElementById("yd-login")?.remove(); AUTH.user = { provider: "yandex", name: "Пример", avatar: "images/нет-такой.png" }; showTab("auth", false); renderAuth(); } catch(e) { out.authErr = e.message; }
+          /* сборка 679: без входа открывается страница о платформе — карточка входа внутри неё, пример нарисован */
+          out.land = !!document.querySelector("#yd-land #lp-login #yd-login .c #yd-body button") && !!document.querySelector("#yd-land .dm .dm-scr") && !!document.querySelector("#yd-land .dm-les .dm-l");
+          try { document.getElementById("yd-land")?.remove(); document.getElementById("yd-login")?.remove(); AUTH.user = { provider: "yandex", name: "Пример", avatar: "images/нет-такой.png" }; showTab("auth", false); renderAuth(); } catch(e) { out.authErr = e.message; }
           await new Promise(res => setTimeout(res, 700)); const av = document.querySelector(".au-av"); out.av = av ? (av.querySelector("img") ? "битая картинка осталась" : av.textContent.trim()) : "нет блока";
           out.broken = [...document.images].filter(i => i.complete && !i.naturalWidth && i.getAttribute("src") && i.style.display !== "none" && i.offsetParent).map(i => i.getAttribute("src").slice(0, 60)); return out; });
         const tag = (vw === 390 ? "телефон 390" : "ПК 1300") + ": ";
         if(r.icons.length) fail(tag + "значки входа не рисуются: " + r.icons.join(", "));
         if(r.imgs.length) fail(tag + "картинки не рисуются: " + r.imgs.join(", "));
+        if(!r.land) fail(tag + "страница входа: описание и примеры не собрались — показана простая карточка");
         if(r.av !== "П") fail(tag + "битый аватар не заменён буквой (" + r.av + ")");
         if(r.broken.length) fail(tag + "видимые битые картинки: " + r.broken.join(", "));
         const real404 = s404.filter(x => !/нет-такой|%D0%BD%D0%B5%D1%82/.test(x)); if(real404.length) fail(tag + "ответы с ошибкой: " + real404.join(", "));
         if(errs.length) fail(tag + "ошибки страницы: " + errs.slice(0, 3).join(" | "));
-        if(!r.icons.length && !r.imgs.length && r.av === "П" && !r.broken.length && !real404.length && !errs.length) pass(tag + "значки входа и картинки рисуются, битый аватар заменяется буквой, ошибок и 404 нет");
+        if(!r.icons.length && !r.imgs.length && r.land && r.av === "П" && !r.broken.length && !real404.length && !errs.length) pass(tag + "страница входа с примерами на месте, значки входа и картинки рисуются, битый аватар заменяется буквой, ошибок и 404 нет");
         await p.close(); }
       await br.close(); srv.close(); } }
   ok.forEach(m => console.log("ok:", m)); bad.forEach(m => console.log("ОШИБКА:", m));
