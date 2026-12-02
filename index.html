@@ -11046,6 +11046,12 @@ function invUser(u){
 }
 /* ---- сборка 673: новая ссылка по макету, шаблон текста, «Поделиться» с картинкой QR ---- */
 LK.tab = "rega"; LK.more = false; LK.who = ""; LK.res = -1;
+/* поиск в длинных списках: «8 «А»», «8А» и «8а» — одно и то же; ё = е */
+const lkNorm = t => String(t || "").toLowerCase().replace(/ё/g, "е").replace(/[«»"\s]/g, "");
+document.addEventListener("input", e => { const i = e.target; if(!i || !i.matches || !i.matches("[data-lk-q]")) return;
+  const q = lkNorm(i.value), box = i.parentElement.querySelector(".lk2-ql") || i.nextElementSibling; if(!box) return; let n = 0;
+  box.querySelectorAll("[data-q]").forEach(x => { const ok = !q || x.dataset.q.includes(q); x.hidden = !ok; if(ok) n++; });
+  const no = box.querySelector(":scope > .lk-0"); if(no) no.hidden = n > 0; });
 const LK_STAFF = INV_R.filter(r => r[0] !== "student" && r[0] !== "parent");
 const lkDate = t => { const d = new Date(t), n = new Date(); return ag3hm(t) + (d.toDateString() === n.toDateString() ? " сегодня" : d.toDateString() === new Date(+n + 864e5).toDateString() ? " завтра" : " " + d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })); };
 /* текст, который уходит вместе со ссылкой: копируется и отправляется через «Поделиться» */
@@ -11057,7 +11063,7 @@ function lkNewHtml(f, st, err){
   const link = lkLinkRole(f.role), multi = INV_CLR.includes(f.role), needCls = f.role === "student" || multi, child = st.find(u => u.id === f.child);
   const sn = link ? "" : (LK_STAFF.find(r => r[0] === f.role) || [0, ""])[1];
   const cls = needCls ? `<div><span class="lk2-lab">${multi ? "Классы · можно несколько" : "Класс"}</span><div class="lk2-cg">${cdxGroups().map(([g, l]) => `<div class="lk2-cr"><span>${g}</span>${l.map(c => `<button type="button" data-lk-cls="${esc(c)}" aria-pressed="${!!CDX.picked[c]}" class="${CDX.picked[c] ? "on" : ""}">${esc(c.replace(/^\d+\s*/, "").replace(/[«»]/g, ""))}</button>`).join("")}</div>`).join("")}</div></div>` : "";
-  const par = f.role === "parent" ? `<div><span class="lk2-lab">Ребёнок</span>${cdxDd("child", child ? esc(fioShort(child.name)) + (child.cls ? " · " + esc(child.cls) : "") : "Выберите ученика", st.length ? `<div class="dd-m"${st.length > 8 ? ' style="max-height:260px;overflow:auto"' : ""}>${st.map(u => `<button type="button" class="${f.child === u.id ? "on" : ""}" data-cdx-child="${esc(u.id)}">${esc(fioShort(u.name) + (u.cls ? " · " + u.cls : ""))}</button>`).join("")}</div>` : `<div class="dd-m"><button type="button" disabled>Учеников пока нет</button></div>`, "lk2-dd")}</div>` : "";
+  const par = f.role === "parent" ? `<div><span class="lk2-lab">Ребёнок</span>${cdxDd("child", child ? esc(fioShort(child.name)) + (child.cls ? " · " + esc(child.cls) : "") : "Выберите ученика", st.length ? `<div class="dd-m lk2-ddm"><input class="lk2-q" data-lk-q type="text" placeholder="Фамилия или класс, например 8А" autocomplete="off" aria-label="Найти ученика"><div class="lk2-ql">${st.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ru")).map(u => `<button type="button" class="${f.child === u.id ? "on" : ""}" data-cdx-child="${esc(u.id)}" data-q="${esc(lkNorm(u.name + " " + (u.cls || "")))}">${esc(fioShort(u.name) + (u.cls ? " · " + u.cls : ""))}</button>`).join("")}<p class="lk-0" hidden>Никого не нашли</p></div></div>` : `<div class="dd-m"><button type="button" disabled>Учеников пока нет</button></div>`, "lk2-dd")}</div>` : "";
   const days = link ? "" : `<div><span class="lk2-lab">Код действует</span>${cdxDd("days", (CDX_DAYS.find(d => d[0] === CDX.days) || [0, cdxDays(CDX.days * 864e5)])[1], `<div class="dd-m">${CDX_DAYS.map(d => `<button type="button" class="${CDX.days === d[0] ? "on" : ""}" data-cdx-days="${d[0]}">${d[1]}</button>`).join("")}</div>`, "lk2-dd")}</div>`;
   const nm = `<div><label class="lk2-lab" for="lk2-who">${link ? "Для кого" : "Сотрудник"} <span>· необязательно</span></label><input id="lk2-who" class="lk2-in" ${link ? "data-lk-who" : 'data-inv-f="name"'} maxlength="60" autocomplete="off" placeholder="Фамилия и имя — попадёт в текст ссылки" value="${esc(link ? LK.who : f.name || "")}"></div>`;
   const l = LK.res >= 0 ? LK.links[LK.res] : null;
@@ -11139,7 +11145,7 @@ function invHtml(){
   if(!T.some(t => t[0] === LK.tab)) LK.tab = "rega";
   const body = LK.tab === "rega" ? regaApps() : LK.tab === "links" ? (lkLinks() || `<p class="lk-0">Ссылок за этот вход ещё не создавали. Созданные здесь ссылки видны до перезагрузки страницы, заявки по ним — во вкладке «Заявки».</p>`)
     : LK.tab === "sup" ? regaSup() : LK.tab === "codes" ? cdxList()
-    : INV.users.length ? `<ul class="lk-l">${INV.users.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ru")).map(invUser).join("")}</ul>` : `<p class="lk-0">Пока никого</p>`;
+    : INV.users.length ? `<input class="lk2-q lk2-qw" data-lk-q type="text" placeholder="Найти: фамилия, класс или роль" autocomplete="off" aria-label="Найти пользователя"><div class="lk2-ql"><ul class="lk-l">${INV.users.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ru")).map(u => invUser(u).replace("<li ", `<li data-q="${esc(lkNorm(u.name + " " + (u.cls || "") + " " + (INV_RN[u.role] || "")))}" `)).join("")}</ul><p class="lk-0" hidden>Никого не нашли</p></div>` : `<p class="lk-0">Пока никого</p>`;
   return `<div class="lk2" id="inv-p"><section class="ac lk2-c lk2-new" aria-label="Новая ссылка">${lkNewHtml(f, st, err)}</section>
 <section class="ac lk2-c lk2-list" aria-label="Заявки, ссылки и обращения"><div class="lk2-tabs" role="tablist">${T.map(([k, n, c, hot]) => `<button type="button" role="tab" aria-selected="${LK.tab === k}" class="${LK.tab === k ? "on" : ""}" data-lk-tab="${k}">${n}<i class="${hot ? "hot" : ""}">${c}</i></button>`).join("")}</div>
 ${REGA.rej || REGA.rep ? "" : regaNote()}<div class="lk2-b">${body}</div></section></div>`;
@@ -11219,7 +11225,8 @@ document.addEventListener("input", e => {
 document.addEventListener("click", e => {
   const g = s => e.target.closest(s); let x;
   if(!g(".cdx-dd,[data-uz-dd]") && CDX.open){ CDX.open = ""; invRefresh(); }
-  if((x = g("[data-cdx-dd]"))){ const id = x.dataset.cdxDd; CDX.open = CDX.open === id ? "" : id; invRefresh(); return; }
+  if((x = g("[data-cdx-dd]"))){ const id = x.dataset.cdxDd; CDX.open = CDX.open === id ? "" : id; invRefresh(); if(CDX.open){ const q = document.querySelector("#inv-p .lk2-ddm [data-lk-q]"); if(q) q.focus(); } return; }
+  if(g("[data-lk-q]")) return;
   if((x = g("[data-cdx-role]"))){ INV.f.role = x.dataset.cdxRole; CDX.open = ""; if(INV.f.role !== "student" && !INV_CLR.includes(INV.f.role)) CDX.picked = {}; invRefresh(); return; }
   if((x = g("[data-cdx-days]"))){ CDX.days = +x.dataset.cdxDays; CDX.open = ""; invRefresh(); return; }
   if((x = g("[data-cdx-child]"))){ INV.f.child = x.dataset.cdxChild; CDX.open = ""; invRefresh(); return; }
@@ -15072,7 +15079,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "673";
+const BUILD = "674";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -18882,7 +18889,16 @@ html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{c
 #inv-p.lk2 .lk2-cr button:active{transform:scale(.95)}
 #inv-p.lk2 .lk2-in{box-sizing:border-box;width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--surface));color:var(--ink);font:inherit;font-size:14px}
 #inv-p.lk2 .lk2-in:focus{outline:2px solid var(--pen);outline-offset:1px}
-#inv-p.lk2 .lk2-dd .dd-b{width:100%;justify-content:space-between}
+#inv-p.lk2 .lk-s{position:relative;display:block}
+#inv-p.lk2 .dd-b{box-sizing:border-box;width:100%;height:42px;padding:0 12px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--surface));color:var(--ink);font:inherit;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;transition:border-color .15s}
+#inv-p.lk2 .dd-b.ph span{color:var(--mut,var(--muted))}
+#inv-p.lk2 .dd-b:hover,#inv-p.lk2 .dd-b.open{border-color:color-mix(in srgb,var(--pen) 50%,var(--line))}
+#inv-p.lk2 .dd-b svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--mut,var(--muted));stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#inv-p.lk2 .dd-b.open svg{transform:rotate(180deg)}
+#inv-p.lk2 .dd-m{position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:100%;max-height:340px;overflow:auto;box-sizing:border-box;padding:6px;border-radius:16px;background:var(--card,var(--surface));box-shadow:0 14px 34px rgba(0,0,0,.18);display:flex;flex-direction:column}
+#inv-p.lk2 .dd-m button{flex:none;height:34px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;white-space:nowrap;cursor:pointer}
+#inv-p.lk2 .dd-m button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#inv-p.lk2 .dd-m button.on{background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--pen);font-weight:500}
 #inv-p.lk2 .lk2-go{width:100%;height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
 #inv-p.lk2 .lk2-h{margin:-6px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut,var(--muted))}
 #inv-p.lk2 .lk2-res{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;padding-top:16px;border-top:1px solid var(--line)}
@@ -18918,6 +18934,12 @@ html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#7CC79A}html[data-
 /* сборка 673: уроки на сегодня закончились — следующий учебный день */
 .ovs-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--pen) 10%,transparent);font-size:14px}
 .ovs-end span:first-child{font-weight:500}.ovs-end b{font-weight:600}
+#inv-p.lk2 .lk2-ddm{width:100%;padding:6px;display:flex;flex-direction:column;gap:4px}
+#inv-p.lk2 .lk2-q{box-sizing:border-box;width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,var(--surface));color:var(--ink);font:inherit;font-size:14px}
+#inv-p.lk2 .lk2-q:focus{outline:2px solid var(--pen);outline-offset:0}
+#inv-p.lk2 .lk2-qw{margin-bottom:6px;height:40px;border-radius:12px}
+#inv-p.lk2 .lk2-ddm .lk2-ql{max-height:280px;overflow:auto;display:flex;flex-direction:column}
+#inv-p.lk2 .lk2-ql [hidden]{display:none!important}
 @media(max-width:640px){#inv-p.lk2 .lk2-new{max-width:none}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{grid-template-columns:minmax(0,1fr)}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child{justify-content:flex-start}}
 </style>
 <script>
