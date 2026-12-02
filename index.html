@@ -5833,6 +5833,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     yaOk: function(){ return location.host === "yadro-ed.ru"; },
     pkOk: function(){ return pkOk; },
     pkAdd: function(){ return pkRegister(); },
+    pkPrep: function(){ return pkPrepReg(); },
     pkRemove: function(id){ return call("pk_remove", { id: id }); },
     revokeAll: function(){ return call("sessions_revoke").then(function(j){ tok = j.token; try { localStorage.setItem(TK, tok); } catch(e) {} return j; }); },
     logout: function(){ logout(); }
@@ -5903,13 +5904,13 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var err = function(t){ var e = body.querySelector(".e"); if(e) e.textContent = t || ""; };
     var hasYa = location.host === "yadro-ed.ru";
     var E = '<p class="e" role="alert" aria-live="polite"></p>';
-    var pkGo = function(btn){ err(""); if(btn) btn.disabled = true; pkLogin().catch(function(e){ if(btn && btn.isConnected) btn.disabled = false; err(human(e, "Не получилось войти по ключу")); }); };
+    var pkGo = function(btn){ err(""); if(btn) btn.disabled = true; pkLogin().catch(function(e){ if(btn && btn.isConnected) btn.disabled = false; err(e.message || "Не получилось войти по ключу"); }); };
     /* сборка 668: первый экран — три способа входа; код приглашения (сотрудникам) — ссылкой ниже */
     function stepStart(note){
       sub.textContent = "Войдите, чтобы увидеть дневник";
       body.innerHTML = (pkOk ? '<button id="yd-pk">Войти с ключом доступа</button>' : "") + '<div style="display:grid;grid-template-columns:' + (hasYa ? "1fr 1fr" : "1fr") + ';gap:8px;margin-top:8px"><button class="' + (pkOk ? "g" : "") + '" id="yd-em" style="margin:0">Код на почту</button>' + (hasYa ? '<button class="g" id="yd-ya" style="margin:0">Яндекс ID</button>' : "") + '</div><p class="e" role="alert" aria-live="polite" style="margin-top:8px"></p>' +
         '<p class="s" style="margin-top:14px">Аккаунт создаётся только по приглашению школы: ссылке от администратора.<br><a id="yd-inv" role="button" tabindex="0">У меня код приглашения</a></p>';
-      var pk = body.querySelector("#yd-pk"); if(pk) pk.onclick = function(){ pkGo(pk); };
+      var pk = body.querySelector("#yd-pk"); if(pk){ pk.onclick = function(){ pkGo(pk); }; pkPrepAuth(); }
       body.querySelector("#yd-em").onclick = stepEmail;
       var ya = body.querySelector("#yd-ya"); if(ya) ya.onclick = function(){ yaStart(); };
       var iv = body.querySelector("#yd-inv"); iv.onclick = stepCode; iv.onkeydown = function(e){ if(e.key === "Enter") stepCode(); };
@@ -5962,8 +5963,8 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       sub.textContent = "Вход в одно касание";
       body.innerHTML = '<p>' + (u && u.name ? "Здравствуйте, " + u.name.replace(/[<>&"]/g, "") + "! " : "") + 'Сохраните ключ доступа на этом устройстве: в следующий раз — лицо или отпечаток, без кодов и писем.</p>' + E +
         '<button id="yd-spk">Сохранить ключ доступа</button><button class="g" id="yd-later">Позже</button><p class="s">Ключ хранится только на устройстве. Его нельзя подсмотреть или украсть письмом.</p>';
-      var sp = body.querySelector("#yd-spk");
-      sp.onclick = function(){ err(""); sp.disabled = true; pkRegister().then(function(){ location.reload(); }).catch(function(e){ sp.disabled = false; err(human(e, "Ключ не сохранён. Попробуйте ещё раз или нажмите «Позже»")); }); };
+      var sp = body.querySelector("#yd-spk"); pkPrepReg();
+      sp.onclick = function(){ err(""); sp.disabled = true; pkRegister().then(function(){ location.reload(); }).catch(function(e){ sp.disabled = false; err(e.message); }); };
       body.querySelector("#yd-later").onclick = function(){ try { localStorage.setItem("yd-pkskip", String(Date.now())); } catch(e) {} location.reload(); };
     }
     function stepBind(u){
@@ -5971,7 +5972,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       body.innerHTML = '<p>' + (u && u.name ? "Здравствуйте, " + u.name.replace(/[<>&"]/g, "") + "! " : "") + 'Код доступа одноразовый. Привяжите способ входа — тогда новый код не понадобится.</p>' + E +
         (pkOk ? '<button id="yd-bpk">Ключ доступа (Face ID, отпечаток)</button>' : "") + '<button class="g" id="yd-bem">Почта</button>' + (hasYa ? '<button class="g" id="yd-bya">Яндекс ID</button>' : "") + '<button class="g" id="yd-bno">Позже</button>' +
         '<p class="s">Без привязки в следующий раз понадобится новый код от администратора. Привязать можно и потом: Настройки → Вход.</p>';
-      var bpk = body.querySelector("#yd-bpk"); if(bpk) bpk.onclick = function(){ err(""); bpk.disabled = true; pkRegister().then(function(){ location.reload(); }).catch(function(e){ bpk.disabled = false; err(human(e, "Ключ не сохранён. Выберите другой способ")); }); };
+      var bpk = body.querySelector("#yd-bpk"); if(bpk) pkPrepReg(); if(bpk) bpk.onclick = function(){ err(""); bpk.disabled = true; pkRegister().then(function(){ location.reload(); }).catch(function(e){ bpk.disabled = false; err(e.message); }); };
       body.querySelector("#yd-bem").onclick = function(){ bindMail(""); };
       var bya = body.querySelector("#yd-bya"); if(bya) bya.onclick = function(){ try { sessionStorage.setItem("yd-yb", "1"); } catch(e) {} yaStart(); };
       body.querySelector("#yd-bno").onclick = function(){ location.reload(); };
@@ -5999,7 +6000,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
         (via && via.pk && pkOk ? '<button id="yd-2pk">Подтвердить ключом доступа</button>' : "") + (via && via.tg ? '<button class="' + (via.pk && pkOk ? "g" : "") + '" id="yd-2tg">Прислать код в Telegram</button>' : "") +
         (!(via && via.tg) && !(via && via.pk && pkOk) ? '<p class="s" style="text-align:left">На этом устройстве нет способа подтвердить вход: ключ доступа сохранён на другом устройстве. Войдите с него или напишите в поддержку.</p>' : "") +
         '<p class="s"><a id="yd-out" role="button" tabindex="0">Выйти</a></p>';
-      var p2 = body.querySelector("#yd-2pk"); if(p2) p2.onclick = function(){ pkGo(p2); };
+      var p2 = body.querySelector("#yd-2pk"); if(p2){ p2.onclick = function(){ pkGo(p2); }; pkPrepAuth(); }
       var t2 = body.querySelector("#yd-2tg"); if(t2) t2.onclick = function(){ t2.disabled = true; err("");
         call("l2_send").then(function(){
           sub.textContent = "Код отправлен в Telegram";
@@ -6026,30 +6027,60 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     stepStart(note);
   }
 
-  /* ---------- ключи доступа ---------- */
+  /* ---------- ключи доступа ----------
+     Сборка 671: iPhone и iPad (Safari и любой браузер на iOS) открывают окно Face ID, только если вызов идёт прямо из нажатия.
+     Раньше сначала шёл запрос к серверу (секунда и больше) — нажатие «сгорало», и iOS молча отказывал.
+     Теперь параметры ключа берутся с сервера заранее, пока экран открыт, а в нажатии окно открывается сразу. */
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var PK = { reg: null, regAt: 0, regP: null, auth: null, authAt: 0, authP: null }, PK_TTL = 240000;   // сервер хранит запрос 5 минут, берём с запасом
+  function pkPrepReg(){
+    if(!pkOk || !tok) return Promise.resolve(null);
+    if(PK.reg && Date.now() - PK.regAt < PK_TTL) return Promise.resolve(PK.reg);
+    if(!PK.regP) PK.regP = call("pk_reg_begin").then(function(j){ PK.reg = j.options; PK.regAt = Date.now(); return PK.reg; }, function(){ return null; }).then(function(x){ PK.regP = null; return x; });
+    return PK.regP;
+  }
+  function pkPrepAuth(){
+    if(!pkOk) return Promise.resolve(null);
+    if(PK.auth && Date.now() - PK.authAt < PK_TTL) return Promise.resolve(PK.auth);
+    if(!PK.authP) PK.authP = call("pk_auth_begin").then(function(j){ PK.auth = j; PK.authAt = Date.now(); return j; }, function(){ return null; }).then(function(x){ PK.authP = null; return x; });
+    return PK.authP;
+  }
+  /* понятная ошибка ключа: на iPhone ключ не сохраняется без «Связки ключей iCloud» (или другого приложения паролей) */
+  function pkErr(e, reg){
+    var n = e && e.name;
+    if(reg && IOS && (n === "NotAllowedError" || n === "AbortError")) return "Ключ не сохранён. На iPhone включите «Связку ключей iCloud»: Настройки → ваше имя → iCloud → Пароли и Связка ключей. Потом нажмите ещё раз.";
+    if(n === "NotAllowedError" || n === "AbortError") return reg ? "Ключ не сохранён: окно закрыто или время вышло. Нажмите ещё раз" : "Вход по ключу не подтверждён. Нажмите ещё раз или войдите по коду на почту";
+    if(n === "InvalidStateError") return "Ключ для этого устройства уже сохранён";
+    if(n === "SecurityError") return "Ключ доступа работает только на сайте yadro-ed.ru";
+    if(n === "NotSupportedError") return "Это устройство не поддерживает ключи доступа";
+    return (e && (e.api || e.net) && e.message) || (reg ? "Ключ не сохранён. Попробуйте ещё раз" : "Не получилось войти по ключу");
+  }
+  function pkErrWrap(reg){ return function(e){ var x = new Error(pkErr(e, reg)); x.api = true; x.name = (e && e.name) || "Error"; throw x; }; }
   function pkRegister(){
-    return call("pk_reg_begin").then(function(j){
-      var o = j.options;
+    var o = PK.reg && Date.now() - PK.regAt < PK_TTL ? PK.reg : null; PK.reg = null;   // запрос одноразовый
+    function go(o){
       var pub = { challenge: b64u.dec(o.challenge), rp: o.rp, user: { id: new TextEncoder().encode(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: o.pubKeyCredParams,
         timeout: o.timeout, attestation: o.attestation, authenticatorSelection: o.authenticatorSelection, excludeCredentials: (o.excludeCredentials || []).map(function(c){ return { type: c.type, id: b64u.dec(c.id) }; }) };
       return navigator.credentials.create({ publicKey: pub });
-    }).then(function(cred){
+    }
+    /* параметры уже есть — окно открывается в том же нажатии; нет — запрашиваем (на компьютере это тоже работает) */
+    return (o ? go(o) : call("pk_reg_begin").then(function(j){ return go(j.options); })).then(function(cred){
       var r = cred.response;
-      return call("pk_reg_finish", { name: /iPhone|iPad/.test(navigator.userAgent) ? "iPhone" : /Android/.test(navigator.userAgent) ? "Android" : "Компьютер",
+      return call("pk_reg_finish", { name: /iPhone/.test(navigator.userAgent) ? "iPhone" : IOS ? "iPad" : /Android/.test(navigator.userAgent) ? "Android" : /Mac/.test(navigator.userAgent) ? "Mac" : "Компьютер",
         response: { id: cred.id, rawId: b64u.enc(cred.rawId), type: cred.type, clientExtensionResults: cred.getClientExtensionResults ? cred.getClientExtensionResults() : {},
           response: { clientDataJSON: b64u.enc(r.clientDataJSON), attestationObject: b64u.enc(r.attestationObject), transports: r.getTransports ? r.getTransports() : [] } } });
-    });
+    }).catch(function(e){ setTimeout(pkPrepReg, 300); return pkErrWrap(true)(e); });
   }
   function pkLogin(){
-    var sid;
-    return call("pk_auth_begin").then(function(j){
-      sid = j.sid; var o = j.options;
-      return navigator.credentials.get({ publicKey: { challenge: b64u.dec(o.challenge), rpId: o.rpId, timeout: o.timeout, userVerification: o.userVerification, allowCredentials: [] } });
-    }).then(function(cred){
+    var a = PK.auth && Date.now() - PK.authAt < PK_TTL ? PK.auth : null, sid; PK.auth = null;
+    function go(j){ sid = j.sid; var o = j.options;
+      return navigator.credentials.get({ publicKey: { challenge: b64u.dec(o.challenge), rpId: o.rpId, timeout: o.timeout, userVerification: o.userVerification, allowCredentials: [] } }); }
+    return (a ? go(a) : call("pk_auth_begin").then(go)).then(function(cred){
       var r = cred.response;
       return call("pk_auth_finish", { sid: sid, response: { id: cred.id, rawId: b64u.enc(cred.rawId), type: cred.type, clientExtensionResults: cred.getClientExtensionResults ? cred.getClientExtensionResults() : {},
         response: { clientDataJSON: b64u.enc(r.clientDataJSON), authenticatorData: b64u.enc(r.authenticatorData), signature: b64u.enc(r.signature), userHandle: r.userHandle ? b64u.enc(r.userHandle) : undefined } } });
-    }).then(function(j){ if(window.__ydDone) window.__ydDone(j, false); else { tok = j.token; try { localStorage.setItem(TK, tok); } catch(e) {} location.reload(); } });
+    }).then(function(j){ if(window.__ydDone) window.__ydDone(j, false); else { tok = j.token; try { localStorage.setItem(TK, tok); } catch(e) {} location.reload(); } })
+      .catch(function(e){ setTimeout(pkPrepAuth, 300); return pkErrWrap(false)(e); });
   }
   window.yadroAddPasskey = function(){ return pkRegister().then(function(){ return true; }); };
 
@@ -6098,6 +6129,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   document.head.appendChild(st);
   window.__yadroCard = function(){
     var u = USER; if(!u) return '<div class="au-card"><h3>Аккаунт</h3><p>' + (window.__yadroErr ? "Ошибка: " + esc(window.__yadroErr) : "Загружаем…") + '</p><button type="button" class="tgm-btn" data-yd-out>Выйти из аккаунта</button></div>';
+    if(pkOk) pkPrepReg();   // кнопка «Включить на этом устройстве» откроет окно Face ID сразу (iPhone)
     /* фото из анкеты регистрации (если есть): загружается один раз и встаёт на место буквы */
     if(window.__ydAva === undefined){ window.__ydAva = ""; call("avatar_get").then(function(j){ window.__ydAva = j.avatar || ""; var a = document.querySelector(".au-me .au-av"); if(a && window.__ydAva && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(window.__ydAva)) a.innerHTML = '<img alt="" src="' + window.__ydAva + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'; }).catch(function(){}); }
     var ava = window.__ydAva && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(window.__ydAva) ? '<img alt="" src="' + window.__ydAva + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">' : esc((u.name || "?").charAt(0));
@@ -12205,6 +12237,7 @@ function auHtml(acc, line){
   const m = AUS.m, A = window.yadroAuth, U = window.__ydUser || {};
   const btn = (attr, t, cls) => `<button type="button" class="chip ${cls || ""}" ${attr}>${t}</button>`;
   if(!m) return acc("au-m", "Способы входа", AUS.err ? "Ошибка" : "Загружаем…", `<p class="set-hint">${esc(AUS.err || "Загружаем…")}</p>`);
+  if(A.pkOk() && A.pkPrep) A.pkPrep();   // «Добавить ключ» на iPhone: параметры заранее, окно Face ID — сразу в нажатии
   const pks = m.passkeys.map(k => `<div class="set-line"><span>${esc(k.name)}${k.at ? ` <small class="muted">с ${new Date(k.at).toLocaleDateString("ru-RU")}</small>` : ""}</span>${AUS.rm === k.id ? `<span>${btn(`data-au="pk-rm-ok" data-id="${esc(k.id)}"`, "Удалить", "chip-danger")}${btn('data-au="pk-rm-no"', "Отмена")}</span>` : btn(`data-au="pk-rm" data-id="${esc(k.id)}"`, "Удалить")}</div>`).join("");
   const emBody = m.email
     ? `<div class="set-line"><span>${esc(m.email)}</span>${m.ownerEmail ? `<span class="muted">почта владельца</span>` : btn('data-au="em-un"', "Отвязать")}</div>`
@@ -14857,7 +14890,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "670";
+const BUILD = "671";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -17537,7 +17570,8 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
     return "+7" + (d.length > 1 ? " " + d.slice(1, 4) : "") + (d.length > 4 ? " " + d.slice(4, 7) : "") + (d.length > 7 ? "-" + d.slice(7, 9) : "") + (d.length > 9 ? "-" + d.slice(9, 11) : ""); }
   function formStep(role){
     clearTimeout(pollT); ROLE = role; st.textContent = "шаг 1 из 3"; sub.hidden = true;
-    var until = INFO.exp ? new Date(INFO.exp) : null, t = until ? hm(until) : "";
+    /* ссылка живёт 24 часа с выдачи: «до 15:20 завтра» или «до 15:20, 4 декабря» */
+    var until = INFO.exp ? new Date(INFO.exp) : null, tmr = new Date(Date.now() + 864e5), t = until ? hm(until) + (until.toDateString() === new Date().toDateString() ? " сегодня" : until.toDateString() === tmr.toDateString() ? " завтра" : ", " + until.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })) : "";
     body.innerHTML = '<div><h1>Вас пригласили</h1><p style="margin-top:6px">' + (role === "parent" ? "Родитель" : "Ученик") + (INFO.cls ? " · " + H(INFO.cls) : "") + " · Лицей НИУ ВШЭ, Пермь" + (t ? ". Ссылка работает до " + t + "." : "") + '</p></div>' +
       '<label>Фамилия, имя, отчество<input id="yd-reg-n" type="text" autocomplete="name" maxlength="120"></label>' +
       '<label>Телефон<input id="yd-reg-p" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="18"></label>' +
