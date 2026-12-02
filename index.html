@@ -6854,7 +6854,7 @@ function dayRow(L, wide){
     <div class="dr-row" ${flat ? "" : `role="button" tabindex="0" aria-expanded="false"`}>
       <span class="dr-n">${L.num || ""}</span>
       <span class="dr-t">${a || "—"}${b ? `<i>–${b}</i>` : ""}</span>
-      <span class="dr-s">${esc(L.sub.name)}${lessonGrades(L)}</span>
+      <span class="dr-s">${esc(L.sub.name)}${lessonGrades(L)}${extra ? `<small class="dr-x">${esc(extra)}</small>` : ""}</span>
       <span class="dr-tg">${chT ? `<span class="dr-ch" title="${L.off ? "Урок убрали" : L.ch.was ? "Было: " + esc(L.ch.was) : "Урок добавили"}">${chT}</span>` : ""}${hasNote ? `<span class="dr-nt" title="Есть заметка">✎</span>` : ""}<span class="dr-m ${mk ? "m-" + mk.c : ""}" ${mk ? `title="${esc(mk.t)}"` : ""}>${mk ? (mk.type === "ДЗ" ? `ДЗ` : (TEST_SHORT[mk.type] || "КР")) : ""}</span></span>
       ${flat ? `<span></span>` : `<svg class="dr-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
     </div>
@@ -7171,7 +7171,7 @@ function renderSchedule(){
   const wkDiff = Math.round((mon - thisMon) / (7*DAY));
   const sub0 = wkDiff === 0 ? "Текущая неделя" : wkDiff === 1 ? "Следующая неделя" : wkDiff === -1 ? "Прошлая неделя" : "", sub = typeof stfOn === "function" && stfOn() ? (sub0 ? sub0 + " · 8 «А»" : "8 «А»") : sub0;
 
-  const wide = false, weekView = SCHED_VIEW === "week";
+  const weekView = SCHED_VIEW === "week", wide = !weekView;   // сборка 672: в дне видно кабинет и учителя прямо в строке
   const nowT = new Date(), mins = nowT.getHours() * 60 + nowT.getMinutes();
   const toM = s => { const x = hhmm(s).split(":"); return x.length === 2 ? +x[0] * 60 + +x[1] : null; };
   let nowL = null, nextL = null;
@@ -7292,12 +7292,13 @@ function subjDetail(s){
   </div>`;
 }
 const officialChip = v => `<span class="g g-final off ${band(v)}" title="Итоговая оценка за четверть">${dv(v)}</span>`;
-function dynBlock(s){
+function dynBlock(s, big){
   const gs = s.grades.slice().sort((a,b) => a.date - b.date).filter(g => typeof g.v === "number" || typeof g.value === "number");
   const val = g => typeof g.v === "number" ? g.v : g.value;
   if(gs.length < 2) return "";
   const vs = gs.map(val), top = TOP(), n = vs.length;
-  const W = 320, H = 110, pl = 22, pr = 12, pt = 16, pb = 20;
+  /* сборка 672: крупный график (мониторинг) — шире поле, подписи читаются */
+  const W = big ? (innerWidth < 600 ? 340 : 560) : 320, H = big ? 170 : 110, pl = big ? 30 : 22, pr = big ? 18 : 12, pt = big ? 22 : 16, pb = big ? 28 : 20;
   let lo = Math.max(0, Math.min(...vs) - 1), hi = Math.min(top, Math.max(...vs) + 1); if(hi - lo < 3){ lo = Math.max(0, hi - 3); hi = lo + 3; }
   const X = i => pl + (W - pl - pr) * (n === 1 ? .5 : i / (n - 1)), Y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
   const pts = vs.map((v, i) => [X(i), Y(v)]);
@@ -7316,7 +7317,7 @@ function dynBlock(s){
   const trTxt = Math.abs(tr) < .25 ? "стабильно" : tr > 0 ? "растёт" : "снижается";
   const trCls = Math.abs(tr) < .25 ? "" : tr > 0 ? "up" : "bad";
   const arrow = Math.abs(tr) < .25 ? "→" : tr > 0 ? "↗︎" : "↘︎";
-  return `<div class="gblock gdyn"><h4>Динамика</h4>
+  return `<div class="gblock gdyn${big ? " big" : ""}"><h4>Динамика</h4>
     <svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика оценок"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pen)" stop-opacity=".32"/><stop offset="1" stop-color="var(--pen)" stop-opacity="0"/></linearGradient></defs>${grid}<path class="sp-a" d="${area}" fill="url(#${gid})"/><path class="sp-l" d="${line}"/>${pts.map((p, i) => `<circle class="sp-d${i === n-1 ? " last" : ""}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === n-1 ? 4 : 3}"/>${lab || i === n-1 ? `<text class="sp-v" x="${p[0].toFixed(1)}" y="${(p[1] - 8).toFixed(1)}" text-anchor="middle">${dv(vs[i])}</text>` : ""}`).join("")}<text class="sp-x" x="${pl}" y="${H - 4}" text-anchor="start">${dfm(gs[0].date)}</text><text class="sp-x" x="${W - pr}" y="${H - 4}" text-anchor="end">${dfm(gs[n-1].date)}</text></svg>
     <div class="dstats"><span><b>${Math.max(...vs)}</b>лучшая</span><span><b>${Math.min(...vs)}</b>худшая</span><span class="${trCls}"><b>${arrow}</b>${trTxt}</span></div></div>`;
 }
@@ -9992,6 +9993,20 @@ document.addEventListener("click", e => {
   if(e.target.closest("[data-mxc]")){ mxOpen("all", null); return; }
   if(e.target.closest("[data-sy-tg]")){ AGV.sys = !AGV.sys; renderAgents(); return; }
 });
+/* сборка 672: у каждого агента своя полоска суток (48 клеток по 30 минут) — сразу видно, чья это работа.
+   В строке — тонкая полоска, в раскрытой карточке — крупная с часами; клетка открывает подробности. */
+const AG4_C = { ok: "", warn: "y", fail: "r", o: "o" };
+function agStrip(a, big){
+  const R = AGR.runs[a.id] || []; if(!R.length) return "";
+  const gid = "a:" + a.id, S = AG3.slots[gid] = ag3Slots([a]);
+  const nOk = S.filter(x => x.st === "ok").length, nW = S.filter(x => x.st === "warn").length, nF = S.filter(x => x.st === "fail").length, nRun = S.reduce((t, x) => t + x.n, 0);
+  if(!big) return `<span class="ag4-m" aria-label="Сутки агента: ${nRun} ${plural(nRun, ["запуск", "запуска", "запусков"])}${nF ? ", сбоев " + nF : ""}${nW ? ", замечаний " + nW : ""}">${S.map(x => `<i class="${AG4_C[x.st]}"></i>`).join("")}</span>`;
+  return `<div class="ag4-big"><div class="ag4-h"><b>Сутки агента</b><small>${nRun ? `${nRun} ${plural(nRun, ["запуск", "запуска", "запусков"])}${nF ? ` · сбоев ${nF}` : nW ? ` · замечаний ${nW}` : " · все без ошибок"}` : "за сутки не запускался"}</small><span class="ag4-lg"><i></i>работал<i class="y"></i>замечание<i class="r"></i>сбой<i class="o"></i>не запускался</span></div>
+    <span class="ag2-w"><span class="ag2-wb">${S.map((x, k) => `<i class="${AG4_C[x.st]}" data-ag3-s="${gid}|${k}" data-tip="${AG3_T[x.st]}|${ag3hm(x.t)}–${ag3hm(x.t + 1800000)}"></i>`).join("")}</span><span class="ag2-wt"><span style="left:0">${ag3hm(S[0].t)}</span><span style="left:25%">${ag3hm(S[12].t)}</span><span style="left:50%">${ag3hm(S[24].t)}</span><span style="left:75%">${ag3hm(S[36].t)}</span><span style="left:100%">сейчас</span></span></span><small class="ag4-n">Каждая клетка — полчаса. Нажмите на клетку, чтобы увидеть, что было.</small></div>`;
+}
+/* понятные слова вместо «Отклик», «Пауза», «Журнал» */
+const agSec = ms => ms == null ? "" : ms < 1000 ? "меньше секунды" : (Math.round(ms / 100) / 10).toString().replace(".", ",") + " с";
+const agRes = r => !r ? "" : r.st === "ok" ? "всё хорошо" : r.st === "warn" ? "замечание" : r.st === "fail" ? "сбой" : "пропущен";
 function renderAgents(){
   const el = document.getElementById("adm-ag"); if(!el) return;
   try { ag3PopHide(); } catch(e) {}
@@ -10024,17 +10039,19 @@ function renderAgents(){
     const desc = agShort(a.desc || a.role || "", a.builtin ? a.id : "");
     const runBtn = a.builtin
       ? (a.id === "mod" ? modActs() : a.id === "qa" ? qaActs() : mode === "local" ? `<button type="button" data-ag-local="${a.id}">${icR}${a.id === "backup" ? "Собрать копию" : "Проверить"}</button>`
-        : mode === "ai" ? `<button type="button" data-ag-go="${a.id}" ${AG.busy ? "disabled" : ""}>${icR}${AG.busy ? "Работает…" : "Запустить"}</button>${AG.busy ? `<button type="button" data-ag-stop>Остановить</button>` : ""}`
+        : mode === "ai" ? `<button type="button" data-ag-go="${a.id}" ${AG.busy ? "disabled" : ""} data-tip="${agJob(a.id) ? "Запустить с файлом|Разобрать файл или текст, который вы загрузите ниже" : "Запустить|Агент выполнит задачу сейчас"}">${icR}${AG.busy ? "Работает…" : agJob(a.id) ? "Запустить с файлом" : "Запустить"}</button>${AG.busy ? `<button type="button" data-ag-stop>Остановить</button>` : ""}`
         : mode === "open" ? `<button type="button" ${a.action.attr}>${icR}${esc(a.action.label)}</button>` : "")
       : `${mode === "ai" ? `<button type="button" data-ag-go="${a.id}" ${AG.busy ? "disabled" : ""}>${icR}${AG.busy ? "Работает…" : "Запустить"}</button>${AG.busy ? `<button type="button" data-ag-stop>Остановить</button>` : ""}` : ""}<button type="button" data-ag-edit="${a.id}">${icS}Настроить</button><button type="button" data-ag-toggle="${a.id}">${a.enabled === false ? "Включить" : "Выключить"}</button>${AG.confirmDel === a.id ? `<button type="button" data-ag-del="${a.id}">Точно удалить</button><button type="button" data-ag-delno>Нет</button>` : `<button type="button" data-ag-delask="${a.id}">Удалить</button>`}`;
     const how = agJob(a.id) ? "Работает на сервере сам, по расписанию. «Запустить сейчас» — проверить без ожидания." : a.id === "updater" ? "Проверка идёт автоматически." : a.id === "notify" ? "Сам по таймерам; в боте /plan и /zavtra." : a.id === "news" ? "Сам каждое утро; в боте /news." : (mode === "none" && a.builtin ? "Запуск появится, когда будет сервер." : "");
     const okR = R.filter(r => r.st === "ok").length;
-    return `<div class="ag2-c${open ? " open" : ""}" data-k="${st.st === "ok" ? "g" : "w"}"><div class="ag2-r" data-ag-open="${a.id}" role="button" tabindex="0" aria-expanded="${open}"><i class="zd ${dotC(st.st)}"></i><div><b>${esc(a.name)}</b><small>${esc(agLine(a, lastTxt, desc))}</small>${agDots(a)}</div><span class="ag2-p ${st.st === "ok" && !(agJob(a.id) || {}).off ? "ok" : "w"}">${(agJob(a.id) || {}).off ? "На паузе" : esc(st.t)}</span><span class="ag2-rb" aria-hidden="true">${icR}</span></div>
-      ${open ? `<div class="ag2-d"><p class="ag2-m">${esc(desc)}${desc && !/[.!?]$/.test(desc) ? "." : ""} ${esc(agJob(a.id) ? how : needT || lastTxt || how || (st.st === "ok" ? "Работает." : ""))}</p>
-        <div class="ag2-k"><div><small>${agJob(a.id) ? "Расписание" : "Где работает"}</small><b>${agJob(a.id) ? "Сервер, " + esc(agJob(a.id).when) + (agJob(a.id).off ? " · пауза" : "") : esc(String(a.who || (a.builtin ? "На странице" : "Создан на платформе")).split(/[,;]/)[0])}</b></div><div><small>Последний запуск</small><b>${last ? esc(fmtWhen(new Date(last.t).toISOString())) : "не запускался"}</b></div><div><small>Отклик</small><b>${last && last.ms != null ? last.ms + " мс" : "—"}</b></div></div>
-        <div class="ag2-b">${agSrvBtns(a)}${runBtn}<button type="button" data-ag2-log="${a.id}" aria-expanded="${AGV.lg === a.id}">${icL}Журнал${R.length ? " · " + okR + "/" + R.length : ""}</button></div>
+    return `<div class="ag2-c${open ? " open" : ""}" data-k="${st.st === "ok" ? "g" : "w"}"><div class="ag2-r" data-ag-open="${a.id}" role="button" tabindex="0" aria-expanded="${open}"><i class="zd ${dotC(st.st)}"></i><div><b>${esc(a.name)}</b><small>${esc(agLine(a, lastTxt, desc))}</small>${agStrip(a) ? `<span class="ag4-r">${agStrip(a)}<em>${esc(fmtAgo(last.t))}</em></span>` : ""}</div><span class="ag2-p ${st.st === "ok" && !(agJob(a.id) || {}).off ? "ok" : "w"}">${(agJob(a.id) || {}).off ? "Выключен" : esc(st.t)}</span><span class="ag2-rb" aria-hidden="true">${icR}</span></div>
+      ${open ? `<div class="ag2-d"><p class="ag2-m ag4-what">${esc(a.role || a.desc || desc)}${needT && !agJob(a.id) ? ` <span class="ag4-need">${esc(needT)}.</span>` : ""}</p>
+        <div class="ag2-k"><div><small>Когда работает</small><b>${agJob(a.id) ? (agJob(a.id).off ? "Выключен — по расписанию не запускается" : "Сам, " + esc(String(agJob(a.id).when).replace(/^по /, "по ")) ) : esc(String(a.who || (a.builtin ? "На странице" : "Создан на платформе")).split(/[;]/)[0])}</b></div><div><small>Последний раз</small><b>${last ? esc(fmtWhen(new Date(last.t).toISOString())) + " · " + agRes(last) + (last.ms != null ? `, ${agSec(last.ms)}` : "") : "ещё не запускался"}</b></div><div><small>Всего запусков</small><b>${R.length ? `${R.length}, без ошибок ${okR}` : "нет"}</b></div></div>
+        ${agStrip(a, true)}
+        <div class="ag2-b">${agSrvBtns(a)}${runBtn}<button type="button" data-ag2-log="${a.id}" aria-expanded="${AGV.lg === a.id}" data-tip="История запусков|Последние запуски: когда, что сделал, сколько длился">${icL}${AGV.lg === a.id ? "Скрыть историю" : "История запусков"}</button></div>
+        ${agJob(a.id) ? `<p class="ag4-hint">«Запустить сейчас» — агент сделает работу сразу, не дожидаясь расписания. «Выключить» — перестанет запускаться сам, пока не включите.</p>` : ""}
         ${AG.err ? `<p class="ag2-m mk-err">${esc(AG.err)}</p>` : ""}
-        ${AGV.lg === a.id ? (R.length ? `<ul class="ag2-l">${R.slice(-8).reverse().map(r => `<li><span>${esc(fmtWhen(new Date(r.t).toISOString()))}</span><span>${esc(r.note || AGR_T[r.st])}${r.ms != null ? " · " + r.ms + " мс" : ""}</span><span class="${r.st}">${esc(AGR_T[r.st])}</span></li>`).join("")}</ul>` : `<p class="ag2-m">${AGR.loaded ? "Запусков ещё не было." : "Загружаю историю запусков…"}</p>`) : ""}
+        ${AGV.lg === a.id ? (R.length ? `<ul class="ag2-l">${R.slice(-8).reverse().map(r => `<li><span>${esc(fmtWhen(new Date(r.t).toISOString()))}</span><span>${esc(String(r.note || AGR_T[r.st]).replace(/^Вручную: /, "Запуск вручную: "))}${r.ms != null ? " · " + agSec(r.ms) : ""}</span><span class="${r.st}">${esc(AGR_T[r.st])}</span></li>`).join("")}</ul>` : `<p class="ag2-m">${AGR.loaded ? "Запусков ещё не было." : "Загружаю историю запусков…"}</p>`) : ""}
         ${a.id === "mod" ? modPanel() : ""}${a.id === "qa" ? qaPanel() : ""}
         ${mode === "ai" ? `<div class="imp-grid ag-in"><label class="imp-drop" for="ag-file"><input type="file" id="ag-file" accept=".pdf,.xlsx,.xlsm,.xls,.ods,.csv,.txt,.png,.jpg,.jpeg,.webp" data-ag-file><b>${AG.file ? esc(AG.file.name) : "Файл (необязательно)"}</b><span>PDF, Excel, CSV, текст, фото</span></label><div class="imp-fields"><label for="ag-text">Текст или уточнение</label><textarea id="ag-text" class="imp-text" rows="3" data-ag-text>${esc(AG.text)}</textarea></div></div>` : ""}
         ${AG.out || AG.busy ? `<pre class="ag-out" id="ag-out">${esc(AG.out || "Думаю…")}</pre>` : ""}
@@ -10051,7 +10068,7 @@ function renderAgents(){
     const L = shown.filter(a => ag3Grp(a) === gid); if(!L.length) return "";
     const allG = all.filter(a => ag3Grp(a) === gid), ok = allG.filter(a => agStatus(a).st === "ok").length, open = AG3.open[gid] !== false || L.some(a => a.id === AG.run);
     const S = AG3.slots[gid] = ag3Slots(allG), cm = { ok: "", warn: "y", fail: "r", o: "o" }, C = 2 * Math.PI * 11, f = allG.length ? ok / allG.length : 0;
-    return `<section class="ag2-gr${open ? " open" : ""}" data-ag3-g="${gid}"><button type="button" class="ag2-gh" data-ag3-gt aria-expanded="${open}"><svg class="ag2-ring" viewBox="0 0 28 28"><circle class="t" cx="14" cy="14" r="11"/><circle class="p" cx="14" cy="14" r="11" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="ag2-gn"><b>${name}</b><small>${sub}</small></span><span class="ag2-w"><span class="ag2-wb">${S.map((x, k) => `<i class="${cm[x.st]}" data-ag3-s="${gid}|${k}" data-tip="${AG3_T[x.st]}|${ag3hm(x.t)}–${ag3hm(x.t + 1800000)}"></i>`).join("")}</span><span class="ag2-wt"><span style="left:0">${ag3hm(S[0].t)}</span><span style="left:25%">${ag3hm(S[12].t)}</span><span style="left:50%">${ag3hm(S[24].t)}</span><span style="left:75%">${ag3hm(S[36].t)}</span><span style="left:100%">сейчас</span></span></span>${(() => { const nf = S.filter(x => x.st === "fail").length, nw = S.filter(x => x.st === "warn").length, bad = nf || nw || ok !== allG.length; return `<span class="ag2-p ${bad ? "w" : "ok"}" title="${nf ? "Сбоев за сутки: " + nf : nw ? "Замечаний за сутки: " + nw : "Сбоев за сутки нет"}">${ok} из ${allG.length}${nf ? " · сбой" : nw ? " · замечание" : ""}</span>`; })()}<svg class="ag2-chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ag2-g"${open ? "" : " hidden"}>${L.map(row).join("")}</div></section>`;
+    return `<section class="ag2-gr${open ? " open" : ""}" data-ag3-g="${gid}"><button type="button" class="ag2-gh" data-ag3-gt aria-expanded="${open}"><svg class="ag2-ring" viewBox="0 0 28 28"><circle class="t" cx="14" cy="14" r="11"/><circle class="p" cx="14" cy="14" r="11" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="ag2-gn"><b>${name}</b><small>${sub}</small></span>${(() => { const nf = S.filter(x => x.st === "fail").length, nw = S.filter(x => x.st === "warn").length, bad = nf || nw || ok !== allG.length; return `<span class="ag2-p ${bad ? "w" : "ok"}" title="${nf ? "Сбоев за сутки: " + nf : nw ? "Замечаний за сутки: " + nw : "Сбоев за сутки нет"}">${ok} из ${allG.length} ${plural(ok, ["работает", "работают", "работают"])}${nf ? " · был сбой" : nw ? " · есть замечание" : ""}</span>`; })()}<svg class="ag2-chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ag2-g"${open ? "" : " hidden"}>${L.map(row).join("")}</div></section>`;
   }).join("");
   el.innerHTML = mkWrap("agt", `
     ${AG.wizard ? `<div class="wiz-wrap ${AG.wizIn ? "wiz-in" : ""}"><div class="wiz-inner">${wizardHtml()}</div></div>` : ""}
@@ -10059,7 +10076,7 @@ function renderAgents(){
     ${agHealth(all)}
     <section class="ag2-sys${AGV.sys ? " open" : ""}"><div class="sy-h"><button type="button" class="sy-tg" data-sy-tg aria-expanded="${!!AGV.sys}"><b>Система</b><span class="zwn">${head[0] === "ok" ? "● всё в норме" : "● " + head[1]}</span><svg class="ag2-chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sy-b">${AGR.v15 ? (AGV.stopAsk ? `<span class="sy-ask">Остановить всех агентов?</span><button type="button" class="sy-stop on" data-ag-stop="1">Остановить</button><button type="button" data-ag-stop="no">Отмена</button>` : `<button type="button" class="sy-stop${AGR.stop ? " on" : ""}" data-ag-stop>${AGR.stop ? "Вернуть работу" : "Аварийная остановка"}</button>`) : ""}<button type="button" data-sys-run>Проверить</button><button type="button" data-ag-local="backup">Копия данных</button></div></div><div class="sy-g"${AGV.sys ? "" : " hidden"}>${sc.map(sysT).join("")}</div></section>
     ${mkMech(all)}
-    <div class="ag2" id="ag2"><div class="ag2-top">${[["all", "Все", sorted.length], ["wait", "Внимание", nWait], ["people", "Для людей", sorted.filter(a => ag3Grp(a) === "people").length], ["ai", "ИИ", sorted.filter(a => ag3Grp(a) === "ai").length], ["data", "Данные", sorted.filter(a => ag3Grp(a) === "data").length], ["plat", "Система", sorted.filter(a => ag3Grp(a) === "plat").length]].filter(f => f[0] === "all" || f[2]).map(f => `<button type="button" class="ag2-f${AGV.flt === f[0] ? " on" : ""}" data-agfl="${f[0]}">${f[1]}<i>${f[2]}</i></button>`).join("")}<span class="ag2-lg"><i style="background:var(--ok)"></i>работал<i style="background:#EBA83A"></i>замечание<i style="background:#D9483B"></i>сбой<i style="background:var(--pl2)"></i>простой<em>сутки, шаг 30 мин</em></span></div>${grp || `<p class="mk-nodata">Таких агентов нет</p>`}</div>
+    <div class="ag2" id="ag2"><div class="ag2-top">${[["all", "Все", sorted.length], ["wait", "Внимание", nWait], ["people", "Для людей", sorted.filter(a => ag3Grp(a) === "people").length], ["ai", "ИИ", sorted.filter(a => ag3Grp(a) === "ai").length], ["data", "Данные", sorted.filter(a => ag3Grp(a) === "data").length], ["plat", "Система", sorted.filter(a => ag3Grp(a) === "plat").length]].filter(f => f[0] === "all" || f[2]).map(f => `<button type="button" class="ag2-f${AGV.flt === f[0] ? " on" : ""}" data-agfl="${f[0]}">${f[1]}<i>${f[2]}</i></button>`).join("")}<span class="ag2-lg"><i style="background:var(--ok)"></i>работал<i style="background:#EBA83A"></i>замечание<i style="background:#D9483B"></i>сбой<i style="background:var(--pl2)"></i>не запускался<em>полоска у агента — его сутки</em></span></div>${grp || `<p class="mk-nodata">Таких агентов нет</p>`}</div>
     ${!AG.loaded ? `<p class="mk-nodata">Загружаю созданных агентов…</p>` : AG.store !== "db" ? `<p class="mk-nodata">Созданные агенты хранятся только в этом браузере.</p>` : ""}
     <div class="ag2-x"><button type="button" class="ag2-xh${AGV.log ? " open" : ""}" data-ag2-x aria-expanded="${!!AGV.log}"><b>Журнал событий</b><i class="zmut">${LOG.list.length}</i>${ERRS.items && ERRS.items.length ? `<em class="er-n">ошибок сервера: ${ERRS.items.length}</em>` : ""}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ag2-xb" id="ag-log-w"${AGV.log ? "" : " hidden"}><div class="er-sw" role="group" aria-label="Что показать">${[["site", "События сайта", LOG.list.length], ["srv", "Ошибки сервера", ERRS.items ? ERRS.items.length : "…"]].map(t => `<button type="button" class="${(AGV.lt || "site") === t[0] ? "on" : ""}" data-ag-lt="${t[0]}">${t[1]}<i>${t[2]}</i></button>`).join("")}</div>${(AGV.lt || "site") === "srv" ? `<div class="mk-lq"><input type="text" id="ag-err-q" placeholder="Поиск по ошибкам" autocomplete="off" aria-label="Поиск по ошибкам сервера" value="${esc(AGV.eq || "")}"><button type="button" class="zb" data-err-re>Обновить</button><button type="button" class="zb" data-err-clear>${AGV.errAsk ? "Точно очистить?" : "Очистить"}</button></div><ul class="zevl" id="ag-err">${errRows()}</ul>` : `<div class="mk-lq"><input type="text" id="ag-log-q" placeholder="Поиск по журналу" autocomplete="off" aria-label="Поиск по журналу событий"><button type="button" class="zb" data-log-clear>Очистить</button></div><ul class="zevl" id="ag-log">${mkLogRows()}</ul>`}</div></div>`);
   AGV.anim = false;
@@ -11716,11 +11733,11 @@ function renderProfile(){
           <div class="p2-id">
             <span class="prof-ava p2-ava" aria-hidden="true" ${PED.v.color ? `style="background:${esc(PED.v.color)}"` : ""}>${esc((name[0] || "У").toUpperCase())}</span>
             <div class="p2-nm">
-              <div class="p2-nl"><h1 class="prof-name" id="prof-name"></h1>${pw.cl ? `<span class="p2-cl">${esc(pw.cl)}</span>` : ""}</div>
+              <div class="p2-nl"><h1 class="prof-name" id="prof-name"></h1></div>
               <p class="prof-sub ${pw.R === "parent" ? "par" : ""}">${esc(pw.sub)}</p>
               ${canPII() && (PED.v.phone || PED.v.email) ? `<div class="prof-chips">${PED.v.phone ? `<a class="pchip pc-c" href="tel:${esc(String(PED.v.phone).replace(/[^+\d]/g, ""))}">${esc(fmtPhone(PED.v.phone))}</a>` : ""}${PED.v.email ? `<a class="pchip pc-c" href="mailto:${esc(PED.v.email)}">${esc(PED.v.email)}</a>` : ""}</div>` : ""}
             </div>
-            <button type="button" class="p2-ed" data-pf-edit data-tip="Редактировать профиль" aria-label="Редактировать профиль">${p2ic("M4 20h4L19 9l-4-4L4 16v4z", 13)}<span>Редактировать</span></button>
+            ${pw.cl && (pw.R === "student" || pw.R === "parent") ? `<div class="p2-cls" aria-label="Класс ${esc(pw.cl)}"><b>${esc(String(pw.cl).replace(/[«»"]/g, ""))}</b><small>класс</small></div>` : ""}
           </div>
           ${staffView ? "" : `<div class="p2-st">${p2stats.map(s => `<button type="button" class="p2-s" data-go="grades" data-tip="${esc(s.tip)}"><b>${s.v}</b><span>${s.l}</span></button>`).join("")}</div>
           <div class="p2-q" data-tip="${esc(qPer.name + "|" + qPer.s.getDate() + " " + MG[qPer.s.getMonth()] + " – " + qPer.e.getDate() + " " + MG[qPer.e.getMonth()])}"><div class="p2-qh"><span><b>${esc(qPer.name)}</b> · прошло ${qPct}%</span><span>до конца ${qLeft} ${plural(qLeft, ["день", "дня", "дней"])}</span></div><div class="p2-qb"><i style="width:${qPct}%"></i></div></div>
@@ -11794,8 +11811,7 @@ function renderMonitoring(){
     <div class="ms-lay"><aside class="ms-side">
       <section class="panel ms-sum"><div class="ms-k"><span>Средняя оценка</span><b>${da(avgV)}</b></div><div class="ms-k"><span>Средний балл</span><b>${num(avgB, 1)}</b></div><div class="ms-k"><span>Тестов</span><b>${MON.length}</b></div></section>
       <section class="panel ms-list"><h3>Тесты</h3><ul>${list.map(g => `<li><button type="button" class="${g.c === sel.c && MONS.pk ? "on" : ""}" data-ms-sel="${esc(g.c)}"><span class="ms-d"><b>${g.date.getDate()}</b><i>${MS[g.date.getMonth()].slice(0, 3)}</i></span><span class="ms-t"><b>${esc(g.c)}</b><small>${g.b} баллов${(g.q || []).length ? " · есть разбор" : ""}</small></span><span class="g ${band(g.v)} sm">${dv(g.v)}</span></button></li>`).join("")}</ul></section>
-      <section class="panel ms-dyn">${dynBlock({ grades: MON })}</section>
-    </aside><div class="ms-main">${monDetailHtml(sel)}</div></div>`;
+    </aside><div class="ms-main">${MON.length > 1 ? `<section class="panel ms-dyn ms-dyn2">${dynBlock({ grades: MON }, true)}</section>` : ""}${monDetailHtml(sel)}</div></div>`;
 }
 document.addEventListener("click", e => {
   if(!e.target.closest("#monitoring")) return;
@@ -13165,6 +13181,36 @@ const JR_TYPES = [
 const jrAbbr = t => { const l = String(t).toLowerCase(), m = [["контрол", "КР"], ["провероч", "ПР"], ["самостоят", "СР"], ["лаборатор", "ЛР"], ["практич", "ПР"], ["словарн", "Дикт."], ["диктант", "Дикт."], ["тест", "Тест"], ["зач", "Зачёт"], ["проект", "Проект"], ["реферат", "Проект"], ["сочинен", "Соч."], ["изложен", "Изл."], ["олимпиад", "Олимп."]].find(x => l.includes(x[0])); return m ? m[1] : t.split(" ")[0]; };
 const jrLbl = c => c.t || (KIND[c.k] || KIND[""]).label;
 const jrTypeOn = (c, i) => c.t ? JR_TYPES[i][0] === c.t : JR_TYPES.findIndex(x => x[1] === c.k) === i;
+/* сборка 672: «За что» — строка с поиском вместо 26 плашек. Сокращения КР, ДЗ, СР, ПР, ЛР тоже находятся; чего нет в списке — записывается как есть */
+const JTP_SYN = { "кр": "Контрольная работа", "дз": "Домашняя работа", "ср": "Самостоятельная работа", "пр": "Проверочная работа", "лр": "Лабораторная работа", "дикт": "Диктант", "доск": "Ответ у доски", "устн": "Устный ответ", "соч": "Сочинение", "изл": "Изложение", "наизусть": "Чтение наизусть" };
+const jtpNorm = t => String(t || "").toLowerCase().replace(/ё/g, "е").trim();
+function jtpMatch(q){
+  q = jtpNorm(q); const L = JR_TYPES.filter(x => x[0] !== "Другое");
+  if(!q) return L.slice(0, 8);
+  const syn = Object.entries(JTP_SYN).filter(([k]) => k.startsWith(q) || (q.length >= 2 && q.startsWith(k))).map(([, v]) => v);
+  const hit = L.filter(x => { const n = jtpNorm(x[0]); return n.includes(q) || n.split(/[\s/]+/).some(w => w.startsWith(q)); });
+  const out = []; [...L.filter(x => syn.includes(x[0])), ...hit].forEach(x => { if(!out.includes(x)) out.push(x); });
+  return out.slice(0, 8);
+}
+const jtpHtml = val => `<div class="jtp" data-jtp><label class="jtp-f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="jtp-in" type="text" maxlength="40" value="${esc(val)}" placeholder="Начните вводить: контрольная, у доски, КР" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="За что поставлена оценка"></label><ul class="jtp-l gl-scroll" role="listbox" hidden></ul></div>`;
+function jtpRead(root){ const t = ((root.querySelector(".jtp-in") || {}).value || "").trim(); if(!t) return null; const m = JR_TYPES.find(x => jtpNorm(x[0]) === jtpNorm(t)); return m && m[0] !== "Другое" ? m.slice() : [t.slice(0, 40), ""]; }
+function jtpDraw(w){
+  const inp = w.querySelector(".jtp-in"), ul = w.querySelector(".jtp-l"), q = w.dataset.q || "", M = jtpMatch(q), i = Math.min(+(w.dataset.i || 0), Math.max(0, M.length - 1));
+  w._m = M; w.dataset.i = i;
+  ul.innerHTML = M.length ? M.map((x, k) => `<li role="option" class="${k === i ? "on" : ""}" aria-selected="${k === i}" data-jtp-v="${esc(x[0])}"><span>${esc(x[0])}</span>${jrAbbr(x[0]) !== x[0].split(" ")[0] ? `<em>${esc(jrAbbr(x[0]))}</em>` : ""}</li>`).join("") : `<li class="jtp-no">Нет в списке — запишется «${esc(inp.value.trim())}»</li>`;
+  ul.hidden = false; w.classList.add("open"); inp.setAttribute("aria-expanded", "true");
+}
+function jtpClose(w){ if(!w) return; const ul = w.querySelector(".jtp-l"); if(ul) ul.hidden = true; w.classList.remove("open"); const i = w.querySelector(".jtp-in"); if(i) i.setAttribute("aria-expanded", "false"); }
+function jtpPick(w, v){ const i = w.querySelector(".jtp-in"); i.value = v; w.dataset.q = ""; jtpClose(w); }
+document.addEventListener("focusin", e => { const i = e.target.closest && e.target.closest(".jtp-in"); if(!i) return; const w = i.closest("[data-jtp]"); w.dataset.q = ""; w.dataset.i = 0; jtpDraw(w); setTimeout(() => { try { i.select(); } catch(_) {} }, 0); });
+document.addEventListener("input", e => { const i = e.target.closest && e.target.closest(".jtp-in"); if(!i) return; const w = i.closest("[data-jtp]"); w.dataset.q = i.value; w.dataset.i = 0; jtpDraw(w); });
+document.addEventListener("keydown", e => { const i = e.target.closest && e.target.closest(".jtp-in"); if(!i) return; const w = i.closest("[data-jtp]"), M = w._m || [];
+  if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if(w.querySelector(".jtp-l").hidden){ jtpDraw(w); return; } w.dataset.i = Math.max(0, Math.min(M.length - 1, +(w.dataset.i || 0) + (e.key === "ArrowDown" ? 1 : -1))); jtpDraw(w); const on = w.querySelector(".jtp-l li.on"); if(on) on.scrollIntoView({ block: "nearest" }); return; }
+  if(e.key === "Enter"){ e.preventDefault(); if(!w.querySelector(".jtp-l").hidden && M.length && w.dataset.q) jtpPick(w, M[+(w.dataset.i || 0)][0]); else jtpClose(w); return; }
+  if(e.key === "Escape" && !w.querySelector(".jtp-l").hidden){ e.stopPropagation(); jtpClose(w); }
+}, true);
+document.addEventListener("mousedown", e => { const li = e.target.closest("[data-jtp-v]"); if(!li) return; e.preventDefault(); jtpPick(li.closest("[data-jtp]"), li.dataset.jtpV); });
+document.addEventListener("focusout", e => { const i = e.target.closest && e.target.closest(".jtp-in"); if(!i) return; const w = i.closest("[data-jtp]"); setTimeout(() => { if(!w.contains(document.activeElement)) jtpClose(w); }, 120); });
 const DP_M = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 const dpFmt = iso => { const d = new Date(iso + "T12:00:00"); return d.getDate() + " " + JR_MON[d.getMonth()] + " " + d.getFullYear(); };
 function dpHtml(id, iso){
@@ -13191,8 +13237,7 @@ function jrQuick(sid){
   const pick = stu ? "" : `<label class="cf-l">Ученик</label><div class="jr-dd jq-dd" data-dd="jqs"><button type="button" class="jr-ddb" data-jr-dd="jqs" aria-haspopup="listbox"><b id="jq-sn">Выберите ученика</b>${chev}</button><div class="jr-ddm gl-scroll"><label class="jq-sr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="jq-find" type="text" placeholder="Найти ученика" autocomplete="off"></label><ul class="glist jr-dl" role="listbox">${JR_STUD.map(([id, nm], i) => `<li data-nm="${esc(nm.toLowerCase())}"><button type="button" role="option" data-q-s="${id}"><span>${i + 1}. ${esc(jrShort(nm))}</span></button></li>`).join("")}</ul><p class="jq-no" hidden>Никого не найдено</p><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>`;
   const o = tgModal(stu ? stu[1] : "Новая оценка", `<p class="muted jq-sub">${esc(DATA.subjects[JR.subj].name)} · ${esc(JR.cls || "8 «А»")} · ${esc(jrP().name)}</p>${pick}
     <label class="cf-l">Оценка</label><div class="jr-pg jr-qp">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button type="button" class="g ${band(v)}" data-q-v="${v}">${dv(v)}</button>`).join("")}<button type="button" class="jr-q0 g bz" data-q-v="0">0</button><button type="button" class="jr-qn g pn" data-q-v="н" title="Не был" aria-label="Не был">Н</button></div>
-    <label class="cf-l">За что</label><div class="adm-filter cf-base">${JR_TYPES.map(([t], i) => `<button type="button" class="chip" data-q-k="${i}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
-    <input class="tgm-in" id="jq-other" maxlength="40" placeholder="Напишите, за что поставлена оценка" autocomplete="off" hidden>
+    <label class="cf-l">За что</label>${jtpHtml(JR_TYPES[0][0])}
     <div class="cf-2"><div><label class="cf-l">Дата</label>${dpHtml("jq-date", isoDate(jrTDate()))}</div><div><label class="cf-l">Тема работы</label><input class="tgm-in" id="jq-topic" maxlength="80" placeholder="Необязательно" autocomplete="off"></div></div>
     <label class="cf-l">Комментарий ученику (необязательно)</label><input class="tgm-in" id="jq-note" maxlength="120" placeholder="Например, отличный ответ у доски" autocomplete="off">
     <p class="cf-e" id="jq-err" hidden></p>`,
@@ -13218,8 +13263,8 @@ function jrQuick(sid){
     if(!dv0){ er.textContent = "Выберите дату"; er.hidden = false; return; }
     const dt = new Date(dv0 + "T12:00:00"); if(dt < jrP().s || dt > jrEnd(jrP())){ er.textContent = "Дата вне четверти (" + jrP().name + ")"; er.hidden = false; return; }
     const d = `${dt.getDate()}.${dt.getMonth() + 1}`, topic = o.querySelector("#jq-topic").value.trim(), note = o.querySelector("#jq-note").value.trim();
-    const ty = JR_TYPES[st.ti].slice(), oth = o.querySelector("#jq-other").value.trim();
-    if(ty[0] === "Другое"){ if(!oth){ er.textContent = "Напишите, за что поставлена оценка"; er.hidden = false; o.querySelector("#jq-other").focus(); return; } ty[0] = oth; }
+    const ty = jtpRead(o);
+    if(!ty){ er.textContent = "Напишите, за что поставлена оценка"; er.hidden = false; o.querySelector(".jtp-in").focus(); return; }
     let c = D.cols.find(x => x.d === d && jrLbl(x) === ty[0] && (!topic || !x.topic || x.topic === topic));
     if(c && topic && !c.topic) c.topic = topic;
     if(!c){ c = { id: "c" + Date.now().toString(36), d, k: ty[1], t: ty[0], topic }; D.cols.push(c); }
@@ -13449,8 +13494,7 @@ function jrColForm(cid){
   const iso = c ? (() => { const d = jrDt(c); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })() : isoDate(jrTDate());
   const o = tgModal(c ? "Колонка журнала" : "Новая оценка", `<p class="muted">${esc(DATA.subjects[JR.subj].name)}, ${esc(JR.cls || "8 «А»")}, ${esc(jrP().name)}</p>
     <div class="cf-2"><div><label class="cf-l">Дата</label>${dpHtml("jr-date", iso)}</div><div><label class="cf-l">Тема</label><input class="tgm-in" id="jr-topic" maxlength="80" value="${esc(c ? c.topic : "")}" placeholder="Необязательно" autocomplete="off"></div></div>
-    <label class="cf-l">Вид работы</label><div class="adm-filter cf-base">${JR_TYPES.map(([t], i) => `<button type="button" class="chip" data-jr-k="${i}" aria-pressed="${i === st.ti}">${t}</button>`).join("")}</div>
-    <input class="tgm-in" id="jr-other" maxlength="40" placeholder="Напишите, за что поставлена оценка" autocomplete="off" value="${esc(c && c.t && !JR_TYPES.some(x => x[0] === c.t) ? c.t : "")}" ${c && c.t && !JR_TYPES.some(x => x[0] === c.t) ? "" : "hidden"}>
+    <label class="cf-l">Вид работы</label>${jtpHtml(c ? (c.t || JR_TYPES[st.ti][0]) : JR_TYPES[0][0])}
         ${c ? `<label class="cf-l">Заполнить пустые ячейки колонки</label><div class="jr-fill">${[10, 9, 8, 7, 6, 5].map(v => `<button type="button" class="g ${band(v)}" data-jr-fill="${v}">${v}</button>`).join("")}<button type="button" class="jr-fr" data-jr-fill="н">н</button></div>` : ""}
     <p class="cf-e" id="jr-err" hidden></p>`,
     `${c ? `<button type="button" class="tgm-btn" data-jr-del style="margin-right:auto;color:var(--toxic)">Удалить колонку</button>` : ""}<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-cf-ok>${c ? "Сохранить" : "Добавить"}</button>`);
@@ -13465,8 +13509,8 @@ function jrColForm(cid){
     if(!v){ er.textContent = "Выберите дату"; er.hidden = false; return; }
     const dt = new Date(v + "T12:00:00"); if(dt < jrP().s || dt > jrEnd(jrP())){ er.textContent = "Дата вне четверти (" + jrP().name + ")"; er.hidden = false; return; }
     const d = `${dt.getDate()}.${dt.getMonth() + 1}`, topic = o.querySelector("#jr-topic").value.trim();
-    const ty = JR_TYPES[st.ti].slice(), oth = o.querySelector("#jr-other").value.trim();
-    if(ty[0] === "Другое"){ if(!oth){ er.textContent = "Напишите, за что поставлена оценка"; er.hidden = false; return; } ty[0] = oth; }
+    const ty = jtpRead(o);
+    if(!ty){ er.textContent = "Напишите, за что поставлена оценка"; er.hidden = false; o.querySelector(".jtp-in").focus(); return; }
     if(c){ c.d = d; c.k = ty[1]; c.t = ty[0]; c.topic = topic; } else D.cols.push({ id: "c" + Date.now().toString(36), d, k: ty[1], t: ty[0], topic });
     jrSave(); tgModalClose(); renderJournal(); tgToast(c ? "Колонка сохранена" : "Колонка добавлена: ставьте оценки в ячейки");
   });
@@ -14069,14 +14113,40 @@ const NEWS_SRC = [
   ["school", "Мел", "Школа и образование", "https://mel.fm/"],
   ["school", "ПостНаука", "Школьные предметы глубже", "https://postnauka.org/"]
 ];
-const NEWS_CAT = { all: "Все", hse: "ВШЭ", tech: "Технологии", sci: "Наука", inv: "Изобретения", school: "Школа" };
+/* сборка 672: рубрики — школьные предметы. Новость без предмета (кроме ВШЭ) не показываем: агент отбирает только то, что пригодится на уроках */
+const NEWS_CAT = { all: "Все", hse: "ВШЭ", phys: "Физика", math: "Математика", chem: "Химия", bio: "Биология", geo: "География", hist: "История", it: "Информатика", lang: "Языки", school: "Школа" };
+const NEWS_SUBJ = {
+  phys: ["физик", "физичес", "квант", "частиц", "атом", "электрон", "фотон", "нейтрин", "лазер", "магнит", "оптик", "плазм", "сверхпровод", "термоядер", "гравитац", "астроном", "астрофиз", "телескоп", "галактик", "звезд", "звёзд", "планет", "черн[а-я]* дыр", "чёрн[а-я]* дыр", "космос", "космическ", "вселенн", "солнечн", "ультразвук", "капл", "кристалл", "обсерватор", "спутник", "орбит", "nasa", "наса", "роскосмос"],
+  math: ["математ", "теорем", "геометр", "алгебр", "уравнен", "тополог", "вероятност", "интеграл", "логарифм", "простых чисел", "простые числ", "доказательств", "доказал", "головоломк", "задач[а-я]* тысячелет"],
+  chem: ["хими", "молекул", "катализ", "полимер", "менделеев", "кислот", "реакци[а-я]* (?:в|с|между)", "синтез"],
+  bio: ["биолог", "клетк", "днк", "генетик", "геном", "эволюц", "животн", "растени", "насеком", "птиц", "динозавр", "палеонт", "бактери", "микроб", "зоолог", "ботаник", "экосистем", "нейробиолог"],
+  geo: ["географ", "климат", "океан", "вулкан", "ледник", "арктик", "антарктид", "землетрясен", "материк", "атмосфер"],
+  hist: ["истори", "археолог", "раскопк", "древн", "средневеков", "летопис", "рукопис", "античн", "империи", "палеолит"],
+  it: ["программир", "алгоритм", "компьютер", "нейросет", "искусственн[а-я]* интеллект", "робот", "суперкомпьютер", "криптограф", "кибер"],
+  lang: ["лингвист", "языкозн", "литератур", "писател", "поэт", "русск[а-я]* язык", "английск[а-я]* язык", "словар", "грамматик"],
+  school: ["школ", "олимпиад", "егэ", "огэ", "лице", "учител", "абитуриент", "урок", "учебник", "образован"]
+};
+const NEWS_RX = Object.fromEntries(Object.entries(NEWS_SUBJ).map(([k, L]) => [k, new RegExp("(?:^|[^а-яёa-z])(?:" + L.join("|") + ")", "gi")]));
+/* вымысел, игры и кино — не предмет, даже если там «планета» */
+const NEWS_OFF = /(?:^|[^а-яё])(?:вымышлен|фантаст|сериал|фильм|кино|видеоигр|игр[аеуы](?![а-яё])|мем|гороскоп|астролог|одиночеств|знаменитост|шоу)/i;
+function newsSubj(i){
+  if(!i) return "";
+  if(i.cat === "hse" || /вшэ|hse/i.test(i.src || "")) return "hse";
+  const t = (i.title || "") + " " + (i.text || "");
+  if(NEWS_OFF.test(t)) return "";
+  let best = "", n = 0;
+  Object.entries(NEWS_RX).forEach(([k, rx]) => { const m = (i.title || "").match(rx), m2 = t.match(rx), sc = (m ? m.length * 2 : 0) + (m2 ? m2.length : 0); if(sc > n){ n = sc; best = k; } });
+  return best;
+}
+/* ВШЭ: сначала то, что про лицей, школьников и олимпиады, и про Пермь */
+const newsHseRank = i => /лице|школ|олимпиад|абитуриент|поступ|пермь|пермск/i.test((i.title || "") + " " + (i.text || "")) ? 0 : 1;
 let NEWS_F = "all";
 const NEWS = { items: null, at: 0, busy: false, err: "" };
 /* новости только подходящие школьникам: без медицины, тела, смерти, войны и т. п. */
 const NEWS_BAD = new RegExp("(?:^|[^а-яё])(?:" + ["ожирен","грыж","пациент","болезн","заболев","диагноз","хирург","опухол","онколог","рак(?:а|ом|е|у|ов)?(?![а-яё])","метастаз","инфекц","эпидем","паразит","кишеч","гениталь","полов","секс","эрекц","беремен","роды(?![а-яё])","родах","аборт","менструац","сперм","контрацеп","труп","смерт","умер","погиб","гибел","убий","убит","суицид","самоубий","насили","наркот","алкогол","пьян","курени","курил","табак","никотин","вейп","казино","войн","военн","оруж","взрыв","теракт","обстрел","пыт(?:к|ал)","кровотеч","деформац","уродств","вскрыт","эвтаназ","похорон","катастроф","авари","жертв","преступ","тюрьм","депресс","психиатр","психическ","лекарств","препарат","терапи","клиническ","больн","смертельн"].join("|") + ")", "i");
 const NEWS_BADCAT = /медицин|здоровь|health|medic/i;
 const newsOk = i => !NEWS_BAD.test((i.title || "") + " " + (i.text || "")) && !NEWS_BADCAT.test(i.tags || "");
-try { const j = JSON.parse(localStorage.getItem("bai-news") || "null"); if(j && Array.isArray(j.items)){ NEWS.items = j.items.filter(i => i && newsOk(i)); NEWS.at = j.t || 0; } } catch(e) {}
+try { const j = JSON.parse(localStorage.getItem("bai-news") || "null"); if(j && Array.isArray(j.items)){ NEWS.items = j.items.filter(i => i && newsOk(i)).map(i => ({ ...i, cat: newsSubj(i) })).filter(i => i.cat); NEWS.at = j.t || 0; } } catch(e) {}
 async function newsLoad(force){
   if(!NEWS_URL || NEWS.busy || (!force && NEWS.items && Date.now() - NEWS.at < 3600000)) return;
   if(!force && NEWS.err && Date.now() - (NEWS.failAt || 0) < 120000) return;
@@ -14088,7 +14158,7 @@ async function newsLoad(force){
     const snap = await dbn.doc("news/feed").get(); if(!snap.exists) throw new Error("новостей в базе пока нет");
     const j = snap.data();
     if(!j || !Array.isArray(j.items)) throw new Error("нет списка items");
-    j.items = j.items.filter(i => i && i.cat !== "tech" && newsOk(i));   // ленту «Хабр» не показываем
+    j.items = j.items.filter(i => i && i.cat !== "tech" && newsOk(i)).map(i => ({ ...i, cat: newsSubj(i) })).filter(i => i.cat);   // только предметы и ВШЭ
     if(!j.items.length) throw new Error((j.errors && j.errors[0]) || "лент пока нет");
     NEWS.items = j.items; NEWS.at = Date.now(); NEWS.upd = j.at ? Date.parse(j.at) || NEWS.at : NEWS.at; NEWS.err = ""; NEWS.tries = 0; try { localStorage.setItem("bai-news", JSON.stringify({ items: j.items, t: NEWS.at })); } catch(e) {} }
   catch(e) { NEWS.err = "Ошибка: " + e.message; NEWS.failAt = Date.now(); NEWS.tries = (NEWS.tries || 0) + 1; if(NEWS.tries < 4) setTimeout(() => newsLoad(true), 4000); }
@@ -14098,16 +14168,19 @@ async function newsLoad(force){
 }
 const NEWS_ICO = {"hse": "M3 9.5 12 5l9 4.500-9 4.500zM7 12v4c0 1.300 2.200 2.500 5 2.500s5-1.200 5-2.500v-4", "tech": "M8 8 4 12l4 4M16 8l4 4-4 4M13.500 6l-3 12", "sci": "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M8 15h8", "inv": "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z", "school": "M4 5.500c2.500-.9 5-.9 8 .5 3-1.400 5.500-1.400 8-.5v13c-2.500-.9-5-.9-8 .5-3-1.400-5.500-1.400-8-.5z M12 6v13"};
 const NEWS_SNAP = {"at": "2026-10-28T06:30:00Z", "items": [{"src": "НИУ ВШЭ", "cat": "hse", "pri": 0, "img": "", "title": "Нижегородская Вышка ищет героев своего 30-летия", "text": "Нижегородский кампус ВШЭ принимает заявки до 2 ноября на премию «30 в 30» для успешных выпускников. Награждение пройдет 15 декабря 2026 года.", "link": "https://nnov.hse.ru/news/1212900521.html", "date": "2026-10-26T14:00:00Z"}, {"src": "НИУ ВШЭ", "cat": "hse", "pri": 0, "img": "", "title": "НИУ ВШЭ открывает прием заявок на участие в Программе привлечения российских постдоков", "text": "Подразделения ВШЭ смогут с 26 октября по 18 декабря 2026 года подать заявки на привлечение постдоков к своим проектам.", "link": "http://www.hse.ru/news/science/1213256944.html", "date": "2026-10-27T11:45:00Z"}, {"src": "НИУ ВШЭ", "cat": "hse", "pri": 0, "img": "", "title": "Российские ученые предложили универсальный метод декодирования линейных кодов", "text": "Исследователи МИЭМ ВШЭ и Сколтеха предложили гибридный способ декодирования кодов, который заметно снижает вычислительные затраты.", "link": "http://www.hse.ru/news/science/1213216124.html", "date": "2026-10-27T08:00:00Z"}, {"src": "НИУ ВШЭ", "cat": "hse", "pri": 0, "img": "", "title": "РНФ поддержал 26 научных проектов НИУ ВШЭ", "text": "Среди более чем 850 победителей конкурса малых научных групп 26 проектов принадлежат Высшей школе экономики.", "link": "http://www.hse.ru/news/science/1212914066.html", "date": "2026-10-26T12:00:00Z"}, {"src": "НИУ ВШЭ", "cat": "hse", "pri": 0, "img": "", "title": "Попечительский совет ФКН НИУ ВШЭ обсудил будущее ИТ-образования в эпоху ИИ", "text": "Обсудили, как готовить ИТ-специалистов, когда нейросети уже пишут код и решают олимпиадные задачи.", "link": "http://www.hse.ru/news/life/1211467864.html", "date": "2026-10-21T11:00:00Z"}, {"src": "НИУ ВШЭ", "cat": "hse", "pri": 0, "img": "", "title": "«Мне не хватало системного взгляда на развитие своих идей и проектов»", "text": "Магистрант Школы инноватики и предпринимательства рассказал о своем проекте, который помогает компаниям сокращать расходы на облачную инфраструктуру.", "link": "http://www.hse.ru/news/life/1210154854.html", "date": "2026-10-16T15:30:00Z"}, {"src": "НИУ ВШЭ", "cat": "hse", "pri": 0, "img": "", "title": "24 сентября завершается регистрация команд на Всероссийский кейс-чемпионат «КЛЮЧ»", "text": "Участники прошлого сезона рассказали, как школьная олимпиада повлияла на их выбор вуза и карьеру.", "link": "http://www.hse.ru/news/edu/1201847763.html", "date": "2026-09-18T14:00:00Z"}, {"src": "Хабр", "cat": "tech", "pri": 1, "img": "https://habrastorage.org/extt/b4/33/99/b43399e4641257eedb5206d4c42114f7.png", "title": "Вышел открытый проект MangoDisk — инструмент для очистки диска и анализа хранилищ", "text": "Кроссплатформенная открытая утилита находит скрытый мусор, дубликаты и объекты, занимающие много места.", "link": "https://habr.com/ru/news/1099608/", "date": "2026-10-27T05:38:30Z"}, {"src": "Хабр", "cat": "tech", "pri": 1, "img": "https://habrastorage.org/extt/33/d8/fd/33d8fdf3b9e4514108ca9f9781355de4.png", "title": "Вышел дистрибутив для пентестеров Kali Linux 2026.3", "text": "Дистрибутив на базе Debian предназначен для поиска уязвимостей, аудита безопасности и анализа атак.", "link": "https://habr.com/ru/news/1099502/", "date": "2026-10-27T04:03:45Z"}, {"src": "N + 1", "cat": "sci", "pri": 1, "img": "https://minio.nplus1.ru/app-images/1150677/conversions/6ae0b5678d3f7_cover-share.png", "title": "Обсерватория Swift завершила работу", "text": "NASA завершило научную программу обсерватории Swift: аппарат не может удерживать цели наблюдений и в ближайшие недели сгорит в атмосфере.", "link": "https://nplus1.ru/news/2026/10/27/swift-end", "date": "2026-10-27T14:41:00Z"}, {"src": "N + 1", "cat": "sci", "pri": 1, "img": "https://minio.nplus1.ru/app-images/1150563/conversions/6ae09fddc8a08_cover-share.png", "title": "Модели OpenAI и Anthropic одновременно опровергли гипотезу экспоненциального времени", "text": "Две модели независимо пришли к одному результату. Доказательство ещё ждёт внешней проверки.", "link": "https://nplus1.ru/news/2026/10/27/ai-eth", "date": "2026-10-27T13:56:00Z"}, {"src": "Naked Science", "cat": "inv", "pri": 1, "img": "https://naked-science.ru/wp-content/uploads/2026/10/orihalk.jpg", "title": "Слитки орихалка из мифа об Атлантиде рассказали о технологиях древних металлургов", "text": "Нейтронная дифракция 11 слитков со дна Средиземного моря показала альфа-латунь, включения свинца и следы цинка.", "link": "https://naked-science.ru/article/chemistry/slitki-orihalka", "date": "2026-10-27T13:16:34Z"}, {"src": "Naked Science", "cat": "inv", "pri": 1, "img": "https://naked-science.ru/wp-content/uploads/2026/10/guillermo-ferla-Oze6U2m1oYU-unsplash-1-.jpg", "title": "Ученые создали самую детальную симуляцию ранней Вселенной", "text": "Модель Lumina на суперкомпьютере Frontier охватывает куб около 1,5 миллиарда световых лет.", "link": "https://naked-science.ru/article/astronomy/detalneyshaya-simulyatsia-vselennoy", "date": "2026-10-27T11:31:25Z"}, {"src": "Индикатор", "cat": "sci", "pri": 1, "img": "https://indicator.ru/imgs/2026/10/26/11/7015962/f72056d575df2cded8d3ec72175c3c76b1497d87.png", "title": "Луч света помог запустить работу фермента и в 9 раз ускорить химическую реакцию", "text": "Ученые из «Сириуса» и МФТИ заключили фермент в керамику с золотыми наночастицами: под ИК-лазером его активность выросла в девять раз.", "link": "https://indicator.ru/chemistry-and-materials/luch-sveta-pomog-zapustit-rabotu-fermenta-i-v-9-raz-uskorit-khimicheskuyu-reakciyu-26-10-2026.htm", "date": "2026-10-26T11:16:43Z"}, {"src": "Индикатор", "cat": "sci", "pri": 1, "img": "https://indicator.ru/imgs/2026/10/27/06/7016084/9d412e24fcf35ba9e21c47ae7bf0b7fff84f59d1.jpg", "title": "Опасный патоген сосен впервые обнаружен в Западной Сибири", "text": "Грибной патоген дотистромоза найден в самой северной точке России, поражены три вида сосен.", "link": "https://indicator.ru/biology/opasnyi-patogen-sosen-vpervye-obnaruzhen-v-zapadnoi-sibiri-27-10-2026.htm", "date": "2026-10-27T06:01:25Z"}]};
-if(!NEWS.items || !NEWS.items.length){ NEWS.items = NEWS_SNAP.items.filter(newsOk); NEWS.at = 0; NEWS.upd = Date.parse(NEWS_SNAP.at) || 0; }
+if(!NEWS.items || !NEWS.items.length){ NEWS.items = NEWS_SNAP.items.filter(newsOk).map(i => ({ ...i, cat: newsSubj(i) })).filter(i => i.cat); NEWS.at = 0; NEWS.upd = Date.parse(NEWS_SNAP.at) || 0; }
 const newsAgo = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? `${Math.max(1, m)} мин назад` : m < 1440 ? `${Math.round(m / 60)} ч назад` : `${Math.round(m / 1440)} дн. назад`; };
 function ovNewsHtml(){
   if(NEWS_URL){ setTimeout(() => newsLoad(), 0); }
   if(NEWS_URL && NEWS.items && NEWS.items.length){
     const byD = (a, b) => String(b.date).localeCompare(String(a.date));
+    const has = new Set(NEWS.items.map(x => x.cat)); if(NEWS_F !== "all" && !has.has(NEWS_F)) NEWS_F = "all";
     const fl = NEWS.items.filter(x => NEWS_F === "all" || x.cat === NEWS_F).sort(byD);
-    const it = NEWS_F === "all" ? fl.filter(x => x.cat === "hse").slice(0, 3).concat(fl.filter(x => x.cat !== "hse")).slice(0, 6) : fl.slice(0, 6);
+    const hse = fl.filter(x => x.cat === "hse").sort((a, b) => newsHseRank(a) - newsHseRank(b) || byD(a, b));
+    const it = NEWS_F === "all" ? hse.slice(0, 2).concat(fl.filter(x => x.cat !== "hse")).concat(hse.slice(2)).slice(0, 6) : fl.slice(0, 6);
+    const tabs = Object.entries(NEWS_CAT).filter(([k]) => k === "all" || has.has(k));
     return `<section class="panel ovn"><div class="panel-head"><h2>Интересное</h2><span class="ovn-ag on" data-tip="Агент новостей|Обновляет новости раз в час"><i></i>Агент новостей · ${newsAgo(new Date(NEWS.upd || NEWS.at).toISOString())}</span></div>
-    <div class="ovn-f">${Object.entries(NEWS_CAT).map(([k, l]) => `<button type="button" class="${NEWS_F === k ? "on" : ""}" data-news-f="${k}">${l}</button>`).join("")}</div>
+    <div class="ovn-f">${tabs.map(([k, l]) => `<button type="button" class="${NEWS_F === k ? "on" : ""}" data-news-f="${k}">${l}</button>`).join("")}</div>
     <div class="ovn-g nw">${it.map(x => `<button type="button" class="ovn-i nw ${newsImgOf(x) ? "hasimg" : ""}" data-news-i="${esc(x.link)}"><span class="ovn-cv ${x.cat}" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${NEWS_ICO[x.cat] || NEWS_ICO.school}"/></svg>${newsImgOf(x) ? `<img src="${esc(newsImgOf(x))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="ovn-c ${x.cat}">${NEWS_CAT[x.cat] || ""}</span><b>${esc(x.title)}</b>${x.text ? `<span class="ovn-tx">${esc(x.text)}</span>` : ""}<span>${esc(x.src)} · ${newsAgo(x.date)}</span></button>`).join("") || `<p class="empty">В этой рубрике пока пусто.</p>`}</div></section>`;
   }
   const list = NEWS_SRC.filter(x => NEWS_F === "all" || x[0] === NEWS_F);
@@ -14118,12 +14191,26 @@ function ovNewsHtml(){
 document.addEventListener("click", e => { const ni = e.target.closest("[data-news-i]"); if(ni){ const x = (NEWS.items || []).find(y => y.link === ni.dataset.newsI); if(x){ tgModal(x.src, `<div class="nwm">${newsImgOf(x) ? `<img class="nwm-im" src="${esc(newsImgOf(x))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<span class="ovn-c ${x.cat}">${NEWS_CAT[x.cat] || ""}</span><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ""}<small>${esc(x.src)} · ${newsAgo(x.date)}</small></div>`, `<button type="button" class="tgm-btn" data-tgm-x>Закрыть</button><a class="tgm-btn pri nwm-a" href="${esc(x.link)}" target="_blank" rel="noopener">Читать на сайте ↗︎</a>`); } return; }
   if(e.target.closest("[data-news-retry]")){ NEWS.err = ""; newsLoad(true); return; } const b = e.target.closest("[data-news-f]"); if(!b) return; NEWS_F = b.dataset.newsF; const o = document.querySelector("#overview .ovn"); if(o){ const t = document.createElement("div"); t.innerHTML = ovNewsHtml(); o.replaceWith(t.firstElementChild); const g = document.querySelector("#overview .ovn-g"); if(g) g.classList.add("swap"); } });
 /* Главное: объявление, неделя в цифрах, на что обратить внимание */
+let OV_ANN = null;
+/* сборка 672: нажатие на объявление открывает окно с полным текстом; в чат ведёт только кнопка «В чат» */
+function ovAnnOpen(){
+  const a = OV_ANN; if(!a) return;
+  const ini = esc(String(a.who || "").split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase());
+  tgModal("Объявление", `<div class="ovam">${a.imp ? `<span class="ovi-tag">Важно</span>` : ""}<p class="ovam-t">${esc(a.t)}</p><div class="ovi-au"><span class="ovi-av">${ini}</span><span class="ovi-an"><b>${esc(a.who)}</b>${a.at ? `<small>${esc(String(a.at))}</small>` : ""}</span></div></div>`,
+    `<button type="button" class="tgm-btn" data-tgm-x>Закрыть</button>${a.chat ? `<button type="button" class="tgm-btn pri" data-ovam-chat>Открыть в чате</button>` : ""}`);
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-ovam-chat]")){ tgModalClose(); showTab("chats", true); return; }
+  const s = e.target.closest("[data-ann-open]"); if(!s || e.target.closest("[data-go]")) return; ovAnnOpen();
+});
+document.addEventListener("keydown", e => { const s = e.target.closest && e.target.closest("[data-ann-open]"); if(s && e.target === s && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); ovAnnOpen(); } });
 function ovInfoHtml(){
   const all = STATS.flatMap(x => ALLG[x.id] || []), wk = all.filter(g => diff(g.date) >= -7 && diff(g.date) <= 0), avgW = wk.length ? wk.reduce((a, g) => a + g.v, 0) / wk.length : null;
   const weekHw = HW.filter(h => diff(h.dueD) >= -7 && diff(h.dueD) <= 7), doneW = weekHw.filter(isDone).length;
   const graded = STATS.filter(x => x.avg != null), overall = graded.length ? graded.reduce((a, x) => a + x.avg, 0) / graded.length : null;
   const nxt = TESTS.find(t => diff(t.d) >= 0), low = graded.slice().sort((a, b) => a.avg - b.avg)[0], late = HW.filter(h => !isDone(h) && isLate(h)).length;
   const msgs = (typeof chatMsgs === "function" ? chatMsgs("klass") : []) || [], an = msgs.slice().reverse().find(m => m.f === "them" && m.x), annTxt0 = an ? an.x : "Новых объявлений нет. Важное от учителей появится здесь.", annWho0 = an && an.who ? an.who : "Классный руководитель", AN = annGet(), annTxt = AN.on && AN.text ? AN.text : annTxt0, annWho = AN.on && AN.text ? "Администрация" : annWho0;
+  OV_ANN = { t: annTxt, who: annWho, imp: !!AN.on, chat: !(AN.on && AN.text) && !!an, at: an && an.t ? (fmtWhen(an.t) || "") : "" };
   const stat = (v, l, c) => `<div class="ovi-s ${c || ""}"><b>${v}</b><span>${l}</span></div>`;
   const tips = [];
   const par = (VA.role || (CN.isAdmin ? "" : ME_ROLE)) === "parent";
@@ -14132,7 +14219,7 @@ function ovInfoHtml(){
   if(low && low.avg < 5) tips.push({ t: par ? `Слабее всего «${low.name}»: средний ${num(low.avg)}. Стоит обсудить с учителем.` : `Слабее всего «${low.name}»: средний ${num(low.avg)}. Можно разобрать тему с ботом.`, go: "grades" });
   if(!tips.length) tips.push({ t: par ? "Всё в порядке. В календаре видно, что впереди." : "Всё в порядке. Загляните в календарь и спланируйте неделю вперёд.", go: "calendar" });
   return `<div class="ovi">
-    <section class="panel ovi-p ovi-ann${AN.on ? " imp" : ""}" data-go="chats" role="button" tabindex="0"><div class="ovi-ah"><svg class="ovi-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.500 4.500 0 0 0-9 0v4zM10 20a2 2 0 0 0 4 0"/></svg><b>Объявление</b>${AN.on ? `<span class="ovi-tag">Важно</span>` : ""}<button class="link sx-wk" data-go="chats">В чат<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><p class="ovi-t">${esc(annTxt)}</p><div class="ovi-au"><span class="ovi-av">${esc(annWho.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase())}</span><span class="ovi-an"><b>${esc(annWho)}</b></span></div></section>
+    <section class="panel ovi-p ovi-ann${AN.on ? " imp" : ""}" data-ann-open role="button" tabindex="0" aria-label="Открыть объявление"><div class="ovi-ah"><svg class="ovi-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.500 4.500 0 0 0-9 0v4zM10 20a2 2 0 0 0 4 0"/></svg><b>Объявление</b>${AN.on ? `<span class="ovi-tag">Важно</span>` : ""}<button class="link sx-wk" data-go="chats">В чат<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><p class="ovi-t">${esc(annTxt)}</p><div class="ovi-au"><span class="ovi-av">${esc(annWho.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase())}</span><span class="ovi-an"><b>${esc(annWho)}</b></span></div></section>
     <section class="panel ovi-p"><div class="panel-head"><h2>Неделя в цифрах</h2></div><div class="ovi-g">${stat(wk.length, plural(wk.length, ["оценка","оценки","оценок"]) + " за 7 дней")}${stat(avgW == null ? "–" : num(avgW), "средний за неделю", avgW != null && avgW >= 8 ? "good" : "")}${stat(weekHw.length ? doneW + "/" + weekHw.length : "–", "домашек сделано")}${stat(overall == null ? "–" : num(overall), "средний за четверть")}</div></section>
     <section class="panel ovi-p"><div class="panel-head"><h2>${par ? "На что обратить внимание" : "Совет дня"}</h2></div><ul class="ovi-tl">${tips.slice(0, 3).map(t => `<li><button type="button" class="ovi-tb" data-go="${t.go}"><span>${esc(t.t)}</span><i aria-hidden="true">›</i></button></li>`).join("")}</ul></section></div>`;
 }
@@ -14890,7 +14977,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "671";
+const BUILD = "672";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -15087,29 +15174,30 @@ function admBackup(){
 
 /* ================= Администратор: план работ (сборка 624) ================= */
 const PLN = { fl: "all", open: null, on: (() => { try { return JSON.parse(localStorage.getItem("bai-plan-v1") || "{}"); } catch(e) { return {}; } })() };
-const PLN_GR = [["Важные ошибки", "Закрыть до пятницы"], ["Работа без Claude", "Чтобы агенты работали сами"], ["Стоит добавить", "Без этого самим агентам будет трудно"]];
-const PLN_END = new Date(2026, 10, 13);
+/* сборка 672: план обновлён 2 декабря — что ждёт выкатки, что можно добавить, что убрать */
+const PLN_GR = [["Ждёт выкатки", "Готово, нужна твоя команда"], ["Можно добавить", "Следующие шаги, по порядку"], ["Можно убрать", "Не работает или путает — уберём"]];
+const PLN_END = null;
 const PLN_D = [
-  ["e1", 0, "Вход выдаёт, есть ли такая почта", "По ответу сайта видно, зарегистрирован ли адрес", "Ср", "", "Сайт будет отвечать одинаково, есть такая почта или нет.", "В функции yadro-api метод code_send показывает, привязана ли почта к аккаунту. Сделай одинаковый ответ для любого адреса и проверь вход по коду и ключу. Собери ZIP и короткую инструкцию по загрузке.", 1],
-  ["e2", 0, "Домашка: ошибка при пустой роли", "Лента домашки ломается, если роль не задана", "Ср", "", "Лента будет открываться и у человека без роли. Если ошибка на сервере, понадобится ZIP.", "Лента домашки (hw_feed) даёт ошибку, когда у пользователя роль пустая. Найди причину, добавь защиту и тест на пустую роль, проверь на ПК и телефоне.", 0],
-  ["e3", 0, "Значки входа и аватар не грузятся", "Картинки отдают ошибку 404", "Ср", "", "Картинки вернутся, а пути к ним будут проверяться перед каждой выкаткой.", "На сайте аватар и значки AUTH_ICONS отдают 404. Найди верные пути, почини и добавь проверку картинок в ворота.", 0],
-  ["e4", 0, "Регистрация по ссылке: проверить заново", "После правок входа путь никто не проходил целиком", "Ср", "", "Весь путь: ссылка, заявка, одобрение, код, вход. В конце отчёт.", "Пройди регистрацию по ссылке от начала до конца в ролях «ученик» и «родитель» на ПК и телефоне. Составь список найденных ошибок и исправь их.", 0],
-  ["e5", 0, "Проверить защиту входа на сервере", "Без приглашения сервер не должен пускать", "Чт", "", "Проверка запросами к серверу без приглашения. Если защита неполная, будет исправление и ZIP.", "Проверь yadro-api: можно ли войти или прочитать данные без кода приглашения и без одобренной заявки. Опиши, что нашёл. Если защита неполная, подготовь исправление, ZIP и короткую инструкцию по загрузке.", 0],
-  ["c1", 1, "Таймеры для всех агентов", "Сейчас таймер есть только у Напоминалки и новостей", "Ср", "Нужно от тебя: загрузить ZIP и включить таймеры по инструкции, 5 минут.", "В серверный таймер добавятся остальные агенты: они будут запускаться сами, когда сайт закрыт.", "В yadro-api по таймеру уже работают Напоминалка и агент новостей. Добавь в тот же таймер остальных агентов Ядра, у каждого своё расписание. Собери ZIP и пошаговую инструкцию для владельца.", 1],
-  ["c2", 1, "Проверки и копии — на сервер", "Контролёр, Сторож данных, Архивариус", "Ср", "", "Сейчас они работают, только пока у тебя открыт сайт. На сервере будут работать сами, ИИ им не нужен.", "Контролёр системы, Сторож данных и Архивариус сейчас работают в браузере администратора. Перенеси их в серверный код yadro-api без ИИ. Каждый пишет результат в историю запусков (ag_log). Собери ZIP и короткую инструкцию по загрузке.", 1],
-  ["c3", 1, "Импорт расписания — без Claude", "Сейчас файлы распознаются только внутри Claude", "Чт", "", "Агенты с ИИ на сайте уже идут через YandexGPT. Импорт расписания перейдёт туда же. Фото и сканы пока не читаются, проверим отдельно.", "На сайте распознавание расписания из файлов (runImport) и старый чат-бот требуют Claude (SAMPLE). Переведи их на ИИ-прокси Ядра (YandexGPT, GigaChat) или скрой то, что перевести нельзя. Сравни распознавание на 10 настоящих файлах расписания и пришли отчёт. Отдельно проверь фото и сканы: сейчас на сайте они не читаются.", 0],
-  ["c4", 1, "Механик работает по правилам", "Повторить, взять запасной источник, написать мне", "Чт", "", "Механик будет чинить сбои без ИИ: по списку правил для каждого вида сбоя.", "Собери Механика как серверный код: при сбое ждёт 5 минут и повторяет до 2 раз, берёт запасной источник, ставит пометку «не обновлено», иначе пишет владельцу готовую инструкцию. Собери ZIP и короткую инструкцию по загрузке.", 1],
-  ["c5", 1, "Сбои и инструкции — в Telegram", "Бот пишет, что сломалось и что с этим делать", "Чт", "", "В боте появятся сообщения Механика: сбой, что он сделал, готовая инструкция.", "Подключи Механика к Telegram-боту Ядра: сообщение о сбое с заголовком, что сделано и готовым промптом. Блок «Агенты» добавь в сводку 07:00. Собери ZIP и короткую инструкцию по загрузке.", 1],
-  ["c6", 1, "Сторож для Механика", "Если Механик молчит час, бот сообщает сам", "Чт", "", "Маленькая проверка, чтобы поломку самого Механика кто-то заметил.", "Добавь проверку пульса Механика: если отметки нет дольше часа, Telegram-бот пишет владельцу. Собери ZIP и короткую инструкцию по загрузке.", 1],
-  ["c7", 1, "Пробный день без Claude", "Отключаем и смотрим, что упало", "Пт", "", "Сутки агенты работают сами. Вечером отчёт: что упало и почему.", "Проведи пробные сутки без Claude: агенты работают только с сервера. Собери отчёт по каждому агенту: запуски, сбои, что починил Механик, что осталось.", 0],
-  ["a0", 2, "Сервер обновляется сам", "Чтобы тебе не загружать ZIP руками", "Ср", "Нужно от тебя один раз: закрытый репозиторий и ключ Яндекс Облака в его секретах. Инструкция будет, 10 минут.", "Код сервера ляжет в закрытый репозиторий и после каждой правки сам загружается в Яндекс Облако.", "Подготовь закрытый репозиторий для кода yadro-api и автоматическую выкладку в Яндекс Облако при каждой правке. Ключ хранится только в секретах репозитория, в чат и на сайт не попадает. Напиши владельцу пошаговую инструкцию: что создать и куда вставить ключ.", 0],
-  ["a1", 2, "Свой журнал ошибок сервера", "Логи Яндекс Облака недоступны, ошибки не видно", "Ср", "", "Сервер будет записывать свои ошибки в базу, а сайт покажет их в «Журнале событий».", "Логи Яндекс Облака недоступны. Сделай запись ошибок yadro-api в таблицу базы и покажи их в админке, в «Журнале событий». Собери ZIP и короткую инструкцию по загрузке.", 1],
-  ["a2", 2, "Проверка, что копия восстанавливается", "Чтобы копия точно пригодилась, когда понадобится", "Чт", "", "Раз в неделю копия разворачивается в пробную базу и сверяется с рабочей.", "Добавь еженедельную проверку копии данных: восстановление в пробную базу, сверка числа записей, отчёт в Telegram. Собери ZIP и короткую инструкцию по загрузке.", 1],
-  ["a3", 2, "Кнопка «Стоп» для всех агентов", "Остановить всё одним нажатием, если что-то пошло не так", "Чт", "", "Одна кнопка в админке и команда в Telegram ставят всех агентов на паузу.", "Добавь аварийную остановку агентов: кнопка в админке и команда /stop в Telegram-боте. Повторное нажатие возвращает работу. Собери ZIP и короткую инструкцию по загрузке.", 1]
+  ["d1", 0, "Сервер v22: заявки, письма, поддержка", "Одобрение больше не ломается, письма об одобрении и отказе", "", "Нужно от тебя: команда «выкатываем сервер», 5 минут.", "Ветка v22 сливается в main и сама выкладывается в Облако. Прежняя версия остаётся для отката.", "Слей ветку v22-reg-support сервера yadro-api в main, дождись выкладки в Яндекс Облако, проверь пингом reg_status и support_list. Если выкладка упала — верни прежнюю версию функции.", 1],
+  ["d2", 0, "Сайт 670–672: вход, регистрация, главная, агенты", "Всё из очереди dev одной сборкой", "", "Нужно от тебя: команда «выкатываем» после сервера v22.", "Очередь из ветки dev переносится на сайт одной сборкой, перед этим ворота и проверка на ПК и телефоне.", "Перенеси ветку dev сайта в main одной сборкой: ворота tools/gate.js --browser, проверка ПК 1300 и телефон 390, светлая и тёмная тема. Запиши сборку в releases.md.", 0],
+  ["d3", 0, "Таймер функции раз в 5 минут", "Механик повторяет сбой через 5 минут, а таймер раз в час", "", "Нужно от тебя: в Облаке поменять таймер на 0/5 * * * ? *, 2 минуты.", "Повтор после сбоя станет быстрым: Механик проверит агента через 5 минут, а не через час.", "Напиши владельцу пошагово, где в Яндекс Облаке поменять таймер функции yadro-api на 0/5 * * * ? *, и проверь по журналу запусков, что агенты не запускаются чаще своего расписания.", 1],
+  ["n1", 1, "Окно «Срочно» при входе администратора", "Сразу видно, у кого что сломалось", "", "", "Сайт у всех пользователей сообщает о сбоях на сервер. При входе администратор видит окно: что сломалось, у скольких людей, кнопка «Починить».", "Сделай сбор ошибок сайта со всех устройств (страница не открылась, ошибка скрипта, сервер не ответил) в серверный журнал и окно «Срочно» при входе администратора: что сломалось, у скольких людей, с какого времени. Сначала макет.", 1],
+  ["n2", 1, "Скорость сайта со всех устройств", "Сейчас график строится только по твоему устройству", "", "", "Каждое устройство раз в час отправляет свои замеры. В панели — средняя скорость по всем и график за сутки.", "Сделай сбор замеров скорости ответа со всех устройств на сервер (по часам, без личных данных) и график средней скорости в панели администратора. Сначала макет.", 1],
+  ["n3", 1, "Объявления по классам с окном при входе", "Директор выбирает классы — ученики видят окно", "", "", "Кто пишет объявление, выбирает классы. Ученики этих классов при входе видят окно, пока не нажмут «Понятно».", "Перенеси объявления в базу сервера и добавь выбор классов. Ученики и родители выбранных классов видят окно при входе до нажатия «Понятно». Сначала макет.", 1],
+  ["n4", 1, "Замены — вкладка в «Расписании» у методиста", "Учитель, кабинет и предмет подставляются из базы", "", "", "Отдельная вкладка «Замены» уходит. Методист меняет урок прямо в расписании: начал вводить — выбрал из списка — у класса сразу новое расписание.", "Перенеси раздел «Замены» во вкладку «Расписание» для методиста: выбор урока, замена учителя, кабинета или предмета с поиском по базе, сразу видна у класса. Сначала макет.", 1],
+  ["n5", 1, "Оценки из ЭПОС", "Ждём ключ и документацию", "", "Нужно от тебя: ключ API и документация от владельца ЭПОС.", "Коннектор будет забирать оценки сам, без скриншотов.", "Подключи ЭПОС по выданной документации: оценки по расписанию попадают в журнал, расхождения — в журнал событий.", 0],
+  ["n6", 1, "Telegram ученикам и родителям", "Сейчас бот пишет только тебе", "", "", "Ученик или родитель привязывает бот в настройках и получает новые оценки и план дня.", "Сделай привязку Telegram для ученика и родителя: код в настройках, команды /plan и /zavtra, уведомление о новой оценке.", 1],
+  ["n7", 1, "Уборка старых заявок и обращений", "Из проверки сервера v22", "", "", "Решённые заявки и закрытые обращения старше 90 дней удаляются сами, фото попадают в ночную копию.", "В yadro-api: удаление решённых заявок и закрытых обращений старше 90 дней, постраничное чтение regapp и sup, фото ava/ и regph/ в ночной копии.", 1],
+  ["r1", 2, "Агент «Траектория» из списка", "Пока только идея, ничего не подключено", "", "", "Карточка уйдёт из «Агентов» и вернётся, когда будет доступ к сайту «Траектория».", "Убери агента «Траектория» из списка агентов, оставь запись в плане.", 0],
+  ["r2", 2, "Переключатель Механика «Чинит сам / Спрашивает меня»", "Пока ни на что не влияет", "", "", "Останется одна строка: что Механик делает сейчас.", "Убери у Механика переключатель «Чинит сам / Спрашивает меня» и кнопку «Пишет в Telegram»: они не меняют поведение сервера.", 0],
+  ["r3", 2, "«Конвейер разработки» и «Тестировщик» в агентах", "Это работа Claude, а не агенты сайта", "", "", "Список агентов станет короче: только то, что работает на сайте и сервере.", "Убери «Конвейер разработки» и «Тестировщик» из вкладки «Агенты»; результаты проверок оставь в журнале событий.", 0],
+  ["r4", 2, "Создание своих агентов через Claude", "Без Claude такие агенты не запускаются", "", "", "Кнопка «Новый агент» уйдёт, пока свои агенты не научатся работать через сервер.", "Скрой «Новый агент» и шаблоны, которые требуют Claude, или переведи их на ИИ-прокси Ядра.", 0],
+  ["r5", 2, "Отдельная вкладка «Замены»", "Переедет в «Расписание» (пункт выше)", "", "", "Вкладка уйдёт, как только замены появятся в расписании у методиста.", "После переноса замен в «Расписание» убери отдельную вкладку «Замены» и её права в «Ролях и правах».", 0],
+  ["r6", 2, "«Редактировать профиль»", "Менять там было нечего", "", "", "Вместо кнопки — класс крупно.", "", 0]
 ].map(x => ({ id: x[0], g: x[1], t: x[2], s: x[3], d: x[4], nd: x[5], w: x[6], p: x[7], z: x[8] }));
 const PLN_ZIP = "Правка сервера: после проверки выкладывается сама через репозиторий yadro-api, загружать ZIP не нужно.";
 /* завершённые задачи: отмечены вручную («Завершить») или выполнены в выкатках */
-const PLN_FIN = { c1: "Сервер v11 · 11.11: все агенты по таймеру, у каждого своё расписание", c2: "Сервер v11 · 11.11: Контролёр, Сторож данных и Архивариус работают на сервере", c5: "Сервер v11 · 11.11: Механик сообщает о сбоях в Telegram с готовым промптом", a0: "12.11: закрытый репозиторий yadro-api, выкладка в Яндекс Облако после каждой правки", a1: "Сервер v15 · 12.11: ошибки пишутся в базу, видны в «Журнале событий»", a2: "Сервер v15 · 12.11: по воскресеньям в 04:00 копия восстанавливается в пробную базу, отчёт в Telegram", a3: "Сервер v15 · 12.11: кнопка на вкладке «Агенты» и /stop в Telegram" };
+const PLN_FIN = { r6: "Сборка 672: вместо «Редактировать» в профиле — класс крупно", c1: "Сервер v11 · 11.11: все агенты по таймеру, у каждого своё расписание", c2: "Сервер v11 · 11.11: Контролёр, Сторож данных и Архивариус работают на сервере", c5: "Сервер v11 · 11.11: Механик сообщает о сбоях в Telegram с готовым промптом", a0: "12.11: закрытый репозиторий yadro-api, выкладка в Яндекс Облако после каждой правки", a1: "Сервер v15 · 12.11: ошибки пишутся в базу, видны в «Журнале событий»", a2: "Сервер v15 · 12.11: по воскресеньям в 04:00 копия восстанавливается в пробную базу, отчёт в Telegram", a3: "Сервер v15 · 12.11: кнопка на вкладке «Агенты» и /stop в Telegram" };
 PLN.done = (() => { try { return JSON.parse(localStorage.getItem("bai-plan-done") || "null"); } catch(e) { return null; } })() || {};
 Object.keys(PLN_FIN).forEach(id => { if(!(id in PLN.done)) PLN.done[id] = { t: Date.now(), auto: true }; });
 const plnDone = id => PLN.done[id] && PLN.done[id] !== 0 ? PLN.done[id] : null;
@@ -15127,7 +15215,6 @@ function plnFinish(id){
 const plnSave = () => { try { localStorage.setItem("bai-plan-v1", JSON.stringify(PLN.on)); localStorage.setItem("bai-plan-done", JSON.stringify(PLN.done)); } catch(e) {} };
 function renderAdmPlan(el){
   const D = PLN_D, n = D.length, dn = D.filter(x => plnDone(x.id)).length, on = D.filter(x => PLN.on[x.id] && !plnDone(x.id)).length, me = D.filter(x => x.nd || x.z).length, zd = [...new Set(D.filter(x => x.z).map(x => x.d.toLowerCase()))];
-  const left = Math.max(0, Math.ceil((PLN_END - new Date().setHours(0, 0, 0, 0)) / 86400000));
   const act = x => !plnDone(x.id) || !!PLN.pend[x.id];   // ещё в списке: не завершена или досчитывает 5 секунд
   const vis = x => PLN.fl === "fin" ? !!plnDone(x.id) && !PLN.pend[x.id] : act(x) && (PLN.fl === "all" || (PLN.fl === "me" ? !!(x.nd || x.z) : x.g === +PLN.fl));
   const chv = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', play = '<svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>';
@@ -15141,9 +15228,9 @@ function renderAdmPlan(el){
   const body = PLN.fl === "fin" ? (finL.length ? `<section class="pn-g"><div class="pn-gh"><b>Завершённые</b><small>Нажмите на галочку или «Вернуть», чтобы задача снова попала в план</small><em class="ok">${finL.length} из ${n}</em></div><ul class="pn-l">${finL.map(row).join("")}</ul></section>` : empty(["Здесь пока пусто", "Отмеченные выполненными задачи появятся здесь"]))
     : (PLN_GR.map((g, gi) => { const L = D.filter(x => x.g === gi && vis(x)); if(!L.length) return ""; const A = D.filter(x => x.g === gi), k = A.filter(x => plnDone(x.id)).length;
         return `<section class="pn-g"><div class="pn-gh"><b>${g[0]}</b><small>${g[1]}</small><em class="${k === A.length ? "ok" : ""}">${k} из ${A.length} выполнено</em></div><ul class="pn-l">${L.map(row).join("")}</ul></section>`; }).join("") || empty(["Всё сделано", "В этом списке не осталось задач. Выполненные — во вкладке «Завершённые»"]));
-  el.innerHTML = admHead("План") + mkWrap("pln", `<div id="ap-pln" class="zpn"><div class="zh"><span>Работа без Claude <span class="pn-dl">до пятницы, 13 ноября</span></span><div><button type="button" class="zb pr" data-pn-all title="Отметить все невыполненные задачи и скопировать их промпты">${D.every(x => PLN.on[x.id] || plnDone(x.id)) ? "Всё в работе" : "Запустить всё"}</button></div></div><div id="pn">
-<div class="zst4"><div><b>${n}</b><small>задач в плане</small></div><div class="ok"><b>${dn}</b><small>выполнено</small></div><div class="w"><b>${on}</b><small>в работе</small></div><div><b>${left} ${plural(left, ["день", "дня", "дней"])}</b><small>до пятницы</small></div></div>
-<div class="pn-top">${[["all", "Все", A0.length], ["0", "Ошибки", A0.filter(x => x.g === 0).length], ["1", "Без Claude", A0.filter(x => x.g === 1).length], ["2", "Добавить", A0.filter(x => x.g === 2).length], ["me", "Нужен ты", A0.filter(x => x.nd || x.z).length], ["fin", "Завершённые", finL.length]].map(f => `<button type="button" class="pn-f ${PLN.fl === f[0] ? "on" : ""}" data-pn-f="${f[0]}">${f[1]}<i>${f[2]}</i></button>`).join("")}<span class="pn-hint">Галочка слева отмечает задачу выполненной</span></div>
+  el.innerHTML = admHead("План") + mkWrap("pln", `<div id="ap-pln" class="zpn"><div class="zh"><span>План работ <span class="pn-dl">обновлён 2 декабря</span></span><div><button type="button" class="zb pr" data-pn-all title="Отметить все невыполненные задачи и скопировать их промпты">${D.every(x => PLN.on[x.id] || plnDone(x.id)) ? "Всё в работе" : "Запустить всё"}</button></div></div><div id="pn">
+<div class="zst4"><div><b>${n}</b><small>задач в плане</small></div><div class="ok"><b>${dn}</b><small>выполнено</small></div><div class="w"><b>${on}</b><small>в работе</small></div><div><b>${D.filter(x => x.g === 2 && !plnDone(x.id)).length}</b><small>можно убрать</small></div></div>
+<div class="pn-top">${[["all", "Все", A0.length], ["0", "Ждёт выкатки", A0.filter(x => x.g === 0).length], ["1", "Добавить", A0.filter(x => x.g === 1).length], ["2", "Убрать", A0.filter(x => x.g === 2).length], ["me", "Нужен ты", A0.filter(x => x.nd || x.z).length], ["fin", "Завершённые", finL.length]].map(f => `<button type="button" class="pn-f ${PLN.fl === f[0] ? "on" : ""}" data-pn-f="${f[0]}">${f[1]}<i>${f[2]}</i></button>`).join("")}<span class="pn-hint">Галочка слева отмечает задачу выполненной</span></div>
 ${body}
 </div></div>`);
 }
@@ -15280,7 +15367,7 @@ const agJob = id => (AGR.jobs || []).find(j => j.id === id) || null;
 function agSrvBtns(a){
   const j = agJob(a.id); if(!j) return "";
   const b = AGR.srv[a.id] || "";
-  return `<button type="button" data-ag-srun="${a.id}" ${b ? "disabled" : ""}>${b === "run" ? "Запускаю…" : "Запустить сейчас"}</button><button type="button" data-ag-spause="${a.id}" ${b ? "disabled" : ""}>${j.off ? "Включить" : "Пауза"}</button>`;
+  return `<button type="button" data-ag-srun="${a.id}" ${b ? "disabled" : ""} data-tip="Запустить сейчас|Агент сделает работу сразу, результат появится здесь">${b === "run" ? "Работает…" : "Запустить сейчас"}</button><button type="button" data-ag-spause="${a.id}" ${b ? "disabled" : ""} data-tip="${j.off ? "Включить|Снова будет запускаться сам по расписанию" : "Выключить|Перестанет запускаться сам, пока не включите"}">${j.off ? "Включить" : "Выключить"}</button>`;
 }
 document.addEventListener("click", e => {
   const r = e.target.closest("[data-ag-srun],[data-ag-spause]"); if(!r) return; e.stopPropagation();
@@ -15289,10 +15376,41 @@ document.addEventListener("click", e => {
     tgCall("ag_run", { id }).then(x => { if(x.run){ (AGR.runs[id] = AGR.runs[id] || []).push(x.run); } tgToast(x.run ? (AGR_T[x.run.st] || "Готово") + ": " + (x.run.note || "").replace(/^Вручную: /, "") : "Агент запущен"); actLog("adm", "Агент «" + (BUILTIN().find(b => b.id === id) || { name: id }).name + "» запущен вручную"); })
       .catch(er => tgToast((er && er.message) || "Не удалось запустить")).finally(() => { delete AGR.srv[id]; renderAgents(); }); return; }
   AGR.srv[id] = "pause"; renderAgents();
-  tgCall("ag_pause", { id, off: !j.off }).then(x => { j.off = !!x.off; tgToast(x.off ? "Агент на паузе: по расписанию не запускается" : "Агент снова работает по расписанию"); })
+  tgCall("ag_pause", { id, off: !j.off }).then(x => { j.off = !!x.off; tgToast(x.off ? "Агент выключен: сам больше не запускается" : "Агент включён: снова работает по расписанию"); })
     .catch(er => tgToast((er && er.message) || "Не удалось")).finally(() => { delete AGR.srv[id]; renderAgents(); });
 }, true);
 
+/* сборка 672: плашки «Аккаунты / Ученики / Педагоги / Родители» раскрываются в понятную сводку: кто есть, у кого есть вход, по классам и ролям */
+const MK_RN = { student: "Ученики", parent: "Родители", teacher: "Учителя", methodist: "Методисты", zavuch: "Завучи", deputy: "Заместители директора", director: "Директор", controller: "Контролёры", admin: "Администраторы" };
+function mkPqDetail(k, D){
+  const U = D.U, n = r => U.filter(u => u.role === r).length;
+  const bar = (a, b) => `<span class="pqd-b" aria-hidden="true"><i style="width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%"></i></span>`;
+  const row = (l, v, a, b) => `<li><span class="pqd-n">${esc(l)}</span>${b != null ? bar(a, b) : "<span></span>"}<b>${v}</b></li>`;
+  let head = "", sub = "", rows = [], go = ["users", "Пользователи"];
+  if(k === "acc"){
+    head = `${U.length} ${plural(U.length, ["аккаунт", "аккаунта", "аккаунтов"])}`; sub = "Сколько людей каждой роли может войти";
+    rows = Object.keys(MK_RN).map(r => [MK_RN[r], n(r)]).filter(x => x[1]).map(x => row(x[0], x[1], x[1], U.length));
+    const off = U.filter(u => u.st === "off").length, pk = U.filter(u => u.hasPasskey).length;
+    if(pk) rows.push(row("Входят по ключу доступа", pk + " из " + U.length, pk, U.length));
+    if(off) rows.push(row("Заблокированы", off));
+  } else if(k === "stu"){
+    head = `${D.stud} ${plural(D.stud, ["ученик", "ученика", "учеников"])} в списках`; sub = "По классам: сколько учеников уже вошли на платформу";
+    rows = JR_CLS.filter(c => (JR_ROST[c] || []).length).map(c => { const all = JR_ROST[c].length, a = U.filter(u => u.role === "student" && admCls(u) === c).length; return row(c, `${a} из ${all}`, a, all); });
+    go = ["users", "Ученики"];
+  } else if(k === "ped"){
+    const ST = ["teacher", "methodist", "zavuch", "deputy", "director", "controller"], list = STAFF.filter(x => ST.includes(x.role)), acc = U.filter(u => ST.includes(u.role));
+    head = `${D.ped} ${plural(D.ped, ["педагог", "педагога", "педагогов"])}`; sub = `В списке лицея ${list.length}, с аккаунтом ${acc.length}`;
+    rows = ST.map(r => { const l = list.filter(x => x.role === r).length, a = acc.filter(u => u.role === r).length; return [MK_RN[r], l, a]; }).filter(x => x[1] || x[2]).map(x => row(x[0], `${x[2]} из ${Math.max(x[1], x[2])}`, x[2], Math.max(x[1], x[2])));
+    const subj = {}; list.forEach(x => { const t = String((x.v && (x.v.subj || x.v.subject)) || x.subj || "").split(/[,;/]/)[0].trim(); if(t) subj[t] = (subj[t] || 0) + 1; });
+    const top = Object.entries(subj).sort((a, b) => b[1] - a[1]).slice(0, 4); if(top.length) rows.push(`<li class="pqd-s"><span class="pqd-n">Больше всего</span><span>${top.map(([t, c]) => esc(t) + " · " + c).join(", ")}</span></li>`);
+    go = ["roles", "Роли и права"];
+  } else if(k === "par"){
+    const reg = D.par.length - D.parNo; head = `${reg} из ${D.par.length} ${plural(D.par.length, ["родителя", "родителей", "родителей"])} подключены`; sub = D.parNo ? `Не зарегистрированы ${D.parNo}: отправьте им ссылку` : "Все родители зарегистрированы";
+    const by = {}; D.par.forEach(u => { const c = admCls(u); (by[c] = by[c] || [0, 0])[0]++; if(!(u.v && u.v.reg === "no")) by[c][1]++; });
+    rows = Object.entries(by).sort((a, b) => a[0].localeCompare(b[0], "ru", { numeric: true })).map(([c, [all, ok]]) => row(c, `${ok} из ${all}`, ok, all));
+  }
+  return `<div class="pq-panel pqd"><div class="pqd-h"><span><b>${head}</b><small>${esc(sub)}</small></span><button type="button" class="pq-go" data-mk-go="${go[0]}">Открыть «${go[1]}» →</button></div><ul class="pqd-l">${rows.join("") || `<li class="pqd-e">Данных пока нет: списки загружаются с сервера</li>`}</ul></div>`;
+}
 function renderAdmPanel(el){
   const D = mkData(), A = D.A, att = mkAttn(D), last = D.actT.length ? D.actT[D.actT.length - 1] : null;
   const pq = (k, l, v) => `<button type="button" class="pq ${MK.pq === k ? "on" : ""}" data-mk-pq="${k}">${MK_IC[k]}<small>${l}</small><b>${v}</b></button>`;
@@ -15310,7 +15428,7 @@ function renderAdmPanel(el){
     ok: ["Проблемы", D.iss.length ? `Автопроверка нашла замечаний: ${D.iss.length}.` : "Без проблем. Автопроверка при каждом открытии.", "agents", "Агенты"]
   };
   let pqP = "", psP = "";
-  if(MK.pq && Q[MK.pq]){ const d = Q[MK.pq]; pqP = `<div class="pq-panel"><div class="mb"><span class="mb-i">${MK_IC[MK.pq]}</span><div class="mb-t"><b>${d[0]}</b><small>${d[1]}</small></div></div><div class="mb-s"><i class="mb-d ${d[2]}"></i><span>${esc(d[3])} · ${esc(d[4])}</span><button type="button" class="mb-go" data-mk-go="${d[5]}" aria-label="${d[6]}" title="${d[6]}">→</button></div></div>`; }
+  if(MK.pq && Q[MK.pq]) pqP = mkPqDetail(MK.pq, D);
   if(MK.ps && R[MK.ps]){ const d = R[MK.ps]; psP = `<div class="pq-panel"><div class="pq-tx"><h4>${d[0]}</h4><p class="ps-txt">${esc(d[1])}</p><button type="button" class="pq-go" data-mk-go="${d[2]}">Открыть «${d[3]}»</button></div></div>`; }
   const sc = D.score, off = (314 * (1 - sc / 100)).toFixed(1);
   el.innerHTML = admHead("Панель администратора", "") + mkWrap("main", `<div id="ap-main"><div class="ag">
@@ -18551,6 +18669,97 @@ html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{c
 .rg-c{font-size:11.5px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted)}
 .rg-c.ok{background:color-mix(in srgb,#2E8A55 14%,transparent);color:#2E7A4C}
 .rg-c.w{background:color-mix(in srgb,#C8643C 16%,transparent);color:#A24B26}
+</style>
+<style id="b672-css">
+/* ===== сборка 672 ===== */
+/* новости: картинка на весь баннер; логотип ВШЭ — на синем во весь баннер; цвета рубрик-предметов */
+.ovn-i.nw .ovn-cv{height:132px}
+.ovn-i.nw .ovn-cv img,.nwm-im{object-fit:cover!important;padding:0!important;background:none!important}
+.ovn-i.nw .ovn-cv:has(img[src="images/vshe-logo.png"]),.ovn-i.nw .ovn-cv img[src="images/vshe-logo.png"],.nwm-im[src="images/vshe-logo.png"]{background:#0d2f68!important}
+.ovn-i.nw .ovn-cv img[src="images/vshe-logo.png"],.nwm-im[src="images/vshe-logo.png"]{object-fit:contain!important;padding:18px 0!important}
+.nwm-im{display:block;width:100%;aspect-ratio:16/9;height:auto;border-radius:14px}
+.ovn-cv.phys{--c1:#3d4fc4;--c2:#7f8cf0}.ovn-cv.math{--c1:#1f7a8c;--c2:#5cc1cf}.ovn-cv.chem{--c1:#8a3fb8;--c2:#c084e8}.ovn-cv.bio{--c1:#2e8b57;--c2:#6fcf97}.ovn-cv.geo{--c1:#1f6f8b;--c2:#4fb0c6}.ovn-cv.hist{--c1:#9a6a2f;--c2:#d9a35c}.ovn-cv.it{--c1:#36495e;--c2:#7890a8}.ovn-cv.lang{--c1:#b5476b;--c2:#ec8fae}
+.ovn-c.phys,.ovn-c.math,.ovn-c.chem,.ovn-c.bio,.ovn-c.geo,.ovn-c.hist,.ovn-c.it,.ovn-c.lang{background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--pen)}
+/* объявление: окно с полным текстом */
+.ovam{display:grid;gap:14px}.ovam-t{margin:0;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.ovam .ovi-tag{justify-self:start}.ovam .ovi-an small{display:block;font-size:12px;color:var(--muted)}
+/* главная: справа шире, расписание без пустоты — кабинет и учитель в строке */
+@media(min-width:901px){.ov-top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important}}
+.dr-s:has(.dr-x){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px}
+.dr-x{margin-left:auto;font-size:13.5px;line-height:24px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:600px){.dr-x{margin-left:0;flex-basis:100%;text-align:left;line-height:18px;white-space:normal}.ovs .dr-x{display:none}}
+/* раскрытый урок: плитки вместо узкой таблицы, текст крупнее */
+@media(min-width:601px){
+.dr-di{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:0 8px;padding:4px 0 12px;box-shadow:none}
+.dr-di>.di,.dr-di>.di+.di{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 4.5%,transparent);font-size:14.5px;line-height:1.4}
+.dr-di>.di .di-l{font-size:11px;padding-top:0}
+.dr-di>.di.di-nt,.dr-di>.di.di-ch{grid-column:1/-1}
+}
+/* журнал: строка «класс в цифрах» по содержимому, без пустоты справа */
+@media(min-width:901px){.sched{max-width:860px}}
+.jr-st{width:fit-content;max-width:100%;gap:6px 26px;padding:10px 16px}
+/* логотип: плотнее и технологичнее */
+.brand-name{font-family:Unbounded,Montserrat,Inter,system-ui,sans-serif!important;font-variation-settings:normal!important;font-weight:500!important;letter-spacing:-.01em!important;font-size:20px}
+/* профиль: класс крупно вместо «Редактировать» */
+.p2-cls{margin-left:auto;flex:none;align-self:center;display:flex;flex-direction:column;align-items:flex-end;padding-left:12px;line-height:1}
+.p2-cls b{font:600 36px/1 Unbounded,var(--f-body);letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.p2-cls small{margin-top:6px;font-size:12px;color:var(--muted)}
+@media(max-width:600px){.p2-cls b{font-size:26px}}
+/* мониторинг: крупная динамика над разбором теста */
+.ms-dyn2{padding:14px 18px!important}
+.gdyn.big .spark{max-height:none;margin:6px 0 10px}
+.gdyn.big .sp-y,.gdyn.big .sp-x{font-size:11px!important}
+.gdyn.big .sp-v{font-size:12.5px!important}
+.gdyn.big .dstats{gap:18px}.gdyn.big .dstats span{flex:none;font-size:13px}.gdyn.big .dstats b{font-size:20px}
+/* «За что»: строка с поиском */
+.jtp{display:grid;gap:6px}
+.jtp-f{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);cursor:text;transition:box-shadow .15s}
+.jtp-f:focus-within{box-shadow:inset 0 0 0 1.5px var(--pen)}
+.jtp-in{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:0}
+.jtp-l{margin:0;padding:4px;list-style:none;max-height:216px;overflow:auto;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.jtp-l li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;font-size:14px;cursor:pointer;transition:background-color .12s}
+.jtp-l li.on{background:var(--pen-soft)}
+@media(hover:hover){.jtp-l li:hover{background:color-mix(in srgb,var(--pen) 10%,transparent)}}
+.jtp-l li em{font-style:normal;font-size:12px;color:var(--muted)}
+.jtp-l .jtp-no{cursor:default;color:var(--muted)}.jtp-l .jtp-no:hover{background:none}
+/* агенты: своя полоска суток у каждого */
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-r{display:flex;align-items:center;gap:8px;margin-top:7px;min-width:0}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-m{flex:1;min-width:0;max-width:300px;display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:1.5px;height:8px}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-m i{display:block;border-radius:2px;background:var(--ok)}
+:is(#admin,#mk-layer) .mk.mk-agt :is(.ag4-m,.ag4-lg) i.y{background:#EBA83A}
+:is(#admin,#mk-layer) .mk.mk-agt :is(.ag4-m,.ag4-lg) i.r{background:#D9483B}
+:is(#admin,#mk-layer) .mk.mk-agt :is(.ag4-m,.ag4-lg) i.o{background:var(--pl2,var(--line))}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-r em{font-style:normal;font-size:11.5px;color:var(--mut);white-space:nowrap}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-big{margin:10px 0 2px;padding:12px 14px 10px;border-radius:14px;background:var(--pl)}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-h{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:8px}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-h b{font-size:13.5px;font-weight:500}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-h small{font-size:12.5px;color:var(--mut)}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-lg{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mut)}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-lg i{width:5px;height:12px;border-radius:9px;background:var(--ok);display:inline-block;margin-left:7px}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-lg i:first-child{margin-left:0}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-big .ag2-w{padding:0}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-n{display:block;margin-top:18px;font-size:11.5px;color:var(--mut)}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-hint{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--mut)}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-what{font-size:14px;line-height:1.5}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-need{color:#B8741A}
+@media(max-width:700px){:is(#admin,#mk-layer) .mk.mk-agt .ag4-lg{margin-left:0;flex-basis:100%}}
+:is(#admin,#mk-layer) .mk.mk-agt .ag2-gh{grid-template-columns:30px minmax(0,1fr) auto 18px}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-big{background:var(--card,var(--surface));box-shadow:inset 0 0 0 1px var(--line)}
+:is(#admin,#mk-layer) .mk.mk-agt .ag4-big .ag2-wb i.o{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+/* панель: раскрытая плашка — понятная сводка */
+:is(#admin,#mk-layer) .mk .pq-panel.pqd{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+:is(#admin,#mk-layer) .mk .pqd-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+:is(#admin,#mk-layer) .mk .pqd-h b{display:block;font-size:15px;font-weight:600}
+:is(#admin,#mk-layer) .mk .pqd-h small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+:is(#admin,#mk-layer) .mk .pqd-h .pq-go{flex:none;margin:0}
+:is(#admin,#mk-layer) .mk .pqd-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+:is(#admin,#mk-layer) .mk .pqd-l li{display:grid;grid-template-columns:minmax(0,1fr) 64px 58px;align-items:center;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+:is(#admin,#mk-layer) .mk .pqd-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#admin,#mk-layer) .mk .pqd-l b{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+:is(#admin,#mk-layer) .mk .pqd-b{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+:is(#admin,#mk-layer) .mk .pqd-b i{display:block;height:100%;border-radius:9px;background:var(--acc)}
+:is(#admin,#mk-layer) .mk .pqd-l .pqd-s{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);border-bottom:0}
+:is(#admin,#mk-layer) .mk .pqd-l .pqd-e{grid-column:1/-1;display:block;color:var(--mut);border-bottom:0}
+@media(max-width:600px){:is(#admin,#mk-layer) .mk .pqd-l{grid-template-columns:1fr}:is(#admin,#mk-layer) .mk .pqd-h{flex-direction:column}}
 </style>
 <script>
 /* ===== сборка 661: онлайн-уроки, библиотека учебников, замены и загрузка расписания ===== */
