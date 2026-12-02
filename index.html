@@ -5855,6 +5855,35 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     if(n === "NotSupportedError") return "Это устройство не поддерживает ключи доступа";
     return fb || "Не получилось. Попробуйте ещё раз";
   }
+  /* сборка 679: «Что такое Ядро» рядом со входом — кадры платформы (демо-данные, вымышленные учителя), переключаются сами раз в 6 секунд */
+  var AB = [
+    ["overview", "Главная", "Главная — что идёт сейчас, что дальше и как прошла неделя", "Главная: часы, следующий урок, уроки на сегодня и неделя в цифрах"],
+    ["grades", "Оценки", "Оценки — все оценки за четверть, средний по предмету и как он меняется", "Оценки: таблица предметов с оценками, средним и итогом"],
+    ["schedule", "Расписание", "Расписание — неделя целиком, текущий урок, учителя и кабинеты", "Расписание: дни недели и уроки на сегодня"],
+    ["monitoring", "Мониторинг", "Мониторинг — тесты «Траектории», динамика и разбор ошибок", "Мониторинг: средняя оценка, список тестов и график динамики"]
+  ];
+  function aboutHtml(){
+    var th = ydDark() ? "dark" : "light", im = "", tb = "";
+    for(var k = 0; k < AB.length; k++){
+      im += '<picture><source media="(max-width:560px)" srcset="images/about/' + AB[k][0] + '-m-' + th + '.webp" width="780" height="1040"><img src="images/about/' + AB[k][0] + '-' + th + '.webp" alt="' + AB[k][3] + '" width="1200" height="750" decoding="async"' + (k ? ' loading="lazy"' : '') + (k ? '' : ' class="on"') + '></picture>';
+      tb += '<button type="button" role="tab" aria-selected="' + (k ? "false" : "true") + '"' + (k ? '' : ' class="on"') + ' data-ab="' + k + '">' + AB[k][1] + '</button>';
+    }
+    return '<section class="ab" id="yd-ab" aria-labelledby="yd-abh"><p class="ey">Школьная платформа</p><h2 id="yd-abh">Вся учёба — в одном окне</h2>' +
+      '<p class="ld">Оценки и средний балл, расписание с заменами, домашка, контрольные и мониторинг — для учеников, родителей и учителей.</p>' +
+      '<div class="sh">' + im + '</div><div class="tb" role="tablist" aria-label="Кадры платформы">' + tb + '</div><p class="cp" aria-live="polite">' + AB[0][2] + '</p>' +
+      '<ul><li><b>Ученику</b>Уроки, оценки и домашка под рукой, напоминания о контрольных</li><li><b>Родителю</b>Оценки, расписание и домашка ребёнка — без бумажного дневника</li><li><b>Учителю</b>Журнал, домашка и расписание классов в одном месте</li></ul></section>';
+  }
+  function aboutWire(el){
+    var ab = el.querySelector(".ab"); if(!ab) return;
+    var bs = ab.querySelectorAll(".tb button"), im = ab.querySelectorAll(".sh img"), cp = ab.querySelector(".cp"), i = 0, t = null;
+    function go(n){ i = (n + bs.length) % bs.length; for(var k = 0; k < bs.length; k++){ var on = k === i; bs[k].className = on ? "on" : ""; bs[k].setAttribute("aria-selected", on ? "true" : "false"); im[k].className = on ? "on" : ""; } cp.textContent = AB[i][2]; }
+    function stop(){ if(t){ clearInterval(t); t = null; } }
+    for(var k = 0; k < bs.length; k++) bs[k].onclick = function(){ stop(); go(+this.getAttribute("data-ab")); };
+    var still = document.documentElement.getAttribute("data-motion") === "off" || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if(!still) t = setInterval(function(){ if(!document.body.contains(el)) return stop(); go(i + 1); }, 6000);
+    ab.addEventListener("pointerenter", stop);
+    var mh = el.querySelector(".mh"); if(mh) mh.onclick = function(e){ e.preventDefault(); ab.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); };
+  }
   function overlay(){
     var el = document.createElement("div"); el.id = "yd-login"; if(ydDark()) el.className = "dk";
     el.innerHTML = '<style>#yd-login{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;overflow:auto;background:#f6f4ef;color:#1f1d1a;font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
@@ -5866,9 +5895,24 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       '#yd-login button{transition:transform .15s,filter .2s}#yd-login button:hover:not(:disabled){filter:brightness(.95)}#yd-login button:active:not(:disabled){transform:scale(.97)}#yd-login a{padding:4px 8px;border-radius:8px;transition:background-color .2s}#yd-login a:hover{background:rgba(128,128,128,.14)}html[data-motion="off"] #yd-login button,html[data-motion="off"] #yd-login a{transition:none}' +
       '#yd-login .e{color:#c0392b;font-size:13.5px;min-height:18px;margin:0 0 8px}#yd-login .s{color:#8a8478;font-size:13px;margin:6px 0 0;text-align:center}#yd-login a{color:#d9663d;cursor:pointer;display:inline-block}#yd-login a[aria-disabled=true]{color:#8a8478;cursor:default;background:none}' +
       '#yd-login .ft{margin:16px 0 0;padding-top:12px;border-top:1px solid #eee9df;text-align:center;font-size:13px}' +
-      '#yd-login.dk{background:#141311;color:#f2efe8}#yd-login.dk .c{background:#1e1d1a;border-color:#2e2c28}#yd-login.dk input{background:#161513;color:#f2efe8;border-color:#3a3833}#yd-login.dk button.g{background:#262522;color:#f2efe8;border-color:#3a3833}#yd-login.dk p,#yd-login.dk .s,#yd-login.dk a[aria-disabled=true]{color:#a49d8f}#yd-login.dk .e{color:#f0907c}#yd-login.dk a{color:#ee8a63}#yd-login.dk .ft{border-color:#2e2c28}</style>' +
-      '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-h"><h1 id="yd-h">Ядро</h1><p id="yd-sub">Войдите, чтобы увидеть дневник</p><div id="yd-body"></div><p class="ft"><a id="yd-help" role="button" tabindex="0">Не получается войти?</a></p></div>';
-    document.body.appendChild(el);
+      '#yd-login.dk{background:#141311;color:#f2efe8}#yd-login.dk .c{background:#1e1d1a;border-color:#2e2c28}#yd-login.dk input{background:#161513;color:#f2efe8;border-color:#3a3833}#yd-login.dk button.g{background:#262522;color:#f2efe8;border-color:#3a3833}#yd-login.dk p,#yd-login.dk .s,#yd-login.dk a[aria-disabled=true]{color:#a49d8f}#yd-login.dk .e{color:#f0907c}#yd-login.dk a{color:#ee8a63}#yd-login.dk .ft{border-color:#2e2c28}' +
+      /* сборка 679: рядом со входом — что такое Ядро, с кадрами платформы */
+      '#yd-login .w{display:grid;grid-template-columns:400px minmax(0,620px);gap:clamp(32px,5vw,72px);align-items:center;width:min(1100px,100%);margin:auto}#yd-login .mh{display:none}' +
+      '#yd-login .ab{min-width:0}#yd-login .ab .ey{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8a8478}#yd-login .ab h2{margin:0 0 10px;font:500 30px/1.15 Georgia,serif;letter-spacing:-.01em}' +
+      '#yd-login .ab p.ld{margin:0 0 20px;font-size:15px;line-height:1.5;color:#6b665e;max-width:540px}' +
+      '#yd-login .ab .sh{position:relative;aspect-ratio:1.6;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #e4dfd5,0 30px 60px -32px rgba(31,29,26,.4)}' +
+      '#yd-login .ab .sh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}#yd-login .ab .sh img.on{opacity:1}' +
+      '#yd-login .ab .tb{display:flex;flex-wrap:wrap;gap:2px;margin:14px 0 4px}#yd-login .ab .tb button{width:auto;height:32px;margin:0;padding:0 12px;border:0;border-radius:999px;background:none;color:#6b665e;font:400 13.5px Inter,system-ui,sans-serif}' +
+      '#yd-login .ab .tb button.on{background:#e9e6e0;color:#1f1d1a;font-weight:500}#yd-login .ab .tb button:hover:not(.on){background:rgba(31,29,26,.05);filter:none}' +
+      '#yd-login .ab p.cp{margin:0 0 18px;min-height:20px;font-size:13.5px;color:#8a8478}' +
+      '#yd-login .ab ul{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid #e4dfd5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#yd-login .ab li{font-size:13px;line-height:1.45;color:#6b665e}#yd-login .ab li b{display:block;margin-bottom:2px;font-weight:500;font-size:14px;color:#1f1d1a}' +
+      '#yd-login.dk .ab .ey,#yd-login.dk .ab p.ld,#yd-login.dk .ab p.cp,#yd-login.dk .ab li,#yd-login.dk .ab .tb button{color:#a49d8f}#yd-login.dk .ab li b,#yd-login.dk .ab h2{color:#f2efe8}#yd-login.dk .ab .tb button.on{background:#2e2c29;color:#f2efe8}#yd-login.dk .ab .tb button:hover:not(.on){background:rgba(255,255,255,.06)}' +
+      '#yd-login.dk .ab .sh{background:#1e1d1a;box-shadow:0 0 0 1px #2e2c28,0 30px 60px -32px rgba(0,0,0,.7)}#yd-login.dk .ab ul{border-color:#2e2c28}html[data-motion="off"] #yd-login .ab .sh img{transition:none}' +
+      '@media(max-width:980px){#yd-login{place-items:start center}#yd-login .w{grid-template-columns:minmax(0,1fr);justify-items:center;gap:20px;padding:6vh 0 24px}#yd-login .mh{display:inline-block;font-size:14px}#yd-login .ab{width:min(560px,100%);padding-top:24px}}' +
+      '@media(max-width:560px){#yd-login .ab ul{grid-template-columns:minmax(0,1fr);gap:10px}#yd-login .ab h2{font-size:25px}#yd-login .ab .sh{border-radius:16px;aspect-ratio:.75}#yd-login .ab .tb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px}#yd-login .ab .tb::-webkit-scrollbar{display:none}#yd-login .ab .tb button{flex:none;padding:0 11px;font-size:13px}}</style>' +
+      '<div class="w"><div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-h"><h1 id="yd-h">Ядро</h1><p id="yd-sub">Войдите, чтобы увидеть дневник</p><div id="yd-body"></div><p class="ft"><a id="yd-help" role="button" tabindex="0">Не получается войти?</a></p></div>' +
+      '<a class="mh" href="#yd-ab">Что такое Ядро ↓</a>' + aboutHtml() + '</div>';
+    document.body.appendChild(el); aboutWire(el);
     var hp = el.querySelector("#yd-help"), help = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
     hp.onclick = help; hp.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); help(); } };
     return el;
@@ -15522,7 +15566,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "678";
+const BUILD = "679";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
