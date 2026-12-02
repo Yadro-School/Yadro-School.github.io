@@ -5821,7 +5821,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
-  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -11265,12 +11265,128 @@ function admSide(){
 }
 /* сборка 673: «Ссылки и заявки» — отдельная вкладка по макету (решение 24): слева новая ссылка, справа один список с фильтром */
 function renderAdmLinks(el){ el.innerHTML = admHead("Ссылки и заявки") + mkWrap("lnk", invHtml()); }
-function renderAdmUsers(el){
-  ADM.q = "";
-  el.innerHTML = admHead("Пользователи") + mkWrap("usr", `<div id="ap-usr" class="zpn"><div class="zg3"><div class="zcol"><section class="ac zt-s" id="zcu"><div class="ac-h"><h3>Пользователи</h3></div>
-<div id="utU"><table class="uT"><thead><tr><th>Группа</th><th>Всего</th><th>Статус</th></tr></thead><tbody id="adm-groups">${admRowsHtml()}</tbody></table>
-<p class="zu-note">Ученик видит своё, родитель только своего ребёнка, учитель свои классы, завуч и директор всю школу.</p></div></section></div>${admSide()}</div></div>`);
+/* сборка 675: «Пользователи → Все пользователи» по макету (02.12): слева список, справа статистика списком.
+   В строке — имя, роль · класс, время последнего входа и ⋯: при наведении выезжают «Выйти везде», «Отвязать почту», «Удалить».
+   Удаление и отвязка почты уходят на сервер через 5 секунд — до этого «Отменить». Нужен сервер v25 (user_delete, user_email_unbind, last) */
+const UZ = { f: "", q: "", role: "", open: "", hide: {}, unb: {}, roles: {}, busy: false, err: "" };
+const UZ_ROLES = [["student", "Ученик", "Ученики"], ["parent", "Родитель", "Родители"], ["teacher", "Учитель", "Преподаватели"], ["methodist", "Методист", "Методисты"], ["zavuch", "Завуч", "Завучи"], ["deputy", "Замдиректора", "Замдиректора"], ["director", "Директор", "Директор"], ["controller", "Контролёр", "Контролёры"], ["admin", "Администратор", "Администраторы"]];
+const uzRole = r => (UZ_ROLES.find(x => x[0] === r) || [r, r || "без роли"])[1];
+const uzMe = () => { const u = window.__ydUser; return u && u.id || ""; };
+const uzG = u => UZ.roles[u.id] || u.role;
+const uzMail = u => !UZ.unb[u.id] && !!u.email;
+const uzMonths = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+function uzWhen(t){
+  if(!t) return "не входил";
+  const d = new Date(t), now = new Date(), hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((day(now) - day(d)) / 864e5);
+  if(diff === 0) return "сегодня " + hm; if(diff === 1) return "вчера " + hm;
+  return d.getDate() + " " + uzMonths[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? " " + d.getFullYear() : "") + " " + hm;
 }
+function uzSub(u, all){
+  const g = uzG(u), r = uzRole(g);
+  if(g !== u.role) return r;
+  if(g === "student" && u.cls) return r + " · " + u.cls;
+  if(g === "parent"){ const kids = (u.children && u.children.length ? u.children : u.child ? [u.child] : []).map(id => (all.find(x => x.id === id) || {}).name).filter(Boolean).map(fioShort); return r + (kids.length ? " · " + kids.join(", ") : ""); }
+  if(u.classes && u.classes.length) return r + " · " + u.classes.join(", ");
+  return r;
+}
+const UZ_F = {
+  today: ["Входили сегодня", u => u.last && uzWhen(u.last).startsWith("сегодня")],
+  idle: ["Не входили 7+ дней", u => !u.last || Date.now() - u.last > 7 * 864e5],
+  mailonly: ["Только почта", u => uzMail(u) && !u.hasPasskey && !u.ya],
+  strong: ["Ключ или Яндекс ID", u => !!(u.hasPasskey || u.ya)],
+  nomail: ["Без почты", u => !uzMail(u)]
+};
+UZ_ROLES.forEach(([id, , many]) => { UZ_F[id] = [many, u => uzG(u) === id]; });
+const uzNorm = t => String(t || "").toLowerCase().replace(/ё/g, "е").replace(/[«»"\s]/g, "");
+function uzUsers(){ return (INV.users || []).filter(u => !UZ.hide[u.id]); }
+function uzRows(){
+  const all = INV.users || [], nq = uzNorm(UZ.q), me = uzMe();
+  return uzUsers().filter(u => !UZ.f || UZ_F[UZ.f][1](u))
+    .filter(u => !nq || uzNorm([u.name, uzRole(uzG(u)), u.cls, (u.classes || []).join(" "), u.email].join(" ")).includes(nq))
+    .sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : 0) || String(a.name).localeCompare(String(b.name), "ru"))
+    .map(u => {
+      const isMe = u.id === me, own = !!u.owner, other = !!(u.hasPasskey || u.ya), mail = uzMail(u), via = [mail && "почта", u.hasPasskey && "ключ", u.ya && "Яндекс ID"].filter(Boolean).join(", ") || "нет входа";
+      const canUnb = mail && other && !own, canDel = !isMe && !own, canRole = !isMe && !own, canOut = !isMe;
+      const icon = p => `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">${p}</svg>`;
+      const unbT = !mail ? "Почта уже отвязана" : own ? "Почту владельца отвязать нельзя" : other ? "Отвязать почту — вход останется: " + [u.hasPasskey && "ключ", u.ya && "Яндекс ID"].filter(Boolean).join(", ") : "Отвязать нельзя: другого входа нет — проще удалить";
+      const delT = isMe ? "Себя удалить нельзя" : own ? "Аккаунт владельца удалить нельзя" : "Удалить аккаунт и освободить почту";
+      const roles = UZ.role === u.id ? `<div class="uz-menu" role="menu" aria-label="Роль">${UZ_ROLES.map(([id, n]) => `<button type="button" role="menuitemradio" aria-checked="${uzG(u) === id}" class="${uzG(u) === id ? "on" : ""}" data-uz-setrole="${esc(u.id)}|${id}">${n}${uzG(u) === id ? icon('<path d="M5 12l5 5 9-10"/>') : ""}</button>`).join("")}<small>Сразу закрывает его сессии — войдёт заново с новыми правами.</small></div>` : "";
+      return `<div class="uz-li">
+<span class="uz-av" aria-hidden="true">${esc(initials(u.name))}</span>
+<div class="uz-who"><div class="uz-nm"><b title="${esc(u.name)}">${esc(u.name)}</b>${isMe ? `<span class="uz-st">это вы</span>` : ""}</div>
+<button type="button" class="uz-rb${canRole ? "" : " off"}" ${canRole ? `data-uz-role="${esc(u.id)}" aria-haspopup="menu" aria-expanded="${UZ.role === u.id}"` : `aria-disabled="true"`} title="${canRole ? "Сменить роль" : isMe ? "Свою роль менять нельзя" : "Роль владельца не меняется"} · вход: ${esc(via)}">${esc(uzSub(u, all))}${canRole ? icon('<path d="M6 9l6 6 6-6"/>') : ""}</button>${roles}</div>
+<span class="uz-last">${esc(uzWhen(u.last))}</span>
+<div class="uz-qa${UZ.open === u.id ? " open" : ""}">
+<button type="button" class="uz-qb" data-uz-open="${esc(u.id)}" aria-label="Действия" aria-expanded="${UZ.open === u.id}" title="Действия">${icon('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>')}</button>
+<div class="uz-x">
+<button type="button" class="uz-qb${canOut ? "" : " off"}" ${canOut ? `data-uz-out="${esc(u.id)}"` : `aria-disabled="true"`} aria-label="Выйти везде" title="${canOut ? "Выйти везде — закрыть все его сессии" : "Для себя — в Настройках → Вход и безопасность"}">${icon('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/>')}</button>
+<button type="button" class="uz-qb${canUnb ? "" : " off"}" ${canUnb ? `data-uz-unb="${esc(u.id)}"` : `aria-disabled="true"`} aria-label="Отвязать почту" title="${esc(unbT)}">${icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}</button>
+<button type="button" class="uz-qb del${canDel ? "" : " off"}" ${canDel ? `data-uz-del="${esc(u.id)}"` : `aria-disabled="true"`} aria-label="Удалить" title="${esc(delT)}">${icon('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>')}</button>
+</div></div></div>`;
+    });
+}
+function uzListHtml(){
+  if(!INV.users) return `<p class="uz-empty">${UZ.err ? esc(UZ.err) : "Загружаю…"}</p>`;
+  const rows = uzRows();
+  return rows.length ? rows.join("") : `<p class="uz-empty">${UZ.q ? "Никого не нашли по «" + esc(UZ.q) + "»" : UZ.f ? "«" + esc(UZ_F[UZ.f][0]) + "» — пока никого" : "Пока никого"}</p>`;
+}
+function uzStatHtml(){
+  const us = uzUsers(), n = id => us.filter(UZ_F[id][1]).length;
+  const row = id => { const k = n(id); return `<button type="button" class="uz-sr${UZ.f === id ? " on" : ""}${k ? "" : " z"}" data-uz-f="${id}" aria-pressed="${UZ.f === id}"><span>${esc(UZ_F[id][0])}</span><b>${k}</b></button>`; };
+  const set = (t, ids) => `<div class="uz-sg"><p>${t}</p>${ids.map(row).join("")}</div>`;
+  return `<button type="button" class="uz-tot" data-uz-f="" title="Показать всех"><b>${us.length}</b><span>всего · сегодня входили ${n("today")}</span></button>
+<div class="uz-sets">${set("По ролям", UZ_ROLES.map(r => r[0]))}${set("Активность", ["today", "idle"])}${set("Как входят", ["mailonly", "strong", "nomail"])}</div>
+<p class="uz-h">Нажмите на строку — список слева отфильтруется.</p>`;
+}
+function uzHeadHtml(){ const k = INV.users ? uzRows().length : 0; return `<h2 class="uz-t">Пользователи<i>${INV.users ? k : ""}</i></h2>${UZ.f ? `<button type="button" class="uz-fc" data-uz-f="" aria-label="Сбросить фильтр">${esc(UZ_F[UZ.f][0])}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>` : ""}`; }
+function uzRefresh(){
+  const h = document.getElementById("uz-head"), l = document.getElementById("uz-list"), s = document.getElementById("uz-stat");
+  if(h) h.innerHTML = uzHeadHtml(); if(l) l.innerHTML = uzListHtml(); if(s) s.innerHTML = uzStatHtml();
+}
+function uzLoad(){
+  if(!window.yadroApi){ UZ.err = "Нет связи с сервером"; uzRefresh(); return; }
+  window.yadroApi("users_list", { fresh: true }).then(j => { INV.users = j.users || []; UZ.err = ""; }).catch(err => { UZ.err = err.message || "Не загрузилось"; }).then(uzRefresh);
+}
+function renderAdmUsers(el){
+  UZ.open = ""; UZ.role = "";
+  el.innerHTML = admHead("Пользователи") + mkWrap("usr2", `<div class="uz-cols">
+<section class="uz-card uz-lc" aria-label="Список пользователей"><div class="uz-top"><div id="uz-head" class="uz-hd">${uzHeadHtml()}</div>
+<label class="uz-srch"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-uz-q aria-label="Поиск по пользователям" placeholder="Фамилия, класс, почта" value="${esc(UZ.q)}"></label></div>
+<div id="uz-list">${uzListHtml()}</div>
+<p class="uz-h">Наведите на ⋯ — выедут действия. Удаление и отвязку почты можно отменить 5 секунд.</p></section>
+<aside class="uz-card uz-stat" id="uz-stat" aria-label="Статистика пользователей">${uzStatHtml()}</aside></div>`);
+  uzLoad();
+}
+/* отложенное действие: 5 секунд на «Отменить», потом запрос на сервер */
+function uzLater(text, apply, undo, send){
+  apply(); UZ.open = ""; uzRefresh();
+  const tm = setTimeout(() => { send().then(() => uzLoad()).catch(err => { undo(); uzRefresh(); tgToast(err.message || "Не получилось"); }); }, 5000);
+  tgToast(text, () => { clearTimeout(tm); undo(); uzRefresh(); });
+}
+document.addEventListener("input", e => { const q = e.target.closest && e.target.closest("[data-uz-q]"); if(!q) return; UZ.q = q.value; UZ.open = ""; UZ.role = ""; const l = document.getElementById("uz-list"), h = document.getElementById("uz-head"); if(l) l.innerHTML = uzListHtml(); if(h) h.innerHTML = uzHeadHtml(); });
+document.addEventListener("click", e => {
+  const g = s => e.target.closest(s); let x;
+  if(!g(".mk-usr2")){ if(UZ.role || UZ.open){ UZ.role = ""; UZ.open = ""; uzRefresh(); } return; }
+  if((x = g("[data-uz-f]"))){ const f = x.dataset.uzF; UZ.f = f && UZ.f !== f ? f : ""; UZ.open = ""; UZ.role = ""; uzRefresh(); return; }
+  if((x = g("[data-uz-open]"))){ const id = x.dataset.uzOpen; UZ.open = UZ.open === id ? "" : id; UZ.role = ""; uzRefresh(); return; }
+  if((x = g("[data-uz-role]"))){ const id = x.dataset.uzRole; UZ.role = UZ.role === id ? "" : id; UZ.open = ""; uzRefresh(); return; }
+  if((x = g("[data-uz-setrole]"))){
+    const [id, r] = x.dataset.uzSetrole.split("|"), u = (INV.users || []).find(y => y.id === id); UZ.role = ""; if(!u || uzG(u) === r){ uzRefresh(); return; }
+    const prev = UZ.roles[id]; UZ.roles[id] = r; uzRefresh();
+    window.yadroApi("user_set", { id, role: r }).then(j => { if(j && j.user) Object.assign(u, j.user); delete UZ.roles[id]; tgToast(fioShort(u.name) + " теперь " + uzRole(r).toLowerCase() + " · сессии закрыты"); })
+      .catch(err => { if(prev) UZ.roles[id] = prev; else delete UZ.roles[id]; tgToast(err.message || "Не получилось"); }).then(uzRefresh);
+    return;
+  }
+  if((x = g("[data-uz-out]"))){ const id = x.dataset.uzOut, u = (INV.users || []).find(y => y.id === id); UZ.open = ""; uzRefresh();
+    window.yadroApi("user_set", { id, revoke: true }).then(() => tgToast(fioShort(u ? u.name : "") + ": вышли на всех устройствах")).catch(err => tgToast(err.message || "Не получилось")); return; }
+  if((x = g("[data-uz-unb]"))){ const id = x.dataset.uzUnb, u = (INV.users || []).find(y => y.id === id); if(!u) return;
+    uzLater("Почта " + (u.email || "") + " свободна", () => { UZ.unb[id] = 1; }, () => { delete UZ.unb[id]; }, () => window.yadroApi("user_email_unbind", { id }).then(() => { delete UZ.unb[id]; })); return; }
+  if((x = g("[data-uz-del]"))){ const id = x.dataset.uzDel, u = (INV.users || []).find(y => y.id === id); if(!u) return;
+    uzLater("Удалено: " + fioShort(u.name) + " · почта свободна", () => { UZ.hide[id] = 1; }, () => { delete UZ.hide[id]; }, () => window.yadroApi("user_delete", { id }).then(() => { INV.users = (INV.users || []).filter(y => y.id !== id); delete UZ.hide[id]; })); return; }
+  if(UZ.role && !g(".uz-menu")){ UZ.role = ""; uzRefresh(); }
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && (UZ.role || UZ.open) && document.querySelector(".mk-usr2")){ UZ.role = ""; UZ.open = ""; uzRefresh(); } });
 document.addEventListener("click", e => {
   const g = s => e.target.closest(s); let x;
   if(!g(".mk-usr")) return;
@@ -19111,6 +19227,67 @@ html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{c
 #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#1E6B40}#inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#A9502C}
 html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#7CC79A}html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#F0A07E}
 #inv-p.lk2 .rg-cs{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:5px}
+/* ===== сборка 675: «Все пользователи» — список слева, статистика списком справа, ⋯ с выезжающими действиями ===== */
+:is(#admin,#mk-layer) .mk-usr2 .uz-cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+:is(#admin,#mk-layer) .mk-usr2 .uz-card{box-sizing:border-box;min-width:0;background:var(--card,var(--surface));border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-lc{flex:0 1 auto;max-width:100%}
+:is(#admin,#mk-layer) .mk-usr2 .uz-stat{flex:1 1 340px;gap:16px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+:is(#admin,#mk-layer) .mk-usr2 .uz-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+:is(#admin,#mk-layer) .mk-usr2 .uz-t{margin:0;font-size:16px;font-weight:500}
+:is(#admin,#mk-layer) .mk-usr2 .uz-t i{font-style:normal;font-weight:400;color:var(--mut,var(--muted));margin-left:6px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-fc{height:28px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:inherit;font-size:12.5px;font-weight:500;padding:0 6px 0 10px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+:is(#admin,#mk-layer) .mk-usr2 .uz-fc svg,:is(#admin,#mk-layer) .mk-usr2 .uz-srch svg,:is(#admin,#mk-layer) .mk-usr2 .uz-qb svg,:is(#admin,#mk-layer) .mk-usr2 .uz-rb svg,:is(#admin,#mk-layer) .mk-usr2 .uz-menu svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:is(#admin,#mk-layer) .mk-usr2 .uz-srch{position:relative;flex:1 1 200px;max-width:280px;margin-left:auto;display:block}
+:is(#admin,#mk-layer) .mk-usr2 .uz-srch svg{position:absolute;left:11px;top:10px;color:var(--mut,var(--muted))}
+:is(#admin,#mk-layer) .mk-usr2 .uz-srch input{box-sizing:border-box;width:100%;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px 0 32px;background:var(--card,var(--surface));color:var(--ink);font:inherit;font-size:13.5px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-srch input:focus{outline:2px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:1px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-li{display:grid;grid-template-columns:32px 230px 120px 150px;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);position:relative}
+:is(#admin,#mk-layer) .mk-usr2 #uz-list>.uz-li:first-child{border-top:0}
+:is(#admin,#mk-layer) .mk-usr2 .uz-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mut,var(--muted));font-weight:500;font-size:13px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-who{min-width:0;display:flex;flex-direction:column;position:relative}
+:is(#admin,#mk-layer) .mk-usr2 .uz-nm{display:flex;align-items:center;gap:8px;min-width:0}
+:is(#admin,#mk-layer) .mk-usr2 .uz-nm b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#admin,#mk-layer) .mk-usr2 .uz-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;white-space:nowrap;color:#1E6B40}
+:is(#admin,#mk-layer) .mk-usr2 .uz-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+html[data-theme="dark"] :is(#admin,#mk-layer) .mk-usr2 .uz-st{color:#7CC79A}
+:is(#admin,#mk-layer) .mk-usr2 .uz-rb{align-self:flex-start;max-width:100%;border:0;background:none;padding:1px 6px;margin:0 -6px;border-radius:7px;font:inherit;font-size:12.5px;color:var(--mut,var(--muted));cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#admin,#mk-layer) .mk-usr2 .uz-rb svg{width:12px;height:12px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-rb:hover:not(.off){background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+:is(#admin,#mk-layer) .mk-usr2 .uz-rb.off{cursor:default}
+:is(#admin,#mk-layer) .mk-usr2 .uz-menu{position:absolute;left:-6px;top:calc(100% + 4px);width:220px;z-index:20;display:flex;flex-direction:column;padding:6px;border-radius:14px;background:var(--card,var(--surface));box-shadow:0 14px 36px rgba(0,0,0,.18)}
+:is(#admin,#mk-layer) .mk-usr2 .uz-menu button{height:32px;border:0;border-radius:9px;background:none;padding:0 10px;font:inherit;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+:is(#admin,#mk-layer) .mk-usr2 .uz-menu button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:is(#admin,#mk-layer) .mk-usr2 .uz-menu button.on{font-weight:500}
+:is(#admin,#mk-layer) .mk-usr2 .uz-menu svg{width:14px;height:14px;stroke-width:2.4}
+:is(#admin,#mk-layer) .mk-usr2 .uz-menu small{padding:6px 10px 4px;margin-top:4px;font-size:12px;line-height:1.4;color:var(--mut,var(--muted));border-top:1px solid var(--line)}
+:is(#admin,#mk-layer) .mk-usr2 .uz-last{font-size:12.5px;color:var(--mut,var(--muted));white-space:nowrap;font-variant-numeric:tabular-nums}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qa{justify-self:start;margin-left:16px;display:inline-flex;align-items:center;border-radius:999px;padding:2px;transition:background-color .2s}
+:is(#admin,#mk-layer) .mk-usr2 .uz-x{display:flex;gap:2px;max-width:0;overflow:hidden;opacity:0;transition:max-width .25s ease,opacity .2s ease}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qa.open,:is(#admin,#mk-layer) .mk-usr2 .uz-qa:focus-within{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qa.open .uz-x,:is(#admin,#mk-layer) .mk-usr2 .uz-qa:focus-within .uz-x{max-width:120px;opacity:1}
+@media(hover:hover){:is(#admin,#mk-layer) .mk-usr2 .uz-qa:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}:is(#admin,#mk-layer) .mk-usr2 .uz-qa:hover .uz-x{max-width:120px;opacity:1}}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qb{width:32px;height:32px;flex:none;border:0;border-radius:999px;background:none;color:var(--mut,var(--muted));display:inline-grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s,transform .15s}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qb:hover:not(.off){background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qb.del:hover:not(.off){background:color-mix(in srgb,#B3401A 12%,transparent);color:#9E3A17}
+html[data-theme="dark"] :is(#admin,#mk-layer) .mk-usr2 .uz-qb.del:hover:not(.off){color:#F0A07E}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qb:active:not(.off){transform:scale(.94)}
+:is(#admin,#mk-layer) .mk-usr2 .uz-qb.off{opacity:.4;cursor:default}
+:is(#admin,#mk-layer) .mk-usr2 .uz-empty{margin:0;padding:24px 0;text-align:center;font-size:13.5px;color:var(--mut,var(--muted))}
+:is(#admin,#mk-layer) .mk-usr2 .uz-h{margin:0;font-size:12px;line-height:1.45;color:var(--mut,var(--muted))}
+:is(#admin,#mk-layer) .mk-usr2 .uz-tot{align-self:flex-start;display:flex;align-items:baseline;gap:10px;border:0;background:none;padding:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+:is(#admin,#mk-layer) .mk-usr2 .uz-tot b{font-size:40px;font-weight:500;line-height:1;letter-spacing:-.02em}
+:is(#admin,#mk-layer) .mk-usr2 .uz-tot span{font-size:13px;color:var(--mut,var(--muted))}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 28px;align-items:start}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sg{display:flex;flex-direction:column}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sg p{margin:0 0 4px;font-size:12px;color:var(--mut,var(--muted))}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sr{display:flex;align-items:center;justify-content:space-between;gap:12px;height:34px;border:0;border-top:1px solid var(--line);background:none;padding:0 8px;margin:0 -8px;font:inherit;font-size:13.5px;color:color-mix(in srgb,var(--ink) 80%,transparent);text-align:left;cursor:pointer}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sg p+.uz-sr{border-top:0}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sr b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:8px}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sr.on{background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:8px;color:var(--ink);font-weight:500}
+:is(#admin,#mk-layer) .mk-usr2 .uz-sr.z{color:var(--mut,var(--muted))}:is(#admin,#mk-layer) .mk-usr2 .uz-sr.z b{font-weight:400;color:var(--mut,var(--muted));opacity:.7}
+@media(max-width:760px){:is(#admin,#mk-layer) .mk-usr2 .uz-lc,:is(#admin,#mk-layer) .mk-usr2 .uz-stat{flex:1 1 100%}:is(#admin,#mk-layer) .mk-usr2 .uz-li{grid-template-columns:32px minmax(0,1fr) auto auto;gap:4px 8px}:is(#admin,#mk-layer) .mk-usr2 .uz-qa{margin-left:0;position:relative}:is(#admin,#mk-layer) .mk-usr2 .uz-x{position:absolute;right:calc(100% + 4px);top:-2px;z-index:15;padding:2px;border-radius:999px;background:var(--card,var(--surface));box-shadow:0 8px 24px rgba(0,0,0,.16)}:is(#admin,#mk-layer) .mk-usr2 .uz-qa.open .uz-x{max-width:120px}:is(#admin,#mk-layer) .mk-usr2 .uz-srch{max-width:none;margin-left:0}}
 /* ===== сборка 673: профиль родителя, «уроки закончились», главная родителя ===== */
 .pp{display:flex;flex-direction:column;gap:16px}
 .pp-me{display:flex;align-items:center;gap:16px;padding:20px 22px}
