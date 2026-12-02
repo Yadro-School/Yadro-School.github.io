@@ -6929,11 +6929,11 @@ function renderOverview(){
   const dueTxt = d => { const n = diff(d); return n < 0 ? "просрочено" : n === 0 ? "сегодня" : n === 1 ? "завтра" : n === 2 ? "послезавтра" : `${d.getDate()} ${MS[d.getMonth()]}`; };
   /* сборка 673: родителю сначала главное о ребёнке — новые оценки, на что обратить внимание, контрольные; потом расписание и объявления */
   let parHome = false, K = null;   // ME_ROLE и ME_INFO объявлены ниже по файлу: до их строки обращение бросает ошибку
-  try { parHome = VA.role ? VA.role === "parent" : ME_ROLE === "parent"; K = (ME_INFO && Array.isArray(ME_INFO.kids) && ME_INFO.kids[0]) || (VA.role ? { name: VA.kid || "", cls: "" } : null); } catch(_) {}
+  let KS = []; try { parHome = VA.role ? VA.role === "parent" : ME_ROLE === "parent"; KS = VA.role ? [] : parKids(); K = (VA.role ? null : parKid()) || (VA.role ? { name: VA.kid || "", cls: "" } : null); } catch(_) {}
   if(parHome){
     const attn = [...focus.slice(0, 4).map(f => ({ c: f.cls === "bad" ? "bad" : f.cls === "warn" ? "warn" : "ok", t: f.s.name, v: f.s.avg != null ? "средний " + num(f.s.avg) : "мало оценок" })),
       ...(late.length ? [{ c: "bad", t: "Домашка", v: "просрочено " + late.length, go: "homework" }] : [])];
-    document.getElementById("overview").innerHTML = `${ovAlertHtml()}${K && K.name ? `<div class="ov-kid"><span>Ребёнок</span><b>${esc(String(K.name).trim().split(/\s+/).slice(0, 2).join(" "))}</b>${K.cls ? `<em>${esc(K.cls)}</em>` : ""}<button type="button" class="link" data-go="profile">Профиль ребёнка</button></div>` : ""}
+    document.getElementById("overview").innerHTML = `${ovAlertHtml()}${KS.length > 1 ? `<div class="ov-kids" role="tablist" aria-label="Дети">${KS.map((k, i) => `<button type="button" role="tab" aria-selected="${i === PK.i}" class="${i === PK.i ? "on" : ""}" data-pk-pick="${i}">${esc(String(k.name || "Ребёнок").trim().split(/\s+/).slice(0, 2).join(" "))}${k.cls ? " · " + esc(k.cls) : ""}</button>`).join("")}<button type="button" class="link" data-go="profile">Профиль ребёнка</button></div>` : ""}${KS.length <= 1 && K && K.name ? `<div class="ov-kid"><span>Ребёнок</span><b>${esc(String(K.name).trim().split(/\s+/).slice(0, 2).join(" "))}</b>${K.cls ? `<em>${esc(K.cls)}</em>` : ""}<button type="button" class="link" data-go="profile">Профиль ребёнка</button></div>` : ""}
     <div class="ovc c3 ov-par">
       ${gnCardHtml()}
       <section class="panel ovc-p"><div class="panel-head"><h2>Сигналы</h2><button class="link" data-go="grades">Оценки</button></div>
@@ -10164,7 +10164,7 @@ const CN = { list: [], loaded: false, open: null, form: false, edit: null, err: 
   try { user = await window.claude?.use?.("user"); } catch(e) {}
   try { CN.isAdmin = !!(user && ((await user.isOwner()) || (await user.canEdit()))); } catch(e) { CN.isAdmin = false; }
   try { localStorage.removeItem("bai-owner"); } catch(e) {}   // старая отметка режима владельца больше ничего не открывает
-  try { if(user && user.me){ const m = await user.me(); ME_ROLE = (m && m.role) || ""; ME_INFO = m || null; realMode(m); if(ME_ROLE === "student" && m && m.cls) schForStudent(m.cls); if(ME_ROLE && ME_ROLE !== "student" && ME_ROLE !== "parent") schForStudent("8 «А»", true); if(ME_ROLE === "student" && m && m.id) gradesForMe(m.id); if(ME_ROLE === "parent" && m && m.child){ if(m.cls) schForStudent(m.cls); gradesForMe(m.child); } if(ME_ROLE && ME_ROLE !== "student"){ try { vaApply(); } catch(_) {} buildBnav(); try { renderAll(); } catch(_) {} } } } catch(e) {}
+  try { if(user && user.me){ const m = await user.me(); ME_ROLE = (m && m.role) || ""; ME_INFO = m || null; realMode(m); if(ME_ROLE === "student" && m && m.cls) schForStudent(m.cls); if(ME_ROLE && ME_ROLE !== "student" && ME_ROLE !== "parent") schForStudent("8 «А»", true); if(ME_ROLE === "student" && m && m.id) gradesForMe(m.id); if(ME_ROLE === "parent" && m){ const k = parBoot(m); if(k){ if(k.cls) schForStudent(k.cls); gradesForMe(k.id); } } if(ME_ROLE && ME_ROLE !== "student"){ try { vaApply(); } catch(_) {} buildBnav(); try { renderAll(); } catch(_) {} } } } catch(e) {}
   const btn = document.getElementById("tab-admin");
   if(btn) btn.hidden = !CN.isAdmin;
   try { if(CN.isAdmin) renderSettings(); } catch(e) {}
@@ -10411,7 +10411,7 @@ const HWF = { on: false };
 function hwFeedPull(){
   if(typeof window.yadroTg !== "function") return;
   if(ME_INFO && roleNone(ME_INFO)) return;
-  window.yadroTg("hw_feed").then(j => {
+  window.yadroTg("hw_feed", (() => { try { const k = ME_ROLE === "parent" ? parKid() : null; return k && k.cls ? { cls: k.cls } : {}; } catch(_) { return {}; } })()).then(j => {
     if(!j || !Array.isArray(j.items)) return;
     HW.length = 0; j.items.forEach(h => { try { HW.push({ ...h, files: [], dueD: dd(h.due), givenD: dd(h.given) }); } catch(_) {} });
     try { renderAll(); } catch(_) {}
@@ -10466,6 +10466,27 @@ async function gradesForMe(uid){
     try { renderAll(); } catch(e) {}
   } catch(e) {}
 }
+/* ---- сборка 675: у родителя несколько детей — показываем одного, переключение без перезахода ---- */
+var PK = { i: 0 };
+function parKids(){ try { return ME_ROLE === "parent" && ME_INFO && Array.isArray(ME_INFO.kids) ? ME_INFO.kids : []; } catch(_) { return []; } }
+function parKid(){ const k = parKids(); return k[PK.i] || k[0] || null; }
+function parBoot(m){
+  const ks = Array.isArray(m.kids) ? m.kids : []; let saved = ""; try { saved = localStorage.getItem("yadro-pk") || ""; } catch(_) {}
+  PK.i = Math.max(0, ks.findIndex(k => k.id === saved));
+  const k = ks[PK.i] || (m.child ? { id: m.child, name: "", cls: m.cls || "" } : null);
+  if(k && k.name){ const nm = String(k.name).trim().split(/\s+/); DATA.studentName = nm[1] || nm[0] || DATA.studentName; }
+  return k;
+}
+function parPick(i){
+  const ks = parKids(), k = ks[i]; if(!k || i === PK.i) return; PK.i = i;
+  try { localStorage.setItem("yadro-pk", k.id); } catch(_) {}
+  const nm = String(k.name || "").trim().split(/\s+/); DATA.studentName = nm[1] || nm[0] || "Ребёнок";
+  Object.keys(ALLG).forEach(x => { ALLG[x] = []; }); STATS.length = 0; HW.length = 0; GN.sig = "";
+  if(k.cls){ if(SCH_LIVE) SCH_LIVE[0] = k.cls; schForStudent(k.cls); }
+  gradesForMe(k.id); hwFeedPull();
+  try { renderAll(); } catch(_) {}
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pk-pick]"); if(!b) return; parPick(+b.dataset.pkPick); });
 /* ---- Новая оценка (сборка 666): ученик и родитель сразу видят новые оценки, родитель ставит ♥ ----
    Сравниваем оценки с теми, что этот человек уже видел (хранится в браузере). Первый вход только запоминает.
    ♥ лежит в likes/<id ученика>; пока сервер этот путь не принимает — у родителя в data/users/<его id>/likes. */
@@ -10479,9 +10500,9 @@ function gnKeys(){
 function gnStart(uid){
   if(GN.uid === uid) return; GN.uid = uid;
   try { GN.fresh = JSON.parse(localStorage.getItem("yadro-gn-f-" + uid) || "[]").filter(x => Date.now() - x.t < 3 * 864e5); } catch(e) { GN.fresh = []; }
-  clearInterval(GN.timer); GN.timer = setInterval(() => { if(!document.hidden) gradesForMe(uid); }, 120000);
-  document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - GN.at > 30000) gradesForMe(uid); });
-  gnLikesLoad();
+  clearInterval(GN.timer); GN.timer = setInterval(() => { if(!document.hidden) gradesForMe(GN.uid); }, 120000);
+  if(!GN.vis){ GN.vis = true; document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - GN.at > 30000) gradesForMe(GN.uid); }); }   // сборка 675: у родителя ребёнок переключается — смотрим всегда текущего
+  GN.likes = {}; GN.likeAt = ""; gnLikesLoad();
 }
 function gnCheck(uid){
   const K = gnKeys(), sk = "yadro-gn-" + uid; let seen = null;
@@ -11061,8 +11082,34 @@ ${CDX.ext ? `<div class="zmod" data-cdx-ovx><div class="zmod-c" role="dialog" ar
 }
 function invUser(u){
   const op = INVU.open === u.id, c = INVU.code[u.id], ways = [u.hasPasskey ? "ключ" : "", u.email ? "почта" : "", u.ya ? "Яндекс" : ""].filter(Boolean).join(", ");
-  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>` : ""}</div></li>`;
+  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
 }
+/* сборка 675: привязка родителя к детям (макет 9) — список детей, «Отвязать», поиск «Привязать ещё ребёнка» */
+const pklKids = u => (Array.isArray(u.children) && u.children.length ? u.children : u.child ? [u.child] : []);
+const pklStu = () => (INV.users || []).filter(x => x.role === "student");
+function pklRow(k, pid){ return `<button type="button" class="pkl-o" data-pkl-add="${esc(k.id)}" data-pkl-p="${esc(pid)}"><b>${esc(fioShort(k.name || "Без имени"))}</b><span>${k.cls ? esc(k.cls) : "без класса"}</span></button>`; }
+function pklHtml(u){
+  const all = pklStu(), ids = pklKids(u), kids = ids.map(id => all.find(x => x.id === id) || { id, name: "Удалённый ученик", cls: "" });
+  const surname = String(u.name || "").trim().split(/\s+/)[0] || "", stem = lkNorm(surname).replace(/(ова|ева|ина|ая|ой)$/, "").slice(0, 5);
+  const hint = stem.length >= 3 ? all.filter(x => !ids.includes(x.id) && lkNorm(x.name).startsWith(stem)).slice(0, 3) : [];
+  return `<div class="pkl"><span class="pkl-l">Дети</span>${kids.length ? `<ul class="pkl-k">${kids.map(k => `<li><span><b>${esc(fioShort(k.name))}</b>${k.cls ? ` · ${esc(k.cls)}` : ""} · ${ppRel(k.name).toLowerCase()}</span><button type="button" data-pkl-rm="${esc(k.id)}" data-pkl-p="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>Отвязать</button></li>`).join("")}</ul>` : `<p class="pkl-0">Дети не привязаны</p>`}
+<span class="pkl-l">${kids.length ? "Привязать ещё ребёнка" : "Привязать ребёнка"}</span><input class="lk2-q pkl-q" data-pkl-q="${esc(u.id)}" type="text" placeholder="Фамилия или класс, например 8А" autocomplete="off" aria-label="Найти ученика">
+<div class="pkl-r">${hint.length ? hint.map(k => pklRow(k, u.id).replace("</span></button>", "</span><em>та же фамилия</em></button>")).join("") : ""}</div></div>`;
+}
+document.addEventListener("input", e => { const q = e.target.closest && e.target.closest("[data-pkl-q]"); if(!q) return;
+  const pid = q.dataset.pklQ, u = (INV.users || []).find(x => x.id === pid), ids = u ? pklKids(u) : [], n = lkNorm(q.value), box = q.parentElement.querySelector(".pkl-r"); if(!box) return;
+  if(!n){ box.innerHTML = ""; return; }
+  const r = pklStu().filter(x => !ids.includes(x.id) && lkNorm(x.name + " " + (x.cls || "")).includes(n)).sort((a, b) => String(a.name).localeCompare(String(b.name), "ru")).slice(0, 8);
+  box.innerHTML = r.length ? r.map(k => pklRow(k, pid)).join("") : `<p class="pkl-0">Никого не нашли</p>`; });
+function pklSet(pid, ids){
+  INVU.busy = pid; INV.err = ""; invRefresh();
+  window.yadroApi("user_set", { id: pid, children: ids }).then(j => { const u = (INV.users || []).find(x => x.id === pid); if(u && j && j.user){ u.children = j.user.children || ids; u.child = j.user.child || ids[0] || ""; } })
+    .catch(err => { INV.err = /children|Привязать/i.test(err.message) ? err.message : "Не получилось привязать: " + err.message; }).then(() => { INVU.busy = ""; invRefresh(); });
+}
+document.addEventListener("click", e => { const g = s => e.target.closest && e.target.closest(s); let x;
+  if((x = g("[data-pkl-add]"))){ const pid = x.dataset.pklP, u = (INV.users || []).find(y => y.id === pid); if(!u) return; const ids = pklKids(u); if(ids.length >= 6){ INV.err = "Не больше 6 детей у одного родителя"; invRefresh(); return; } pklSet(pid, ids.concat(x.dataset.pklAdd)); return; }
+  if((x = g("[data-pkl-rm]"))){ const pid = x.dataset.pklP, u = (INV.users || []).find(y => y.id === pid); if(!u) return; pklSet(pid, pklKids(u).filter(id => id !== x.dataset.pklRm)); return; }
+});
 /* ---- сборка 673: новая ссылка по макету, шаблон текста, «Поделиться» с картинкой QR ---- */
 LK.tab = "rega"; LK.more = false; LK.who = ""; LK.res = -1;
 /* поиск в длинных списках: «8 «А»», «8А» и «8а» — одно и то же; ё = е */
@@ -11880,13 +11927,13 @@ function renderProfile(){
         <div class="p2-ag">${agents.filter(a => !a.idea).map(a => `<article class="p2-a"><b>${esc(a.n)}</b><p>${esc(a.t)}</p><button type="button" class="p2-b" data-go="agents">${esc(a.b)}</button></article>`).join("")}</div>
       </section>`}
     </div>`;
-  el.innerHTML = PAR ? ppHtml(PAR, body) : body;
+  el.innerHTML = PAR ? ppHtml(PAR) : body;
   const nm = document.getElementById("prof-name"); if(nm) nm.textContent = name;
   PK_DATA = { all, heavy };
 }
 let PK_DATA = null;
 /* ---- профиль родителя (сборка 673) ---- */
-const PP = { open: -1 };
+const PP = { open: null };   // null — раскрыт ребёнок, которого сейчас смотрим
 function ppInfo(pw){
   let on = false, me = null; try { on = VA.role ? pw.R === "parent" : ME_ROLE === "parent"; me = VA.role ? null : ME_INFO; } catch(_) {} if(!on) return null;
   const pname = VA.role ? (pw.own || "Родитель") : (me && me.name) || "Родитель";
@@ -11897,17 +11944,102 @@ function ppInfo(pw){
 /* сын или дочь — по отчеству; без отчества просто «Ребёнок» */
 const ppRel = n => { const p = String(n || "").trim().split(/\s+/)[2] || ""; return /(ович|евич|ьич|ич)$/i.test(p) ? "Сын" : /(овна|евна|ична|инична)$/i.test(p) ? "Дочь" : "Ребёнок"; };
 const ppShort = n => String(n || "").trim().split(/\s+/).slice(0, 2).join(" ");
-function ppHtml(P, body){
+function ppHtml(P){
   const ini = n => esc((String(n || "").trim()[0] || "?").toUpperCase());
   const ch = `<svg class="pp-ch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-  const kid = (k, i) => { const o = PP.open === i, cl = String(k.cls || "").replace(/[«»"]/g, "");
-    return `<li class="pp-ki${o ? " open" : ""}"><button type="button" class="pp-k" data-pp-kid="${i}" aria-expanded="${o}"><span class="prof-ava pp-ka" aria-hidden="true">${ini(k.name)}</span><span class="pp-kn"><b>${esc(ppShort(k.name) || "Ребёнок")}</b><small>${ppRel(k.name)}${k.cls ? " · " + esc(k.cls) : ""}</small></span>${cl ? `<span class="pp-kc">${esc(cl)}</span>` : ""}${ch}</button>
-${o ? `<div class="pp-kb">${i === 0 ? body : `<p class="lk-0">Оценки этого ребёнка появятся, когда сервер начнёт отдавать нескольких детей сразу.</p>`}</div>` : ""}</li>`; };
+  const act = P.kids.length > 1 ? PK.i : 0;
+  const op = PP.open == null ? act : PP.open;
+  const kid = (k, i) => { const o = op === i, cl = String(k.cls || "").replace(/[«»"]/g, "");
+    return `<li class="pp-ki${o ? " open" : ""}"><button type="button" class="pp-k" data-pp-kid="${i}" aria-expanded="${o}"><span class="prof-ava pp-ka" aria-hidden="true">${ini(String(k.name || "").trim().split(/\s+/)[1] || k.name)}</span><span class="pp-kn"><b>${esc(ppShort(k.name) || "Ребёнок")}</b><small>${ppRel(k.name)}${k.cls ? " · " + esc(k.cls) : ""}</small></span>${cl ? `<span class="pp-kc">${esc(cl)}</span>` : ""}${ch}</button>
+${o ? `<div class="pp-kb">${i === act ? ppKidBody() : `<p class="lk-0">Загружаем…</p>`}</div>` : ""}</li>`; };
   return `<div class="pp"><section class="panel pp-me"><span class="prof-ava p2-ava" aria-hidden="true">${ini(P.pname)}</span><div><h1 class="pp-nm">${esc(fioShort(P.pname) || P.pname)}</h1><p class="prof-sub">Родитель</p></div></section>
 <section class="panel pp-kids"><div class="p2-h"><h2>${P.kids.length > 1 ? "Мои дети" : "Мой ребёнок"}</h2>${P.kids.length > 1 ? `<span class="aside">${P.kids.length}</span>` : ""}</div>
 ${P.kids.length ? `<ul class="pp-kl">${P.kids.map(kid).join("")}</ul>` : `<p class="lk-0">Ребёнок пока не привязан. Напишите администратору — он привяжет аккаунт ребёнка к вашему.</p>`}</section></div>`;
 }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pp-kid]"); if(!b) return; const i = +b.dataset.ppKid; PP.open = PP.open === i ? -1 : i; renderProfile(); });
+/* сборка 675: раскрытый ребёнок по макету — 4 цифры, разделы, узкая таблица предметов, живой график и последние оценки */
+const PPV = { tab: "subj", sel: "", all: false, dd: false, q: "", ser: null };
+const ppBad = v => v != null && v <= 4, ppBadAvg = v => v != null && v < 6;   // красным только плохие (макет 02.12)
+const ppAvg = L => { let sw = 0, sv = 0; L.forEach(g => { sw += g.w || 1; sv += g.v * (g.w || 1); }); return sw ? sv / sw : null; };
+const ppAbbr = l => { const w = String(l || "").trim().split(/\s+/).filter(Boolean); return !w.length ? "" : w.length > 1 ? w.map(x => x[0]).join("").toLowerCase() : w[0].slice(0, 3).toLowerCase(); };
+function ppKidBody(){
+  const all = [].concat(...Object.keys(ALLG).map(id => (ALLG[id] || []).map(g => ({ ...g, sid: id }))));
+  const rows = STATS.filter(x => x.avg != null).slice().sort((a, b) => a.avg - b.avg);
+  const late = HW.filter(isLate).length, nt = TESTS.filter(t => diff(t.d) >= 0).sort((a, b) => a.d - b.d)[0];
+  const per = [].concat(...STATS.map(r => r.grades || [])), ov = ppAvg(per);   // четверть, как в таблице
+  const st = [[ov != null ? da(ov) : "—", "средний", ppBadAvg(ov) ? "bad" : ""], [String(per.length), plural(per.length, ["оценка", "оценки", "оценок"]), ""],
+    [String(late), "просрочено домашки", late ? "bad" : ""], [nt ? rel(nt.d) : "—", nt ? (TEST_SHORT[nt.type] || "КР") + " · " + subjName(nt.s) : "контрольных нет", ""]];
+  const tabs = [["subj", "Предметы"], ["schedule", "Расписание"], ["homework", "Домашка"], ["monitoring", "Мониторинг"], ["teach", "Учителя"]];
+  const tabH = `<div class="ppv-t">${tabs.map(([id, n]) => id === "schedule" || id === "homework" || id === "monitoring" ? `<button type="button" data-go="${id}">${n}</button>` : `<button type="button" class="${PPV.tab === id ? "on" : ""}" data-ppv-tab="${id}">${n}</button>`).join("")}</div>`;
+  let main = "";
+  if(PPV.tab === "teach"){
+    const T = new Map(); for(let i = 0; i < 14; i++){ const d = new Date(TODAY); d.setDate(d.getDate() + i); try { lessonsFor(d).forEach(L => { if(L.teacher && L.sub && L.sub.name && !T.has(L.sub.name)) T.set(L.sub.name, L.teacher); }); } catch(_) {} }
+    main = T.size ? `<ul class="ppv-tl">${[...T.entries()].sort((a, b) => a[0].localeCompare(b[0], "ru")).map(([sn, t]) => `<li><span>${esc(sn)}</span><b>${esc(t)}</b></li>`).join("")}</ul>` : `<p class="lk-0">Учителя появятся, когда загрузится расписание класса.</p>`;
+  } else if(!rows.length){
+    main = `<p class="lk-0">Оценок пока нет — появятся, как только учителя их поставят.</p>`;
+  } else {
+    if(PPV.sel && !rows.some(r => r.id === PPV.sel)) PPV.sel = "";
+    const shown = PPV.all ? rows : rows.slice(0, 8);
+    const tbl = `<div class="ppv-s"><div class="ppv-r ppv-h"><span>Предмет · сначала слабые</span><span>Средний</span><span>Итог</span></div>${shown.map(r => { const fv = r.official != null ? r.official : (r.att ? r.final : null);
+      return `<button type="button" class="ppv-r${PPV.sel === r.id ? " on" : ""}" data-ppv-sel="${esc(r.id)}"><span>${esc(r.name)}</span><span><i class="${ppBadAvg(r.avg) ? "bad" : ""}">${da(r.avg)}</i></span><span>${fv != null ? dv(fv) : "—"}</span></button>`; }).join("")}
+${rows.length > 8 ? `<button type="button" class="ppv-all" data-ppv-all>${PPV.all ? "Свернуть" : "Все " + rows.length + " " + plural(rows.length, ["предмет", "предмета", "предметов"])}</button>` : ""}</div>`;
+    main = `<div class="ppv-g">${tbl}${ppChartCard(rows, all)}</div>`;
+  }
+  return `<div class="ppv"><div class="ppv-n">${st.map(x => `<div><b class="${x[2]}">${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>${tabH}${main}</div>`;
+}
+function ppChartCard(rows, all){
+  const sel = PPV.sel, sr = rows.find(r => r.id === sel), pick = sel ? all.filter(g => g.sid === sel) : all;
+  const weak = rows[0];
+  const ddm = PPV.dd ? `<div class="dd-m ppv-ddm"><input class="lk2-q" data-ppv-q type="text" placeholder="Найти предмет" autocomplete="off" aria-label="Найти предмет" value="${esc(PPV.q)}"><div class="lk2-ql">${rows.slice().sort((a, b) => a.name.localeCompare(b.name, "ru")).map(r => `<button type="button" class="${sel === r.id ? "on" : ""}" data-ppv-sel="${esc(r.id)}" data-q="${esc(lkNorm(r.name))}">${esc(r.name)}</button>`).join("")}<p class="lk-0" hidden>Ничего не нашли</p></div></div>` : "";
+  const chips = `<div class="ppv-ch"><button type="button" class="${!sel ? "on" : ""}" data-ppv-sel="">Все предметы</button>${weak && weak.id !== sel ? `<button type="button" data-ppv-sel="${esc(weak.id)}">${esc(weak.name)}</button>` : ""}${sr ? `<button type="button" class="on" data-ppv-sel="${esc(sr.id)}">${esc(sr.name)}</button>` : ""}<span class="ppv-dw"><button type="button" class="${PPV.dd ? "open" : ""}" data-ppv-dd aria-expanded="${PPV.dd}">Выбрать</button>${ddm}</span></div>`;
+  /* средний по неделям: накопленный с начала года, по понедельникам */
+  const mon = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+  const srt = all.slice().sort((a, b) => a.date - b.date); let svg = "", cap = "";
+  if(srt.length >= 2){
+    const W = 520, H = 160, w0 = mon(srt[0].date), wN = mon(TODAY > srt[srt.length - 1].date ? TODAY : srt[srt.length - 1].date), wk = [];
+    for(let d = new Date(w0); d <= wN; d.setDate(d.getDate() + 7)) wk.push(new Date(d));
+    const run = L => wk.map(w => { const e = new Date(w); e.setDate(e.getDate() + 7); const u = L.filter(g => g.date < e); return u.length ? ppAvg(u) : null; });
+    const A = run(all), S = sel ? run(pick) : null, cnt = wk.map(w => { const e = new Date(w); e.setDate(e.getDate() + 7); return pick.filter(g => g.date >= w && g.date < e).length; });
+    const vals = A.concat(S || []).filter(v => v != null); let lo = Math.floor(Math.min(...vals) - .3), hi = Math.ceil(Math.max(...vals) + .3); lo = Math.max(1, lo); hi = Math.min(10, Math.max(hi, lo + 2));
+    const n = wk.length, X = i => 26 + (n < 2 ? 0 : i / (n - 1) * (W - 40)), Y = v => 10 + (1 - (v - lo) / (hi - lo)) * (H - 34);
+    const path = L => { let d = "", pv = null; L.forEach((v, i) => { if(v == null) return; const x = X(i), y = Y(v); if(pv){ const cx = (pv[0] + x) / 2; d += ` C${cx.toFixed(1)} ${pv[1].toFixed(1)} ${cx.toFixed(1)} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; } else d = `M${x.toFixed(1)} ${y.toFixed(1)}`; pv = [x, y]; }); return d; };
+    const step = hi - lo > 4 ? 2 : 1; let grid = ""; for(let v = lo; v <= hi; v += step) grid += `<line x1="26" x2="${W - 14}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="ppc-gl"/><text x="20" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${dv(v)}</text>`;
+    let ms = ""; let pm = -1; wk.forEach((w, i) => { const m = new Date(w.getTime() + 3 * 864e5).getMonth(); if(m !== pm){ pm = m; ms += `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${MS[m]}</text>`; } });
+    const last = L => { for(let i = L.length - 1; i >= 0; i--) if(L[i] != null) return [X(i), Y(L[i])]; return null; };
+    const la = last(A), ls = S && last(S);
+    const hit = wk.map((w, i) => `<rect x="${(X(i) - (W - 40) / Math.max(1, n - 1) / 2).toFixed(1)}" y="0" width="${((W - 40) / Math.max(1, n - 1)).toFixed(1)}" height="${H - 18}" data-ppw="${i}" tabindex="-1"/>`).join("");
+    svg = `<div class="ppc-w"><svg class="ppc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Средний балл по неделям">${grid}${ms}<path d="${path(A)}" class="ppc-a"/>${S ? `<path d="${path(S)}" class="ppc-s"/>` : ""}${la ? `<circle cx="${la[0].toFixed(1)}" cy="${la[1].toFixed(1)}" r="3.5" class="ppc-ad"/>` : ""}${ls ? `<circle cx="${ls[0].toFixed(1)}" cy="${ls[1].toFixed(1)}" r="4" class="ppc-sd"/>` : ""}<line class="ppc-x" x1="0" x2="0" y1="8" y2="${H - 22}" visibility="hidden"/><g class="ppc-hit">${hit}</g></svg><div class="ppc-tip" hidden></div></div>`;
+    PPV.ser = { wk, A, S, cnt, X: wk.map((_, i) => X(i)), W, name: sr ? sr.name : "" };
+    const f = L => { const v = L.filter(x => x != null); return v.length ? [v[0], v[v.length - 1]] : null; };
+    const tr = (p, nm) => { if(!p) return ""; const d = p[1] - p[0]; return `${esc(nm)}: ${da(p[0])} → ${da(p[1])}${Math.abs(d) < .15 ? ", ровно" : d < 0 ? ", падает" : ", растёт"}`; };
+    cap = `<div class="ppc-lg">${S ? `<span><i class="s"></i>${tr(f(S), sr.name.toLowerCase())}</span>` : ""}<span><i class="a"></i>${tr(f(A), "все предметы")}</span></div>`;
+  } else PPV.ser = null;
+  const keyOf = new Map(); try { gnKeys().forEach(x => keyOf.set(x.g, x.key)); } catch(_) {}
+  const lastG = pick.slice().sort((a, b) => b.date - a.date).slice(0, 5);
+  const lg = lastG.length ? `<div class="ppl"><span class="ppl-h">Последние${sr ? " · " + esc(sr.name.toLowerCase()) : ""}</span>${lastG.map(g => { const k = keyOf.get(ALLG[g.sid] ? ALLG[g.sid].find(x => x.date === g.date && x.v === g.v && x.k === g.k) : null), lk = k && GN.likes[k];
+    return `<button type="button" class="ppg"><b class="${ppBad(g.v) ? "bad" : ""}">${dv(g.v)}</b><small>${esc(ppAbbr(g.label))} · ${g.date.getDate()} ${MS[g.date.getMonth()]}</small><span class="ppg-t" role="tooltip"><b>${dv(g.v)} · ${esc(g.label || "Оценка")}</b>${!sel ? `<span>${esc(subjName(g.sid))}</span>` : ""}${g.about ? `<span>${esc(g.about)}</span>` : ""}<span class="m">${g.date.getDate()} ${MG[g.date.getMonth()]}${g.w && g.w !== 1 ? " · вес " + String(g.w).replace(".", ",") : ""}</span>${lk ? `<span class="r">♥ вы отметили</span>` : ""}</span></button>`; }).join("")}</div>` : "";
+  return `<div class="ppv-c"><div class="ppv-ct"><b>Как меняется средний</b>${chips}</div><div class="ppv-cb"><div class="ppv-cg">${svg || `<p class="lk-0">График появится после пары оценок.</p>`}${cap}</div>${lg}</div></div>`;
+}
+function ppTip(i){
+  const S = PPV.ser, w = document.querySelector(".ppc-w"); if(!S || !w) return; const tip = w.querySelector(".ppc-tip"), ln = w.querySelector(".ppc-x"); if(!tip) return;
+  if(i == null || !S.wk[i]){ tip.hidden = true; if(ln) ln.setAttribute("visibility", "hidden"); return; }
+  const a = S.wk[i], b = new Date(a); b.setDate(b.getDate() + 4);
+  const rng = a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MG[b.getMonth()]}` : `${a.getDate()} ${MS[a.getMonth()]} – ${b.getDate()} ${MS[b.getMonth()]}`;
+  tip.innerHTML = `<b>${rng}</b>${S.S ? `<span class="s">${esc(S.name.toLowerCase())} ${S.S[i] != null ? da(S.S[i]) : "—"}</span>` : ""}<span>${S.S ? "" : "средний " + (S.A[i] != null ? da(S.A[i]) : "—") + " · "}${S.cnt[i]} ${plural(S.cnt[i], ["оценка", "оценки", "оценок"])} за неделю</span>${S.S ? `<span class="m">все предметы ${S.A[i] != null ? da(S.A[i]) : "—"}</span>` : ""}`;
+  const px = S.X[i] / S.W; tip.hidden = false; tip.style.left = px > .55 ? "" : `calc(${(px * 100).toFixed(1)}% + 10px)`; tip.style.right = px > .55 ? `calc(${((1 - px) * 100).toFixed(1)}% + 10px)` : "";
+  if(ln){ ln.setAttribute("x1", S.X[i]); ln.setAttribute("x2", S.X[i]); ln.setAttribute("visibility", "visible"); }
+}
+document.addEventListener("mouseover", e => { const r = e.target.closest && e.target.closest("[data-ppw]"); if(r) ppTip(+r.dataset.ppw); else if(e.target.closest && !e.target.closest(".ppc-w")) { const t = document.querySelector(".ppc-tip"); if(t && !t.hidden) ppTip(null); } });
+document.addEventListener("click", e => {
+  const g = e.target.closest && e.target; if(!g) return; let x;
+  if((x = g.closest("[data-ppw]"))){ ppTip(+x.dataset.ppw); return; }
+  if((x = g.closest("[data-ppv-tab]"))){ PPV.tab = x.dataset.ppvTab; renderProfile(); return; }
+  if((x = g.closest("[data-ppv-sel]"))){ PPV.sel = x.dataset.ppvSel; PPV.dd = false; PPV.q = ""; renderProfile(); return; }
+  if((x = g.closest("[data-ppv-all]"))){ PPV.all = !PPV.all; renderProfile(); return; }
+  if((x = g.closest("[data-ppv-dd]"))){ PPV.dd = !PPV.dd; renderProfile(); if(PPV.dd){ const q = document.querySelector("[data-ppv-q]"); if(q) q.focus(); } return; }
+  if(PPV.dd && !g.closest(".ppv-ddm")){ PPV.dd = false; renderProfile(); }
+});
+document.addEventListener("input", e => { const q = e.target.closest && e.target.closest("[data-ppv-q]"); if(!q) return; PPV.q = q.value; const n = lkNorm(q.value), box = q.parentElement; let k = 0; box.querySelectorAll("[data-q]").forEach(b => { const on = !n || b.dataset.q.includes(n); b.hidden = !on; if(on) k++; }); const z = box.querySelector(".lk-0"); if(z) z.hidden = !!k; });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pp-kid]"); if(!b) return; const i = +b.dataset.ppKid, cur = PP.open == null ? (parKids().length > 1 ? PK.i : 0) : PP.open; PP.open = cur === i ? -1 : i; if(PP.open === i && parKids().length > 1) parPick(i); renderProfile(); });
 /* ================= вкладка «Мониторинг» ================= */
 const MONS = { sel: null, f: "all", cur: null };
 function monScaleTable(){
@@ -15127,7 +15259,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "674";
+const BUILD = "675";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -18970,9 +19102,9 @@ html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{c
 #inv-p#inv-p#inv-p.lk2 .lk2-b :is(.rg2-l,.lk-l)>li:first-child{border-top:0;padding-top:4px}
 #inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 #inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i small{display:block;font-size:12.5px;color:var(--mut,var(--muted));margin-top:2px}
-#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child button{height:32px;padding:0 11px;border:0;border-radius:99px;background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
-#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:nth-child(2){display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:nth-child(2) button{height:32px;padding:0 11px;border:0;border-radius:99px;background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:nth-child(2) button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 /* статусы и проверки — цветной текст с точкой */
 #inv-p#inv-p#inv-p.lk2 .rg-c{background:none;padding:0;border-radius:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500}
 #inv-p#inv-p#inv-p.lk2 .rg-c::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
@@ -19010,13 +19142,90 @@ html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#7CC79A}html[data-
 .ov-par{margin-bottom:16px}
 .ov-par .p2-dot{flex:none}
 @media(max-width:600px){.pp-sr{grid-template-columns:minmax(0,1fr) 46px 64px 36px;font-size:13.5px}.pp-me .pp-nm{font-size:22px}.pp-kc{font-size:20px}}
+/* ===== сборка 675: профиль родителя по макету — цифры, узкая таблица, живой график, последние оценки ===== */
+.pp-kb{padding:4px 0 12px}
+.ppv{display:flex;flex-direction:column;gap:12px}
+.ppv-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ppv-n>div{background:var(--paper);border-radius:16px;padding:12px 14px;min-width:0}
+.ppv-n b{display:block;font-size:24px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ppv-n b.bad{color:var(--toxic)}
+.ppv-n span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppv-t,.ppv-ch{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ppv-t button,.ppv-ch button{height:34px;padding:0 14px;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:500 13.5px var(--f-body);cursor:pointer;white-space:nowrap}
+.ppv-ch button{height:28px;padding:0 10px;font-size:12.5px;color:var(--muted)}
+.ppv-t button.on,.ppv-ch button.on{background:var(--pen-soft);color:var(--pen)}
+.ppv-g{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
+.ppv-s,.ppv-c{border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:10px 14px}
+.ppv-r{display:grid;grid-template-columns:minmax(0,1fr) 46px 30px;gap:10px;align-items:center;width:100%;padding:5px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;border-radius:0}
+.ppv-r span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppv-r span:nth-child(2){text-align:center}.ppv-r span:last-child{text-align:right;color:var(--muted)}
+.ppv-r i{font-style:normal;font-weight:600;font-size:13px;display:inline-block;min-width:34px;padding:2px 6px;border-radius:8px;box-sizing:border-box}.ppv-r i.bad{background:var(--toxic-soft);color:var(--toxic)}
+.ppv-r.on span:first-child{color:var(--pen);font-weight:500}
+.ppv-h{border-top:0;cursor:default;font-size:11.5px;color:var(--muted);padding-top:0}.ppv-h span{color:var(--muted)!important}
+@media(hover:hover){button.ppv-r:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+.ppv-all{margin-top:4px;padding:4px 2px;border:0;background:none;color:var(--pen);font:500 12.5px var(--f-body);cursor:pointer}
+.ppv-ct{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ppv-ct>b{font-size:14px;font-weight:600;margin-right:auto}
+.ppv-dw{position:relative}.ppv-dw>button::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.ppv-ddm{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:240px;max-height:320px;overflow:auto;box-sizing:border-box;padding:6px;border-radius:16px;background:var(--surface);box-shadow:0 14px 34px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:4px}
+.ppv-ddm .lk2-q{box-sizing:border-box;width:100%;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.ppv-ddm .lk2-q:focus{outline:none;border-color:var(--pen)}
+.ppv-ddm .lk2-ql{display:flex;flex-direction:column}
+.ppv-ddm .lk2-ql button{flex:none;height:32px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.ppv-ddm .lk2-ql button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.ppv-ddm .lk2-ql button.on{color:var(--pen);font-weight:500}
+.ppv-ddm .lk-0{margin:6px 10px;font-size:13px;color:var(--muted)}
+.ppv-cb{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
+.ppv-cg{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ppc-w{position:relative}
+.ppc{display:block;width:100%;height:auto}
+.ppc text{font-size:11px;fill:var(--muted)}
+.ppc-gl{stroke:var(--line)}
+.ppc-a{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:2;stroke-linecap:round}
+.ppc-s{fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round}
+.ppc-ad{fill:color-mix(in srgb,var(--ink) 30%,var(--surface))}.ppc-sd{fill:var(--pen)}
+.ppc-x{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-dasharray:3 3}
+.ppc-hit rect{fill:transparent;cursor:pointer;outline:none}
+.ppc-tip{position:absolute;top:6px;z-index:5;background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.14),inset 0 0 0 1px var(--line);white-space:nowrap;pointer-events:none;display:flex;flex-direction:column}
+.ppc-tip[hidden]{display:none}.ppc-tip b{font-weight:600}.ppc-tip .s{color:var(--pen)}.ppc-tip .m{color:var(--muted)}
+.ppc-lg{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.ppc-lg i{display:inline-block;width:14px;height:3px;border-radius:3px;margin-right:6px;vertical-align:middle}.ppc-lg i.s{background:var(--pen)}.ppc-lg i.a{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.ppl{width:136px;flex:none;display:flex;flex-direction:column;gap:2px}
+.ppl-h{font-size:11.5px;color:var(--muted);padding:0 6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppg{position:relative;display:flex;align-items:center;gap:10px;padding:3px 6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ppg>b{min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;font:600 17px/1 var(--f-display)}
+.ppg>b.bad{background:var(--toxic-soft);color:var(--toxic)}
+.ppg>small{font-size:12px;color:var(--muted);white-space:nowrap}
+.ppg-t{display:none;position:absolute;right:calc(100% + 8px);top:-6px;z-index:6;width:220px;background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.45;box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 0 0 1px var(--line);flex-direction:column;white-space:normal}
+.ppg-t b{font-size:13px;font-weight:600}.ppg-t .m{color:var(--muted)}.ppg-t .r{color:var(--pen)}
+.ppg:focus{outline:none;background:var(--paper)}.ppg:focus .ppg-t{display:flex}
+@media(hover:hover){.ppg:hover{background:var(--paper)}.ppg:hover .ppg-t{display:flex}}
+.ppv-tl{list-style:none;margin:0;padding:6px 14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.ppv-tl li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}.ppv-tl li+li{border-top:1px solid var(--line)}.ppv-tl b{font-weight:500;text-align:right}
+.ov-kids{display:flex;gap:6px;flex-wrap:wrap;margin:0 2px 12px}
+.ov-kids button{height:34px;padding:0 14px;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:500 13.5px var(--f-body);cursor:pointer}
+.ov-kids button.on{background:var(--pen-soft);color:var(--pen)}
+.ov-kids .link{margin-left:auto;height:34px;padding:0 4px;background:none;color:var(--pen)}
+@media(max-width:900px){.ppv-g{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ppc text{font-size:19px}.ppv-n{grid-template-columns:repeat(2,minmax(0,1fr))}.ppv-n b{font-size:20px}.ppv-cb{flex-direction:column}.ppl{width:100%;flex-direction:row;flex-wrap:wrap}.ppl-h{width:100%}.ppg-t{right:auto;left:0;top:calc(100% + 4px)}.ppv-t{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ppv-t::-webkit-scrollbar{display:none}}
+/* сборка 675: привязка родителя к детям */
+#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i:has(.pkl){grid-template-columns:minmax(0,1fr) auto}
+#inv-p.lk2 .pkl{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding:6px 0 4px;border-top:1px solid var(--line);margin-top:4px}
+#inv-p.lk2 .pkl-l{font-size:12px;color:var(--muted);margin-top:4px}
+#inv-p.lk2 .pkl-k{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#inv-p.lk2 .pkl-k li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
+#inv-p.lk2 .pkl-k li span{color:var(--muted)}#inv-p.lk2 .pkl-k b{color:var(--ink);font-weight:500}
+#inv-p.lk2 .pkl-k button{height:30px;padding:0 12px;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
+#inv-p.lk2 .pkl-q{box-sizing:border-box;width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+#inv-p.lk2 .pkl-q:focus{outline:none;border-color:var(--pen)}
+#inv-p.lk2 .pkl-r{display:flex;flex-direction:column;gap:2px}
+#inv-p.lk2 .pkl-o{display:flex;align-items:baseline;gap:8px;width:100%;padding:7px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+#inv-p.lk2 .pkl-o:hover{background:var(--pen-soft)}#inv-p.lk2 .pkl-o b{font-weight:500}#inv-p.lk2 .pkl-o span{color:var(--muted)}#inv-p.lk2 .pkl-o em{margin-left:auto;font-style:normal;font-size:12px;color:var(--pen)}
+#inv-p.lk2 .pkl-0{margin:2px 0;font-size:13px;color:var(--muted)}
 #inv-p.lk2 .lk2-ddm{width:100%;padding:6px;display:flex;flex-direction:column;gap:4px}
 #inv-p.lk2 .lk2-q{box-sizing:border-box;width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,var(--surface));color:var(--ink);font:inherit;font-size:14px}
 #inv-p.lk2 .lk2-q:focus{outline:2px solid var(--pen);outline-offset:0}
 #inv-p.lk2 .lk2-qw{margin-bottom:6px;height:40px;border-radius:12px}
 #inv-p.lk2 .lk2-ddm .lk2-ql{max-height:280px;overflow:auto;display:flex;flex-direction:column}
 #inv-p.lk2 .lk2-ql [hidden]{display:none!important}
-@media(max-width:640px){#inv-p.lk2 .lk2-new{max-width:none}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{grid-template-columns:minmax(0,1fr)}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child{justify-content:flex-start}}
+@media(max-width:640px){#inv-p.lk2 .lk2-new{max-width:none}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{grid-template-columns:minmax(0,1fr)}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:nth-child(2){justify-content:flex-start}}
 </style>
 <script>
 /* ===== сборка 661: онлайн-уроки, библиотека учебников, замены и загрузка расписания ===== */
