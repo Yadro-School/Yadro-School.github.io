@@ -6927,6 +6927,25 @@ function renderOverview(){
   const soon = [...open.filter(h => diff(h.dueD) >= 0).sort((a, b) => a.dueD - b.dueD), ...open.filter(h => diff(h.dueD) < 0).sort((a, b) => b.dueD - a.dueD)].slice(0, 5);
   const lastG = STATS.map(s => { const g = (ALLG[s.id] || []).slice().sort((a, b) => b.date - a.date)[0]; return g ? { s, g } : null; }).filter(Boolean).sort((a, b) => b.g.date - a.g.date).slice(0, 8);
   const dueTxt = d => { const n = diff(d); return n < 0 ? "просрочено" : n === 0 ? "сегодня" : n === 1 ? "завтра" : n === 2 ? "послезавтра" : `${d.getDate()} ${MS[d.getMonth()]}`; };
+  /* сборка 673: родителю сначала главное о ребёнке — новые оценки, на что обратить внимание, контрольные; потом расписание и объявления */
+  let parHome = false, K = null;   // ME_ROLE и ME_INFO объявлены ниже по файлу: до их строки обращение бросает ошибку
+  try { parHome = VA.role ? VA.role === "parent" : ME_ROLE === "parent"; K = (ME_INFO && Array.isArray(ME_INFO.kids) && ME_INFO.kids[0]) || (VA.role ? { name: VA.kid || "", cls: "" } : null); } catch(_) {}
+  if(parHome){
+    const attn = [...focus.slice(0, 4).map(f => ({ c: f.cls === "bad" ? "bad" : f.cls === "warn" ? "warn" : "ok", t: f.s.name, v: f.s.avg != null ? "средний " + num(f.s.avg) : "мало оценок" })),
+      ...(late.length ? [{ c: "bad", t: "Домашка", v: "просрочено " + late.length, go: "homework" }] : [])];
+    document.getElementById("overview").innerHTML = `${ovAlertHtml()}${K && K.name ? `<div class="ov-kid"><span>Ребёнок</span><b>${esc(String(K.name).trim().split(/\s+/).slice(0, 2).join(" "))}</b>${K.cls ? `<em>${esc(K.cls)}</em>` : ""}<button type="button" class="link" data-go="profile">Профиль ребёнка</button></div>` : ""}
+    <div class="ovc c3 ov-par">
+      ${gnCardHtml()}
+      <section class="panel ovc-p"><div class="panel-head"><h2>Сигналы</h2><button class="link" data-go="grades">Оценки</button></div>
+        ${attn.length ? `<ul class="ovl">${attn.map(a => `<li><button type="button" class="ovl-r" data-go="${a.go || "grades"}"><i class="p2-dot ${a.c}" aria-hidden="true"></i><span class="ovl-s">${esc(a.t)}</span><em class="${a.c === "bad" ? "bad" : ""}">${esc(a.v)}</em></button></li>`).join("")}</ul>` : `<p class="ovt-no">Всё спокойно: низких оценок и долгов по домашке нет.</p>`}</section>
+      <section class="panel ovc-p"><div class="panel-head"><h2>Контрольные впереди</h2><button class="link" data-go="tests">Все</button></div>
+        ${upcoming.length ? `<ul class="ovl">${upcoming.slice(0, 5).map(t => `<li><button type="button" class="ovl-r" data-cal-test="${isoDate(t.d)}"><u class="cdc k">${TEST_SHORT[t.type] || "КР"}</u><span class="ovl-s">${esc(subjName(t.s))}</span><em>${esc(rel(t.d))}</em></button></li>`).join("")}</ul>` : `<p class="ovt-no">Контрольных впереди нет.</p>`}</section>
+    </div>
+    ${ovTodayHtml()}${ovInfoHtml()}${ovNewsHtml()}`;
+    try { const ov = document.getElementById("overview"), td = ov.querySelector(".ov-top .ovtd"), ovi = ov.querySelector(".ovi"), wk = ovi && ovi.children.length === 3 ? ovi.children[1] : null;
+      if(td && wk){ const col = document.createElement("div"); col.className = "ov-col"; td.replaceWith(col); col.append(td, wk); ovi.classList.add("c2"); } } catch(e) {}
+    return;
+  }
   document.getElementById("overview").innerHTML = `${ovAlertHtml()}${ovNowHtml()}${ovTodayHtml()}${ovInfoHtml()}
     <div class="ovc c3">
       ${gnCardHtml()}
@@ -11729,7 +11748,10 @@ function renderProfile(){
     else if(R === "admin"){ sub = "Администратор платформы"; }
     return { sub, eb, own, R, kid, par, cl };
   })();
-  const name = (VA.role && pw.own) || (VA.role && VA.kid) || PED.v.name || DATA.studentName || (PROF.me && PROF.me.name) || "Ученик";
+  /* сборка 673: профиль родителя — только он сам и его дети; по нажатию на ребёнка раскрывается вся информация о нём */
+  const PAR = ppInfo(pw);
+  if(PAR){ const k0 = PAR.kids[0]; if(k0 && k0.cls) pw.cl = k0.cls; pw.sub = "Ученик" + (pw.cl ? " · " + pw.cl : ""); }
+  const name = PAR ? ((PAR.kids[0] && PAR.kids[0].name) || "Ребёнок") : (VA.role && pw.own) || (VA.role && VA.kid) || PED.v.name || DATA.studentName || (PROF.me && PROF.me.name) || "Ученик";
   const initials = name.split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const fins = rows.map(finalOf).filter(v => v != null), finAvg = fins.length ? fins.reduce((a,v) => a + v, 0) / fins.length : null;
@@ -11811,7 +11833,8 @@ function renderProfile(){
       return `<ol class="p2-day">${ndl.map(l => { const a = toM(l.time[0]), b = toM(l.time[1]); let st = ""; if(isT && a != null && b != null){ if(mm >= b) st = "past"; else if(mm >= a) st = "now"; else if(!nxt){ st = "next"; nxt = true; } }
         return `<li class="${st}"><button type="button" class="p2-dl" data-pf-day="${isoDate(nd)}"><i>${l.num}</i><span>${esc(l.sub.name)}</span><time>${hhmm(l.time[0])}${l.time[1] ? "–" + hhmm(l.time[1]) : ""}</time></button></li>`; }).join("")}</ol>`; })()
     : okBox(hol0 ? "Каникулы" : TODAY.getDay() === 0 || TODAY.getDay() === 6 ? "Выходной" : "Уроков нет", nxD ? (diff(nxD) === 1 ? "Уроки завтра" : "Уроки с " + nxD.getDate() + " " + MG[nxD.getMonth()]) : "");
-  el.innerHTML = `
+  const p2subj = PAR ? `<section class="panel p2-subj"><div class="p2-h"><h2>По предметам</h2><span class="aside">${esc(qPer.name)}</span></div>${rows.length ? `<div class="pp-sl"><div class="pp-sr pp-sh"><span>Предмет</span><span>Оценок</span><span>Средний</span><span>Итог</span></div>${rows.slice().sort((a, b) => (a.avg ?? 99) - (b.avg ?? 99)).map(x => { const fv = finalOf(x); return `<button type="button" class="pp-sr" data-go="grades"><span>${esc(x.name)}</span><span>${x.grades.length}</span><span>${x.avg != null ? `<i class="g ${band(x.avg)} sm">${da(x.avg)}</i>` : "—"}</span><span>${fv != null ? dv(fv) : "—"}</span></button>`; }).join("")}</div>` : okBox("Оценок пока нет", "Появятся, как только учителя их поставят")}</section>` : "";
+  const body = `
     <div class="p2">
       <div class="p2-row">
         <section class="panel p2-hero">
@@ -11845,14 +11868,39 @@ function renderProfile(){
         <section class="panel"><div class="p2-h"><h2>Ближайшие задачи</h2><button type="button" class="link" data-go="homework">Все задания</button></div>${p2tasks}</section>
         <section class="panel"><div class="p2-h"><h2>Внимание</h2>${alerts.length ? `<span class="aside">${alerts.length}</span>` : ""}</div>${p2alerts}</section>
       </div>
+      ${p2subj}
       <section class="panel p2-ai"><div class="p2-h"><h2>Подсказки ИИ-агентов</h2><button type="button" class="link" data-go="agents">Все агенты</button></div>
         <div class="p2-ag">${agents.filter(a => !a.idea).map(a => `<article class="p2-a"><b>${esc(a.n)}</b><p>${esc(a.t)}</p><button type="button" class="p2-b" data-go="agents">${esc(a.b)}</button></article>`).join("")}</div>
       </section>`}
     </div>`;
+  el.innerHTML = PAR ? ppHtml(PAR, body) : body;
   const nm = document.getElementById("prof-name"); if(nm) nm.textContent = name;
   PK_DATA = { all, heavy };
 }
 let PK_DATA = null;
+/* ---- профиль родителя (сборка 673) ---- */
+const PP = { open: -1 };
+function ppInfo(pw){
+  let on = false, me = null; try { on = VA.role ? pw.R === "parent" : ME_ROLE === "parent"; me = VA.role ? null : ME_INFO; } catch(_) {} if(!on) return null;
+  const pname = VA.role ? (pw.own || "Родитель") : (me && me.name) || "Родитель";
+  const kids = VA.role ? [{ id: (pw.kid && pw.kid.id) || "k", name: pw.kid ? pw.kid.name : "", cls: pw.cl || "" }]
+    : me && Array.isArray(me.kids) && me.kids.length ? me.kids : me && me.child ? [{ id: me.child, name: "", cls: me.cls || "" }] : [];
+  return { pname, kids };
+}
+/* сын или дочь — по отчеству; без отчества просто «Ребёнок» */
+const ppRel = n => { const p = String(n || "").trim().split(/\s+/)[2] || ""; return /(ович|евич|ьич|ич)$/i.test(p) ? "Сын" : /(овна|евна|ична|инична)$/i.test(p) ? "Дочь" : "Ребёнок"; };
+const ppShort = n => String(n || "").trim().split(/\s+/).slice(0, 2).join(" ");
+function ppHtml(P, body){
+  const ini = n => esc((String(n || "").trim()[0] || "?").toUpperCase());
+  const ch = `<svg class="pp-ch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  const kid = (k, i) => { const o = PP.open === i, cl = String(k.cls || "").replace(/[«»"]/g, "");
+    return `<li class="pp-ki${o ? " open" : ""}"><button type="button" class="pp-k" data-pp-kid="${i}" aria-expanded="${o}"><span class="prof-ava pp-ka" aria-hidden="true">${ini(k.name)}</span><span class="pp-kn"><b>${esc(ppShort(k.name) || "Ребёнок")}</b><small>${ppRel(k.name)}${k.cls ? " · " + esc(k.cls) : ""}</small></span>${cl ? `<span class="pp-kc">${esc(cl)}</span>` : ""}${ch}</button>
+${o ? `<div class="pp-kb">${i === 0 ? body : `<p class="lk-0">Оценки этого ребёнка появятся, когда сервер начнёт отдавать нескольких детей сразу.</p>`}</div>` : ""}</li>`; };
+  return `<div class="pp"><section class="panel pp-me"><span class="prof-ava p2-ava" aria-hidden="true">${ini(P.pname)}</span><div><h1 class="pp-nm">${esc(fioShort(P.pname) || P.pname)}</h1><p class="prof-sub">Родитель</p></div></section>
+<section class="panel pp-kids"><div class="p2-h"><h2>${P.kids.length > 1 ? "Мои дети" : "Мой ребёнок"}</h2>${P.kids.length > 1 ? `<span class="aside">${P.kids.length}</span>` : ""}</div>
+${P.kids.length ? `<ul class="pp-kl">${P.kids.map(kid).join("")}</ul>` : `<p class="lk-0">Ребёнок пока не привязан. Напишите администратору — он привяжет аккаунт ребёнка к вашему.</p>`}</section></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pp-kid]"); if(!b) return; const i = +b.dataset.ppKid; PP.open = PP.open === i ? -1 : i; renderProfile(); });
 /* ================= вкладка «Мониторинг» ================= */
 const MONS = { sel: null, f: "all", cur: null };
 function monScaleTable(){
@@ -14315,18 +14363,24 @@ function ovNowHtml(){
 }
 setInterval(() => { const c = document.getElementById("ov-clock"); if(c){ const n = new Date(); c.textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); } }, 10000);
 function ovTodayHtml(){
-  const hol = holidayOf(TODAY), L = hol ? [] : lessonsFor(TODAY);
+  const hol = holidayOf(TODAY), L0 = hol ? [] : lessonsFor(TODAY);
   const nowT = new Date(), mins = nowT.getHours() * 60 + nowT.getMinutes();
   const toM = x => { const q = hhmm(x).split(":"); return q.length === 2 ? +q[0] * 60 + +q[1] : null; };
-  L.forEach(l => { const a = toM(l.time[0]), b = toM(l.time[1]); if(a != null && b != null && mins >= a && mins < b) l.now = true; });
-  const tt = TESTS.filter(t => diff(t.d) === 0), dueToday = HW.filter(h => diff(h.dueD) === 0 && !isDone(h));
+  /* сборка 673: уроки на сегодня закончились (или их нет) — показываем следующий учебный день и его первый урок */
+  const endT = L0.length ? toM(L0[L0.length - 1].time[1]) : null, over = !!L0.length && endT != null && mins >= endT;
+  let ND = null; if(over || !L0.length){ for(let i = 1; i < 40 && !ND; i++){ const d = addDays(TODAY, i); if(!holidayOf(d) && lessonsFor(d).length) ND = d; } }
+  const D = ND || TODAY, L = ND ? lessonsFor(ND) : L0, dn = diff(D);
+  L.forEach(l => { const a = toM(l.time[0]), b = toM(l.time[1]); if(!ND && a != null && b != null && mins >= a && mins < b) l.now = true; });
+  const dTitle = !ND ? "Сегодня" : dn === 1 ? "Завтра" : dn === 2 ? "Послезавтра" : WDL[D.getDay()];
+  const endNote = ND && L.length ? `<p class="ovs-end"><span>${over ? "Уроки на сегодня закончились" : hol ? "Сегодня каникулы" : "Сегодня уроков нет"}</span><span>${dn === 1 ? "Завтра" : dn === 2 ? "Послезавтра" : WDL[D.getDay()] + ", " + D.getDate() + " " + MG[D.getMonth()]} первый урок — <b>${esc(L[0].sub ? L[0].sub.name : "")}</b> в ${hhmm(L[0].time[0])}</span></p>` : "";
+  const tt = TESTS.filter(t => diff(t.d) === dn), dueToday = HW.filter(h => diff(h.dueD) === dn && !isDone(h));
   const nxt = TESTS.find(t => diff(t.d) > 0);
   const tHtml = tt.map(t => `<div class="ovt-i kr"><b>${esc(subjName(t.s))}</b><em>${esc(t.type)}${t.w > 1 ? " · вес ×" + t.w : ""}</em><p>${esc(t.topic)}</p>${t.prep ? `<small>Повторить: ${esc(t.prep)}</small>` : ""}</div>`).join("");
-  const hHtml = dueToday.map(h => `<button type="button" class="ovt-i hw" data-hwgo="${h.id}"><b>${esc(subjName(h.s))}</b><em>сдать сегодня</em><p>${esc(h.text)}</p></button>`).join("");
-  return `<div class="ov-top"><section class="panel ovs"><div class="panel-head ovs-h"><div><h2>Сегодня, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}${L.length ? `<span class="sx-tm">${hhmm(L[0].time[0])}–${hhmm(L[L.length - 1].time[1])}</span>` : ""}</h2><div class="sx-chips"><span class="sx-ch">${WDL[TODAY.getDay()]}</span></div></div><button class="link sx-wk" data-go="schedule">Вся неделя<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    ${L.length ? `<ul class="dl">${L.map(l => dayRow(l, true)).join("")}</ul>` : emptyDay("rest", hol ? "Каникулы" : "Сегодня уроков нет", hol ? hol.name || "" : "Можно отдохнуть или заняться домашкой.")}</section>
-    <section class="panel ovtd"><div class="panel-head"><h2>Напоминание на сегодня</h2></div>
-    ${tHtml || `<p class="ovt-no">Сегодня контрольных и проверочных нет.</p>`}${hHtml}
+  const hHtml = dueToday.map(h => `<button type="button" class="ovt-i hw" data-hwgo="${h.id}"><b>${esc(subjName(h.s))}</b><em>сдать ${ND ? dTitle.toLowerCase() : "сегодня"}</em><p>${esc(h.text)}</p></button>`).join("");
+  return `<div class="ov-top"><section class="panel ovs"><div class="panel-head ovs-h"><div><h2>${dTitle}, ${D.getDate()} ${MG[D.getMonth()]}${L.length ? `<span class="sx-tm">${hhmm(L[0].time[0])}–${hhmm(L[L.length - 1].time[1])}</span>` : ""}</h2><div class="sx-chips"><span class="sx-ch">${WDL[D.getDay()]}</span></div></div><button class="link sx-wk" data-go="schedule">Вся неделя<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    ${endNote}${L.length ? `<ul class="dl">${L.map(l => dayRow(l, true)).join("")}</ul>` : emptyDay("rest", hol ? "Каникулы" : "Сегодня уроков нет", hol ? hol.name || "" : "Можно отдохнуть или заняться домашкой.")}</section>
+    <section class="panel ovtd"><div class="panel-head"><h2>Напоминание на ${ND ? dTitle.toLowerCase() : "сегодня"}</h2></div>
+    ${tHtml || `<p class="ovt-no">${ND ? dTitle : "Сегодня"} контрольных и проверочных нет.</p>`}${hHtml}
     ${nxt ? `<button type="button" class="ovt-nx" data-cal-test="${isoDate(nxt.d)}"><span>Ближайшая: <b>${esc(subjName(nxt.s))}</b>, ${esc(nxt.type.toLowerCase())}</span><em>${countdown(nxt.d)}</em></button>` : ""}</section></div>`;
 }
 /* Главное: ближайшая неделя */
@@ -18905,6 +18959,37 @@ html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{c
 #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#1E6B40}#inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#A9502C}
 html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#7CC79A}html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#F0A07E}
 #inv-p.lk2 .rg-cs{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:5px}
+/* ===== сборка 673: профиль родителя, «уроки закончились», главная родителя ===== */
+.pp{display:flex;flex-direction:column;gap:16px}
+.pp-me{display:flex;align-items:center;gap:16px;padding:20px 22px}
+.pp-me .pp-nm{margin:0;font-size:26px;font-weight:500;line-height:1.2}
+.pp-me .prof-sub{margin:4px 0 0}
+.pp-kids{padding:18px 20px}
+.pp-kl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.pp-ki+.pp-ki{border-top:1px solid var(--line)}
+.pp-k{width:100%;display:flex;align-items:center;gap:14px;padding:12px 6px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color .15s,transform .15s}
+@media(hover:hover){.pp-k:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
+.pp-k:active{transform:scale(.99)}
+.pp-ka{width:44px;height:44px;font-size:18px;flex:none}
+.pp-kn{flex:1;min-width:0;display:flex;flex-direction:column}
+.pp-kn b{font-size:17px;font-weight:500}.pp-kn small{font-size:13px;color:var(--muted);margin-top:2px}
+.pp-kc{font:600 26px/1 Unbounded,var(--f-body);color:var(--ink);white-space:nowrap}
+.pp-ch{color:var(--muted);flex:none;transition:transform .2s}.pp-ki.open .pp-ch{transform:rotate(180deg)}
+.pp-kb{padding:6px 0 10px}
+.pp-kb .p2-id,.pp-kb .p2-ai{display:none}
+.pp-kb .p2-hero{gap:14px}
+.pp-sl{display:flex;flex-direction:column}
+.pp-sr{display:grid;grid-template-columns:minmax(0,1fr) 70px 80px 50px;gap:10px;align-items:center;padding:9px 6px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;border-radius:0}
+.pp-sr span:not(:first-child){text-align:center}
+.pp-sh{cursor:default;border-top:0;font-size:12px;color:var(--muted);padding-top:0}
+@media(hover:hover){button.pp-sr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+.ovs-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--pen) 10%,transparent);font-size:14px}
+.ovs-end span:first-child{font-weight:500}.ovs-end b{font-weight:600}
+.ov-kid{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 2px 12px;font-size:14px}
+.ov-kid>span{color:var(--muted)}.ov-kid b{font-size:17px;font-weight:500}.ov-kid em{font-style:normal;color:var(--muted)}.ov-kid .link{margin-left:auto}
+.ov-par{margin-bottom:16px}
+.ov-par .p2-dot{flex:none}
+@media(max-width:600px){.pp-sr{grid-template-columns:minmax(0,1fr) 46px 64px 36px;font-size:13.5px}.pp-me .pp-nm{font-size:22px}.pp-kc{font-size:20px}}
 @media(max-width:640px){#inv-p.lk2 .lk2-new{max-width:none}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{grid-template-columns:minmax(0,1fr)}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child{justify-content:flex-start}}
 </style>
 <script>
