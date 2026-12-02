@@ -14175,8 +14175,12 @@ function ovNextHtml(){
   const hol = holidayOf(TODAY), nx = ovNextLesson();
   const btns = `<span class="ovnx-b"><button type="button" class="ovnx-btn" data-go="schedule">Расписание</button><button type="button" class="ovnx-btn" data-go="homework">Домашка</button><button type="button" class="ovnx-btn" data-go="grades">Оценки</button></span>`;
   let head, sub;
-  if(hol || !nx){ head = hol ? "Каникулы" : "Сегодня уроков нет"; sub = hol ? "отдыхайте" : "можно отдохнуть"; }
-  else if(nx.none){ head = "Уроки на сегодня закончились"; sub = "следующий — завтра"; }
+  /* сборка 673: когда уроков больше нет — какой первый урок в следующий учебный день и во сколько */
+  let ND = null; if(hol || !nx || nx.none){ for(let i = 1; i < 40 && !ND; i++){ const d = addDays(TODAY, i); if(!holidayOf(d) && lessonsFor(d).length) ND = d; } }
+  const NL = ND ? lessonsFor(ND)[0] : null, dn = ND ? diff(ND) : 0;
+  const nxt = NL ? `${dn === 1 ? "завтра" : dn === 2 ? "послезавтра" : WDL[ND.getDay()].toLowerCase() + ", " + ND.getDate() + " " + MG[ND.getMonth()]} первый урок — ${esc(NL.sub ? NL.sub.name : "")} в ${hhmm(NL.time[0])}` : "";
+  if(hol || !nx){ head = hol ? "Каникулы" : "Сегодня уроков нет"; sub = nxt ? nxt.charAt(0).toUpperCase() + nxt.slice(1) : hol ? "отдыхайте" : "можно отдохнуть"; }
+  else if(nx.none){ head = "Уроки на сегодня закончились"; sub = nxt ? nxt.charAt(0).toUpperCase() + nxt.slice(1) : "следующий — завтра"; }
   else { head = "Следующий урок · " + esc(nx.t.split("-")[0]); sub = `${esc(subjName(nx.s))}${nx.room ? " · " + esc(nx.room) : ""}${nx.teacher ? " · " + esc(nx.teacher) : ""}`; }
   return `<div class="ovnx" data-go="schedule" role="button" tabindex="0"><span class="ovnx-h">${head}</span><span class="ovnx-s">${sub}</span>${btns}</div>`;
 }
@@ -14315,18 +14319,24 @@ function ovNowHtml(){
 }
 setInterval(() => { const c = document.getElementById("ov-clock"); if(c){ const n = new Date(); c.textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); } }, 10000);
 function ovTodayHtml(){
-  const hol = holidayOf(TODAY), L = hol ? [] : lessonsFor(TODAY);
+  const hol = holidayOf(TODAY), L0 = hol ? [] : lessonsFor(TODAY);
   const nowT = new Date(), mins = nowT.getHours() * 60 + nowT.getMinutes();
   const toM = x => { const q = hhmm(x).split(":"); return q.length === 2 ? +q[0] * 60 + +q[1] : null; };
-  L.forEach(l => { const a = toM(l.time[0]), b = toM(l.time[1]); if(a != null && b != null && mins >= a && mins < b) l.now = true; });
-  const tt = TESTS.filter(t => diff(t.d) === 0), dueToday = HW.filter(h => diff(h.dueD) === 0 && !isDone(h));
+  /* сборка 673: уроки на сегодня закончились (или их нет) — показываем следующий учебный день и его первый урок */
+  const endT = L0.length ? toM(L0[L0.length - 1].time[1]) : null, over = !!L0.length && endT != null && mins >= endT;
+  let ND = null; if(over || !L0.length){ for(let i = 1; i < 40 && !ND; i++){ const d = addDays(TODAY, i); if(!holidayOf(d) && lessonsFor(d).length) ND = d; } }
+  const D = ND || TODAY, L = ND ? lessonsFor(ND) : L0, dn = diff(D);
+  L.forEach(l => { const a = toM(l.time[0]), b = toM(l.time[1]); if(!ND && a != null && b != null && mins >= a && mins < b) l.now = true; });
+  const dTitle = !ND ? "Сегодня" : dn === 1 ? "Завтра" : dn === 2 ? "Послезавтра" : WDL[D.getDay()];
+  const endNote = ND && L.length ? `<p class="ovs-end"><span>${over ? "Уроки на сегодня закончились" : hol ? "Сегодня каникулы" : "Сегодня уроков нет"}</span><span>${dn === 1 ? "Завтра" : dn === 2 ? "Послезавтра" : WDL[D.getDay()] + ", " + D.getDate() + " " + MG[D.getMonth()]} первый урок — <b>${esc(L[0].sub ? L[0].sub.name : "")}</b> в ${hhmm(L[0].time[0])}</span></p>` : "";
+  const tt = TESTS.filter(t => diff(t.d) === dn), dueToday = HW.filter(h => diff(h.dueD) === dn && !isDone(h));
   const nxt = TESTS.find(t => diff(t.d) > 0);
   const tHtml = tt.map(t => `<div class="ovt-i kr"><b>${esc(subjName(t.s))}</b><em>${esc(t.type)}${t.w > 1 ? " · вес ×" + t.w : ""}</em><p>${esc(t.topic)}</p>${t.prep ? `<small>Повторить: ${esc(t.prep)}</small>` : ""}</div>`).join("");
-  const hHtml = dueToday.map(h => `<button type="button" class="ovt-i hw" data-hwgo="${h.id}"><b>${esc(subjName(h.s))}</b><em>сдать сегодня</em><p>${esc(h.text)}</p></button>`).join("");
-  return `<div class="ov-top"><section class="panel ovs"><div class="panel-head ovs-h"><div><h2>Сегодня, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}${L.length ? `<span class="sx-tm">${hhmm(L[0].time[0])}–${hhmm(L[L.length - 1].time[1])}</span>` : ""}</h2><div class="sx-chips"><span class="sx-ch">${WDL[TODAY.getDay()]}</span></div></div><button class="link sx-wk" data-go="schedule">Вся неделя<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  const hHtml = dueToday.map(h => `<button type="button" class="ovt-i hw" data-hwgo="${h.id}"><b>${esc(subjName(h.s))}</b><em>сдать ${ND ? dTitle.toLowerCase() : "сегодня"}</em><p>${esc(h.text)}</p></button>`).join("");
+  return `<div class="ov-top"><section class="panel ovs"><div class="panel-head ovs-h"><div><h2>${dTitle}, ${D.getDate()} ${MG[D.getMonth()]}${L.length ? `<span class="sx-tm">${hhmm(L[0].time[0])}–${hhmm(L[L.length - 1].time[1])}</span>` : ""}</h2><div class="sx-chips"><span class="sx-ch">${WDL[D.getDay()]}</span></div></div><button class="link sx-wk" data-go="schedule">Вся неделя<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
     ${L.length ? `<ul class="dl">${L.map(l => dayRow(l, true)).join("")}</ul>` : emptyDay("rest", hol ? "Каникулы" : "Сегодня уроков нет", hol ? hol.name || "" : "Можно отдохнуть или заняться домашкой.")}</section>
-    <section class="panel ovtd"><div class="panel-head"><h2>Напоминание на сегодня</h2></div>
-    ${tHtml || `<p class="ovt-no">Сегодня контрольных и проверочных нет.</p>`}${hHtml}
+    <section class="panel ovtd"><div class="panel-head"><h2>Напоминание на ${ND ? dTitle.toLowerCase() : "сегодня"}</h2></div>
+    ${tHtml || `<p class="ovt-no">${ND ? dTitle : "Сегодня"} контрольных и проверочных нет.</p>`}${hHtml}
     ${nxt ? `<button type="button" class="ovt-nx" data-cal-test="${isoDate(nxt.d)}"><span>Ближайшая: <b>${esc(subjName(nxt.s))}</b>, ${esc(nxt.type.toLowerCase())}</span><em>${countdown(nxt.d)}</em></button>` : ""}</section></div>`;
 }
 /* Главное: ближайшая неделя */
@@ -18905,6 +18915,9 @@ html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{c
 #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#1E6B40}#inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#A9502C}
 html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.ok{color:#7CC79A}html[data-theme="dark"] #inv-p#inv-p#inv-p.lk2 .rg-c.w{color:#F0A07E}
 #inv-p.lk2 .rg-cs{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:5px}
+/* сборка 673: уроки на сегодня закончились — следующий учебный день */
+.ovs-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--pen) 10%,transparent);font-size:14px}
+.ovs-end span:first-child{font-weight:500}.ovs-end b{font-weight:600}
 @media(max-width:640px){#inv-p.lk2 .lk2-new{max-width:none}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i{grid-template-columns:minmax(0,1fr)}#inv-p#inv-p#inv-p.lk2 .lk2-b .lk-i>div:last-child{justify-content:flex-start}}
 </style>
 <script>
