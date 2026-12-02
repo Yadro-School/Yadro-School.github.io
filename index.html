@@ -15326,12 +15326,52 @@ ${svHtml()}
 </div>
 <div class="gc">
 <section class="ac" id="mat"><div class="ac-h"><div><h3>Требует внимания</h3></div><span class="cn">${att.length}</span></div>${att.length ? `<ul class="is">${att.map(x => `<li class="${x[0]}"><i></i><div><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div><button type="button" data-mk-att="${x[4]}">${x[3]}</button></li>`).join("")}</ul>` : `<p class="mk-nodata">Всё спокойно: сейчас ничего не требует внимания.</p>`}</section>
+${ntHtmlPanel()}
 <section class="ac" id="ann"><div class="ac-h"><div><h3>Объявления на главной</h3><div class="sub2">Показываются ученикам и родителям над расписанием</div></div><button type="button" class="an-add" data-an="new"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg>Добавить</button></div><ul class="an-l" id="anl">${annListHtml()}</ul></section>
 </div>
 </div></div>`);
   mkLayer("main", annModalHtml());
   mkChartHover(A.hours);
 }
+/* ===== Заметки на будущее (сборка 671): идеи и решения владельца «на потом». Видны только администраторам (сервер: owner/notes).
+   Claude дописывает новые заметки сюда, в NT_SEED, с постоянным id; удалённые хранятся списком hide и не возвращаются ===== */
+const NT_SEED = [
+  { id: "n-zero", at: "2026-12-02", by: "claude", t: "Ноль — не двойка", x: "«0» в журнале — как точка: оценка видна, но не влияет на средний балл. Сейчас 0 входит в среднее, а в 5-балльной шкале показывается как «2». Поменять, когда скажете." }
+];
+const NTS = { items: null, hide: [], busy: false, err: "" };
+const ntAll = () => { const L = (NTS.items || []).slice(), ids = new Set(L.map(o => o.id)); NT_SEED.forEach(o => { if(!ids.has(o.id) && !NTS.hide.includes(o.id)) L.push(Object.assign({}, o)); }); return L.sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(b.at).localeCompare(String(a.at))); };
+function ntLoad(){
+  if(NTS.busy) return; NTS.busy = true;
+  const done = d => { NTS.items = (d && Array.isArray(d.items)) ? d.items : []; NTS.hide = (d && Array.isArray(d.hide)) ? d.hide : []; NTS.busy = false; mkPanelRedraw(); };
+  if(DB) DB.doc("owner/notes").get().then(x => done(x.exists ? x.data() : null)).catch(e => { NTS.err = "Заметки не загрузились: " + (e.message || "нет ответа сервера"); try { done(JSON.parse(localStorage.getItem("bai-notes") || "null")); } catch(x) { done(null); } });
+  else { try { done(JSON.parse(localStorage.getItem("bai-notes") || "null")); } catch(x) { done(null); } }
+}
+function ntPut(L, hide){
+  NTS.items = L; NTS.hide = hide; const d = { items: L, hide, t: Date.now() };
+  try { localStorage.setItem("bai-notes", JSON.stringify(d)); } catch(e) {}
+  if(DB) DB.doc("owner/notes").set(d).then(() => { NTS.err = ""; }).catch(e => { NTS.err = "Не сохранилось на сервере: " + (e.message || "нет ответа") + ". Заметка осталась на этом устройстве."; mkPanelRedraw(); });
+  mkPanelRedraw();
+}
+const NT_IC = { note: '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5M9 12h6M9 15.5h4"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', back: '<path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-2"/>', del: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>' };
+function ntHtmlPanel(){
+  if(NTS.items === null) setTimeout(ntLoad, 0);
+  const L = ntAll(), open = L.filter(o => !o.done).length, dt = a => { const d = new Date(a); return isNaN(d) ? "" : d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }); };
+  const row = o => `<li class="fn-i${o.done ? " done" : ""}"><span class="fn-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${NT_IC.note}</svg></span><div class="fn-t"><b>${esc(o.t)}</b>${o.x ? `<small>${esc(o.x)}</small>` : ""}<em>${dt(o.at)} · ${o.by === "claude" ? "записал Claude по вашим словам" : "добавлено вручную"}${o.done ? " · сделано" : ""}</em></div>
+<div class="fn-a"><button type="button" class="an-e" data-fn-done="${esc(o.id)}" title="${o.done ? "Вернуть в список" : "Отметить сделанным"}" aria-label="${o.done ? "Вернуть в список" : "Отметить сделанным"}"><svg viewBox="0 0 24 24">${o.done ? NT_IC.back : NT_IC.ok}</svg></button><button type="button" class="an-e" data-fn-del="${esc(o.id)}" title="Удалить" aria-label="Удалить заметку"><svg viewBox="0 0 24 24">${NT_IC.del}</svg></button></div></li>`;
+  return `<section class="ac" id="mnt"><div class="ac-h"><div><h3>Заметки на будущее</h3><div class="sub2">Идеи и решения «на потом» — чтобы не забыть. Видны только администраторам</div></div><span class="cn">${open}</span></div>
+${NTS.err ? `<p class="fn-er" role="alert">${esc(NTS.err)}</p>` : ""}${L.length ? `<ul class="fn-l">${L.map(row).join("")}</ul>` : `<p class="mk-nodata">Заметок пока нет.</p>`}
+<div class="fn-add"><input id="fn-in" maxlength="300" placeholder="Новая заметка" aria-label="Новая заметка" autocomplete="off"><button type="button" class="zb pr" data-fn-add>Добавить</button></div></section>`;
+}
+function ntAdd(){ const i = document.getElementById("fn-in"), t = i ? i.value.trim() : ""; if(!t){ if(i) i.focus(); return; } const L = (NTS.items || []).slice(); L.unshift({ id: "n" + Date.now().toString(36), at: new Date().toISOString().slice(0, 10), by: "me", t: t.slice(0, 300), x: "" }); ntPut(L, NTS.hide); actLog("adm", "Заметка на будущее: " + t.slice(0, 60)); setTimeout(() => { const n = document.getElementById("fn-in"); if(n) n.focus(); }, 0); }
+document.addEventListener("click", e => {
+  if(!e.target.closest || !e.target.closest("#mnt")) return; const g = s => e.target.closest(s); let x;
+  if(g("[data-fn-add]")){ ntAdd(); return; }
+  if((x = g("[data-fn-done]"))){ const id = x.dataset.fnDone, A = ntAll(), o = A.find(q => q.id === id); if(!o) return; const L = (NTS.items || []).filter(q => q.id !== id); L.push(Object.assign({}, o, { done: !o.done })); ntPut(L, NTS.hide); return; }
+  if((x = g("[data-fn-del]"))){ const id = x.dataset.fnDel, before = { items: (NTS.items || []).slice(), hide: NTS.hide.slice() }, o = ntAll().find(q => q.id === id);
+    ntPut((NTS.items || []).filter(q => q.id !== id), NT_SEED.some(q => q.id === id) ? NTS.hide.concat(id) : NTS.hide);
+    if(typeof tgToast === "function") tgToast("Заметка удалена" + (o ? ": " + o.t.slice(0, 30) : ""), () => ntPut(before.items, before.hide)); return; }
+});
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target && e.target.id === "fn-in"){ e.preventDefault(); ntAdd(); } });
 function mkPanelRedraw(){ const el = document.getElementById("admin"); if(el && ADM.tab === "panel" && el.querySelector(".mk-main")) renderAdmPanel(el); }
 function mkChartHover(H){
   const w = document.getElementById("mgw"), lab = document.getElementById("mgv"); if(!w || !w.querySelector("svg")) return;
@@ -18436,6 +18476,30 @@ span.gn-like{width:24px;height:24px;cursor:default}
 .jr-st b{display:block;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
 .jr-st span{font-size:12.5px;color:var(--muted)}
 .jr-st .w b{color:var(--bad,#C0573A)}
+
+/* сборка 671: заметки на будущее (админка → Панель) — плоский список без плашек */
+:is(#admin,#mk-layer) .mk #mnt .fn-l{list-style:none;margin:4px 0 0;padding:0}
+:is(#admin,#mk-layer) .mk #mnt .fn-i{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px solid var(--line)}
+:is(#admin,#mk-layer) .mk #mnt .fn-i:first-child{border-top:0;padding-top:6px}
+:is(#admin,#mk-layer) .mk #mnt .fn-ic{width:32px;height:32px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none}
+:is(#admin,#mk-layer) .mk #mnt .fn-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:is(#admin,#mk-layer) .mk #mnt .fn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+:is(#admin,#mk-layer) .mk #mnt .fn-t b{font-size:14px;font-weight:500;color:var(--ink)}
+:is(#admin,#mk-layer) .mk #mnt .fn-t small{font-size:13px;line-height:1.45;color:var(--ink);opacity:.82}
+:is(#admin,#mk-layer) .mk #mnt .fn-t em{font-style:normal;font-size:12px;color:var(--mut)}
+:is(#admin,#mk-layer) .mk #mnt .fn-i.done .fn-t b{text-decoration:line-through;color:var(--mut)}
+:is(#admin,#mk-layer) .mk #mnt .fn-i.done .fn-t small,:is(#admin,#mk-layer) .mk #mnt .fn-i.done .fn-ic{opacity:.55}
+:is(#admin,#mk-layer) .mk #mnt .fn-a{display:flex;gap:4px;flex:none}
+:is(#admin,#mk-layer) .mk #mnt .fn-a .an-e{background:none;transition:background-color .15s,transform .15s,color .15s}
+:is(#admin,#mk-layer) .mk #mnt .fn-a .an-e:hover{background:var(--pl);color:var(--ink)}
+:is(#admin,#mk-layer) .mk #mnt .fn-a .an-e:active,:is(#admin,#mk-layer) .mk #mnt .fn-add .zb:active{transform:scale(.94)}
+:is(#admin,#mk-layer) .mk #mnt .fn-add{display:flex;gap:8px;margin-top:8px}
+:is(#admin,#mk-layer) .mk #mnt .fn-add input{flex:1;min-width:0;height:38px;border:0;border-radius:999px;background:var(--pl);padding:0 16px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .15s}
+:is(#admin,#mk-layer) .mk #mnt .fn-add input:focus{box-shadow:inset 0 0 0 1.5px var(--acc)}
+:is(#admin,#mk-layer) .mk #mnt .fn-add input::placeholder{color:var(--mut)}
+:is(#admin,#mk-layer) .mk #mnt .fn-add .zb{transition:transform .15s,filter .15s}
+:is(#admin,#mk-layer) .mk #mnt .fn-er{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:var(--acc2);font-size:12.5px;color:var(--ink)}
+:root[data-motion="off"] :is(#admin,#mk-layer) .mk #mnt *{transition:none!important}
 
 /* сборка 670: заявки и обращения — строки, сообщения, диалоги */
 #inv-p#inv-p#inv-p .rg2-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
