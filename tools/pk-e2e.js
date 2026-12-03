@@ -223,7 +223,25 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     ok(st.count("pk_reg_begin") === 0 && !(await st.calls()).length && !st.errs.length, "Ж: окно устройства не вызывается, ошибок нет");
     await st.cx.close();
     const st2 = await open({ ua: UA_WEBVIEW, standalone: true }); ok(await st2.page.locator("#yd-login #yd-pk").count() === 1, "Ж: значок сайта на экране «Домой» — не встроенный браузер, кнопка ключа есть"); await st2.cx.close();
-    const st3 = await open({ ua: UA_YA_IOS }); ok(await st3.page.locator("#yd-login #yd-pk").count() === 1, "Ж: Яндекс Браузер на iPhone — настоящий браузер, кнопка ключа есть"); await st3.cx.close();
+    /* Яндекс на iPhone окно Face ID не открывает (проверено владельцем 03.12): кнопки нет, подсказка про Safari и Яндекс ID */
+    const st3 = await open({ ua: UA_YA_IOS, w: 390 }), q3 = st3.page;
+    ok(await q3.locator("#yd-login #yd-pk").count() === 0 && /а не в Яндекс Браузере/.test(await q3.locator("#yd-body").textContent()) && /Яндекс ID/.test(await q3.locator("#yd-body").textContent()), "Ж: Яндекс Браузер на iPhone — кнопки ключа нет, подсказка «Safari или Яндекс ID»");
+    ok(st3.count("pk_auth_begin") === 0, "Ж: Яндекс — параметры входа не запрашиваются");
+    await shot(st3, "g-login-yandex", "#yd-login .c");
+    await loginByCode(st3, "parent@example.ru"); await sleep(2500); await st3.profile(); const r3 = await st3.row();
+    ok(/Яндекс Браузер на iPhone не умеет входить по Face ID/.test(r3.sub) && r3.btn === "Открыть в Safari", "Ж: Яндекс — в профиле объяснение и «Открыть в Safari» — " + r3.sub);
+    await st3.cx.close();
+    /* другой браузер на iPhone, который отказывает сразу: после двух отказов сайт запоминает и прячет кнопку */
+    const UA_OPERA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1 OPT/5.0.0";
+    const st4 = await open({ ua: UA_OPERA, mode: "quick" }), q4 = st4.page; await sleep(500);
+    ok(await q4.locator("#yd-login #yd-pk").count() === 1, "Ж: незнакомый браузер на iPhone — кнопка сначала есть");
+    await q4.click("#yd-login #yd-pk"); await sleep(500);
+    const e4 = await q4.locator("#yd-login .e").textContent();
+    ok(/этот браузер на iPhone не даёт сайтам входить по ключу/.test(e4), "Ж: отказ сразу — честный текст про браузер — " + e4);
+    await sleep(400); await q4.click("#yd-login #yd-pk"); await sleep(500);
+    await q4.reload(); await sleep(1200);
+    ok(await q4.locator("#yd-login #yd-pk").count() === 0 && /а не в этом браузере/.test(await q4.locator("#yd-body").textContent()), "Ж: после двух отказов кнопка спрятана, подсказка про Safari");
+    await st4.cx.close();
   }
 
   /* ===== З. Вход на iPhone: ключ, которого сервер не знает; отказ и повтор без нового запроса ===== */
