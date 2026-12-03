@@ -15536,7 +15536,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "680";
+const BUILD = "681";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -18479,95 +18479,131 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 })();
 </script>
 <style id="landing-css">
-/* ===== сборка 679: экран входа — страница о платформе: вход, описание, живые примеры экранов, школам, контакты ===== */
+/* ===== сборка 679, переписано в 681: экран входа — страница о платформе: вход, что внутри, живой пример на три роли, доступ, вопросы, школам, контакты ===== */
 #yd-land{position:fixed;inset:0;z-index:2147483000;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   --bg:#F6F4EF;--card:#FFFFFF;--ink:#1F1D1A;--ink2:#4E4A44;--mut:#6B665E;--line:#E4DFD5;--pen:#D9663D;--pen-t:#A9502C;--plate:rgba(31,29,26,.06);
-  background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.4) transparent}
-#yd-land.dk{--bg:#141311;--card:#1E1D1A;--ink:#F2EFE8;--ink2:#D8D3CA;--mut:#A49D8F;--line:#2E2C28;--pen-t:#EE8A63;--plate:rgba(255,255,255,.07)}
-#yd-land h1,#yd-land h2,#yd-land h3,#yd-land h4{margin:0;font-variation-settings:normal}
+  background:var(--bg);color:var(--ink);font:340 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;scrollbar-width:thin;scrollbar-color:var(--pen) transparent}
+#yd-land.yl-dk{--bg:#141311;--card:#1E1D1A;--ink:#F2EFE8;--ink2:#D8D3CA;--mut:#A49D8F;--line:#2E2C28;--pen-t:#EE8A63;--plate:rgba(255,255,255,.07)}
+/* сайт задаёт толщину букв всем элементам сразу (font-variation-settings) и рамочную модель; здесь то же самое записано явно, чтобы страница не зависела от стилей под ней */
+#yd-land *,#yd-land *::before,#yd-land *::after{box-sizing:border-box;font-variation-settings:normal}
+#yd-land :where(button,input){font:inherit;color:inherit}
+#yd-land :where(b,strong,th){font-weight:500}
+#yd-land h1,#yd-land h2,#yd-land h3,#yd-land h4{margin:0}
 #yd-land p{margin:0}
-#yd-land ul{list-style:none;margin:0;padding:0}
-#yd-land button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+#yd-land button{-webkit-tap-highlight-color:transparent}
 #yd-land :is(button,a):focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+#yd-land [hidden]{display:none!important}
 #yd-land .lp-w{box-sizing:border-box;width:100%;max-width:1168px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+
+/* подсказки при наведении: светлые, как на сайте */
+#yd-land [data-tip]{position:relative}
+#yd-land [data-tip]:hover::after,#yd-land [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);z-index:40;transform:translateX(-50%);padding:5px 9px;border-radius:9px;background:var(--tip-bg,var(--card));box-shadow:0 0 0 1px var(--tip-ln,var(--line)),0 8px 20px rgba(0,0,0,.14);color:var(--tip-ink,var(--ink));font:400 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:none}
+#yd-land [data-tip][data-tp="b"]:hover::after,#yd-land [data-tip][data-tp="b"]:focus-visible::after{bottom:auto;top:calc(100% + 6px)}
+@media(hover:none){#yd-land [data-tip]::after{display:none!important}}
 
 /* шапка */
 #yd-land .lp-hd{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
-#yd-land .lp-hd.sc{border-bottom-color:var(--line)}
+#yd-land .lp-hd.yl-sc{border-bottom-color:var(--line)}
 #yd-land .lp-hd-in{display:flex;align-items:center;gap:6px;height:60px}
 #yd-land .lp-logo{display:inline-flex;align-items:center;gap:8px;height:42px;margin-left:-8px;padding:0 10px 0 6px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer;font:500 19px/1 Unbounded,Inter,system-ui,sans-serif;letter-spacing:-.01em;transition:background-color .2s,transform .15s}
 #yd-land .lp-logo:hover{background:var(--plate)}
 #yd-land .lp-logo svg{width:30px;height:30px;color:var(--pen-t)}
 #yd-land .lp-nav{display:flex;gap:2px;margin-left:auto}
-#yd-land .lp-nav button{height:36px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:14.5px;font-weight:400;cursor:pointer;white-space:nowrap;transition:background-color .2s,color .2s,transform .15s}
+#yd-land .lp-nav button{height:36px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:14.5px;font-weight:400;cursor:pointer;white-space:nowrap;transition:background-color .2s,color .2s,transform .15s}
 #yd-land .lp-nav button:hover{background:var(--plate);color:var(--ink)}
-#yd-land .lp-nav button.on{color:var(--ink);font-weight:500}
-#yd-land .lp-hd .lp-btn{margin-left:8px}
+#yd-land .lp-nav button.yl-on{color:var(--ink);font-weight:500}
+#yd-land .lp-ic{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;margin-left:4px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
+#yd-land .lp-ic:hover{background:var(--plate);color:var(--ink)}
+#yd-land .lp-hd .lp-btn{margin-left:4px}
 
 /* кнопки */
 #yd-land .lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--pen);color:#fff;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .2s,background-color .2s}
 #yd-land .lp-btn:hover{filter:brightness(.95)}
-#yd-land .lp-btn:active,#yd-land .lp-tx:active,#yd-land .lp-logo:active,#yd-land .lp-nav button:active{transform:scale(.97)}
-#yd-land .lp-btn.sm{height:36px;padding:0 16px;border-radius:12px;font-size:14px}
-#yd-land .lp-btn.g{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-#yd-land .lp-btn.g:hover{filter:none;background:color-mix(in srgb,var(--card) 93%,var(--ink))}
-#yd-land .lp-tx{display:inline-flex;align-items:center;gap:6px;height:36px;margin-left:-12px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--pen-t);font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color .2s,transform .15s}
+#yd-land :is(.lp-btn,.lp-tx,.lp-logo,.lp-ic,.lp-as button,.lp-nav button):active{transform:scale(.97)}
+#yd-land .lp-btn.yl-sm{height:36px;padding:0 16px;border-radius:12px;font-size:14px}
+#yd-land .lp-btn.yl-gh{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#yd-land .lp-btn.yl-gh:hover{filter:none;background:color-mix(in srgb,var(--card) 93%,var(--ink))}
+#yd-land .lp-tx{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--pen-t);font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color .2s,transform .15s}
 #yd-land .lp-tx:hover{background:var(--plate)}
-#yd-land .lp-tx svg{width:16px;height:16px}
 
 /* первый экран: слева — что это, справа — вход */
-#yd-land .lp-hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(32px,6vw,96px);align-items:center;min-height:min(540px,calc(100vh - 61px));padding-top:32px;padding-bottom:44px}
-#yd-land .lp-ey{font-size:12.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-#yd-land .lp-hero h1{margin-top:14px;font:500 clamp(38px,5.2vw,62px)/1.03 Inter,system-ui,sans-serif;letter-spacing:-.04em;text-wrap:balance}
-#yd-land .lp-ld{margin-top:20px;max-width:31em;font-size:clamp(16px,1.45vw,18.5px);line-height:1.5;color:var(--ink2)}
-#yd-land .lp-hero .lp-tx{margin-top:18px}
-#yd-land .lp-slot{min-width:0}
-#yd-land #yd-login{position:static;inset:auto;z-index:auto;display:block;padding:0;overflow:visible;background:none;color:inherit}
+#yd-land .lp-hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"t c" "a c";column-gap:clamp(32px,6vw,96px);align-content:center;min-height:min(520px,calc(100vh - 61px));padding-top:32px;padding-bottom:44px}
+#yd-land .lp-ht{grid-area:t;align-self:end}
+#yd-land .lp-hero h1{font:400 clamp(34px,4.7vw,56px)/1.04 Inter,system-ui,sans-serif;letter-spacing:-.04em;text-wrap:balance}
+#yd-land .lp-ld{margin-top:18px;max-width:30em;font-size:clamp(16px,1.45vw,18.5px);line-height:1.5;color:var(--ink2)}
+#yd-land .lp-as{grid-area:a;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-size:15px;color:var(--mut)}
+#yd-land .lp-as span{margin-right:2px}
+#yd-land .lp-as button{height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:15px;cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .15s}
+#yd-land .lp-as button:hover{box-shadow:inset 0 0 0 1.5px var(--pen)}
+#yd-land .lp-slot{grid-area:c;align-self:center;min-width:0}
+#yd-land #yd-login{position:static;inset:auto;z-index:auto;display:block;padding:0;overflow:visible;background:none;color:inherit;font-weight:340}
 #yd-land #yd-login .c{width:100%}
-#yd-land #yd-login h2{margin:0 0 4px;font:500 26px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+#yd-land #yd-login h2{margin:0 0 4px;font:400 26px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 #yd-land #yd-login .c.lp-hl{animation:lp-hl 1.1s ease}
 @keyframes lp-hl{35%{box-shadow:0 0 0 3px color-mix(in srgb,#D9663D 55%,transparent),0 20px 60px -30px rgba(0,0,0,.35)}}
 
-/* разделы */
-#yd-land .lp-sec{padding-top:clamp(36px,5vw,60px);padding-bottom:clamp(36px,5vw,60px);scroll-margin-top:60px}
-#yd-land .lp-sec::before{content:"";display:block;height:1px;margin-bottom:clamp(36px,5vw,60px);margin-top:calc(-1 * clamp(36px,5vw,60px));background:var(--line)}
-#yd-land .lp-h{max-width:740px}
-#yd-land .lp-h h2{margin-top:10px;font:500 clamp(27px,3.3vw,38px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
-#yd-land .lp-h p.lp-p{margin-top:12px;font-size:16.5px;line-height:1.55;color:var(--ink2)}
+/* разделы: название слева, пояснение или содержимое справа */
+#yd-land .lp-sec{padding-top:clamp(30px,4vw,48px);padding-bottom:clamp(30px,4vw,48px)}
+#yd-land .lp-sec::before{content:"";display:block;height:1px;margin-bottom:clamp(30px,4vw,48px);margin-top:calc(-1 * clamp(30px,4vw,48px));background:var(--line)}
+#yd-land .lp-sec h2{font:400 clamp(25px,2.9vw,33px)/1.12 Inter,system-ui,sans-serif;letter-spacing:-.03em}
+#yd-land .lp-sh{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) auto;gap:8px 40px;align-items:center}
+#yd-land :is(.lp-sh,.lp-two) p{max-width:35em;font-size:16px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-two p{margin-top:10px}
+#yd-land .lp-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:18px}
 
-/* кому что даёт: колонки через тонкую линию, без плашек */
-#yd-land .lp-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px}
-#yd-land .lp-col{padding:2px 22px 2px 0}
-#yd-land .lp-col+.lp-col{padding-left:22px;border-left:1px solid var(--line)}
-#yd-land .lp-col>svg{width:22px;height:22px;color:var(--pen-t)}
-#yd-land .lp-col h3{margin-top:10px;font:500 17px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em}
-#yd-land .lp-col ul{display:grid;gap:7px;margin-top:10px}
-#yd-land .lp-col li{font-size:14.5px;line-height:1.42;color:var(--ink2)}
+/* что внутри: строки-кнопки, каждая открывает пример на своём месте */
+#yd-land .lp-fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;margin-top:22px}
+#yd-land .lp-f{display:grid;grid-template-columns:minmax(0,1fr) 16px;column-gap:14px;align-items:center;width:100%;padding:13px 4px 14px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;transition:transform .15s}
+#yd-land .lp-f:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
+#yd-land .lp-f b{grid-column:1;font-size:16px;font-weight:500;letter-spacing:-.01em;transition:color .2s}
+#yd-land .lp-f span{grid-column:1;margin-top:2px;font-size:14.5px;line-height:1.42;color:var(--ink2)}
+#yd-land .lp-f svg{grid-column:2;grid-row:1 / span 2;color:var(--mut);transition:transform .2s,color .2s}
+#yd-land .lp-f:hover b,#yd-land .lp-f:hover svg{color:var(--pen-t)}
+#yd-land .lp-f:hover svg{transform:translateX(3px)}
+#yd-land .lp-f:active{transform:scale(.99)}
 
-/* школам и контакты */
+/* как получить доступ: шаги по порядку */
+#yd-land .lp-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:32px;margin:22px 0 0;padding:0;list-style:none;counter-reset:st}
+#yd-land .lp-st li{counter-increment:st;display:grid;align-content:start;padding:12px 0 2px;border-top:1px solid var(--line)}
+#yd-land .lp-st li::before{content:counter(st);font:400 24px/1.2 Inter,system-ui,sans-serif;color:var(--pen-t);font-variant-numeric:tabular-nums}
+#yd-land .lp-st b{margin-top:6px;font-size:16px;font-weight:500;letter-spacing:-.01em}
+#yd-land .lp-st span{margin-top:3px;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+
+/* вопросы: раскрывается один */
+#yd-land .lp-qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start;margin-top:22px}
+#yd-land .lp-q{border-top:1px solid var(--line)}
+#yd-land .lp-q:last-child{border-bottom:1px solid var(--line)}
+#yd-land .lp-q>button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:54px;padding:10px 4px 10px 0;border:0;background:none;color:var(--ink);font-size:16px;font-weight:500;letter-spacing:-.01em;text-align:left;cursor:pointer;transition:color .2s}
+#yd-land .lp-q>button:hover{color:var(--pen-t)}
+#yd-land .lp-q .dm-chev{flex:none;width:14px;height:14px}
+#yd-land .lp-qw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.7,.2,1)}
+#yd-land .lp-q.yl-open .lp-qw{grid-template-rows:1fr}
+#yd-land .lp-qw>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .3s}
+#yd-land .lp-q.yl-open .lp-qw>div{visibility:visible;transition-delay:0s}
+#yd-land .lp-qw p{max-width:40em;padding-bottom:14px;font-size:15px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-qw .lp-btn{margin:0 0 16px}
+
+/* другим школам и контакты */
 #yd-land .lp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-#yd-land .lp-two>div{padding-right:44px;scroll-margin-top:84px}
+#yd-land .lp-two>div{padding-right:44px}
 #yd-land .lp-two>div+div{padding:0 0 0 44px;border-left:1px solid var(--line)}
-#yd-land .lp-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:22px}
-#yd-land .lp-acts .lp-tx{margin-left:0}
-#yd-land .lp-cl{display:grid;gap:6px;margin-top:16px;font-size:15px;color:var(--ink2)}
+#yd-land .lp-two .lp-cl{display:grid;gap:6px;margin-top:16px;font-size:15px;color:var(--ink2)}
 #yd-land .lp-cl a{color:var(--pen-t);text-decoration:none;border-radius:6px;padding:1px 4px;margin:-1px -4px}
 #yd-land .lp-cl a:hover{background:var(--plate)}
 #yd-land .lp-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
 #yd-land .lp-ft .lp-tx{margin:0 -12px 0 0;height:34px;font-size:13.5px;font-weight:400;color:var(--mut)}
 
-/* появление при прокрутке — только когда анимации включены */
-#yd-land.lp-anim .lp-rv{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
-#yd-land.lp-anim .lp-rv.in{opacity:1;transform:none}
-
 /* ---------- живой пример: окно платформы ---------- */
-#yd-land .dm-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:26px;font-size:13.5px;color:var(--mut)}
-#yd-land .dm-cap .lp-tx{margin:0 -12px 0 0;height:34px;font-size:13.5px;font-weight:400;color:var(--mut)}
-#yd-land .dm-cap .lp-tx:hover{color:var(--ink)}
-#yd-land .dm{--paper:#F8F7F4;--surface:#FFFFFF;--dink:#23211E;--dmut:#77736B;--dline:#ECE9E3;--dpen:#C25E3A;--dsoft:rgba(194,94,58,.10);--pick:#F0ECE5;--tile:#F5F4F1;--good:#1C8A5A;--bad:#D0384B;--hov:rgba(35,33,30,.045);
-  display:grid;grid-template-columns:204px minmax(0,1fr);min-height:612px;margin-top:10px;border-radius:22px;overflow:hidden;background:var(--paper);color:var(--dink);box-shadow:0 0 0 1px var(--line),0 44px 80px -52px rgba(31,29,26,.5);font-size:14px;line-height:1.4;text-align:left;transition:background-color .3s,color .3s}
-#yd-land .dm.dk{--paper:#141413;--surface:#1C1C1A;--dink:#EDEBE6;--dmut:#A29E95;--dline:#2E2D2A;--dpen:#E8906A;--dsoft:rgba(232,144,106,.16);--pick:#2E2C28;--tile:#252523;--good:#4FC48C;--bad:#FF6E7B;--hov:rgba(255,255,255,.05)}
-#yd-land .dm button{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+#yd-land .dm-cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:22px;font-size:13.5px;color:var(--mut)}
+#yd-land .dm-roles{display:inline-flex;gap:2px;padding:3px;border-radius:13px;background:var(--plate)}
+#yd-land .dm-roles button{height:36px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--ink2);font-size:14.5px;cursor:pointer;transition:background-color .2s,color .2s,box-shadow .2s,transform .15s}
+#yd-land .dm-roles button:hover{color:var(--ink)}
+#yd-land .dm-roles button:active{transform:scale(.97)}
+#yd-land .dm-roles button.yl-on{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.06)}
+#yd-land .dm{--paper:#F8F7F4;--surface:#FFFFFF;--dink:#23211E;--dmut:#77736B;--dline:#ECE9E3;--dpen:#C25E3A;--dsoft:rgba(194,94,58,.10);--pick:#F0ECE5;--tile:#F5F4F1;--good:#1C8A5A;--bad:#D0384B;--heart:#E5484D;--hov:rgba(35,33,30,.045);--on:#fff;--tip-bg:var(--surface);--tip-ln:var(--dline);--tip-ink:var(--dink);
+  display:grid;grid-template-columns:204px minmax(0,1fr);min-height:612px;margin-top:10px;border-radius:22px;overflow:hidden;overflow:clip;background:var(--paper);color:var(--dink);box-shadow:0 0 0 1px var(--line),0 44px 80px -52px rgba(31,29,26,.5);font-size:14px;line-height:1.4;text-align:left;transition:background-color .3s,color .3s}
+#yd-land .dm.yl-dk{--paper:#141413;--surface:#1C1C1A;--dink:#EDEBE6;--dmut:#A29E95;--dline:#2E2D2A;--dpen:#E8906A;--dsoft:rgba(232,144,106,.16);--pick:#2E2C28;--tile:#252523;--good:#4FC48C;--bad:#FF6E7B;--heart:#FF6369;--hov:rgba(255,255,255,.05);--on:#1C1C1A}
+#yd-land .dm p{margin:0}
 #yd-land .dm svg{flex:none}
 #yd-land .dm-side{display:flex;flex-direction:column;gap:14px;padding:18px 12px}
 #yd-land .dm-brand{display:flex;align-items:center;gap:8px;padding:0 6px;font:500 17px/1 Unbounded,Inter,system-ui,sans-serif;letter-spacing:-.01em}
@@ -18576,26 +18612,42 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .dm-nav button{position:relative;display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border:0;border-radius:11px;background:none;color:var(--dmut);cursor:pointer;text-align:left;overflow:hidden;transition:background-color .2s,color .2s,transform .15s}
 #yd-land .dm-nav button:hover{background:var(--hov);color:var(--dink)}
 #yd-land .dm-nav button:active{transform:scale(.97)}
-#yd-land .dm-nav button.on{background:var(--pick);color:var(--dink);font-weight:500}
-#yd-land .dm-nav button.on svg{color:var(--dpen)}
-#yd-land .dm.auto .dm-nav button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:2px;border-radius:2px;background:var(--dpen);transform-origin:0 50%;animation:dm-prog 6.4s linear both}
+#yd-land .dm-nav button.yl-on{background:var(--pick);color:var(--dink);font-weight:500}
+#yd-land .dm-nav button.yl-on svg{color:var(--dpen)}
+#yd-land .dm.yl-auto .dm-nav button.yl-on::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:2px;border-radius:2px;background:var(--dpen);transform-origin:0 50%;animation:dm-prog 6.4s linear both}
 @keyframes dm-prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#yd-land .dm-main{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px 20px 22px 8px}
+#yd-land .dm-who{display:flex;align-items:center;gap:10px;margin-top:auto;padding:4px 6px}
+#yd-land .dm-who i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--pick);font-style:normal;font-weight:500}
+#yd-land .dm-who span{min-width:0;line-height:1.25}
+#yd-land .dm-who b{display:block;font-size:13.5px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#yd-land .dm-who small{font-size:12px;color:var(--dmut)}
+#yd-land .dm-main{position:relative;min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px 20px 22px 8px}
 #yd-land .dm-now{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:40px;padding:8px 14px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--dline);font-size:13.5px;color:var(--dmut)}
 #yd-land .dm-now b{font-weight:500;color:var(--dink)}
 #yd-land .dm-dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 22%,transparent);animation:dm-pulse 2.4s ease-in-out infinite}
-#yd-land .dm-dot.off{background:var(--dmut);box-shadow:none;animation:none}
+#yd-land .dm-dot.yl-off{background:var(--dmut);box-shadow:none;animation:none}
 @keyframes dm-pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--good) 0%,transparent)}}
 #yd-land .dm-bar{flex:1 1 90px;max-width:240px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--dink) 10%,transparent);overflow:hidden}
 #yd-land .dm-bar i{display:block;height:100%;border-radius:9px;background:var(--good);transition:width .9s ease}
 #yd-land .dm-scr{display:flex;flex-direction:column;gap:12px;animation:dm-in .4s cubic-bezier(.2,.7,.2,1) both}
 @keyframes dm-in{from{opacity:0;transform:translateY(10px)}}
-#yd-land .dm-ey{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dmut)}
-#yd-land .dm-title{margin-top:2px;font:400 28px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+#yd-land .dm-ey{font-size:12.5px;color:var(--dmut)}
+#yd-land .dm-title{margin-top:1px;font:400 28px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 #yd-land .dm-card{min-width:0;padding:14px 16px;border-radius:18px;background:var(--surface);box-shadow:0 0 0 1px var(--dline)}
-#yd-land .dm-card h4{font:500 15.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em}
-#yd-land .dm-card h4 span{margin-left:8px;font-weight:400;color:var(--dmut)}
-#yd-land .dm-card h5{margin:0 0 6px;font:500 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dmut)}
+#yd-land .dm-card h4{display:flex;align-items:baseline;gap:8px;font:500 15.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+#yd-land .dm-card h4 span{font-weight:400;font-size:13.5px;color:var(--dmut)}
+#yd-land .dm-card h5{margin:0 0 6px;font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--dmut)}
+#yd-land .dm-lk{margin:-3px -8px -3px auto;height:28px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--dpen);font-size:13px;font-weight:400;cursor:pointer;transition:background-color .2s}
+#yd-land .dm-lk:hover{background:var(--hov)}
+#yd-land .dm-rem{margin-top:6px;font-size:13.5px;color:var(--dmut)}
+#yd-land .dm-tg{font-style:normal;font-size:11.5px;font-weight:500;color:var(--dpen);white-space:nowrap}
+#yd-land .dm-tg.yl-chg{padding:1px 7px;border-radius:99px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dpen) 50%,transparent)}
+#yd-land .dm-tg.yl-bad{color:var(--bad)}
+#yd-land .dm-nw{padding:1px 7px;border-radius:99px;background:var(--dsoft);color:var(--dpen);font-style:normal;font-size:11px;font-weight:500;white-space:nowrap}
+#yd-land .dm-g{display:inline-grid;grid-auto-flow:column;place-items:center;flex:none;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:color-mix(in srgb,var(--dink) 7%,transparent);font-style:normal;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+#yd-land .dm-g.yl-lg{min-width:30px;height:30px;border-radius:9px;font-size:15px}
+#yd-land .dm-g.yl-low{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+#yd-land .dm-g sub{align-self:end;margin:0 0 4px 1px;font-size:9.5px;font-weight:600;line-height:1}
 
 /* главное */
 #yd-land .dm-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,292px);gap:14px}
@@ -18605,27 +18657,44 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .dm-clock small{font-size:13.5px;color:var(--dmut)}
 #yd-land .dm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #yd-land .dm-chips div{min-width:92px;padding:7px 12px 8px;border-radius:12px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--dline)}
-#yd-land .dm-chips b,#yd-land .dm-wk b{display:block;font:500 20px/1.15 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#yd-land .dm-chips span,#yd-land .dm-wk span{font-size:12px;color:var(--dmut)}
+#yd-land :is(.dm-chips,.dm-wk,.dm-k4) b{display:block;font:500 20px/1.15 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#yd-land :is(.dm-chips,.dm-wk,.dm-k4) span{font-size:12px;color:var(--dmut)}
 #yd-land .dm-next{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:14px;background:var(--dsoft)}
 #yd-land .dm-next b{font-size:15px;font-weight:500}
 #yd-land .dm-next span{font-size:13px;color:var(--dmut)}
 #yd-land .dm-next div{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:12px}
-#yd-land .dm-pill{height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--dline);font-size:13px;cursor:pointer;transition:transform .15s,background-color .2s}
+#yd-land .dm-pill{height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--dline);font-size:13px;cursor:pointer;white-space:nowrap;transition:transform .15s,background-color .2s,filter .2s}
 #yd-land .dm-pill:hover{background:color-mix(in srgb,var(--surface) 92%,var(--dink))}
 #yd-land .dm-pill:active{transform:scale(.96)}
-#yd-land .dm-ov{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
+#yd-land .dm-ov{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
 #yd-land .dm-ov>div{display:grid;gap:12px;min-width:0}
-#yd-land .dm-rem{margin-top:6px;font-size:13.5px;color:var(--dmut)}
 #yd-land .dm-soon{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--dpen) 55%,transparent);background:var(--dsoft);font-size:13.5px}
 #yd-land .dm-soon em{font-style:normal;font-weight:500;color:var(--dpen);white-space:nowrap}
-#yd-land .dm-wk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#yd-land .dm-wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 #yd-land .dm-wk div{padding:8px 12px 9px;border-radius:12px;background:var(--tile)}
+#yd-land .dm-wk span{display:block;line-height:1.25}
+
+/* лента оценок и сердечко родителя */
+#yd-land .dm-feed{margin-top:6px}
+#yd-land .dm-fr{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 0;border-top:1px solid var(--dline)}
+#yd-land .dm-fr:first-child{border-top:0}
+#yd-land .dm-fs{flex:1;min-width:0;line-height:1.25}
+#yd-land .dm-fs b{display:block;font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#yd-land .dm-fs small{font-size:12px;color:var(--dmut)}
+#yd-land .dm-like{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--dmut);transition:background-color .2s,color .2s,transform .15s}
+#yd-land .dm-like svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;transform-origin:center;transition:fill .2s}
+#yd-land button.dm-like{cursor:pointer}
+#yd-land button.dm-like:hover{background:var(--hov);color:var(--dink)}
+#yd-land button.dm-like:active{transform:scale(.88)}
+#yd-land .dm-like.yl-on,#yd-land button.dm-like.yl-on:hover{color:var(--heart)}
+#yd-land .dm-like.yl-on svg{fill:currentColor}
+#yd-land .dm-like.yl-beat svg{animation:dm-heart .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes dm-heart{0%{transform:scale(.6)}60%{transform:scale(1.28)}}
 
 /* уроки */
 #yd-land .dm-les{margin:6px -6px -4px}
 #yd-land .dm-l{border-radius:12px;transition:background-color .3s}
-#yd-land .dm-l.now{background:var(--dsoft)}
+#yd-land .dm-l.yl-now{background:var(--dsoft)}
 #yd-land .dm-lb{display:grid;grid-template-columns:20px 100px minmax(0,1fr) auto 12px;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 10px;border:0;border-radius:12px;background:none;text-align:left;cursor:pointer;transition:background-color .2s}
 #yd-land .dm-lb:hover{background:var(--hov)}
 #yd-land .dm-ln{font-size:15px;color:var(--dmut);text-align:center}
@@ -18633,55 +18702,57 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .dm-lt i{font-style:normal;font-weight:400;color:var(--dmut)}
 #yd-land .dm-ls{display:flex;align-items:center;gap:8px;min-width:0;font-size:14.5px;font-weight:500}
 #yd-land .dm-ls>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#yd-land .dm-g{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:color-mix(in srgb,var(--dink) 7%,transparent);font-style:normal;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+#yd-land .dm-l.yl-off :is(.dm-lt,.dm-ls>span){font-weight:400;color:var(--dmut);text-decoration:line-through}
 #yd-land .dm-lx{font-size:13px;color:var(--dmut);white-space:nowrap}
 #yd-land .dm-chev{width:12px;height:12px;color:var(--dmut);transition:transform .3s}
-#yd-land .open>button .dm-chev{transform:rotate(180deg)}
+#yd-land .yl-open>button .dm-chev{transform:rotate(180deg)}
 #yd-land .dm-lw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1)}
-#yd-land .open>.dm-lw{grid-template-rows:1fr}
+#yd-land .yl-open>.dm-lw{grid-template-rows:1fr}
 #yd-land .dm-lw>div{min-height:0;overflow:hidden}
 #yd-land .dm-ld{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 10px 10px 40px}
 #yd-land .dm-ld div{padding:7px 10px 8px;border-radius:10px;background:var(--tile);font-size:13.5px}
-#yd-land .dm-l.now .dm-ld div{background:var(--surface)}
+#yd-land .dm-l.yl-now .dm-ld div{background:var(--surface)}
 #yd-land .dm-ld small{display:block;font-size:11.5px;color:var(--dmut)}
-#yd-land .dm-ld .t{grid-column:span 2}
-#yd-land .dm-ld .t small{color:var(--dpen)}
+#yd-land .dm-ld .yl-wide{grid-column:span 2}
+#yd-land .dm-ld .yl-wide small{color:var(--dpen)}
 
 /* расписание */
 #yd-land .dm-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #yd-land .dm-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;border:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--dline);cursor:pointer;transition:background-color .25s,box-shadow .25s,transform .15s}
 #yd-land .dm-day:hover{background:color-mix(in srgb,var(--surface) 94%,var(--dink))}
 #yd-land .dm-day:active{transform:scale(.97)}
-#yd-land .dm-day small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dmut)}
+#yd-land .dm-day small{font-size:12px;color:var(--dmut)}
 #yd-land .dm-day b{font:500 22px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#yd-land .dm-day.td b{color:var(--dpen)}
-#yd-land .dm-day.on{background:var(--dsoft);box-shadow:0 0 0 1.5px var(--dpen)}
-#yd-land .dm-day.on b,#yd-land .dm-day.on small{color:var(--dpen)}
+#yd-land .dm-day.yl-today b{color:var(--dpen)}
+#yd-land .dm-day.yl-on{background:var(--dsoft);box-shadow:0 0 0 1.5px var(--dpen)}
+#yd-land .dm-day.yl-on b,#yd-land .dm-day.yl-on small{color:var(--dpen)}
 #yd-land .dm-dl{animation:dm-in .35s cubic-bezier(.2,.7,.2,1) both}
 
 /* оценки */
 #yd-land .dm-gbar{display:flex;flex-wrap:wrap;gap:8px}
 #yd-land .dm-gst{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--dline);font-size:13.5px;color:var(--dmut)}
 #yd-land .dm-gst b{font-weight:500;color:var(--dink);font-variant-numeric:tabular-nums}
+#yd-land .dm-js{display:contents}
 #yd-land .dm-gt{padding:8px 8px 6px}
 #yd-land .dm-gh,#yd-land .dm-gb{display:grid;grid-template-columns:minmax(112px,1fr) minmax(0,1.25fr) 132px 34px 12px;align-items:center;gap:10px;padding:6px 10px}
-#yd-land .dm-gh{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dmut)}
+#yd-land .dm-gh{font-size:12px;color:var(--dmut)}
 #yd-land .dm-gh span:nth-child(4){text-align:center}
 #yd-land .dm-gr{border-top:1px solid var(--dline)}
 #yd-land .dm-gb{width:100%;min-height:42px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;transition:background-color .2s}
 #yd-land .dm-gb:hover{background:var(--hov)}
 #yd-land .dm-gn{font-size:14.5px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #yd-land .dm-gm{display:flex;flex-wrap:wrap;gap:2px 3px}
-#yd-land .dm-m{position:relative;display:inline-grid;grid-auto-flow:column;place-items:center;min-width:24px;height:24px;padding:0 3px;border-radius:7px;font-size:14px;font-variant-numeric:tabular-nums}
+#yd-land .dm-m{display:inline-grid;grid-auto-flow:column;place-items:center;min-width:24px;height:24px;padding:0 3px;border-radius:7px;font-size:14px;font-variant-numeric:tabular-nums}
 #yd-land .dm-m sub{align-self:end;margin:0 0 1px 1px;font-size:9.5px;font-weight:600;line-height:1}
-#yd-land .dm-m.low{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-#yd-land .dm-m:hover::after{content:attr(data-t);position:absolute;left:50%;bottom:calc(100% + 6px);z-index:5;transform:translateX(-50%);padding:5px 9px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--dline),0 8px 20px rgba(0,0,0,.14);color:var(--dink);font-size:12px;white-space:nowrap;pointer-events:none}
+#yd-land .dm-m.yl-low{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 #yd-land .dm-ga{display:flex;align-items:center;gap:8px;font-size:15px;font-variant-numeric:tabular-nums}
 #yd-land .dm-sp{width:60px;height:20px;overflow:visible}
 #yd-land .dm-sp path{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#yd-land .dm-sp .up{stroke:var(--good);fill:var(--good)}
-#yd-land .dm-sp .dn{stroke:var(--bad);fill:var(--bad)}
+#yd-land .dm-sp .yl-up{stroke:var(--good)}
+#yd-land .dm-sp .yl-dn{stroke:var(--bad)}
 #yd-land .dm-sp circle{stroke:none}
+#yd-land .dm-sp circle.yl-up{fill:var(--good)}
+#yd-land .dm-sp circle.yl-dn{fill:var(--bad)}
 #yd-land .dm-gf{font:500 18px/1 Inter,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 #yd-land .dm-gx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:6px 28px;padding:4px 10px 12px}
 #yd-land .dm-big{font:400 26px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
@@ -18693,20 +18764,39 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 
 /* графики: только линии */
 #yd-land .dm-ch{display:block;width:100%;height:auto;overflow:visible}
-#yd-land .dm-ch .ln{fill:none;stroke:var(--dpen);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:dm-draw 1.1s cubic-bezier(.3,.6,.2,1) both}
+#yd-land .dm-ch .yl-ln{fill:none;stroke:var(--dpen);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:dm-draw 1.1s cubic-bezier(.3,.6,.2,1) both}
 @keyframes dm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-#yd-land .dm-ch .ar{fill:var(--dpen);stroke:none;opacity:.11;animation:dm-fade .8s .4s ease both}
+#yd-land .dm-ch .yl-ar{fill:var(--dpen);stroke:none;opacity:.11;animation:dm-fade .8s .4s ease both}
 @keyframes dm-fade{from{opacity:0}}
-#yd-land .dm-ch .gl{stroke:var(--dline);stroke-width:1;stroke-dasharray:3 4}
-#yd-land .dm-ch .pt{fill:var(--surface);stroke:var(--dpen);stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:dm-pop .35s ease both;animation-delay:calc(.2s + var(--i,0) * .1s);transition:fill .25s}
-#yd-land .dm-ch .pt.on{fill:var(--dpen)}
-#yd-land .dm-ch .hit{fill:transparent;stroke:none;cursor:pointer}
+#yd-land .dm-ch .yl-gl{stroke:var(--dline);stroke-width:1;stroke-dasharray:3 4}
+#yd-land .dm-ch .yl-pt{fill:var(--surface);stroke:var(--dpen);stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:dm-pop .35s ease both;animation-delay:calc(.2s + var(--i,0) * .1s);transition:fill .25s}
+#yd-land .dm-ch .yl-pt.yl-on{fill:var(--dpen)}
+#yd-land .dm-ch .yl-hit{fill:transparent;stroke:none;cursor:pointer}
 @keyframes dm-pop{from{opacity:0;transform:scale(.2)}}
 #yd-land .dm-ch text{fill:var(--dink);font:500 11.5px Inter,system-ui,sans-serif;text-anchor:middle;animation:dm-fade .4s ease both;animation-delay:calc(.3s + var(--i,0) * .1s)}
-#yd-land .dm-ch text.ax{fill:var(--dmut);font-weight:400;animation:none}
+#yd-land .dm-ch text.yl-ax{fill:var(--dmut);font-weight:400;animation:none}
 #yd-land .dm-leg{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:6px;font-size:13px;color:var(--dmut)}
 #yd-land .dm-leg b{margin-right:5px;font:500 20px/1 Inter,system-ui,sans-serif;color:var(--dink);font-variant-numeric:tabular-nums}
-#yd-land .dm-leg .up{display:inline-flex;align-items:center;gap:5px;color:var(--good)}
+#yd-land .dm-leg .yl-up{display:inline-flex;align-items:center;gap:5px;color:var(--good)}
+
+/* домашка ученика */
+#yd-land .dm-hwc{padding:6px 16px 8px}
+#yd-land .dm-hwc h5{margin:16px 0 0}
+#yd-land .dm-hwc h5:first-child{margin-top:10px}
+#yd-land .dm-hw{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--dline)}
+#yd-land .dm-hwc h5+.dm-hw{border-top:0}
+#yd-land .dm-ck{display:grid;place-items:center;width:24px;height:24px;margin-top:1px;padding:0;border:0;border-radius:8px;background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--dink) 28%,transparent);cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .12s}
+#yd-land .dm-ck svg{color:var(--on);opacity:0;transform:scale(.5);transition:opacity .15s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+#yd-land .dm-ck:hover{box-shadow:inset 0 0 0 1.5px var(--dpen)}
+#yd-land .dm-ck:active{transform:scale(.9)}
+#yd-land .dm-ck[aria-checked="true"]{background:var(--good);box-shadow:none}
+#yd-land .dm-ck[aria-checked="true"] svg{opacity:1;transform:none}
+#yd-land .dm-hs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14.5px}
+#yd-land .dm-hs b{font-weight:500}
+#yd-land .dm-ht{margin-top:1px;font-size:14px}
+#yd-land .dm-hm{margin-top:2px;font-size:12.5px;color:var(--dmut)}
+#yd-land .dm-hw.yl-done :is(.dm-hs b,.dm-ht){color:var(--dmut)}
+#yd-land .dm-hw.yl-done .dm-ht{text-decoration:line-through}
 
 /* мониторинг */
 #yd-land .dm-mn{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);grid-template-areas:"st ri" "tl ri";grid-template-rows:auto 1fr;gap:12px;align-items:start}
@@ -18719,9 +18809,9 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .dm-tl button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:12px;background:none;text-align:left;cursor:pointer;transition:background-color .2s,transform .15s}
 #yd-land .dm-tl button:hover{background:var(--hov)}
 #yd-land .dm-tl button:active{transform:scale(.985)}
-#yd-land .dm-tl button.on{background:var(--pick)}
+#yd-land .dm-tl button.yl-on{background:var(--pick)}
 #yd-land .dm-td{display:grid;place-items:center;align-content:center;width:40px;height:40px;border-radius:10px;background:var(--tile);line-height:1.05}
-#yd-land .dm-tl button.on .dm-td{background:var(--surface)}
+#yd-land .dm-tl button.yl-on .dm-td{background:var(--surface)}
 #yd-land .dm-td b{font-size:15.5px;font-weight:500;font-variant-numeric:tabular-nums}
 #yd-land .dm-td small{font-size:10.5px;color:var(--dmut)}
 #yd-land .dm-tn{min-width:0}
@@ -18733,8 +18823,8 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .dm-ring{position:relative;flex:none;width:84px;height:84px}
 #yd-land .dm-ring svg{display:block;width:84px;height:84px;transform:rotate(-90deg)}
 #yd-land .dm-ring circle{fill:none;stroke-width:7}
-#yd-land .dm-ring .tr{stroke:color-mix(in srgb,var(--dink) 9%,transparent)}
-#yd-land .dm-ring .arc{stroke:var(--dpen);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1)}
+#yd-land .dm-ring .yl-tr{stroke:color-mix(in srgb,var(--dink) 9%,transparent)}
+#yd-land .dm-ring .yl-arc{stroke:var(--dpen);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1)}
 #yd-land .dm-ring span{position:absolute;inset:0;display:grid;place-items:center;align-content:center;line-height:1.1}
 #yd-land .dm-ring b{font:500 23px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #yd-land .dm-ring small{font-size:11px;color:var(--dmut)}
@@ -18744,50 +18834,147 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .dm-tags span{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;background:var(--tile);font-size:12.5px;color:var(--dmut)}
 #yd-land .dm-tags b{font-weight:500;color:var(--dink);font-variant-numeric:tabular-nums}
 #yd-land .dm-tags em{font-style:normal;font-weight:500;color:var(--good)}
-#yd-land .dm-tags em.dn{color:var(--bad)}
+#yd-land .dm-tags em.yl-dn{color:var(--bad)}
 #yd-land .dm-sc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:24px}
 #yd-land .dm-sc div{position:relative;padding:6px 0 7px;border-radius:9px;background:var(--tile);text-align:center;line-height:1.15;transition:background-color .3s,color .3s}
 #yd-land .dm-sc b{display:block;font-size:14px;font-weight:500}
 #yd-land .dm-sc small{font-size:10px;color:var(--dmut);white-space:nowrap}
-#yd-land .dm-sc .me{background:var(--dpen);color:#fff}
-#yd-land .dm-sc .me small{color:rgba(255,255,255,.86)}
-#yd-land .dm.dk .dm-sc .me,#yd-land .dm.dk .dm-sc .me small{color:#1C1C1A}
-#yd-land .dm-sc .nx{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dpen) 60%,transparent)}
+#yd-land .dm-sc .yl-me{background:var(--dpen);color:var(--on)}
+#yd-land .dm-sc .yl-me small{color:var(--on);opacity:.86}
+#yd-land .dm-sc .yl-nx{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dpen) 60%,transparent)}
 #yd-land .dm-sc em{position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:1px 6px;border-radius:99px;background:var(--surface);box-shadow:0 0 0 1px var(--dpen);color:var(--dpen);font:500 9.5px/1.4 Inter,system-ui,sans-serif;white-space:nowrap}
 #yd-land .dm-sn{margin-top:10px;font-size:13px;color:var(--dmut)}
 #yd-land .dm-sn b{font-weight:500;color:var(--dink)}
 
+/* родитель: дети и предметы */
+#yd-land .dm-kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#yd-land .dm-kd{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--dline);cursor:pointer;text-align:left;transition:background-color .2s,box-shadow .2s,transform .15s}
+#yd-land .dm-kd i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--tile);font-style:normal;font-weight:500}
+#yd-land .dm-kd span{line-height:1.2}
+#yd-land .dm-kd b{display:block;font-size:14.5px;font-weight:500}
+#yd-land .dm-kd small{font-size:12px;color:var(--dmut)}
+#yd-land .dm-kd:hover{background:color-mix(in srgb,var(--surface) 94%,var(--dink))}
+#yd-land .dm-kd:active{transform:scale(.97)}
+#yd-land .dm-kd.yl-on{background:var(--dsoft);box-shadow:0 0 0 1.5px var(--dpen)}
+#yd-land .dm-kd.yl-on i{background:var(--surface)}
+#yd-land .dm-k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}
+#yd-land .dm-k4 div{padding:8px 12px 9px;border-radius:12px;background:var(--tile)}
+#yd-land .dm-k4 span{display:block;line-height:1.25}
+#yd-land .dm-k4 .yl-bad b{color:var(--bad)}
+#yd-land .dm-ps{margin:6px -6px -4px}
+#yd-land .dm-ps button{display:grid;grid-template-columns:minmax(0,1fr) 60px 42px 20px;align-items:center;gap:10px;width:100%;min-height:38px;padding:4px 8px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;transition:background-color .2s}
+#yd-land .dm-ps button:hover{background:var(--hov)}
+#yd-land .dm-ps span{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#yd-land .dm-ps b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+#yd-land .dm-ps em{font-style:normal;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+
+/* учитель: журнал */
+#yd-land .dm-find{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--dline);color:var(--dmut);cursor:text;transition:box-shadow .2s}
+#yd-land .dm-find:focus-within{box-shadow:0 0 0 1.5px var(--dpen)}
+#yd-land .dm-find input{width:136px;min-width:0;padding:0;border:0;outline:0;background:none;color:var(--dink);font-size:13.5px}
+#yd-land .dm input::placeholder{color:var(--dmut);opacity:1}
+#yd-land .dm-jc{padding:10px 0 12px}
+#yd-land .dm-jsc{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dink) 22%,transparent) transparent}
+#yd-land .dm-jt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#yd-land .dm-jt th{padding:2px 2px 8px;font-size:12px;font-weight:400;color:var(--dmut);text-align:center;white-space:nowrap}
+#yd-land .dm-jt th b{font-weight:400}
+#yd-land .dm-jt th.yl-hv b{font-weight:600;color:var(--dink)}
+#yd-land .dm-jt td{padding:0;border-top:1px solid var(--dline);text-align:center}
+#yd-land .dm-jt .yl-nm{position:sticky;left:0;z-index:2;padding:0 12px 0 16px;background:var(--surface);text-align:left;white-space:nowrap}
+#yd-land .dm-jt td.yl-nm span{display:inline-block;width:20px;font-size:12.5px;color:var(--dmut)}
+#yd-land .dm-jt td.yl-nm i,#yd-land .dm-jn i{display:inline-block;width:6px;height:6px;margin:0 0 2px 7px;border-radius:50%;background:var(--dpen);vertical-align:middle}
+#yd-land .dm-jb{display:grid;place-items:center;width:100%;min-width:40px;height:38px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer;font-size:14.5px;transition:background-color .15s,transform .12s}
+#yd-land .dm-jb span{display:grid;place-items:center;min-width:26px;height:26px;border-radius:8px}
+#yd-land .dm-jb:hover{background:var(--hov)}
+#yd-land .dm-jb:active{transform:scale(.92)}
+#yd-land .dm-jb.yl-empty::before{content:"";width:4px;height:4px;border-radius:50%;background:color-mix(in srgb,var(--dink) 16%,transparent)}
+#yd-land .dm-jb.yl-low span{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+#yd-land .dm-jb.yl-abs{color:var(--dmut)}
+#yd-land .dm-jb.yl-fl{animation:dm-fl .8s ease}
+@keyframes dm-fl{25%{background:var(--dsoft);box-shadow:inset 0 0 0 1.5px var(--dpen)}}
+#yd-land .dm-jt .yl-av{padding:0 8px 0 12px;font-weight:500;white-space:nowrap}
+#yd-land .dm-jt .yl-fn{padding:0 16px 0 6px;font-weight:500}
+#yd-land .dm-jt th:is(.yl-av,.yl-fn){font-weight:400}
+#yd-land .dm-jn{margin:10px 16px 0;font-size:12.5px;color:var(--dmut)}
+#yd-land .dm-jn i{margin:0 7px 2px 0}
+#yd-land .dm-pop{position:absolute;z-index:20;box-sizing:border-box;width:236px;padding:10px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--dline),0 18px 40px -12px rgba(0,0,0,.32);animation:dm-pin .16s ease both}
+@keyframes dm-pin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+#yd-land .dm-pop p{display:flex;flex-direction:column;gap:1px;margin:0 2px 8px;font-size:13.5px}
+#yd-land .dm-pop p b{font-weight:500}
+#yd-land .dm-pop p span{font-size:12px;color:var(--dmut)}
+#yd-land .dm-pg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#yd-land .dm-pg button{display:grid;place-items:center;height:32px;padding:0;border:0;border-radius:9px;background:var(--tile);cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .15s,transform .12s}
+#yd-land .dm-pg button:hover{background:var(--pick)}
+#yd-land .dm-pg button:active{transform:scale(.92)}
+#yd-land .dm-pg button.yl-on{background:var(--dpen);color:var(--on)}
+
+/* учитель: домашка */
+#yd-land .dm-th{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:12px;align-items:start}
+#yd-land .dm-tf{display:grid;gap:10px}
+#yd-land .dm-seg{display:flex;flex-wrap:wrap;gap:6px}
+#yd-land .dm-seg button{height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--tile);font-size:13px;cursor:pointer;white-space:nowrap;transition:background-color .2s,box-shadow .2s,transform .12s}
+#yd-land .dm-seg button:hover{background:var(--pick)}
+#yd-land .dm-seg button:active{transform:scale(.95)}
+#yd-land .dm-seg button.yl-on{background:var(--dsoft);box-shadow:inset 0 0 0 1.5px var(--dpen)}
+#yd-land .dm-in{display:grid;gap:4px;font-size:12.5px;color:var(--dmut)}
+#yd-land .dm-in input{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:0;border-radius:11px;outline:0;background:var(--tile);box-shadow:inset 0 0 0 1px var(--dline);color:var(--dink);font-size:14px;transition:box-shadow .2s}
+#yd-land .dm-in input:focus{box-shadow:inset 0 0 0 1.5px var(--dpen)!important}
+#yd-land .dm-er{font-size:12.5px;color:var(--bad)}
+#yd-land .dm-er:empty{display:none}
+#yd-land .dm-go{height:40px;border:0;border-radius:11px;background:var(--dpen);color:var(--on);font-weight:500;cursor:pointer;transition:filter .2s,transform .12s}
+#yd-land .dm-go:hover{filter:brightness(.95)}
+#yd-land .dm-go:active{transform:scale(.97)}
+#yd-land .dm-trs{margin-top:4px}
+#yd-land .dm-tr{display:grid;gap:1px;padding:9px 0;border-top:1px solid var(--dline)}
+#yd-land .dm-tr:first-child{border-top:0}
+#yd-land .dm-tr b{font-weight:500}
+#yd-land .dm-tr small{font-size:12.5px;color:var(--dmut)}
+#yd-land .dm-tr.yl-new{animation:dm-in .35s cubic-bezier(.2,.7,.2,1) both}
+
+/* подсказка после действия */
+#yd-land .dm-hint{position:sticky;bottom:12px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:auto;padding:9px 8px 9px 14px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--dpen) 50%,transparent),0 14px 34px -14px rgba(0,0,0,.4);font-size:13.5px}
+#yd-land .dm-hint.yl-in{animation:dm-in .3s cubic-bezier(.2,.7,.2,1) both}
+#yd-land .dm-hint>span{flex:1 1 170px}
+#yd-land .dm-hint .dm-pill{background:var(--dpen);box-shadow:none;color:var(--on);font-weight:500}
+#yd-land .dm-hint .dm-pill:hover{filter:brightness(.95)}
+#yd-land .dm-hx{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--dmut);cursor:pointer;transition:background-color .2s}
+#yd-land .dm-hx:hover{background:var(--hov)}
+
 /* планшет и телефон */
 @media(max-width:1000px){
-#yd-land .lp-nav{display:none}
-#yd-land .lp-hd .lp-btn{margin-left:auto}
-#yd-land .lp-cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}
-#yd-land .lp-col:nth-child(3){padding-left:0;border-left:0}
-#yd-land .dm-ov,#yd-land .dm-top{grid-template-columns:minmax(0,1fr)}
+#yd-land .dm-ov,#yd-land .dm-top,#yd-land .dm-th{grid-template-columns:minmax(0,1fr)}
 #yd-land .dm-mn{grid-template-columns:minmax(0,1fr);grid-template-areas:"st" "ri" "tl";grid-template-rows:none}
+#yd-land .dm-wk,#yd-land .dm-k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+#yd-land .lp-st{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
 }
 @media(max-width:860px){
-#yd-land .lp-hero{grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px;min-height:0;padding-top:18px;padding-bottom:36px}
-#yd-land .lp-ht{width:100%}
-#yd-land .lp-slot{width:min(440px,100%)}
-#yd-land .lp-hero h1{margin-top:10px;font-size:clamp(32px,8.6vw,46px)}
+#yd-land .lp-nav{display:none}
+#yd-land .lp-ic{margin-left:auto}
+#yd-land .lp-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "c" "a";justify-items:center;min-height:0;padding-top:18px;padding-bottom:32px}
+#yd-land .lp-ht,#yd-land .lp-as{width:100%}
+#yd-land .lp-slot{width:min(440px,100%);margin-top:20px}
+#yd-land .lp-hero h1{font-size:clamp(31px,8.4vw,44px)}
 #yd-land .lp-ld{margin-top:12px}
-#yd-land .lp-hero .lp-tx{display:none}
-#yd-land .lp-two{grid-template-columns:minmax(0,1fr)}
+#yd-land .lp-as{justify-content:center;margin-top:20px}
+#yd-land .lp-sh,#yd-land .lp-two{grid-template-columns:minmax(0,1fr)}
+#yd-land .lp-sh .lp-btn{justify-self:start;margin-top:6px}
 #yd-land .lp-two>div{padding:0}
-#yd-land .lp-two>div+div{margin-top:32px;padding:32px 0 0;border-left:0;border-top:1px solid var(--line)}
+#yd-land .lp-two>div+div{margin-top:30px;padding:30px 0 0;border-left:0;border-top:1px solid var(--line)}
 }
 @media(max-width:760px){
 #yd-land .lp-w{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 #yd-land .lp-hd-in{height:54px}
-#yd-land .lp-sec{scroll-margin-top:54px}
-#yd-land .lp-dsk{display:none}
+#yd-land .lp-fx,#yd-land .lp-qa{grid-template-columns:minmax(0,1fr)}
+#yd-land .lp-f:nth-last-child(2),#yd-land .lp-qa>div:first-child .lp-q:last-child{border-bottom:0}
+#yd-land .dm-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+#yd-land .dm-roles button{padding:0 6px}
 #yd-land .dm{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:18px}
+#yd-land .dm input{font-size:16px}
 #yd-land .dm-side{padding:8px 8px 0}
-#yd-land .dm-brand{display:none}
-#yd-land .dm-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:4px}
-#yd-land .dm-nav button{flex-direction:column;justify-content:center;gap:3px;height:50px;padding:0 2px;font-size:11px;text-align:center}
-#yd-land .dm.auto .dm-nav button.on::after{left:16px;right:16px;bottom:2px}
+#yd-land .dm-brand,#yd-land .dm-who{display:none}
+#yd-land .dm-nav{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:2px;padding:4px}
+#yd-land .dm-nav button{flex-direction:column;justify-content:center;gap:3px;height:50px;padding:0 1px;font-size:10.5px;letter-spacing:-.01em;text-align:center}
+#yd-land .dm.yl-auto .dm-nav button.yl-on::after{left:14px;right:14px;bottom:2px}
 #yd-land .dm-main{padding:10px 8px 12px}
 #yd-land .dm-card{padding:12px}
 #yd-land .dm-title{font-size:24px}
@@ -18810,70 +18997,130 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .dm-gf{grid-area:f}
 #yd-land .dm-gb .dm-chev{grid-area:c}
 #yd-land .dm-gx{grid-template-columns:minmax(0,1fr);padding:2px 8px 10px}
-#yd-land .dm-m:hover::after{display:none}
 #yd-land .dm-dt{gap:12px}
 #yd-land .dm-sc{gap:3px}
 #yd-land .dm-sc small{display:none}
 #yd-land .dm-sc div{padding:8px 0}
+#yd-land .dm-hwc{padding:4px 12px 6px}
+#yd-land .dm-jc{padding:8px 0 10px}
+#yd-land .dm-jt .yl-nm{padding:0 8px 0 12px}
+#yd-land .dm-jn{margin:10px 12px 0}
+#yd-land .dm-find{flex:1 1 100%}
+#yd-land .dm-find input{width:100%}
+#yd-land .dm-js{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 100%}
+#yd-land .dm-js .dm-gst{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;height:auto;min-height:52px;padding:6px 10px 7px;border-radius:12px;font-size:11.5px;line-height:1.25}
+#yd-land .dm-js .dm-gst span{text-wrap:balance}
+#yd-land .dm-js .dm-gst b{font-size:16px}
+#yd-land .dm-jt .yl-nm{box-shadow:1px 0 0 var(--dline)}
+#yd-land .dm-jt .yl-av{position:sticky;right:40px;z-index:2;padding:0 6px 0 10px;background:var(--surface);box-shadow:-1px 0 0 var(--dline)}
+#yd-land .dm-jt .yl-fn{position:sticky;right:0;z-index:2;width:40px;min-width:40px;padding:0 10px 0 4px;background:var(--surface)}
+#yd-land .dm-jb{min-width:38px}
 }
 @media(max-width:520px){
-#yd-land .lp-cols{grid-template-columns:minmax(0,1fr);row-gap:0}
-#yd-land .lp-col,#yd-land .lp-col+.lp-col{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:12px;padding:16px 0;border-left:0;border-top:1px solid var(--line)}
-#yd-land .lp-col:first-child{border-top:0;padding-top:0}
-#yd-land .lp-col h3{margin-top:0}
-#yd-land .lp-col ul{grid-column:2;margin-top:8px}
-#yd-land .lp-cols{margin-top:24px}
 #yd-land .lp-acts .lp-btn{flex:1 1 auto}
+#yd-land .lp-as{justify-content:flex-start}
+#yd-land .lp-as span{flex:1 0 100%}
+#yd-land .lp-as button{flex:1 1 0}
+#yd-land .lp-sh .lp-btn{justify-self:stretch}
+#yd-land .lp-st{grid-template-columns:minmax(0,1fr);row-gap:0}
+#yd-land .lp-st li{grid-template-columns:30px minmax(0,1fr);padding:12px 0 13px}
+#yd-land .lp-st li::before{grid-row:1 / span 2;font-size:21px}
+#yd-land .lp-st b{margin-top:0}
+#yd-land .lp-st span{grid-column:2}
 }
+
+/* анимации выключены в настройках сайта или в системе — ничего не движется */
+html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,html[data-motion="off"] #yd-land *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#yd-land *,#yd-land *::before,#yd-land *::after{animation:none!important;transition:none!important}}
 </style>
 <script id="landing">
-/* Сборка 679: экран входа — страница о платформе. Сверху вход (карточка входа прежняя, её рисует переходник), ниже — что такое Ядро,
-   живые примеры экранов (нажимаются; данные вымышленные, учителя выдуманы), «скоро в других школах» и контакты.
+/* Сборка 679, переписано в 681: экран входа — страница о платформе.
+   Сверху вход (карточку входа рисует переходник, здесь она только встаёт на место). Ниже: что внутри, живой пример
+   на три роли (всё нажимается; класс и люди выдуманы), как получить доступ, вопросы, другим школам, контакты.
    Отдельный скрипт: если здесь что-то сломается, переходник покажет обычную карточку входа по центру.
    Все нажатия — через data-lp, чтобы не пересекаться с обработчиками сайта под страницей. */
 (function(){
   "use strict";
   /* почта, Telegram, телефон для раздела «Контакты»: [подпись, ссылка, текст]. Пока пусто — связь через форму */
-  var CONTACTS = [];
+  const CONTACTS = [];
 
-  function ic(d, w){ return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
-  var ATOM = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="8" fill="currentColor"/></svg>';
-  var CHEV = '<svg class="dm-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
-  var I = {
+  /* ---------- тексты страницы ---------- */
+  const NAV = [["about", "Что внутри"], ["demo", "Пример"], ["start", "Доступ"], ["faq", "Вопросы"], ["schools", "Школам"], ["contacts", "Контакты"]];
+  /* [куда ведёт в примере, заголовок, пояснение] */
+  const FEATS = [
+    ["now", "Урок, который идёт сейчас", "На главной видно, сколько минут до звонка и что дальше."],
+    ["sub", "Замены в расписании", "Заменённый урок помечен, и написано, что стояло раньше."],
+    ["avg", "Оценки и средний балл", "Контрольная весит больше работы на уроке, средний считается с учётом этого."],
+    ["hw", "Домашние задания", "Учитель задаёт, ученик отмечает сделанное. Просроченное не теряется."],
+    ["mon", "Тесты по математике", "Баллы за каждый тест, оценка по шкале и сколько не хватило до следующей."],
+    ["par", "Что видит родитель", "Оценки ребёнка за неделю и по предметам. Несколько детей помещаются в один аккаунт."],
+    ["jr", "Журнал учителя", "Нажал на клетку, выбрал оценку. Средний балл и итог пересчитываются сами."],
+    ["pk", "Вход без пароля", "По коду из письма. На своём устройстве можно по Face ID или отпечатку."]
+  ];
+  const STEPS = [
+    ["Школа присылает приглашение", "Ученикам и родителям приходит ссылка. Сотрудникам администратор выдаёт код: с ним анкета не нужна."],
+    ["Вы заполняете анкету", "Имя, телефон, почта и фото. Почту нужно подтвердить кодом из письма."],
+    ["Администратор проверяет заявку", "Обычно это занимает день. Когда заявку одобрят, придёт письмо."],
+    ["Вы входите", "По коду из письма. Потом в профиле можно включить вход по Face ID или отпечатку."]
+  ];
+  /* [вопрос, ответ, кнопка под ответом: [действие, подпись]] */
+  const FAQ = [
+    ["Можно зарегистрироваться самому?", "Нет. Аккаунт появляется только по приглашению школы: ученикам и родителям присылают ссылку, сотрудникам дают код."],
+    ["Какой нужен пароль?", "Никакого, паролей здесь нет. Вы вводите почту и получаете код в письме. Чтобы не ждать письмо каждый раз, в профиле можно включить ключ доступа. Тогда вход идёт по Face ID, Touch ID, отпечатку или Windows Hello."],
+    ["Надо что-то устанавливать?", "Нет. Сайт открывается в обычном браузере на телефоне и на компьютере. На телефоне его можно добавить на экран «Домой», как приложение."],
+    ["Кто видит оценки ученика?", "Сам ученик, его родители, учителя его класса и администрация школы. Одноклассники чужих оценок не видят."],
+    ["Что видит родитель?", "Оценки, расписание и домашние задания своего ребёнка. Если в школе учатся двое или трое детей, все они в одном аккаунте."],
+    ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом или позвоним.", ["form:login", "Написать в поддержку"]]
+  ];
+
+  /* ---------- значки ---------- */
+  const ic = (d, w) => `<svg viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ATOM = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="8" fill="currentColor"/></svg>';
+  const CHEV = '<svg class="dm-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+  const I = {
     ov: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
     sc: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     gr: '<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
     mn: '<path d="M4 19.5h16"/><path d="M5 15l4.5-5 3.5 3L19 6.5"/>',
-    user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
-    fam: '<circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.6" cy="10" r="2.4"/><path d="M16.6 14.7a4.6 4.6 0 0 1 4.8 4.5"/>',
-    book: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13H6.500A1.5 1.5 0 0 0 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 0 6.5 20H19"/>',
-    shield: '<path d="M12 3.5l7 2.6v5.400c0 4.300-2.900 7.600-7 9-4.100-1.400-7-4.700-7-9V6.100z"/><path d="M9 12l2.200 2.200L15 10.300"/>',
-    down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
-    up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
-    moon: '<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>',
-    trend: '<path d="M6 18L18 6"/><path d="M10 6h8v8"/>'
+    hw: '<path d="M10 6.5h9.5M10 12h9.5M10 17.5h9.5"/><path d="M4.2 6.5l1.1 1.1 2-2.2M4.2 12l1.1 1.1 2-2.2M4.2 17.5l1.1 1.1 2-2.2"/>',
+    kid: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    jr: '<rect x="4" y="4.5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M4 14.5h16M9.5 4.5v15"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    trend: '<path d="M6 18L18 6"/><path d="M10 6h8v8"/>',
+    find: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    ok: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+    go: '<path d="M9 5.5l6.5 6.5L9 18.5"/>'
   };
 
-  /* ---------- данные примера: один день 8 класса, всё вымышлено ---------- */
-  var T = { rus: ["Русский язык", "Тихонов Л. М.", "216"], lit: ["Литература", "Кравцова Е. А.", "214"], alg: ["Алгебра", "Соколова Д. И.", "221"], geo: ["Геометрия", "Соколова Д. И.", "221"],
+  /* ---------- данные примера: один 8 класс, неделя 12–16 октября; всё вымышлено ---------- */
+  const T = { rus: ["Русский язык", "Тихонов Л. М.", "216"], lit: ["Литература", "Кравцова Е. А.", "214"], alg: ["Алгебра", "Соколова Д. И.", "221"], geo: ["Геометрия", "Соколова Д. И.", "221"],
     phy: ["Физика", "Захаров П. Н.", "118"], bio: ["Биология", "Орлова В. Л.", "305"], chem: ["Химия", "Орлова В. Л.", "305"], eng: ["Английский язык", "Белова М. С.", "224"],
     his: ["История", "Лебедев Н. О.", "310"], inf: ["Информатика", "Ершова А. Г.", "109"], geog: ["География", "Гусев К. Р.", "302"], pe: ["Физкультура", "Панов Р. К.", "спортзал"] };
-  var SLOT = [[480, 520], [525, 565], [575, 615], [635, 675], [695, 735], [755, 795], [805, 845]];
-  var WEEK = [
+  const SLOT = [[480, 520], [525, 565], [575, 615], [635, 675], [695, 735], [755, 795], [805, 845]];
+  /* ch: изменения в расписании по номеру урока — замена (was: что стояло раньше) или отмена (off) */
+  const WEEK = [
     { w: "пн", d: 12, n: "Понедельник", l: ["rus", "rus", "his", "inf", "geo", "pe"] },
     { w: "вт", d: 13, n: "Вторник", l: ["alg", "alg", "chem", "geog", "eng", "lit"] },
     { w: "ср", d: 14, n: "Среда", l: ["phy", "phy", "rus", "his", "geo", "inf"] },
-    { w: "чт", d: 15, n: "Четверг", l: ["lit", "lit", "bio", "phy", "alg", "eng", "his"] },
-    { w: "пт", d: 16, n: "Пятница", l: ["bio", "chem", "alg", "geog", "eng", "pe"] }
+    { w: "чт", d: 15, n: "Четверг", l: ["lit", "lit", "bio", "phy", "alg", "inf", "his"], ch: { 5: { was: "Английский язык" } } },
+    { w: "пт", d: 16, n: "Пятница", l: ["bio", "chem", "alg", "geog", "eng", "pe"], ch: { 5: { off: 1 } } }
   ];
-  var TODAY = 3, START = 712;   /* четверг, 11:52 — идёт пятый урок */
-  var HW = { rus: "Упр. 118, правило на с. 64", lit: "Прочитать главы 3–5", alg: "№ 204–206", geo: "№ 96, 97", phy: "Задачи 212–215", bio: "§ 14, вопросы 1–4", chem: "§ 9, задачи 2–4", eng: "Unit 4, упр. 3–5", inf: "Практическая работа № 3" };
-  var MARK = { 0: [8, "Ответ на уроке"], 2: [9, "Лабораторная работа"], 4: [9, "Работа на уроке"] };   /* оценки за сегодня: номер урока → оценка */
-  var SOON = { phy: "через 5 дней · «Тепловые явления»", alg: "через 6 дней · «Квадратные уравнения»" };
-  var KIND = { u: "Работа на уроке", k: "Контрольная работа", d: "Домашняя работа", p: "Проверочная работа", o: "Ответ на уроке", t: "Тест", di: "Диктант", l: "Лабораторная работа" };
-  var GR = [
-    ["Алгебра", [["2 сен", 7, "u"], ["9 сен", 8, "d"], ["23 сен", 6, "k", 2], ["30 сен", 9, "u"], ["7 окт", 9, "p"], ["9 окт", 8, "k", 2], ["15 окт", 9, "u"]]],
+  const TODAY = 3, DAY0 = 15, START = 712;   /* четверг, 15 октября, 11:52 — идёт пятый урок */
+  const DN = { 12: "пн", 13: "вт", 14: "ср", 15: "чт", 16: "пт", 19: "пн", 20: "вт", 21: "ср", 22: "чт", 23: "пт" };
+  const HW = { rus: "Упр. 118, правило на с. 64", lit: "Прочитать главы 3–5", alg: "№ 204–206", geo: "№ 96, 97", phy: "Задачи 212–215", bio: "§ 14, вопросы 1–4", chem: "§ 9, задачи 2–4", eng: "Unit 4, упр. 3–5", inf: "Практическая работа № 3" };
+  const MARK = { 0: [8, "Ответ на уроке"], 2: [9, "Лабораторная работа"] };   /* оценки за сегодня по номеру урока; алгебра (пятый урок) берётся из журнала */
+  const SOON = { phy: "через 5 дней, «Тепловые явления»", alg: "через 6 дней, «Квадратные уравнения»" };
+  const KIND = { u: "Работа на уроке", k: "Контрольная работа", d: "Домашняя работа", p: "Проверочная работа", o: "Ответ на уроке", t: "Тест", di: "Диктант", l: "Лабораторная работа" };
+  /* журнал учителя: алгебра, 8 «А». Столбцы: [дата, вид работы, вес]; строка me — ученик из примера */
+  const JC = [["2 сен", "u", 1], ["9 сен", "d", 1], ["23 сен", "k", 2], ["30 сен", "u", 1], ["7 окт", "p", 1], ["9 окт", "k", 2], ["15 окт", "u", 1]];
+  const JS = [["a", "Абрамов Т."], ["b", "Белкина С."], ["v", "Воронин Д."], ["e", "Егорова П."], ["me", "Климов М."], ["l", "Лаптева Н."], ["o", "Осипов Г."], ["s", "Сомова В."]];
+  const JM0 = { a: [8, 7, 7, null, 8, 7, null], b: [9, 10, 9, 9, 10, 9, 10], v: [6, null, 5, 7, 6, 4, null], e: [8, 8, "н", 9, 8, 8, 9], me: [7, 8, 6, 9, 9, 8, 9], l: [10, 9, 9, 10, null, 10, 10], o: [7, 6, 6, null, 7, 5, 7], s: [9, 8, 8, 9, "н", 9, null] };
+  /* оценки Миши (8 «А»); алгебра — из журнала выше */
+  const GR = [
+    ["Алгебра", null],
     ["Английский язык", [["4 сен", 7, "o"], ["11 сен", 8, "d"], ["25 сен", 8, "u"], ["6 окт", 9, "k", 2], ["13 окт", 8, "t"]]],
     ["Биология", [["8 сен", 8, "u"], ["29 сен", 9, "p"], ["15 окт", 9, "l"]]],
     ["Геометрия", [["3 сен", 9, "u"], ["17 сен", 10, "d"], ["1 окт", 10, "p"], ["12 окт", 10, "u"]]],
@@ -18882,270 +19129,454 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
     ["Русский язык", [["1 сен", 7, "u"], ["10 сен", 6, "d"], ["22 сен", 7, "di", 2], ["29 сен", 8, "u"], ["8 окт", 4, "k", 2], ["12 окт", 7, "p"]]],
     ["Физика", [["4 сен", 6, "u"], ["16 сен", 8, "p"], ["30 сен", 7, "d"], ["14 окт", 9, "l"]]]
   ];
-  var MAXB = 30, SCALE = [[1, 6], [7, 9], [10, 11], [12, 13], [14, 15], [16, 16], [17, 18], [19, 21], [22, 26], [27, 30]];
-  var MON = [["9 сен", "Выражения", 22], ["16 сен", "Степени", 19], ["23 сен", "Многочлены", 24], ["30 сен", "Формулы умножения", 21], ["7 окт", "Множители", 26], ["14 окт", "Квадратные корни", 28]];
+  /* оценки Ани (5 «Б»), второго ребёнка в примере родителя */
+  const GR2 = [
+    ["Английский язык", [["5 сен", 10, "o"], ["19 сен", 9, "t"], ["10 окт", 10, "u"]]],
+    ["Биология", [["9 сен", 8, "u"], ["30 сен", 9, "p"], ["14 окт", 8, "o"]]],
+    ["История", [["4 сен", 7, "o"], ["25 сен", 8, "t"], ["9 окт", 9, "u"]]],
+    ["Математика", [["3 сен", 8, "u"], ["17 сен", 7, "k", 2], ["1 окт", 9, "d"], ["13 окт", 8, "p"]]],
+    ["Русский язык", [["2 сен", 9, "u"], ["16 сен", 8, "di", 2], ["7 окт", 9, "d"], ["14 окт", 9, "u"]]]
+  ];
+  const KIDS = [{ n: "Миша", c: "8 «А»", test: ["5 дней", "до контрольной по физике"] }, { n: "Аня", c: "5 «Б»", test: ["4 дня", "до контрольной по математике"] }];
+  /* домашка Миши: due — число октября, к которому сдать */
+  const HW0 = [
+    { id: 1, s: "rus", t: "Упр. 118, правило на с. 64", due: 14, gv: "12 окт", done: false },
+    { id: 2, s: "inf", t: "Практическая работа № 3", due: 14, gv: "12 окт", done: true },
+    { id: 3, s: "lit", t: "Прочитать главы 3–5", due: 15, gv: "13 окт", done: true },
+    { id: 4, s: "his", t: "§ 11, вопросы 1–3", due: 15, gv: "12 окт", done: true },
+    { id: 5, s: "alg", t: "№ 204–206", due: 16, gv: "13 окт", done: false },
+    { id: 6, s: "bio", t: "§ 14, вопросы 1–4", due: 16, gv: "15 окт", done: false },
+    { id: 7, s: "eng", t: "Unit 4, упр. 3–5", due: 16, gv: "13 окт", done: false },
+    { id: 8, s: "geo", t: "№ 96, 97", due: 19, gv: "12 окт", done: false },
+    { id: 9, s: "phy", t: "Задачи 212–215", due: 21, gv: "14 окт", done: false }
+  ];
+  const MAXB = 30, SCALE = [[1, 6], [7, 9], [10, 11], [12, 13], [14, 15], [16, 16], [17, 18], [19, 21], [22, 26], [27, 30]];
+  const MON = [["9 сен", "Выражения", 22], ["16 сен", "Степени", 19], ["23 сен", "Многочлены", 24], ["30 сен", "Формулы умножения", 21], ["7 окт", "Множители", 26], ["14 окт", "Квадратные корни", 28]];
+  /* роли примера: вкладки, значок и подпись вкладки, кто на экране */
+  const TABS = { st: ["ov", "sc", "gr", "hw", "mn"], pa: ["kid", "pg"], te: ["jr", "th"] };
+  const TAB = { ov: ["ov", "Главное"], sc: ["sc", "Расписание"], gr: ["gr", "Оценки"], hw: ["hw", "Домашка"], mn: ["mn", "Мониторинг"], kid: ["kid", "Главное"], pg: ["gr", "Оценки"], jr: ["jr", "Журнал"], th: ["hw", "Домашка"] };
+  const WHO = { st: ["М", "Климов Михаил", "ученик, 8 «А»"], pa: ["О", "Климова Ольга", "родитель"], te: ["Д", "Соколова Д. И.", "учитель математики"] };
 
-  function nf(x, d){ return x.toFixed(d).replace(".", ","); }
-  function hm(m){ return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
-  function wavg(ms){ var s = 0, w = 0, i; for(i = 0; i < ms.length; i++){ s += ms[i][1] * (ms[i][3] || 1); w += ms[i][3] || 1; } return w ? s / w : 0; }
-  function gradeOf(b){ for(var i = 0; i < SCALE.length; i++) if(b <= SCALE[i][1]) return i + 1; return SCALE.length; }
-  var SUBJ = GR.map(function(g){ var run = [], i; for(i = 1; i <= g[1].length; i++) run.push(wavg(g[1].slice(0, i))); var a = run[run.length - 1]; return { n: g[0], ms: g[1], run: run, avg: a, fin: Math.floor(a + 0.5) }; });
-  var ALLAVG = SUBJ.reduce(function(s, x){ return s + x.avg; }, 0) / SUBJ.length, ALLCNT = SUBJ.reduce(function(s, x){ return s + x.ms.length; }, 0);
-  var WKM = []; SUBJ.forEach(function(x){ x.ms.forEach(function(m){ var p = m[0].split(" "); if(p[1] === "окт" && +p[0] >= 9) WKM.push(m); }); });
+  const nf = (x, d) => x.toFixed(d).replace(".", ",");
+  const fa = a => a == null ? "–" : nf(a, 2);
+  const hm = m => Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2);
+  const MI = { "сен": 9, "окт": 10 };
+  const dkey = s => { const p = s.split(" "); return MI[p[1]] * 100 + +p[0]; };   /* «15 окт» → 1015 */
+  const wavg = ms => { let s = 0, w = 0; ms.forEach(m => { s += m.v * m.w; w += m.w; }); return w ? s / w : null; };
+  const fin = a => a == null ? null : Math.floor(a + 0.5);
+  const pl = (n, f) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const gradeOf = b => { for(let i = 0; i < SCALE.length; i++) if(b <= SCALE[i][1]) return i + 1; return SCALE.length; };
+  const due = d => d === DAY0 + 1 ? "сдать завтра" : d === DAY0 ? "сдать сегодня" : d < DAY0 ? "срок был " + DN[d] + ", " + d + " окт" : "сдать " + DN[d] + ", " + d + " окт";
 
   /* ---------- графики: плавная линия, без столбцов ---------- */
   function chart(v, o){
-    var w = o.w, h = o.h, pl = o.tk ? 26 : 8, pr = 14, pt = 22, pb = o.xl ? 24 : 10, n = v.length, i, d = "", x, y, px = 0, py = 0, s = "";
-    var X = function(k){ return n > 1 ? pl + k * (w - pl - pr) / (n - 1) : (pl + w - pr) / 2; };
-    var Y = function(q){ return pt + (o.mx - q) * (h - pt - pb) / (o.mx - o.mn); };
-    for(i = 0; i < (o.tk || []).length; i++){ y = Y(o.tk[i]); s += '<path class="gl" d="M' + pl + " " + y.toFixed(1) + "H" + (w - pr) + '"/><text class="ax" x="' + (pl - 13) + '" y="' + (y + 4).toFixed(1) + '">' + o.tk[i] + '</text>'; }
-    for(i = 0; i < n; i++){ x = X(i); y = Y(v[i]); d += i ? " C" + ((px + x) / 2).toFixed(1) + " " + py.toFixed(1) + " " + ((px + x) / 2).toFixed(1) + " " + y.toFixed(1) + " " + x.toFixed(1) + " " + y.toFixed(1) : "M" + x.toFixed(1) + " " + y.toFixed(1); px = x; py = y; }
-    if(n > 1) s += '<path class="ar" d="' + d + " L" + X(n - 1).toFixed(1) + " " + (h - pb) + " L" + X(0).toFixed(1) + " " + (h - pb) + ' Z"/><path class="ln" pathLength="1" d="' + d + '"/>';
-    for(i = 0; i < n; i++){ x = X(i).toFixed(1); y = Y(v[i]);
-      s += '<circle class="pt' + (o.sel === i ? " on" : "") + '" style="--i:' + i + '" cx="' + x + '" cy="' + y.toFixed(1) + '" r="3.8"/>';
-      if(o.lb && o.lb[i] != null) s += '<text style="--i:' + i + '" x="' + x + '" y="' + (y - 10).toFixed(1) + '">' + o.lb[i] + '</text>';
-      if(o.act) s += '<circle class="hit" data-lp="' + o.act + ":" + i + '" cx="' + x + '" cy="' + y.toFixed(1) + '" r="15"/>'; }
-    if(o.xl) s += '<text class="ax" style="text-anchor:start" x="' + X(0).toFixed(1) + '" y="' + (h - 4) + '">' + o.xl[0] + '</text><text class="ax" style="text-anchor:end" x="' + X(n - 1).toFixed(1) + '" y="' + (h - 4) + '">' + o.xl[1] + '</text>';
-    return '<svg class="dm-ch" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + o.al + '">' + s + '</svg>';
+    const w = o.w, h = o.h, L = o.tk ? 26 : 8, R = 14, tp = 22, bt = o.xl ? 24 : 10, n = v.length;
+    const X = k => n > 1 ? L + k * (w - L - R) / (n - 1) : (L + w - R) / 2, Y = q => tp + (o.mx - q) * (h - tp - bt) / (o.mx - o.mn);
+    let s = "", d = "", px = 0, py = 0;
+    (o.tk || []).forEach(t => { const y = Y(t); s += `<path class="yl-gl" d="M${L} ${y.toFixed(1)}H${w - R}"/><text class="yl-ax" x="${L - 13}" y="${(y + 4).toFixed(1)}">${t}</text>`; });
+    v.forEach((q, i) => { const x = X(i), y = Y(q), m = ((px + x) / 2).toFixed(1); d += i ? ` C${m} ${py.toFixed(1)} ${m} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : `M${x.toFixed(1)} ${y.toFixed(1)}`; px = x; py = y; });
+    if(n > 1) s += `<path class="yl-ar" d="${d} L${X(n - 1).toFixed(1)} ${h - bt} L${X(0).toFixed(1)} ${h - bt} Z"/><path class="yl-ln" pathLength="1" d="${d}"/>`;
+    v.forEach((q, i) => { const x = X(i).toFixed(1), y = Y(q);
+      s += `<circle class="yl-pt${o.sel === i ? " yl-on" : ""}" style="--i:${i}" cx="${x}" cy="${y.toFixed(1)}" r="3.8"/>`;
+      if(o.lb && o.lb[i] != null) s += `<text style="--i:${i}" x="${x}" y="${(y - 10).toFixed(1)}">${o.lb[i]}</text>`;
+      if(o.act) s += `<circle class="yl-hit" data-lp="${o.act}:${i}" cx="${x}" cy="${y.toFixed(1)}" r="15"/>`; });
+    if(o.xl && n) s += `<text class="yl-ax" style="text-anchor:start" x="${X(0).toFixed(1)}" y="${h - 4}">${o.xl[0]}</text>` + (n > 1 ? `<text class="yl-ax" style="text-anchor:end" x="${X(n - 1).toFixed(1)}" y="${h - 4}">${o.xl[1]}</text>` : "");
+    return `<svg class="dm-ch" viewBox="0 0 ${w} ${h}" role="img" aria-label="${o.al}">${s}</svg>`;
   }
   function spark(run){
-    var n = run.length, mn = Math.min.apply(null, run), mx = Math.max.apply(null, run), sp = mx - mn || 1, i, d = "", x = 0, y = 10;
-    if(n < 2) return '<svg class="dm-sp" viewBox="0 0 60 20" aria-hidden="true"></svg>';
-    for(i = 0; i < n; i++){ x = 3 + i * 52 / (n - 1); y = 16 - (run[i] - mn) * 12 / sp; d += (i ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }
-    var c = run[n - 1] >= run[0] ? "up" : "dn";
-    return '<svg class="dm-sp" viewBox="0 0 60 20" aria-hidden="true"><path class="' + c + '" style="fill:none" d="' + d + '"/><circle class="' + c + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.3"/></svg>';
+    const n = run.length; if(n < 2) return '<svg class="dm-sp" viewBox="0 0 60 20" aria-hidden="true"></svg>';
+    const mn = Math.min.apply(null, run), sp = (Math.max.apply(null, run) - mn) || 1, c = run[n - 1] >= run[0] ? "yl-up" : "yl-dn";
+    let d = "", x = 0, y = 10;
+    run.forEach((q, i) => { x = 3 + i * 52 / (n - 1); y = 16 - (q - mn) * 12 / sp; d += (i ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1); });
+    return `<svg class="dm-sp" viewBox="0 0 60 20" aria-hidden="true"><path class="${c}" d="${d}"/><circle class="${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3"/></svg>`;
   }
 
   /* ---------- страница ---------- */
   function pageHtml(){
-    var cols = [
-      ["user", "Ученику", ["Уроки и замены на сегодня", "Оценки и средний балл по каждому предмету", "Домашка и контрольные заранее"]],
-      ["fam", "Родителю", ["Оценки, расписание и домашка ребёнка", "Несколько детей в одном аккаунте", "Как меняется средний балл"]],
-      ["book", "Учителю", ["Журнал: оценки и виды работ", "Домашние задания своим классам", "Онлайн-уроки и библиотека учебников"]],
-      ["shield", "Школе", ["Роли и права для каждого сотрудника", "Вход без паролей: ключ доступа, почта, Яндекс ID", "Аккаунты только по приглашению школы"]]
-    ].map(function(c, k){ return '<div class="lp-col lp-rv" style="--d:' + (k * 0.07).toFixed(2) + 's">' + ic(I[c[0]], 22) + '<h3>' + c[1] + '</h3><ul>' + c[2].map(function(t){ return "<li>" + t + "</li>"; }).join("") + '</ul></div>'; }).join("");
-    var nav = [["about", "О платформе"], ["demo", "Примеры"], ["schools", "Школам"], ["contacts", "Контакты"]].map(function(n){ return '<button type="button" data-lp="to:' + n[0] + '">' + n[1] + '</button>'; }).join("");
-    var tabs = [["ov", "Главное"], ["sc", "Расписание"], ["gr", "Оценки"], ["mn", "Мониторинг"]].map(function(t, k){ return '<button type="button" data-lp="tab:' + t[0] + '"' + (k ? "" : ' class="on" aria-current="true"') + '>' + ic(I[t[0]]) + '<span>' + t[1] + '</span></button>'; }).join("");
-    var cl = CONTACTS.map(function(c){ return '<span>' + c[0] + ': <a href="' + c[1] + '" rel="noopener">' + c[2] + '</a></span>'; }).join("");
-    return '<header class="lp-hd"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" title="Наверх">' + ATOM + '<span>Ядро</span></button>' +
-      '<nav class="lp-nav" aria-label="Разделы страницы">' + nav + '</nav><button type="button" class="lp-btn sm" data-lp="to:login">Войти</button></div></header>' +
-      '<main><section class="lp-hero lp-w" id="lp-top"><div class="lp-ht"><p class="lp-ey lp-rv">Школьная платформа</p><h1 class="lp-rv" style="--d:.06s">Вся учёба — в одном окне</h1>' +
-      '<p class="lp-ld lp-rv" style="--d:.12s">Оценки, расписание с заменами, домашка и контрольные — для учеников, родителей и учителей.<span class="lp-dsk"> На телефоне и компьютере.</span></p>' +
-      '<button type="button" class="lp-tx lp-rv" style="--d:.18s" data-lp="to:demo">Посмотреть примеры' + ic(I.down, 16) + '</button></div><div class="lp-slot" id="lp-login"></div></section>' +
-      '<section class="lp-sec lp-w" id="lp-about"><div class="lp-h lp-rv"><p class="lp-ey">О платформе</p><h2>Что такое Ядро</h2>' +
-      '<p class="lp-p">Электронный дневник, кабинет родителя и рабочее место учителя на одном сайте. Каждый видит только своё: ученик — свои оценки, родитель — своего ребёнка, учитель — свои классы.</p></div>' +
-      '<div class="lp-cols">' + cols + '</div></section>' +
-      '<section class="lp-sec lp-w" id="lp-demo"><div class="lp-h lp-rv"><p class="lp-ey">Примеры</p><h2>Как это выглядит</h2><p class="lp-p">Это живые экраны, а не картинки: нажимайте на уроки, предметы и тесты.</p></div>' +
-      '<div class="lp-rv"><div class="dm-cap"><span>Пример · данные вымышленные</span><button type="button" class="lp-tx" data-lp="theme"></button></div>' +
-      '<div class="dm" role="group" aria-label="Пример: экраны платформы"><div class="dm-side"><div class="dm-brand">' + ATOM + '<span>Ядро</span></div><div class="dm-nav">' + tabs + '</div></div>' +
-      '<div class="dm-main"><div class="dm-now"><span class="dm-dot"></span><span data-b="s1"></span><span class="dm-bar"><i data-b="bar"></i></span><span data-b="s2"></span></div><div class="dm-body"></div></div></div></div></section>' +
-      '<section class="lp-sec lp-w" id="lp-schools"><div class="lp-two"><div class="lp-h lp-rv"><p class="lp-ey">Школам</p><h2>Скоро — в других школах</h2>' +
-      '<p class="lp-p">Ядро начинается с одного лицея. Подключение других школ готовим: оставьте заявку — напишем, когда оно откроется.</p>' +
-      '<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button></div></div>' +
-      '<div class="lp-h lp-rv" id="lp-contacts" style="--d:.08s"><p class="lp-ey">Контакты</p><h2>Связаться с нами</h2>' +
-      '<p class="lp-p">Вопросы, предложения, сотрудничество. Ответим письмом или позвоним — обычно в течение дня.</p>' + (cl ? '<p class="lp-cl">' + cl + '</p>' : "") +
-      '<div class="lp-acts"><button type="button" class="lp-btn g" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div></div></div></section></main>' +
-      '<footer class="lp-w"><div class="lp-ft"><span>© ' + new Date().getFullYear() + ' Ядро</span><button type="button" class="lp-tx" data-lp="to:top">Наверх' + ic(I.up, 16) + '</button></div></footer>';
+    const nav = NAV.map(n => `<button type="button" data-lp="to:${n[0]}">${n[1]}</button>`).join("");
+    const feats = FEATS.map(f => `<button type="button" class="lp-f" data-lp="show:${f[0]}"><b>${f[1]}</b><span>${f[2]}</span>${ic(I.go, 16)}</button>`).join("");
+    const steps = STEPS.map(s => `<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join("");
+    const qa = FAQ.map((f, i) => `<div class="lp-q"><button type="button" data-lp="faq:${i}" aria-expanded="false"><span>${f[0]}</span>${CHEV}</button><div class="lp-qw"><div><p>${f[1]}</p>${f[2] ? `<button type="button" class="lp-btn yl-gh yl-sm" data-lp="${f[2][0]}">${f[2][1]}</button>` : ""}</div></div></div>`), half = Math.ceil(qa.length / 2);
+    const faq = `<div>${qa.slice(0, half).join("")}</div><div>${qa.slice(half).join("")}</div>`;
+    const cl = CONTACTS.map(c => `<span>${c[0]}: <a href="${c[1]}" rel="noopener">${c[2]}</a></span>`).join("");
+    const roles = [["st", "Ученик"], ["pa", "Родитель"], ["te", "Учитель"]].map((r, k) => `<button type="button" data-lp="role:${r[0]}" aria-pressed="${!k}"${k ? "" : ' class="yl-on"'}>${r[1]}</button>`).join("");
+    return `<header class="lp-hd"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
+      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-ic" data-lp="theme" data-tp="b"></button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
+      `<main><section class="lp-hero lp-w" id="lp-top"><div class="lp-ht"><h1>Электронный дневник школы</h1>` +
+      `<p class="lp-ld">Ученики смотрят здесь оценки, расписание и домашку. Учителя ведут журнал. Родители видят, как дела у ребёнка.</p></div>` +
+      `<div class="lp-as"><span>Как это выглядит у</span><button type="button" data-lp="see:st">ученика</button><button type="button" data-lp="see:pa">родителя</button><button type="button" data-lp="see:te">учителя</button></div>` +
+      `<div class="lp-slot" id="lp-login"></div></section>` +
+      `<section class="lp-sec lp-w" id="lp-about"><div class="lp-sh"><h2>Что внутри</h2><p>Нажмите на строку, и пример ниже откроется на этом месте.</p></div><div class="lp-fx">${feats}</div></section>` +
+      `<section class="lp-sec lp-w" id="lp-demo"><div class="lp-sh"><h2>Пример</h2><p>Упрощённая копия настоящих экранов. Поставьте оценку за учителя и посмотрите, как её увидят ученик и родитель.</p></div>` +
+      `<div class="dm-cap" id="lp-win"><div class="dm-roles" role="group" aria-label="Чьими глазами смотреть">${roles}</div><span>Класс и люди выдуманы</span></div>` +
+      `<div class="dm" role="group" aria-label="Пример: экраны платформы"><div class="dm-side"><div class="dm-brand">${ATOM}<span>Ядро</span></div><div class="dm-nav"></div><div class="dm-who"></div></div>` +
+      `<div class="dm-main"><div class="dm-now"><span class="dm-dot"></span><span data-b="s1"></span><span class="dm-bar"><i data-b="bar"></i></span><span data-b="s2"></span></div><div class="dm-body"></div><div class="dm-hint" role="status" hidden></div></div></div></section>` +
+      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-sh"><h2>Как получить доступ</h2><p>Зарегистрироваться самому нельзя. Аккаунты создаёт школа.</p>` +
+      `<button type="button" class="lp-btn yl-gh" data-lp="inv">Ввести код приглашения</button></div><ol class="lp-st">${steps}</ol></section>` +
+      `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
+      `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
+      `<section class="lp-sec lp-w"><div class="lp-two"><div id="lp-schools"><h2>Другим школам</h2>` +
+      `<p>Сейчас Ядро работает в одном лицее. Другие школы начнём подключать позже. Оставьте заявку, и мы напишем, когда это станет возможно.</p>` +
+      `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button></div></div>` +
+      `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом или позвоним, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
+      `<div class="lp-acts"><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div></div></div></section></main>` +
+      `<footer class="lp-w"><div class="lp-ft"><span>© ${new Date().getFullYear()} Ядро</span><button type="button" class="lp-tx" data-lp="to:top">Наверх</button></div></footer>`;
   }
 
   /* ---------- живой пример ---------- */
   function demo(root, still){
-    var dm = root.querySelector(".dm"), body = dm.querySelector(".dm-body"), strip = dm.querySelector(".dm-now"), thb = root.querySelector('[data-lp="theme"]');
-    var S = { tab: "ov", open: -1, day: TODAY, subj: -1, test: MON.length - 1, now: START, ring: 0 };
-    var C = 2 * Math.PI * 36, tour = { on: false, done: false, a: 0, b: 0 }, seen = false, ORDER = ["ov", "sc", "gr", "mn"];
-    var q = function(k){ return dm.querySelector('[data-b="' + k + '"]'); };
-    function nowInfo(){ var L = WEEK[TODAY].l, i, cur = -1, next = -1; for(i = 0; i < L.length; i++){ if(S.now >= SLOT[i][0] && S.now < SLOT[i][1]) cur = i; if(next < 0 && SLOT[i][0] > S.now) next = i; } return { cur: cur, next: next }; }
+    const dm = root.querySelector(".dm"), body = dm.querySelector(".dm-body"), strip = dm.querySelector(".dm-now"), nav = dm.querySelector(".dm-nav"), who = dm.querySelector(".dm-who"), main = dm.querySelector(".dm-main"), tip = dm.querySelector(".dm-hint"), roleBs = root.querySelectorAll(".dm-roles button");
+    /* то, что меняется нажатиями: журнал, домашка и сердечки общие для всех трёх ролей */
+    const JM = JSON.parse(JSON.stringify(JM0)), JF = {}, HWL = HW0.map(h => Object.assign({}, h)), LIKE = {};
+    const S = { role: "st", tab: "ov", open: -1, day: TODAY, subj: -1, test: MON.length - 1, now: START, ring: 0, kid: 0, hs: "alg", hd: DAY0 + 1, pop: null };
+    const C = 2 * Math.PI * 36, tour = { on: false, done: false, a: 0, b: 0 };
+    let seen = false, K = [], hwN = 100;
+    const q = k => dm.querySelector(`[data-b="${k}"]`);
+    const put = (k, t) => { const e = q(k); if(e) e.textContent = t; };
+
+    /* оценки ребёнка: предметы со средним и итогом, оценки за последние 7 дней */
+    function algMs(){ const out = []; JM.me.forEach((v, i) => { if(typeof v === "number") out.push({ d: JC[i][0], v, k: JC[i][1], w: JC[i][2], key: "a0-" + i, fresh: !!JF[i] }); }); return out; }
+    function kidData(k){
+      const subj = (k ? GR2 : GR).map((g, si) => { const ms = g[1] ? g[1].map((m, mi) => ({ d: m[0], v: m[1], k: m[2], w: m[3] || 1, key: (k ? "b" : "a") + si + "-" + mi })) : algMs(), run = ms.map((_, i) => wavg(ms.slice(0, i + 1))), a = run.length ? run[run.length - 1] : null; return { n: g[0], ms, run, avg: a, fin: fin(a) }; });
+      const all = []; subj.forEach(x => x.ms.forEach(m => all.push({ m, n: x.n })));
+      const wk = all.filter(x => dkey(x.m.d) >= 1009).sort((a, b) => dkey(b.m.d) - dkey(a.m.d) || (b.m.fresh ? 1 : 0) - (a.m.fresh ? 1 : 0)), ok = subj.filter(x => x.avg != null);
+      return { subj, wk, cnt: all.length, avg: ok.length ? ok.reduce((s, x) => s + x.avg, 0) / ok.length : null, wavg: wavg(wk.map(x => x.m)) };
+    }
+    const recalc = () => { K = [kidData(0), kidData(1)]; };
+    const curK = () => K[S.role === "pa" ? S.kid : 0];
+    const late = h => !h.done && h.due < DAY0;
+    const jrRow = id => { const ms = []; JM[id].forEach((v, i) => { if(typeof v === "number") ms.push({ v, w: JC[i][2] }); }); const a = wavg(ms); return { n: ms.length, avg: a, fin: fin(a) }; };
+    const todayMark = i => i === 4 ? (typeof JM.me[6] === "number" ? [JM.me[6], KIND[JC[6][1]]] : null) : MARK[i] || null;
+    function nowInfo(){ const L = WEEK[TODAY].l, ch = WEEK[TODAY].ch || {}; let cur = -1, next = -1; L.forEach((_, i) => { if(ch[i] && ch[i].off) return; if(S.now >= SLOT[i][0] && S.now < SLOT[i][1]) cur = i; if(next < 0 && SLOT[i][0] > S.now) next = i; }); return { cur, next }; }
 
     function lessonRow(day, i){
-      var k = WEEK[day].l[i], t = T[k], sl = SLOT[i], td = day === TODAY, m = td ? MARK[i] : null, op = S.open === i;
-      return '<div class="dm-l' + (op ? " open" : "") + '" data-i="' + i + '"' + (td ? ' data-td="1"' : "") + '><button type="button" class="dm-lb" data-lp="les:' + i + '" aria-expanded="' + op + '"><span class="dm-ln">' + (i + 1) + '</span><span class="dm-lt">' + hm(sl[0]) + '<i>–' + hm(sl[1]) + '</i></span>' +
-        '<span class="dm-ls"><span>' + t[0] + '</span>' + (m ? '<em class="dm-g" title="Оценка за урок">' + m[0] + '</em>' : "") + '</span><span class="dm-lx">' + t[1] + '</span>' + CHEV + '</button>' +
-        '<div class="dm-lw"><div><div class="dm-ld"><div><small>Учитель</small>' + t[1] + '</div><div><small>Кабинет</small>' + t[2] + '</div><div><small>Домашнее задание</small>' + (HW[k] || "не задано") + '</div>' +
-        (m ? '<div><small>Оценка</small>' + m[0] + ' · ' + m[1] + '</div>' : "") + (td && SOON[k] ? '<div class="t"><small>Контрольная работа</small>' + SOON[k] + '</div>' : "") + '</div></div></div></div>';
+      const D = WEEK[day], k = D.l[i], t = T[k], sl = SLOT[i], td = day === TODAY, m = td ? todayMark(i) : null, ch = (D.ch || {})[i], off = !!(ch && ch.off), op = S.open === i, tag = ch ? (off ? "Отмена" : "Замена") : "";
+      const tiles = (ch ? `<div class="yl-wide"><small>${tag}</small>${off ? "Урок убрали из расписания" : "Было: " + ch.was}</div>` : "") + (off ? "" : `<div><small>Учитель</small>${t[1]}</div><div><small>Кабинет</small>${t[2]}</div><div><small>Домашнее задание</small>${HW[k] || "не задано"}</div>` +
+        (m ? `<div><small>Оценка</small>${m[0]}, ${m[1].toLowerCase()}</div>` : "") + (td && SOON[k] ? `<div class="yl-wide"><small>Контрольная работа</small>${SOON[k]}</div>` : ""));
+      return `<div class="dm-l${op ? " yl-open" : ""}${off ? " yl-off" : ""}" data-i="${i}"${td ? ' data-td="1"' : ""}><button type="button" class="dm-lb" data-lp="les:${i}" aria-expanded="${op}"><span class="dm-ln">${i + 1}</span><span class="dm-lt">${hm(sl[0])}<i>–${hm(sl[1])}</i></span>` +
+        `<span class="dm-ls"><span>${t[0]}</span>${m ? `<em class="dm-g${m[0] <= 4 ? " yl-low" : ""}">${m[0]}</em>` : ""}${tag ? `<i class="dm-tg yl-chg">${tag}</i>` : ""}</span><span class="dm-lx">${off ? "" : t[1]}</span>${CHEV}</button>` +
+        `<div class="dm-lw"><div><div class="dm-ld">${tiles}</div></div></div></div>`;
     }
-    function dayList(day){ var s = "", i; for(i = 0; i < WEEK[day].l.length; i++) s += lessonRow(day, i); return s; }
-    function span(day){ var L = WEEK[day].l; return hm(SLOT[0][0]) + "–" + hm(SLOT[L.length - 1][1]); }
-
-    var SCR = {
-      ov: function(){
-        var L = WEEK[TODAY].l;
-        return '<div class="dm-card dm-top"><div><div class="dm-clock"><b data-b="clock">' + hm(S.now) + '</b><em>' + WEEK[TODAY].n + '</em><small>' + WEEK[TODAY].d + ' октября · I четверть</small></div>' +
-          '<div class="dm-chips"><div><b>' + L.length + '</b><span>уроков сегодня</span></div><div><b>3</b><span>ДЗ на завтра</span></div><div><b>2</b><span>контрольных за 7 дней</span></div></div></div>' +
-          '<div class="dm-next"><b data-b="n1"></b><span data-b="n2"></span><div><button type="button" class="dm-pill" data-lp="tab:sc">Расписание</button><button type="button" class="dm-pill" data-lp="tab:gr">Оценки</button></div></div></div>' +
-          '<div class="dm-ov"><div><div class="dm-card"><h4>Сегодня, ' + WEEK[TODAY].d + ' октября<span>' + span(TODAY) + '</span></h4><div class="dm-les">' + dayList(TODAY) + '</div></div></div>' +
-          '<div><div class="dm-card"><h4>Напоминание на сегодня</h4><p class="dm-rem">Сегодня контрольных и проверочных нет.</p><div class="dm-soon"><span>Ближайшая: Физика, контрольная работа</span><em>через 5 дней</em></div></div>' +
-          '<div class="dm-card"><h4>Неделя в цифрах</h4><div class="dm-wk"><div><b data-cu="' + WKM.length + '">' + WKM.length + '</b><span>оценок за 7 дней</span></div><div><b data-cu="' + wavg(WKM).toFixed(2) + '">' + nf(wavg(WKM), 2) + '</b><span>средний за неделю</span></div>' +
-          '<div><b>5 из 6</b><span>домашек сделано</span></div><div><b data-cu="' + ALLAVG.toFixed(2) + '">' + nf(ALLAVG, 2) + '</b><span>средний за четверть</span></div></div></div></div></div>';
-      },
-      sc: function(){
-        var d = "", i; for(i = 0; i < WEEK.length; i++) d += '<button type="button" class="dm-day' + (i === TODAY ? " td" : "") + (i === S.day ? " on" : "") + '" data-lp="day:' + i + '" aria-pressed="' + (i === S.day) + '" aria-label="' + WEEK[i].n + ", " + WEEK[i].d + ' октября"><small>' + WEEK[i].w + '</small><b>' + WEEK[i].d + '</b></button>';
-        return '<div class="dm-hd"><p class="dm-ey">Текущая неделя · 12–16 октября</p><h3 class="dm-title">Расписание</h3></div><div class="dm-days" role="group" aria-label="День недели">' + d + '</div>' + dayCard();
-      },
-      gr: function(){
-        var r = SUBJ.map(function(x, i){
-          var ms = x.ms.map(function(m){ return '<span class="dm-m' + (m[1] <= 4 ? " low" : "") + '" data-t="' + m[0] + " · " + KIND[m[2]] + (m[3] ? " · вес " + m[3] : "") + '">' + m[1] + (m[3] ? "<sub>" + m[3] + "</sub>" : "") + '</span>'; }).join("");
-          return '<div class="dm-gr" data-i="' + i + '"><button type="button" class="dm-gb" data-lp="subj:' + i + '" aria-expanded="false"><span class="dm-gn">' + x.n + '</span><span class="dm-gm">' + ms + '</span><span class="dm-ga">' + nf(x.avg, 2) + spark(x.run) + '</span><b class="dm-gf">' + x.fin + '</b>' + CHEV + '</button><div class="dm-lw"><div><div class="dm-gx"></div></div></div></div>';
-        }).join("");
-        return '<div class="dm-hd"><p class="dm-ey">I четверть</p><h3 class="dm-title">Оценки</h3></div><div class="dm-gbar"><span class="dm-gst"><span>Средний балл</span><b data-cu="' + ALLAVG.toFixed(2) + '">' + nf(ALLAVG, 2) + '</b></span><span class="dm-gst"><span>Оценок</span><b data-cu="' + ALLCNT + '">' + ALLCNT + '</b></span></div>' +
-          '<div class="dm-card dm-gt"><div class="dm-gh"><span>Предмет</span><span>Оценки</span><span>Средний</span><span>Итог</span><span></span></div>' + r + '</div>';
-      },
-      mn: function(){
-        var gs = MON.map(function(m){ return gradeOf(m[2]); }), ag = gs.reduce(function(a, b){ return a + b; }, 0) / gs.length, ab = MON.reduce(function(a, m){ return a + m[2]; }, 0) / MON.length, l = "", i;
-        for(i = MON.length - 1; i >= 0; i--){ var p = MON[i][0].split(" "); l += '<button type="button" data-lp="test:' + i + '" data-i="' + i + '"><span class="dm-td"><b>' + p[0] + '</b><small>' + p[1] + '</small></span><span class="dm-tn"><b>' + MON[i][1] + '</b><small>' + MON[i][2] + ' из ' + MAXB + ' · есть разбор</small></span><b>' + gs[i] + '</b></button>'; }
-        var wide = dm.clientWidth >= 760;
-        return '<div class="dm-hd"><p class="dm-ey">Тесты по математике · не входят в итог</p><h3 class="dm-title">Мониторинг</h3></div><div class="dm-mn">' +
-          '<div class="dm-card dm-st"><div><small>Средняя оценка</small><b data-cu="' + ag.toFixed(2) + '">' + nf(ag, 2) + '</b></div><div><small>Средний балл</small><b data-cu="' + ab.toFixed(1) + '">' + nf(ab, 1) + '</b></div><div><small>Тестов</small><b data-cu="' + MON.length + '">' + MON.length + '</b></div></div>' +
-          '<div class="dm-card dm-tl"><h5>Тесты</h5>' + l + '</div>' +
-          '<div class="dm-ri"><div class="dm-card"><h5>Динамика</h5>' + chart(gs, { w: wide ? 560 : 340, h: wide ? 176 : 170, mn: 7.4, mx: 10.2, tk: [8, 9, 10], lb: gs, sel: S.test, act: "test", xl: [MON[0][0], MON[MON.length - 1][0]], al: "Оценки за тесты по порядку: " + gs.join(", ") }) +
-          '<p class="dm-leg"><span><b>' + Math.max.apply(null, gs) + '</b>лучшая</span><span><b>' + Math.min.apply(null, gs) + '</b>худшая</span>' + (gs[gs.length - 1] >= gs[0] ? '<span class="up">' + ic(I.trend, 15) + 'растёт</span>' : "") + '</p></div><div class="dm-card" data-b="det"></div></div></div>';
-      }
-    };
-    function dayCard(){ var d = S.day; return '<div class="dm-card dm-dl"><h4>' + (d === TODAY ? "Сегодня" : WEEK[d].n) + ", " + WEEK[d].d + ' октября<span>' + span(d) + '</span></h4><div class="dm-les">' + dayList(d) + '</div></div>'; }
-    function subjX(i){
-      var x = SUBJ[i], n = x.ms.length, mn = Math.min.apply(null, x.run), mx = Math.max.apply(null, x.run), lb = [], k, all = "";
-      for(k = 0; k < n; k++) lb.push(k === n - 1 ? nf(x.avg, 2) : null);
-      for(k = n - 1; k >= 0; k--) all += '<div><span>' + x.ms[k][0] + '</span><span>' + KIND[x.ms[k][2]] + (x.ms[k][3] ? " · вес " + x.ms[k][3] : "") + '</span><b>' + x.ms[k][1] + '</b></div>';
-      return '<div><h5>Итог четверти</h5><p class="dm-big"><i>' + nf(x.avg, 2) + ' →</i> ' + x.fin + '</p><h5 style="margin-top:12px">Как менялся средний</h5>' +
-        chart(x.run, { w: 320, h: 104, mn: mn - 0.5, mx: mx + 0.5, lb: lb, xl: [x.ms[0][0], x.ms[n - 1][0]], al: x.n + ": средний балл по мере новых оценок" }) + '</div><div><h5>Все оценки · ' + n + '</h5><div class="dm-all">' + all + '</div></div>';
+    const dayList = day => WEEK[day].l.map((_, i) => lessonRow(day, i)).join("");
+    const span = day => hm(SLOT[0][0]) + "–" + hm(SLOT[WEEK[day].l.length - 1][1]);
+    const dayCard = () => { const d = S.day; return `<div class="dm-card dm-dl"><h4>${d === TODAY ? "Сегодня" : WEEK[d].n}, ${WEEK[d].d} октября<span>${span(d)}</span></h4><div class="dm-les">${dayList(d)}</div></div>`; };
+    /* строка оценки в ленте: родитель ставит сердечко, ученик его видит */
+    function feedRow(x, par){
+      const m = x.m, on = !!LIKE[m.key], nw = m.fresh || dkey(m.d) === 1000 + DAY0;
+      return `<div class="dm-fr"><em class="dm-g yl-lg${m.v <= 4 ? " yl-low" : ""}">${m.v}${m.w > 1 ? `<sub>${m.w}</sub>` : ""}</em><span class="dm-fs"><b>${x.n}</b><small>${KIND[m.k]}, ${m.d}</small></span>${nw ? '<i class="dm-nw">новая</i>' : ""}` +
+        (par ? `<button type="button" class="dm-like${on ? " yl-on" : ""}" data-lp="like:${m.key}" aria-pressed="${on}" aria-label="${on ? "Убрать сердечко" : "Поставить сердечко"}" data-tip="${on ? "Вы отметили" : "Похвалить"}">${HEART}</button>` : on ? `<span class="dm-like yl-on" data-tip="Родитель отметил">${HEART}</span>` : "") + `</div>`;
+    }
+    function gradesScreen(k, ey){
+      const rows = k.subj.map((x, i) => `<div class="dm-gr" data-i="${i}"><button type="button" class="dm-gb" data-lp="subj:${i}" aria-expanded="false"><span class="dm-gn">${x.n}</span><span class="dm-gm">` +
+        x.ms.map(m => `<span class="dm-m${m.v <= 4 ? " yl-low" : ""}" data-tip="${m.d}, ${KIND[m.k].toLowerCase()}${m.w > 1 ? ", вес " + m.w : ""}">${m.v}${m.w > 1 ? `<sub>${m.w}</sub>` : ""}</span>`).join("") +
+        `</span><span class="dm-ga">${fa(x.avg)}${spark(x.run)}</span><b class="dm-gf">${x.fin == null ? "–" : x.fin}</b>${CHEV}</button><div class="dm-lw"><div><div class="dm-gx"></div></div></div></div>`).join("");
+      return `<div class="dm-hd"><p class="dm-ey">${ey}</p><h3 class="dm-title">Оценки</h3></div><div class="dm-gbar"><span class="dm-gst"><span>Средний балл</span><b>${fa(k.avg)}</b></span><span class="dm-gst"><span>Оценок</span><b>${k.cnt}</b></span></div>` +
+        `<div class="dm-card dm-gt"><div class="dm-gh"><span>Предмет</span><span>Оценки</span><span>Средний</span><span>Итог</span><span></span></div>${rows}</div>`;
+    }
+    function subjX(x){
+      const n = x.ms.length; if(!n) return '<p class="dm-rem">Оценок по этому предмету пока нет.</p>';
+      const mn = Math.min.apply(null, x.run), mx = Math.max.apply(null, x.run), lb = x.ms.map((_, i) => i === n - 1 ? nf(x.avg, 2) : null);
+      const all = x.ms.slice().reverse().map(m => `<div><span>${m.d}</span><span>${KIND[m.k]}${m.w > 1 ? ", вес " + m.w : ""}</span><b>${m.v}</b></div>`).join("");
+      return `<div><h5>Итог четверти</h5><p class="dm-big"><i>${nf(x.avg, 2)} →</i> ${x.fin}</p><h5 style="margin-top:12px">Как менялся средний</h5>` +
+        chart(x.run, { w: 320, h: 104, mn: mn - 0.5, mx: mx + 0.5, lb, xl: [x.ms[0].d, x.ms[n - 1].d], al: x.n + ": средний балл по мере новых оценок" }) + `</div><div><h5>Все оценки, ${n}</h5><div class="dm-all">${all}</div></div>`;
     }
     function detail(){
-      var m = MON[S.test], g = gradeOf(m[2]), pv = S.test > 0 ? MON[S.test - 1][2] : null, df = pv === null ? 0 : m[2] - pv, sc = "", i, need;
-      for(i = 0; i < SCALE.length; i++) sc += '<div class="' + (i + 1 === g ? "me" : i === g ? "nx" : "") + '">' + (i + 1 === g ? "<em>вы · " + m[2] + "</em>" : i === g ? "<em>+" + (SCALE[i][0] - m[2]) + "</em>" : "") + '<b>' + (i + 1) + '</b><small>' + (SCALE[i][0] === SCALE[i][1] ? SCALE[i][0] : SCALE[i][0] + "–" + SCALE[i][1]) + '</small></div>';
-      need = g < SCALE.length ? SCALE[g][0] - m[2] : 0;
-      return '<div class="dm-dt"><div class="dm-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="36"/><circle class="arc" cx="42" cy="42" r="36" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - S.ring)).toFixed(1) + '"/></svg><span><b>' + m[2] + '</b><small>из ' + MAXB + '</small></span></div>' +
-        '<div><p class="dm-dn">' + m[1] + '</p><p class="dm-ds">Математика · ' + m[0] + '</p><div class="dm-tags"><span>оценка <b>' + g + '</b></span>' + (pv === null ? "" : '<span>прошлый тест <b>' + pv + " → " + m[2] + '</b>' + (df ? '<em' + (df < 0 ? ' class="dn"' : "") + '>' + (df > 0 ? "+" : "−") + Math.abs(df) + '</em>' : "") + '</span>') + '</div></div></div>' +
-        '<div class="dm-sc" role="img" aria-label="Шкала: сколько баллов из ' + MAXB + ' нужно на каждую оценку">' + sc + '</div>' +
-        '<p class="dm-sn">Вы набрали <b>' + m[2] + '</b> — это оценка <b>' + g + '</b>. ' + (need ? "До «" + (g + 1) + "» не хватило <b>" + need + " " + (need === 1 ? "балла" : "баллов") + "</b>." : "Это высшая оценка.") + '</p>';
+      const m = MON[S.test], g = gradeOf(m[2]), pv = S.test > 0 ? MON[S.test - 1][2] : null, df = pv === null ? 0 : m[2] - pv, need = g < SCALE.length ? SCALE[g][0] - m[2] : 0;
+      const sc = SCALE.map((r, i) => `<div class="${i + 1 === g ? "yl-me" : i === g ? "yl-nx" : ""}">${i + 1 === g ? "<em>вы: " + m[2] + "</em>" : i === g ? "<em>+" + (r[0] - m[2]) + "</em>" : ""}<b>${i + 1}</b><small>${r[0] === r[1] ? r[0] : r[0] + "–" + r[1]}</small></div>`).join("");
+      return `<div class="dm-dt"><div class="dm-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="yl-tr" cx="42" cy="42" r="36"/><circle class="yl-arc" cx="42" cy="42" r="36" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - S.ring)).toFixed(1)}"/></svg><span><b>${m[2]}</b><small>из ${MAXB}</small></span></div>` +
+        `<div><p class="dm-dn">${m[1]}</p><p class="dm-ds">Математика, ${m[0]}</p><div class="dm-tags"><span>оценка <b>${g}</b></span>${pv === null ? "" : `<span>прошлый тест <b>${pv} → ${m[2]}</b>${df ? `<em${df < 0 ? ' class="yl-dn"' : ""}>${df > 0 ? "+" : "−"}${Math.abs(df)}</em>` : ""}</span>`}</div></div></div>` +
+        `<div class="dm-sc" role="img" aria-label="Шкала: сколько баллов из ${MAXB} нужно на каждую оценку">${sc}</div>` +
+        `<p class="dm-sn">Вы набрали <b>${m[2]}</b>, это оценка <b>${g}</b>. ${need ? `До «${g + 1}» не хватило <b>${need} ${pl(need, ["балла", "баллов", "баллов"])}</b>.` : "Это высшая оценка."}</p>`;
     }
+    function hwRow(h){
+      return `<div class="dm-hw${h.done ? " yl-done" : ""}" data-id="${h.id}"><button type="button" class="dm-ck" role="checkbox" aria-checked="${!!h.done}" data-lp="hw:${h.id}" aria-label="${T[h.s][0]}: отметить как сделанное">${ic(I.ok, 14)}</button>` +
+        `<div><p class="dm-hs"><b>${T[h.s][0]}</b>${h.nw ? '<i class="dm-nw">новое</i>' : ""}</p><p class="dm-ht">${esc(h.t)}</p><p class="dm-hm">${due(h.due)}, задано ${h.gv}</p></div></div>`;
+    }
+    const thRow = h => `<div class="dm-tr${h.nw ? " yl-new" : ""}"><b>${T[h.s][0]}</b><span>${esc(h.t)}</span><small>${due(h.due)}, задано ${h.nw ? "сегодня" : h.gv}</small></div>`;
 
-    function countUp(){
-      if(still || !window.requestAnimationFrame) return;
-      var els = body.querySelectorAll("[data-cu]"), it = [], i, t0 = null;
-      for(i = 0; i < els.length; i++){ var s = els[i].getAttribute("data-cu"), d = (s.split(".")[1] || "").length; it.push([els[i], +s, d]); els[i].textContent = nf(0, d); }
-      (function step(t){ if(typeof t !== "number"){ requestAnimationFrame(step); return; } if(t0 === null) t0 = t; var k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3), j; for(j = 0; j < it.length; j++) it[j][0].textContent = nf(it[j][1] * e, it[j][2]); if(k < 1 && root.isConnected) requestAnimationFrame(step); })();
-    }
+    const SCR = {
+      ov: () => {
+        const k = K[0], wkH = HWL.filter(h => h.due >= 12 && h.due <= 16);
+        return `<div class="dm-card dm-top"><div><div class="dm-clock"><b data-b="clock">${hm(S.now)}</b><em>${WEEK[TODAY].n}</em><small>${DAY0} октября, I четверть</small></div>` +
+          `<div class="dm-chips"><div><b>${WEEK[TODAY].l.length}</b><span>уроков сегодня</span></div><div><b>${HWL.filter(h => h.due === DAY0 + 1 && !h.done).length}</b><span>ДЗ на завтра</span></div><div><b>2</b><span>контрольных за 7 дней</span></div></div></div>` +
+          `<div class="dm-next"><b data-b="n1"></b><span data-b="n2"></span><div><button type="button" class="dm-pill" data-lp="tab:sc">Расписание</button><button type="button" class="dm-pill" data-lp="tab:hw">Домашка</button></div></div></div>` +
+          `<div class="dm-ov"><div><div class="dm-card"><h4>Сегодня, ${DAY0} октября<span>${span(TODAY)}</span></h4><div class="dm-les">${dayList(TODAY)}</div></div>` +
+          `<div class="dm-card"><h4>Неделя в цифрах</h4><div class="dm-wk"><div><b>${k.wk.length}</b><span>${pl(k.wk.length, ["оценка", "оценки", "оценок"])} за 7 дней</span></div><div><b>${fa(k.wavg)}</b><span>средний за неделю</span></div>` +
+          `<div><b>${wkH.filter(h => h.done).length} из ${wkH.length}</b><span>домашек сделано</span></div><div><b>${fa(k.avg)}</b><span>средний за четверть</span></div></div></div></div>` +
+          `<div><div class="dm-card"><h4>Новые оценки<button type="button" class="dm-lk" data-lp="tab:gr">Все</button></h4><div class="dm-feed">${k.wk.slice(0, 5).map(x => feedRow(x, false)).join("") || '<p class="dm-rem">За неделю оценок нет.</p>'}</div></div>` +
+          `<div class="dm-card"><h4>Напоминание</h4><p class="dm-rem">Сегодня контрольных и проверочных нет.</p><div class="dm-soon"><span>Ближайшая: физика, контрольная работа</span><em>через 5 дней</em></div></div></div></div>`;
+      },
+      sc: () => `<div class="dm-hd"><p class="dm-ey">Текущая неделя, 12–16 октября</p><h3 class="dm-title">Расписание</h3></div><div class="dm-days" role="group" aria-label="День недели">` +
+        WEEK.map((D, i) => `<button type="button" class="dm-day${i === TODAY ? " yl-today" : ""}${i === S.day ? " yl-on" : ""}" data-lp="day:${i}" aria-pressed="${i === S.day}" aria-label="${D.n}, ${D.d} октября"><small>${D.w}</small><b>${D.d}</b></button>`).join("") + `</div>` + dayCard(),
+      gr: () => gradesScreen(K[0], "I четверть"),
+      hw: () => {
+        const G = [["Не сдано в срок", HWL.filter(late)], ["На завтра, " + (DAY0 + 1) + " октября", HWL.filter(h => h.due === DAY0 + 1)], ["Позже", HWL.filter(h => h.due > DAY0 + 1)], ["Сдано на этой неделе", HWL.filter(h => h.due <= DAY0 && h.done)]];
+        return `<div class="dm-hd"><p class="dm-ey">На эту неделю и позже</p><h3 class="dm-title">Домашка</h3></div><div class="dm-gbar"><span class="dm-gst"><span>На завтра</span><b data-b="h1"></b></span><span class="dm-gst"><span>Сделано за неделю</span><b data-b="h2"></b></span></div>` +
+          `<div class="dm-card dm-hwc">${G.filter(g => g[1].length).map(g => `<h5>${g[0]}</h5>` + g[1].slice().sort((a, b) => (b.nw ? 1 : 0) - (a.nw ? 1 : 0)).map(hwRow).join("")).join("")}</div>`;
+      },
+      mn: () => {
+        const gs = MON.map(m => gradeOf(m[2])), ag = gs.reduce((a, b) => a + b, 0) / gs.length, ab = MON.reduce((a, m) => a + m[2], 0) / MON.length, wide = dm.clientWidth >= 760;
+        const l = MON.map((m, i) => { const p = m[0].split(" "); return `<button type="button" data-lp="test:${i}" data-i="${i}"><span class="dm-td"><b>${p[0]}</b><small>${p[1]}</small></span><span class="dm-tn"><b>${m[1]}</b><small>${m[2]} из ${MAXB}, есть разбор</small></span><b>${gs[i]}</b></button>`; }).reverse().join("");
+        return `<div class="dm-hd"><p class="dm-ey">Тесты по математике, в итог не входят</p><h3 class="dm-title">Мониторинг</h3></div><div class="dm-mn">` +
+          `<div class="dm-card dm-st"><div><small>Средняя оценка</small><b>${nf(ag, 2)}</b></div><div><small>Средний балл</small><b>${nf(ab, 1)}</b></div><div><small>Тестов</small><b>${MON.length}</b></div></div>` +
+          `<div class="dm-card dm-tl"><h5>Тесты</h5>${l}</div>` +
+          `<div class="dm-ri"><div class="dm-card"><h5>Динамика</h5>` + chart(gs, { w: wide ? 560 : 340, h: wide ? 176 : 170, mn: 7.4, mx: 10.2, tk: [8, 9, 10], lb: gs, sel: S.test, act: "test", xl: [MON[0][0], MON[MON.length - 1][0]], al: "Оценки за тесты по порядку: " + gs.join(", ") }) +
+          `<p class="dm-leg"><span><b>${Math.max.apply(null, gs)}</b>лучшая</span><span><b>${Math.min.apply(null, gs)}</b>худшая</span>${gs[gs.length - 1] >= gs[0] ? `<span class="yl-up">${ic(I.trend, 15)}растёт</span>` : ""}</p></div><div class="dm-card" data-b="det"></div></div></div>`;
+      },
+      kid: () => {
+        const k = K[S.kid], kd = KIDS[S.kid], lt = S.kid ? 0 : HWL.filter(late).length;
+        const weak = k.subj.map((x, i) => ({ x, i })).filter(o => o.x.avg != null).sort((a, b) => a.x.avg - b.x.avg);
+        return `<div class="dm-hd"><p class="dm-ey">Мои дети</p><div class="dm-kids" role="group" aria-label="Ребёнок">` + KIDS.map((x, i) => `<button type="button" class="dm-kd${i === S.kid ? " yl-on" : ""}" data-lp="kid:${i}" aria-pressed="${i === S.kid}"><i>${x.n[0]}</i><span><b>${x.n}</b><small>${x.c}</small></span></button>`).join("") + `</div></div>` +
+          `<div class="dm-card dm-k4"><div><b>${fa(k.avg)}</b><span>средний за четверть</span></div><div><b>${k.cnt}</b><span>${pl(k.cnt, ["оценка", "оценки", "оценок"])}</span></div><div${lt ? ' class="yl-bad"' : ""}><b>${lt}</b><span>просрочено домашки</span></div><div><b>${kd.test[0]}</b><span>${kd.test[1]}</span></div></div>` +
+          `<div class="dm-ov"><div><div class="dm-card"><h4>Оценки за неделю</h4><p class="dm-rem">Оценку можно отметить сердечком, ${kd.n} это увидит.</p><div class="dm-feed">${k.wk.slice(0, 6).map(x => feedRow(x, true)).join("") || '<p class="dm-rem">За неделю оценок нет.</p>'}</div></div></div>` +
+          `<div><div class="dm-card"><h4>Предметы<span>сначала слабые</span></h4><div class="dm-ps">${weak.map(o => `<button type="button" data-lp="psubj:${o.i}"><span>${o.x.n}</span>${spark(o.x.run)}<b>${fa(o.x.avg)}</b><em>${o.x.fin}</em></button>`).join("")}</div></div></div></div>`;
+      },
+      pg: () => gradesScreen(K[S.kid], KIDS[S.kid].n + ", " + KIDS[S.kid].c + ", I четверть"),
+      jr: () => {
+        const head = JC.map(c => { const p = c[0].split(" "); return `<th${c[2] > 1 ? ' class="yl-hv"' : ""} data-tip="${c[0]}, ${KIND[c[1]].toLowerCase()}${c[2] > 1 ? ", вес " + c[2] : ""}" data-tp="b"><b>${p[0]}.${("0" + MI[p[1]]).slice(-2)}</b></th>`; }).join("");
+        const rows = JS.map((s, n) => `<tr data-id="${s[0]}" data-n="${s[1].toLowerCase()}"><td class="yl-nm"><span>${n + 1}</span>${s[1]}${s[0] === "me" ? "<i></i>" : ""}</td>` +
+          JM[s[0]].map((v, i) => `<td><button type="button" class="dm-jb${cellCls(v)}" data-lp="cell:${s[0]}|${i}" aria-label="${cellLbl(s[1], i, v)}">${v == null ? "" : "<span>" + v + "</span>"}</button></td>`).join("") + `<td class="yl-av" data-b="ja-${s[0]}"></td><td class="yl-fn" data-b="jf-${s[0]}"></td></tr>`).join("");
+        return `<div class="dm-hd"><p class="dm-ey">8 «А», алгебра, I четверть</p><h3 class="dm-title">Журнал</h3></div><div class="dm-gbar"><label class="dm-find">${ic(I.find, 15)}<input type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Найти ученика" aria-label="Найти ученика" data-b="jq"></label>` +
+          `<div class="dm-js"><span class="dm-gst"><span>Средний класса</span><b data-b="j1"></b></span><span class="dm-gst"><span>Контрольная 9 окт</span><b data-b="j2"></b></span><span class="dm-gst"><span>Средний ниже 6</span><b data-b="j3"></b></span></div></div>` +
+          `<div class="dm-card dm-jc"><div class="dm-jsc"><table class="dm-jt"><thead><tr><th class="yl-nm">Ученик</th>${head}<th class="yl-av">Средний</th><th class="yl-fn">Итог</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+          `<p class="dm-jn" data-b="jnone" hidden>Такого ученика в классе нет.</p><p class="dm-jn"><i></i>Климов М. — ученик из этого примера. Нажмите на любую клетку, чтобы поставить или изменить оценку.</p></div>`;
+      },
+      th: () => `<div class="dm-hd"><p class="dm-ey">8 «А»</p><h3 class="dm-title">Домашка</h3></div><div class="dm-th"><div class="dm-card dm-tf"><h4>Новое задание</h4>` +
+        `<div class="dm-seg" role="group" aria-label="Предмет">${[["alg", "Алгебра"], ["geo", "Геометрия"]].map(x => `<button type="button" data-lp="hs:${x[0]}" aria-pressed="${S.hs === x[0]}"${S.hs === x[0] ? ' class="yl-on"' : ""}>${x[1]}</button>`).join("")}</div>` +
+        `<label class="dm-in"><span>Что задать</span><input type="text" maxlength="80" autocomplete="off" placeholder="Например: № 210–214" data-b="ht"></label>` +
+        `<div class="dm-seg" role="group" aria-label="К какому дню">${[16, 19, 20].map(d => `<button type="button" data-lp="hd:${d}" aria-pressed="${S.hd === d}"${S.hd === d ? ' class="yl-on"' : ""}>${d === DAY0 + 1 ? "на завтра" : "на " + DN[d] + ", " + d + " окт"}</button>`).join("")}</div>` +
+        `<p class="dm-er" data-b="he" role="alert"></p><button type="button" class="dm-go" data-lp="hadd">Задать классу</button></div>` +
+        `<div class="dm-card"><h4>Уже задано</h4><div class="dm-trs" data-b="hl">${HWL.filter(h => h.s === "alg" || h.s === "geo").sort((a, b) => b.id - a.id).map(thRow).join("")}</div></div></div>`
+    };
+    const cellCls = v => v == null ? " yl-empty" : v === "н" ? " yl-abs" : v <= 4 ? " yl-low" : "";
+    const cellLbl = (nm, i, v) => nm + ", " + JC[i][0] + ": " + (v == null ? "оценки нет" : v === "н" ? "не был" : v);
+
     function paintNow(){
-      var n = nowInfo(), L = WEEK[TODAY].l, c = n.cur, x = n.next, e, i, rows;
-      if((e = q("clock"))) e.textContent = hm(S.now);
-      if((e = q("n1"))) e.textContent = x >= 0 ? "Следующий урок · " + hm(SLOT[x][0]) : "Уроки на сегодня закончились";
-      if((e = q("n2"))) e.textContent = x >= 0 ? T[L[x]][0] + " · " + T[L[x]][1] : "Завтра первый урок — " + T[WEEK[TODAY + 1].l[0]][0] + " в " + hm(SLOT[0][0]);
-      if((e = q("s1"))) e.innerHTML = c >= 0 ? "Сейчас <b>" + T[L[c]][0] + "</b> · до конца " + (SLOT[c][1] - S.now) + " мин" : x === 0 ? "До первого урока " + (SLOT[0][0] - S.now) + " мин" : x > 0 ? "Перемена · до урока " + (SLOT[x][0] - S.now) + " мин" : "Уроки на сегодня закончились";
+      const n = nowInfo(), L = WEEK[TODAY].l, ch = WEEK[TODAY].ch || {}, c = n.cur, x = n.next;
+      put("clock", hm(S.now));
+      put("n1", x >= 0 ? "Следующий урок в " + hm(SLOT[x][0]) : "Уроки на сегодня закончились");
+      put("n2", x >= 0 ? T[L[x]][0] + ", " + T[L[x]][1] + (ch[x] ? " (замена)" : "") : "Завтра первый урок: " + T[WEEK[TODAY + 1].l[0]][0].toLowerCase() + " в " + hm(SLOT[0][0]));
+      let e = q("s1"); if(e) e.innerHTML = c >= 0 ? `Сейчас <b>${T[L[c]][0]}</b>, до конца ${SLOT[c][1] - S.now} мин` : x === 0 ? `До первого урока ${SLOT[0][0] - S.now} мин` : x > 0 ? `Перемена, до урока ${SLOT[x][0] - S.now} мин` : "Уроки на сегодня закончились";
       if((e = q("bar"))){ e.style.width = c >= 0 ? Math.round((S.now - SLOT[c][0]) * 100 / (SLOT[c][1] - SLOT[c][0])) + "%" : "0%"; e.parentNode.style.visibility = c >= 0 ? "" : "hidden"; }
-      if((e = q("s2"))) e.innerHTML = x >= 0 ? "Дальше: <b>" + T[L[x]][0] + "</b>, " + hm(SLOT[x][0]) : "";
-      strip.querySelector(".dm-dot").className = "dm-dot" + (c >= 0 ? "" : " off");
-      rows = body.querySelectorAll(".dm-l[data-td]"); for(i = 0; i < rows.length; i++) rows[i].classList.toggle("now", +rows[i].getAttribute("data-i") === c);
+      if((e = q("s2"))) e.innerHTML = x >= 0 ? `Дальше: <b>${T[L[x]][0]}</b>, ${hm(SLOT[x][0])}` : "";
+      strip.querySelector(".dm-dot").className = "dm-dot" + (c >= 0 ? "" : " yl-off");
+      body.querySelectorAll(".dm-l[data-td]").forEach(r => r.classList.toggle("yl-now", +r.getAttribute("data-i") === c));
     }
     function paintTest(){
-      var i, bs = body.querySelectorAll(".dm-tl button"), ps = body.querySelectorAll(".dm-ch .pt"), det = q("det"), to = MON[S.test][2] / MAXB;
-      for(i = 0; i < bs.length; i++){ var on = +bs[i].getAttribute("data-i") === S.test; bs[i].classList.toggle("on", on); bs[i].setAttribute("aria-pressed", on); }
-      for(i = 0; i < ps.length; i++) ps[i].classList.toggle("on", i === S.test);
+      const det = q("det"), to = MON[S.test][2] / MAXB;
+      body.querySelectorAll(".dm-tl button").forEach(b => { const on = +b.getAttribute("data-i") === S.test; b.classList.toggle("yl-on", on); b.setAttribute("aria-pressed", on); });
+      body.querySelectorAll(".dm-ch .yl-pt").forEach((p, i) => p.classList.toggle("yl-on", i === S.test));
       if(!det) return;
       if(still) S.ring = to;
       det.innerHTML = detail(); S.ring = to;
-      var arc = det.querySelector(".arc"), go = function(){ if(arc.isConnected) arc.setAttribute("stroke-dashoffset", (C * (1 - to)).toFixed(1)); };
-      if(!still){ if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(go); }); else go(); }
+      const arc = det.querySelector(".yl-arc"), go = () => { if(arc.isConnected) arc.setAttribute("stroke-dashoffset", (C * (1 - to)).toFixed(1)); };
+      if(!still){ if(window.requestAnimationFrame) requestAnimationFrame(() => requestAnimationFrame(go)); else go(); }
     }
+    function paintHw(){ const wk = HWL.filter(h => h.due >= 12 && h.due <= 16); put("h1", String(HWL.filter(h => h.due === DAY0 + 1 && !h.done).length)); put("h2", wk.filter(h => h.done).length + " из " + wk.length); }
+    function paintJr(){
+      const st = JS.map(s => jrRow(s[0])), av = st.filter(x => x.avg != null), kr = JS.map(s => JM[s[0]][5]).filter(v => typeof v === "number");
+      put("j1", av.length ? nf(av.reduce((a, x) => a + x.avg, 0) / av.length, 2) : "–"); put("j2", kr.length ? nf(kr.reduce((a, b) => a + b, 0) / kr.length, 2) : "–"); put("j3", String(av.filter(x => x.avg < 6).length));
+      JS.forEach((s, i) => { put("ja-" + s[0], fa(st[i].avg)); put("jf-" + s[0], st[i].fin == null ? "–" : String(st[i].fin)); });
+    }
+
     function setTab(t){
-      var bs = dm.querySelectorAll(".dm-nav button"), i;
+      closePop();
       S.tab = t; S.open = -1; S.subj = -1; S.day = TODAY; S.ring = 0;   /* раскрытое сворачивается при смене вкладки */
-      for(i = 0; i < bs.length; i++){ var on = bs[i].getAttribute("data-lp") === "tab:" + t; bs[i].classList.toggle("on", on); if(on) bs[i].setAttribute("aria-current", "true"); else bs[i].removeAttribute("aria-current"); }
-      strip.style.display = t === "ov" ? "none" : "";
-      body.innerHTML = '<div class="dm-scr">' + SCR[t]() + '</div>';
-      paintNow(); if(t === "mn") paintTest(); countUp();
+      nav.querySelectorAll("button").forEach(b => { const on = b.getAttribute("data-lp") === "tab:" + t; b.classList.toggle("yl-on", on); if(on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+      strip.style.display = S.role === "st" && t !== "ov" ? "" : "none";
+      body.innerHTML = `<div class="dm-scr">${SCR[t]()}</div>`;
+      paintNow(); if(t === "mn") paintTest(); if(t === "hw") paintHw(); if(t === "jr"){ paintJr(); const sc = body.querySelector(".dm-jsc"); sc.scrollLeft = sc.scrollWidth; }
+    }
+    function setRole(r, tab){
+      if(!TABS[r]) return;
+      S.role = r; tipOff();
+      roleBs.forEach(b => { const on = b.getAttribute("data-lp") === "role:" + r; b.classList.toggle("yl-on", on); b.setAttribute("aria-pressed", on); });
+      nav.innerHTML = TABS[r].map(t => `<button type="button" data-lp="tab:${t}">${ic(I[TAB[t][0]])}<span>${TAB[t][1]}</span></button>`).join(""); nav.style.setProperty("--n", TABS[r].length);
+      who.innerHTML = `<i>${WHO[r][0]}</i><span><b>${WHO[r][1]}</b><small>${WHO[r][2]}</small></span>`;
+      setTab(TABS[r].indexOf(tab) >= 0 ? tab : TABS[r][0]);
     }
     function openLesson(i, only){
-      var rows = body.querySelectorAll(".dm-l"), k;
       S.open = S.open === i && !only ? -1 : i;
-      for(k = 0; k < rows.length; k++){ var on = +rows[k].getAttribute("data-i") === S.open; rows[k].classList.toggle("open", on); rows[k].querySelector(".dm-lb").setAttribute("aria-expanded", on); }
+      body.querySelectorAll(".dm-l").forEach(r => { const on = +r.getAttribute("data-i") === S.open; r.classList.toggle("yl-open", on); r.querySelector(".dm-lb").setAttribute("aria-expanded", on); });
     }
     function pickDay(i){
-      var bs = body.querySelectorAll(".dm-day"), k, old = body.querySelector(".dm-dl"); if(!old) return;
+      const old = body.querySelector(".dm-dl"); if(!old || !WEEK[i]) return;
       S.day = i; S.open = -1;
-      for(k = 0; k < bs.length; k++){ bs[k].classList.toggle("on", k === i); bs[k].setAttribute("aria-pressed", k === i); }
-      old.insertAdjacentHTML("afterend", dayCard()); old.parentNode.removeChild(old); paintNow();
+      body.querySelectorAll(".dm-day").forEach((b, k) => { b.classList.toggle("yl-on", k === i); b.setAttribute("aria-pressed", k === i); });
+      old.insertAdjacentHTML("afterend", dayCard()); old.remove(); paintNow();
     }
     function openSubj(i, only){
-      var rows = body.querySelectorAll(".dm-gr"), k;
       S.subj = S.subj === i && !only ? -1 : i;
-      for(k = 0; k < rows.length; k++){ var on = k === S.subj; if(on && !rows[k].classList.contains("open")) rows[k].querySelector(".dm-gx").innerHTML = subjX(k); rows[k].classList.toggle("open", on); rows[k].querySelector(".dm-gb").setAttribute("aria-expanded", on); }
+      body.querySelectorAll(".dm-gr").forEach((r, k) => { const on = k === S.subj; if(on && !r.classList.contains("yl-open")) r.querySelector(".dm-gx").innerHTML = subjX(curK().subj[k]); r.classList.toggle("yl-open", on); r.querySelector(".dm-gb").setAttribute("aria-expanded", on); });
     }
     function pickTest(i){ if(i === S.test || !MON[i]) return; S.test = i; paintTest(); }
-    function theme(flip){
-      if(flip) dm.classList.toggle("dk");
-      var dk = dm.classList.contains("dk"); thb.innerHTML = ic(dk ? I.sun : I.moon, 16) + (dk ? "Светлая тема" : "Тёмная тема"); thb.title = "Показать пример в " + (dk ? "светлой" : "тёмной") + " теме";
+    function toggleHw(id){
+      const h = HWL.find(x => x.id === id), row = body.querySelector(`.dm-hw[data-id="${id}"]`); if(!h || !row) return;
+      h.done = !h.done; row.insertAdjacentHTML("afterend", hwRow(h)); const nx = row.nextElementSibling; row.remove(); paintHw();
+      try { nx.querySelector(".dm-ck").focus({ preventScroll: true }); } catch(e) {}
+    }
+    function toggleLike(key, b){
+      const on = LIKE[key] = !LIKE[key];
+      b.classList.toggle("yl-on", on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Убрать сердечко" : "Поставить сердечко"); b.setAttribute("data-tip", on ? "Вы отметили" : "Похвалить");
+      b.classList.remove("yl-beat"); if(on){ void b.offsetWidth; b.classList.add("yl-beat"); }
+      if(on && !S.kid) hint("Миша увидит сердечко у себя на главной.", "ov"); else tipOff();
+    }
+    /* журнал: окошко с оценками у клетки */
+    function closePop(){ if(S.pop){ S.pop.el.remove(); S.pop = null; } }
+    function openPop(btn){
+      const p = btn.getAttribute("data-lp").slice(5).split("|"), id = p[0], ci = +p[1], cur = JM[id][ci], nm = JS.find(x => x[0] === id)[1], same = S.pop && S.pop.btn === btn;
+      closePop(); if(same) return;
+      const el = document.createElement("div"); el.className = "dm-pop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Оценка: " + nm + ", " + JC[ci][0]);
+      el.innerHTML = `<p><b>${nm}</b><span>${JC[ci][0]}, ${KIND[JC[ci][1]].toLowerCase()}${JC[ci][2] > 1 ? ", вес " + JC[ci][2] : ""}</span></p><div class="dm-pg">` + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button type="button" data-lp="set:${v}"${cur === v ? ' class="yl-on"' : ""}>${v}</button>`).join("") +
+        `<button type="button" data-lp="set:н"${cur === "н" ? ' class="yl-on"' : ""} aria-label="Не был на уроке" data-tip="Не был">н</button><button type="button" data-lp="set:x" aria-label="Убрать оценку" data-tip="Убрать">${ic(I.x, 14)}</button></div>`;
+      main.appendChild(el);
+      const r = btn.getBoundingClientRect(), m = main.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+      let x = Math.max(6, Math.min(r.left - m.left + r.width / 2 - w / 2, m.width - w - 6)), y = r.bottom - m.top + 4;
+      if(y + h > m.height - 6) y = Math.max(6, r.top - m.top - h - 4);
+      el.style.left = x + "px"; el.style.top = y + "px";
+      const sc = btn.closest(".dm-jsc"); S.pop = { el, btn, id, ci, sl: sc ? sc.scrollLeft : 0 };
+      try { (el.querySelector(".yl-on") || el.querySelector("button")).focus({ preventScroll: true }); } catch(e) {}
+      const over = el.getBoundingClientRect().bottom + 12 - root.getBoundingClientRect().bottom;
+      if(over > 0){ try { root.scrollBy({ top: over, behavior: still ? "auto" : "smooth" }); } catch(e) { root.scrollTop += over; } }
+    }
+    function setMark(v){
+      const p = S.pop; if(!p) return;
+      const val = v === "x" ? null : v === "н" ? "н" : +v, b = p.btn;
+      JM[p.id][p.ci] = val; if(p.id === "me") JF[p.ci] = true;
+      b.className = "dm-jb" + cellCls(val); b.innerHTML = val == null ? "" : "<span>" + val + "</span>"; b.setAttribute("aria-label", cellLbl(JS.find(x => x[0] === p.id)[1], p.ci, val));
+      closePop(); recalc(); paintJr();
+      void b.offsetWidth; b.classList.add("yl-fl"); try { b.focus({ preventScroll: true }); } catch(e) {}
+      if(p.id === "me") hint(typeof val === "number" ? "Оценка " + val + " уже в дневнике Миши." : "Дневник Миши обновился.", typeof val === "number" && dkey(JC[p.ci][0]) >= 1009 ? "ov" : "gr");
+    }
+    function jrFind(v){
+      const s = v.trim().toLowerCase(); let n = 0; closePop();
+      body.querySelectorAll(".dm-jt tbody tr").forEach(tr => { const hit = !s || tr.getAttribute("data-n").indexOf(s) >= 0; tr.hidden = !hit; if(hit) n++; });
+      const e = q("jnone"); if(e) e.hidden = n > 0;
+    }
+    function pickSeg(b, key, val){ S[key] = val; b.parentNode.querySelectorAll("button").forEach(x => { x.classList.toggle("yl-on", x === b); x.setAttribute("aria-pressed", x === b); }); }
+    function addHw(){
+      const inp = q("ht"), er = q("he"), list = q("hl"); if(!inp) return;
+      const t = inp.value.trim();
+      if(t.length < 3){ er.textContent = "Напишите, что задать."; inp.focus(); return; }
+      const h = { id: ++hwN, s: S.hs, t, due: S.hd, gv: DAY0 + " окт", done: false, nw: true };
+      HWL.push(h); er.textContent = ""; inp.value = ""; list.insertAdjacentHTML("afterbegin", thRow(h));
+      hint("Задание уже у учеников 8 «А».", "hw");
+    }
+    /* подсказка после действия: показать то же самое глазами ученика */
+    function hint(text, tab){
+      tip.innerHTML = `<span>${text}</span><button type="button" class="dm-pill" data-lp="jump:${tab}">Открыть как ученик</button><button type="button" class="dm-hx" data-lp="tipx" aria-label="Скрыть подсказку">${ic(I.x, 14)}</button>`;
+      tip.hidden = false; tip.classList.remove("yl-in"); void tip.offsetWidth; tip.classList.add("yl-in");
+    }
+    function tipOff(){ tip.hidden = true; tip.innerHTML = ""; }
+    /* строка из «Что внутри»: открыть пример на нужном месте */
+    function show(k){
+      tourStop();
+      if(k === "now"){ setRole("st", "ov"); const c = nowInfo().cur; openLesson(c >= 0 ? c : 4, true); }
+      else if(k === "sub"){ setRole("st", "sc"); openLesson(5, true); }
+      else if(k === "avg"){ setRole("st", "gr"); openSubj(0, true); }
+      else if(k === "hw") setRole("st", "hw");
+      else if(k === "mon") setRole("st", "mn");
+      else if(k === "par") setRole("pa", "kid");
+      else if(k === "jr") setRole("te", "jr");
+    }
+    function act(a, v, b){
+      if(a === "tab") setTab(v); else if(a === "role"){ tourStop(); setRole(v); } else if(a === "les") openLesson(+v); else if(a === "day") pickDay(+v); else if(a === "subj") openSubj(+v); else if(a === "test") pickTest(+v);
+      else if(a === "hw") toggleHw(+v); else if(a === "kid"){ S.kid = +v ? 1 : 0; tipOff(); setTab(S.tab); } else if(a === "psubj"){ setTab("pg"); openSubj(+v, true); } else if(a === "like") toggleLike(v, b);
+      else if(a === "cell") openPop(b); else if(a === "set") setMark(v); else if(a === "hs") pickSeg(b, "hs", v); else if(a === "hd") pickSeg(b, "hd", +v); else if(a === "hadd") addHw();
+      else if(a === "jump") setRole("st", v); else if(a === "tipx") tipOff(); else return false;
+      return true;
     }
 
-    /* автопоказ: пока человек сам не нажал — вкладки листаются и на каждой что-то раскрывается. При выключенных анимациях не работает */
+    /* автопоказ: пока человек сам не нажал, вкладки ученика листаются и на каждой что-то раскрывается. При выключенных анимациях не работает */
     function tourStep(){
       clearTimeout(tour.a); clearTimeout(tour.b);
-      dm.classList.remove("auto"); void dm.offsetWidth; dm.classList.add("auto");
-      tour.a = setTimeout(function(){ if(!tour.on) return; if(S.tab === "ov"){ var c = nowInfo().cur; openLesson(c >= 0 ? c : 4, true); } else if(S.tab === "sc") pickDay(TODAY - 1); else if(S.tab === "gr") openSubj(0, true); else pickTest(S.test > 0 ? S.test - 1 : MON.length - 1); }, 2200);
-      tour.b = setTimeout(function(){ if(!tour.on) return; setTab(ORDER[(ORDER.indexOf(S.tab) + 1) % ORDER.length]); tourStep(); }, 6400);
+      dm.classList.remove("yl-auto"); void dm.offsetWidth; dm.classList.add("yl-auto");
+      tour.a = setTimeout(() => { if(!tour.on) return; const t = S.tab; if(t === "ov"){ const c = nowInfo().cur; openLesson(c >= 0 ? c : 4, true); } else if(t === "sc") pickDay(TODAY + 1); else if(t === "gr") openSubj(0, true); else if(t === "mn") pickTest(S.test > 0 ? S.test - 1 : MON.length - 1); }, 2200);
+      tour.b = setTimeout(() => { if(!tour.on) return; const o = TABS.st; setTab(o[(o.indexOf(S.tab) + 1) % o.length]); tourStep(); }, 6400);
     }
-    function tourPause(){ tour.on = false; clearTimeout(tour.a); clearTimeout(tour.b); dm.classList.remove("auto"); }
+    function tourPause(){ tour.on = false; clearTimeout(tour.a); clearTimeout(tour.b); dm.classList.remove("yl-auto"); }
     function tourStop(){ tourPause(); tour.done = true; }
-    function visible(any, most){ seen = any; if(still || tour.done) return; if(most){ if(!tour.on){ tour.on = true; tourStep(); } } else if(tour.on) tourPause(); }
-    dm.addEventListener("click", tourStop, true); dm.addEventListener("keydown", tourStop);
+    function visible(any, most){ seen = any; if(still || tour.done || S.role !== "st") return; if(most){ if(!tour.on){ tour.on = true; tourStep(); } } else if(tour.on) tourPause(); }
+    dm.addEventListener("click", tourStop, true);
+    dm.addEventListener("keydown", e => { tourStop(); if(e.key === "Escape" && S.pop){ const b = S.pop.btn; closePop(); try { b.focus({ preventScroll: true }); } catch(x) {} } else if(e.key === "Enter" && e.target.getAttribute && e.target.getAttribute("data-b") === "ht"){ e.preventDefault(); addHw(); } });
+    dm.addEventListener("scroll", e => { if(S.pop && e.target.classList && e.target.classList.contains("dm-jsc") && e.target.scrollLeft !== S.pop.sl) closePop(); }, true);   /* таблицу сдвинули вбок — окошко уже не у своей клетки */
+    dm.addEventListener("input", e => { if(e.target.getAttribute && e.target.getAttribute("data-b") === "jq") jrFind(e.target.value); });
+    root.addEventListener("click", e => { if(S.pop && !(e.target.closest && (e.target.closest(".dm-pop") || e.target.closest(".dm-jb")))) closePop(); }, true);
 
-    if(root.classList.contains("dk")) dm.classList.add("dk");
-    theme(false); setTab("ov");
-    var tick = setInterval(function(){ if(!root.isConnected){ clearInterval(tick); tourStop(); return; } if(!seen || document.hidden || still) return; S.now = S.now >= SLOT[WEEK[TODAY].l.length - 1][1] + 20 ? SLOT[0][0] - 10 : S.now + 1; paintNow(); }, 4000);
-    return { act: function(a, v){ if(a === "tab") setTab(v); else if(a === "les") openLesson(+v); else if(a === "day") pickDay(+v); else if(a === "subj") openSubj(+v); else if(a === "test") pickTest(+v); else if(a === "theme") theme(true); else return false; return true; }, visible: visible, el: dm };
+    recalc(); setRole("st");
+    const tick = setInterval(() => { if(!root.isConnected){ clearInterval(tick); tourStop(); return; } if(!seen || document.hidden || still) return; S.now = S.now >= SLOT[WEEK[TODAY].l.length - 1][1] + 20 ? SLOT[0][0] - 10 : S.now + 1; paintNow(); }, 4000);
+    return { act, show, visible, el: dm, dark: on => dm.classList.toggle("yl-dk", on) };
   }
 
   /* ---------- сборка страницы вокруг карточки входа ---------- */
   function mount(card, dark){
-    var root = document.createElement("div"); root.id = "yd-land"; if(dark) root.className = "dk";
-    var still = document.documentElement.getAttribute("data-motion") === "off" || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const root = document.createElement("div"); root.id = "yd-land"; if(dark) root.className = "yl-dk";
+    const html = document.documentElement, still = html.getAttribute("data-motion") === "off" || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     try {
       root.innerHTML = pageHtml();
-      var slot = root.querySelector("#lp-login"), hd = root.querySelector(".lp-hd"), navs = root.querySelectorAll(".lp-nav button"), i;
+      const slot = root.querySelector("#lp-login"), hd = root.querySelector(".lp-hd"), navs = root.querySelectorAll(".lp-nav button"), thb = root.querySelector('[data-lp="theme"]'), qs = root.querySelectorAll(".lp-q");
       slot.appendChild(card); document.body.appendChild(root);
-      var D = demo(root, still);
-      var hh = function(){ return hd.offsetHeight || 60; };
-      var scr = function(y){ try { root.scrollTo({ top: y, behavior: still ? "auto" : "smooth" }); } catch(e) { root.scrollTop = y; } };
-      var go = function(id){
-        if(id === "top" || id === "login"){ scr(0); if(id === "login"){ var f = card.querySelector("button, input"), cc = card.querySelector(".c"); if(f) try { f.focus({ preventScroll: true }); } catch(e) {} if(cc){ cc.classList.remove("lp-hl"); void cc.offsetWidth; cc.classList.add("lp-hl"); } } return; }
-        var t = root.querySelector("#lp-" + id); if(!t) return; var h = t.classList.contains("lp-h") ? t : t.querySelector(".lp-h") || t;
-        scr(Math.max(0, h.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - hh() - 28));
+      const D = demo(root, still);
+      const hh = () => hd.offsetHeight || 60;
+      const scr = y => { try { root.scrollTo({ top: y, behavior: still ? "auto" : "smooth" }); } catch(e) { root.scrollTop = y; } };
+      const flash = () => { const c = card.querySelector(".c"); if(c){ c.classList.remove("lp-hl"); void c.offsetWidth; c.classList.add("lp-hl"); } };
+      const focusIn = sel => { const f = card.querySelector(sel); if(f) try { f.focus({ preventScroll: true }); } catch(e) {} };
+      /* раздел, выбранный в шапке, остаётся подсвеченным, пока человек сам не начал листать: внизу страницы несколько коротких разделов видны сразу */
+      const ids = NAV.map(n => n[0]); let pin = -1, tk = false;
+      const unpin = () => { pin = -1; };
+      const go = id => {
+        pin = ids.indexOf(id);
+        if(id === "top" || id === "login"){ scr(0); if(id === "login"){ focusIn("input, button"); flash(); } return; }
+        const t = root.querySelector("#lp-" + id); if(!t) return; const h = t.querySelector("h2") || t;
+        scr(Math.max(0, h.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - hh() - (id === "win" ? 14 : 28)));
+        setTimeout(onScroll, 0);   /* если прокручивать некуда, событие прокрутки не придёт — шапку обновляем сами */
       };
-      root.addEventListener("click", function(e){
-        var b = e.target.closest && e.target.closest("[data-lp]"); if(!b || !root.contains(b)) return;
-        var p = b.getAttribute("data-lp").split(":"), a = p[0], v = p[1];
+      /* тема: переключаем настоящую настройку сайта, чтобы после входа она осталась такой же */
+      const isDark = () => { const a = html.getAttribute("data-theme"); return a === "dark" ? true : a === "light" ? false : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
+      const paintTheme = () => { const dk = isDark(); root.classList.toggle("yl-dk", dk); card.classList.toggle("dk", dk); D.dark(dk); thb.innerHTML = ic(dk ? I.sun : I.moon, 18); thb.setAttribute("aria-label", dk ? "Включить светлую тему" : "Включить тёмную тему"); thb.setAttribute("data-tip", dk ? "Светлая тема" : "Тёмная тема"); };
+      const flipTheme = () => { const next = isDark() ? "light" : "dark", b = document.getElementById("tt-btn"); if(b && !root.contains(b)) b.click(); if(isDark() !== (next === "dark")){ try { localStorage.setItem("bai-theme", next); } catch(e) {} html.setAttribute("data-theme", next); } paintTheme(); };
+      if("MutationObserver" in window) new MutationObserver(() => { if(root.isConnected) paintTheme(); }).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+      paintTheme();
+      const faq = k => qs.forEach((el, i) => { const on = i === k && !el.classList.contains("yl-open"); el.classList.toggle("yl-open", on); el.querySelector("button").setAttribute("aria-expanded", on); });
+      /* «Ввести код приглашения»: открываем этот шаг в настоящей карточке входа */
+      const invite = () => { const a = card.querySelector("#yd-inv"); scr(0); if(a) a.click(); else focusIn("input, button"); flash(); };
+      root.addEventListener("click", e => {
+        const b = e.target.closest && e.target.closest("[data-lp]"); if(!b || !root.contains(b)) return;
+        const p = b.getAttribute("data-lp"), i = p.indexOf(":"), a = i < 0 ? p : p.slice(0, i), v = i < 0 ? "" : p.slice(i + 1);
         if(a === "to") go(v);
         else if(a === "form"){ if(typeof window.ydSupport === "function") window.ydSupport(v === "login" ? { topic: "Не могу войти" } : { mode: v }); }
-        else D.act(a, v);
+        else if(a === "theme") flipTheme();
+        else if(a === "faq") faq(+v);
+        else if(a === "inv") invite();
+        else if(a === "see"){ D.act("role", v); go("win"); }
+        else if(a === "show"){ if(v === "pk") go("login"); else { D.show(v); go("win"); } }
+        else D.act(a, v, b);
       });
       /* шапка: линия после прокрутки и подсветка раздела, до которого дошли */
-      var ids = ["about", "demo", "schools", "contacts"], tk = false;
-      var onScroll = function(){
-        tk = false; var top = root.getBoundingClientRect().top, y = root.scrollTop, cur = -1, k;
-        hd.classList.toggle("sc", y > 6);
-        var tops = ids.map(function(id){ var s = root.querySelector("#lp-" + id); return s ? s.getBoundingClientRect().top - top : 1e9; }), side = Math.abs(tops[3] - tops[2]) < 80;
-        for(k = 0; k < ids.length; k++) if(tops[k] < hh() + 140 && !(k === 3 && side)) cur = k;
-        if(root.scrollHeight - y - root.clientHeight < 40 && root.scrollHeight > root.clientHeight + 200) cur = side ? 2 : 3;
-        for(k = 0; k < navs.length; k++) navs[k].classList.toggle("on", k === cur);
+      const onScroll = () => {
+        tk = false; const top = root.getBoundingClientRect().top, y = root.scrollTop, n = ids.length; let cur = -1;
+        hd.classList.toggle("yl-sc", y > 6);
+        const tops = ids.map(id => { const s = root.querySelector("#lp-" + id); return s ? s.getBoundingClientRect().top - top : 1e9; }), side = Math.abs(tops[n - 1] - tops[n - 2]) < 80;
+        tops.forEach((t, k) => { if(t < hh() + 140 && !(k === n - 1 && side)) cur = k; });
+        if(root.scrollHeight - y - root.clientHeight < 40 && root.scrollHeight > root.clientHeight + 200) cur = side ? n - 2 : n - 1;
+        const pinned = pin >= 0 && tops[pin] > 0 && tops[pin] < root.clientHeight - 80; if(pinned) cur = pin;
+        navs.forEach((b, k) => b.classList.toggle("yl-on", k === cur || (!pinned && side && cur === n - 2 && k === n - 1)));   /* «Школам» и «Контакты» стоят рядом — подсвечены оба */
       };
-      root.addEventListener("scroll", function(){ if(tk) return; tk = true; if(window.requestAnimationFrame) requestAnimationFrame(onScroll); else onScroll(); }, { passive: true });
+      root.addEventListener("scroll", () => { if(tk) return; tk = true; if(window.requestAnimationFrame) requestAnimationFrame(onScroll); else onScroll(); }, { passive: true });
+      root.addEventListener("wheel", unpin, { passive: true }); root.addEventListener("touchmove", unpin, { passive: true }); root.addEventListener("keydown", e => { if(/^(Arrow|Page|Home|End| $)/.test(e.key)) unpin(); });
       onScroll();
-      /* появление блоков и запуск примера, когда он на экране */
-      var rv = root.querySelectorAll(".lp-rv"), show = function(el){ el.classList.add("in"); };
-      if(!still && "IntersectionObserver" in window){
-        root.classList.add("lp-anim");
-        var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ show(en.target); io.unobserve(en.target); } }); }, { root: root, rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
-        for(i = 0; i < rv.length; i++) io.observe(rv[i]);
-        setTimeout(function(){ var h = root.querySelectorAll(".lp-ht .lp-rv"); for(var k = 0; k < h.length; k++) show(h[k]); }, 30);
-      } else for(i = 0; i < rv.length; i++) show(rv[i]);
-      if("IntersectionObserver" in window) new IntersectionObserver(function(es){ var en = es[es.length - 1], vh = en.rootBounds ? en.rootBounds.height : root.clientHeight; D.visible(en.isIntersecting, en.intersectionRect.height >= Math.min(en.boundingClientRect.height * 0.5, vh * 0.55)); }, { root: root, threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] }).observe(D.el);
+      /* пример сам листает вкладки, только пока он на экране */
+      if("IntersectionObserver" in window) new IntersectionObserver(es => { const en = es[es.length - 1], vh = en.rootBounds ? en.rootBounds.height : root.clientHeight; D.visible(en.isIntersecting, en.intersectionRect.height >= Math.min(en.boundingClientRect.height * 0.5, vh * 0.55)); }, { root, threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] }).observe(D.el);
       else D.visible(true, false);
       /* карточка входа на странице — не окно поверх: заголовок «Вход» вторым уровнем */
-      var h1 = card.querySelector("#yd-h"), c = card.querySelector(".c");
-      if(h1){ var h2 = document.createElement("h2"); h2.id = "yd-h"; h2.textContent = "Вход"; h1.parentNode.replaceChild(h2, h1); }
+      const h1 = card.querySelector("#yd-h"), c = card.querySelector(".c");
+      if(h1){ const h2 = document.createElement("h2"); h2.id = "yd-h"; h2.textContent = "Вход"; h1.parentNode.replaceChild(h2, h1); }
       if(c){ c.setAttribute("role", "region"); c.removeAttribute("aria-modal"); }
       return root;
     } catch(e) { try { if(root.parentNode) root.parentNode.removeChild(root); } catch(x) {} throw e; }
   }
-  window.ydLanding = { mount: mount };
+  window.ydLanding = { mount };
 })();
 </script>
 <style id="vshe-cover">.ovn-cv img[src="images/vshe-logo.png"]{object-fit:contain;padding:10px 0;background:#0d2f68}</style>

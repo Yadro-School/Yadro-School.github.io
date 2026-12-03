@@ -67,6 +67,14 @@ const files = [...local].filter(u => !/^(https?:|data:|blob:|mailto:|tel:|javasc
           for(const src of ["images/favicon.svg", "images/vshe-logo.png", "favicon.ico", "apple-touch-icon.png"]) if(!(await load(src))) out.imgs.push(src);
           /* сборка 679: без входа открывается страница о платформе — карточка входа внутри неё, пример нарисован */
           out.land = !!document.querySelector("#yd-land #lp-login #yd-login .c #yd-body button") && !!document.querySelector("#yd-land .dm .dm-scr") && !!document.querySelector("#yd-land .dm-les .dm-l");
+          /* стили сайта не должны цеплять элементы страницы входа: у неё свои приставки классов (lp-, dm-, yl-). Общее имя вроде .lg или .g молча ломает вёрстку */
+          out.alien = (() => { const R = document.getElementById("yd-land"), C = document.getElementById("yd-login"); if(!R) return []; const rules = [], hit = new Set();
+            for(const sh of document.styleSheets){ if(sh.ownerNode && (sh.ownerNode.id === "landing-css" || R.contains(sh.ownerNode))) continue; let rs; try { rs = sh.cssRules; } catch(e) { continue; }
+              (function walk(list){ for(const r of list){ if(r.cssRules && r.cssRules.length && !r.selectorText){ walk(r.cssRules); continue; } if(r.selectorText && /[.\[]/.test(r.selectorText) && !/#yd-|:root\[data-motion|^:where\(/.test(r.selectorText)) rules.push(r.selectorText); } })(rs); }
+            R.querySelectorAll("*").forEach(e => { if(C && C.contains(e)) return; for(const sel of rules){ let m = false; try { m = e.matches(sel); } catch(x) {} if(!m) continue;
+              const part = sel.split(",").map(x => x.trim()).find(x => /[.\[]/.test(x) && !/^\[hidden\]|^label input:focus/.test(x) && (() => { try { return e.matches(x); } catch(z) { return false; } })());
+              if(part) hit.add(part.slice(0, 50) + " ← " + e.tagName.toLowerCase() + "." + String((e.className && e.className.baseVal) || e.className || "").trim().split(/\s+/).join(".")); } });
+            return [...hit].slice(0, 5); })();
           try { document.getElementById("yd-land")?.remove(); document.getElementById("yd-login")?.remove(); AUTH.user = { provider: "yandex", name: "Пример", avatar: "images/нет-такой.png" }; showTab("auth", false); renderAuth(); } catch(e) { out.authErr = e.message; }
           await new Promise(res => setTimeout(res, 700)); const av = document.querySelector(".au-av"); out.av = av ? (av.querySelector("img") ? "битая картинка осталась" : av.textContent.trim()) : "нет блока";
           out.broken = [...document.images].filter(i => i.complete && !i.naturalWidth && i.getAttribute("src") && i.style.display !== "none" && i.offsetParent).map(i => i.getAttribute("src").slice(0, 60)); return out; });
@@ -74,11 +82,12 @@ const files = [...local].filter(u => !/^(https?:|data:|blob:|mailto:|tel:|javasc
         if(r.icons.length) fail(tag + "значки входа не рисуются: " + r.icons.join(", "));
         if(r.imgs.length) fail(tag + "картинки не рисуются: " + r.imgs.join(", "));
         if(!r.land) fail(tag + "страница входа: описание и примеры не собрались — показана простая карточка");
+        if(r.alien.length) fail(tag + "страница входа: её элементы задевают стили сайта — нужны классы со своей приставкой: " + r.alien.join("; "));
         if(r.av !== "П") fail(tag + "битый аватар не заменён буквой (" + r.av + ")");
         if(r.broken.length) fail(tag + "видимые битые картинки: " + r.broken.join(", "));
         const real404 = s404.filter(x => !/нет-такой|%D0%BD%D0%B5%D1%82/.test(x)); if(real404.length) fail(tag + "ответы с ошибкой: " + real404.join(", "));
         if(errs.length) fail(tag + "ошибки страницы: " + errs.slice(0, 3).join(" | "));
-        if(!r.icons.length && !r.imgs.length && r.land && r.av === "П" && !r.broken.length && !real404.length && !errs.length) pass(tag + "страница входа с примерами на месте, значки входа и картинки рисуются, битый аватар заменяется буквой, ошибок и 404 нет");
+        if(!r.icons.length && !r.imgs.length && r.land && !r.alien.length && r.av === "П" && !r.broken.length && !real404.length && !errs.length) pass(tag + "страница входа с примерами на месте и не задета стилями сайта, значки входа и картинки рисуются, битый аватар заменяется буквой, ошибок и 404 нет");
         await p.close(); }
       await br.close(); srv.close(); } }
   ok.forEach(m => console.log("ok:", m)); bad.forEach(m => console.log("ОШИБКА:", m));
