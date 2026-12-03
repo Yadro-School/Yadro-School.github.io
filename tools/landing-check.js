@@ -48,7 +48,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     ok("страница собралась вокруг карточки входа", !!s && s.card, s);
     ok("заголовок без лозунга", s.h1 === "Электронный дневник школы", s.h1);
     ok("разделы на месте", s.nav === 6 && s.feats === 8 && s.steps === 4 && s.faq === 6, [s.nav, s.feats, s.steps, s.faq]);
-    ok("заголовки разделов", s.h2.join("|") === "Что внутри|Пример|Как получить доступ|Вопросы|Другим школам|Контакты", s.h2);
+    ok("заголовки разделов", s.h2.join("|") === "Что внутри|Попробуйте сами|Как получить доступ|Вопросы|Другим школам|Контакты", s.h2);
     ok("нет подписей ЗАГЛАВНЫМИ", s.caps === 0, s.caps);
     ok("у кнопки темы есть подпись", /тему/.test(s.th || ""), s.th);
     ok("горизонтальной прокрутки нет", (await ox(p)).every(x => x <= 0), await ox(p));
@@ -64,7 +64,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await lp(p, "show:sub"); s = await st(p); const sub = await txt(p, L + ".dm-l.yl-open"); ok("«Замены» → Расписание, раскрыт заменённый урок", s.tab === "Расписание" && /Замена/.test(sub) && /Было: Английский язык/.test(sub) && /Информатика/.test(sub), [s, sub]);
     await lp(p, "show:avg"); s = await st(p); ok("«Оценки» → раскрыта алгебра с графиком", s.tab === "Оценки" && await cnt(p, L + ".dm-gr.yl-open .dm-ch") === 1 && /Алгебра/.test(await txt(p, L + ".dm-gr.yl-open .dm-gn")), s);
     await lp(p, "show:hw"); s = await st(p); ok("«Домашка» → список заданий", s.tab === "Домашка" && await cnt(p, L + ".dm-hw") === 9, [s, await cnt(p, L + ".dm-hw")]);
-    await lp(p, "show:mon"); s = await st(p); ok("«Тесты» → Мониторинг", s.tab === "Мониторинг" && await cnt(p, L + ".dm-tl button") === 6, s);
+    await lp(p, "show:test"); s = await st(p); ok("«Контрольные» → главное ученика, ближайшая контрольная на месте; вкладок у ученика 4", s.tab === "Главное" && s.tabs === 4 && /физика, контрольная работа/.test(await txt(p, L + ".dm-soon")), s);
     await lp(p, "show:par"); s = await st(p); ok("«Родитель» → роль родителя, две вкладки, двое детей", s.role === "Родитель" && s.tabs === 2 && await cnt(p, L + ".dm-kd") === 2, s);
     await lp(p, "show:jr"); s = await st(p); ok("«Журнал» → роль учителя, 8 учеников, 7 столбцов", s.role === "Учитель" && s.tab === "Журнал" && await cnt(p, L + ".dm-jt tbody tr") === 8 && await cnt(p, L + ".dm-jt tbody tr:first-child .dm-jb") === 7, s);
     await lp(p, "show:pk"); await p.waitForTimeout(300); ok("«Вход без пароля» → наверх к карточке входа", await p.evaluate(() => document.getElementById("yd-land").scrollTop === 0 && document.querySelector("#yd-login .c").classList.contains("lp-hl")));
@@ -82,34 +82,33 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await lp(p, "tab:ov"); const chips = await txt(p, L + ".dm-chips"), wk = await txt(p, L + ".dm-wk"); ok("главное: «ДЗ на завтра» и «домашек сделано» пересчитались", /2ДЗ на завтра/.test(chips) && /5 из 7домашек сделано/.test(wk), [chips, wk]);
     ok("главное: следующий урок — замена", /Информатика.*замена/.test(await txt(p, L + '[data-b="n2"]')), await txt(p, L + '[data-b="n2"]'));
     ok("главное: новые оценки, три с меткой «новая»", await cnt(p, L + ".dm-feed .dm-fr") === 5 && await cnt(p, L + ".dm-feed .dm-nw") === 3, [await cnt(p, L + ".dm-feed .dm-fr"), await cnt(p, L + ".dm-feed .dm-nw")]);
-    ok("главное: неделя 9 оценок, средний 8,30 и 7,92", /9оценок за 7 дней/.test(wk) && /8,30/.test(wk) && /7,92/.test(wk), wk);
+    ok("главное: неделя 9 оценок, средний 4,33 и 4,19", /9оценок за 7 дней/.test(wk) && /4,33/.test(wk) && /4,19/.test(wk), wk);
     await lp(p, "tab:sc"); await lp(p, "day:4"); const fri = await txt(p, L + ".dm-dl"); ok("расписание: в пятницу отмена последнего урока", /Пятница, 16 октября/.test(fri) && /Отмена/.test(fri) && await cnt(p, L + ".dm-dl .dm-l.yl-off") === 1, fri.slice(0, 80));
     await lp(p, "les:5"); ok("отменённый урок: «Урок убрали из расписания»", /Урок убрали из расписания/.test(await txt(p, L + ".dm-l.yl-open")));
-    await lp(p, "tab:gr"); await lp(p, "subj:6"); ok("оценки: у русского плохая оценка выделена, итог 6", await cnt(p, L + '.dm-gr[data-i="6"] .dm-m.yl-low') === 1 && await txt(p, L + '.dm-gr[data-i="6"] .dm-gf') === "6", await txt(p, L + '.dm-gr[data-i="6"] .dm-gf'));
-    await lp(p, "tab:mn"); await lp(p, "test:1"); ok("мониторинг: выбран тест «Степени», 19 из 30", /Степени/.test(await txt(p, L + '[data-b="det"]')) && /не хватило 3 баллов/.test(await txt(p, L + '[data-b="det"]')), (await txt(p, L + '[data-b="det"]')).slice(0, 60));
+    await lp(p, "tab:gr"); await lp(p, "subj:6"); ok("оценки: у русского двойка выделена, средний 3,50, итог 4", await cnt(p, L + '.dm-gr[data-i="6"] .dm-m.yl-low') === 1 && /3,50/.test(await txt(p, L + '.dm-gr[data-i="6"] .dm-ga')) && await txt(p, L + '.dm-gr[data-i="6"] .dm-gf') === "4", await txt(p, L + '.dm-gr[data-i="6"] .dm-gf'));
     ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
 
   await run("teacher", async () => {
     const p = await open({ ls: { "bai-motion": "off" } });
     await lp(p, "show:jr");
-    ok("журнал: цифры класса и средний ученика", await txt(p, L + '[data-b="ja-me"]') === "7,78" && await txt(p, L + '[data-b="jf-me"]') === "8" && await txt(p, L + '[data-b="j3"]') === "1", [await txt(p, L + '[data-b="j1"]'), await txt(p, L + '[data-b="j2"]'), await txt(p, L + '[data-b="j3"]'), await txt(p, L + '[data-b="ja-me"]')]);
+    ok("журнал: цифры класса и средний ученика", await txt(p, L + '[data-b="j1"]') === "4,17" && await txt(p, L + '[data-b="ja-me"]') === "4,14" && await txt(p, L + '[data-b="jf-me"]') === "4" && await txt(p, L + '[data-b="j3"]') === "0", [await txt(p, L + '[data-b="j1"]'), await txt(p, L + '[data-b="j2"]'), await txt(p, L + '[data-b="j3"]'), await txt(p, L + '[data-b="ja-me"]')]);
     await lp(p, "cell:me|6"); let pop = await p.evaluate(() => { const e = document.querySelector("#yd-land .dm-pop"); if(!e) return null; const r = e.getBoundingClientRect(), m = document.querySelector("#yd-land .dm").getBoundingClientRect(); return { n: e.querySelectorAll("button").length, on: (e.querySelector(".yl-on") || {}).textContent, head: e.querySelector("p").textContent, inside: r.left >= m.left && r.right <= m.right && r.top >= m.top && r.bottom <= m.bottom, focus: e.contains(document.activeElement) }; });
-    ok("клетка → окошко с оценками у клетки", pop && pop.n === 12 && pop.on === "9" && /Климов М\./.test(pop.head) && pop.inside && pop.focus, pop);
+    ok("клетка → окошко с оценками у клетки", pop && pop.n === 6 && pop.on === "4" && /Климов М\./.test(pop.head) && pop.inside && pop.focus, pop);
     await shot(p, "pc-jr-pop");
-    await lp(p, "set:10");
-    ok("поставил 10: клетка, средний 7,89, окошко закрылось", await txt(p, L + '[data-lp="cell:me|6"]') === "10" && await txt(p, L + '[data-b="ja-me"]') === "7,89" && await cnt(p, L + ".dm-pop") === 0, [await txt(p, L + '[data-lp="cell:me|6"]'), await txt(p, L + '[data-b="ja-me"]')]);
-    ok("подсказка «уже в дневнике Миши»", /Оценка 10 уже в дневнике Миши/.test(await txt(p, L + ".dm-hint") || ""), await txt(p, L + ".dm-hint"));
+    await lp(p, "set:5");
+    ok("поставил 5: клетка, средний 4,29, окошко закрылось", await txt(p, L + '[data-lp="cell:me|6"]') === "5" && await txt(p, L + '[data-b="ja-me"]') === "4,29" && await cnt(p, L + ".dm-pop") === 0, [await txt(p, L + '[data-lp="cell:me|6"]'), await txt(p, L + '[data-b="ja-me"]')]);
+    ok("подсказка «уже в дневнике Миши»", /Оценка 5 уже в дневнике Миши/.test(await txt(p, L + ".dm-hint") || ""), await txt(p, L + ".dm-hint"));
     await shot(p, "pc-jr-hint");
     await lp(p, "jump:ov"); let s = await st(p); const f0 = await txt(p, L + ".dm-feed .dm-fr");
-    ok("«Открыть как ученик» → главное ученика, первая в ленте — новая 10 по алгебре", s.role === "Ученик" && s.tab === "Главное" && /^10Алгебра/.test(f0) && /новая/.test(f0), [s, f0]);
-    ok("в уроке алгебры сегодня стоит 10", await txt(p, L + '.dm-l[data-i="4"] .dm-g') === "10");
+    ok("«Открыть как ученик» → главное ученика, первая в ленте — новая 5 по алгебре", s.role === "Ученик" && s.tab === "Главное" && /^5Алгебра/.test(f0) && /новая/.test(f0), [s, f0]);
+    ok("в уроке алгебры сегодня стоит 5", await txt(p, L + '.dm-l[data-i="4"] .dm-g') === "5");
     ok("подсказка убрана", await p.evaluate(() => document.querySelector("#yd-land .dm-hint").hidden));
-    await lp(p, "tab:gr"); ok("оценки ученика: алгебра 7,89", /7,89/.test(await txt(p, L + '.dm-gr[data-i="0"] .dm-ga')), await txt(p, L + '.dm-gr[data-i="0"] .dm-ga'));
-    await lp(p, "role:pa"); ok("родитель видит ту же 10 в оценках за неделю", /^10Алгебра/.test(await txt(p, L + ".dm-feed .dm-fr")));
+    await lp(p, "tab:gr"); ok("оценки ученика: алгебра 4,29", /4,29/.test(await txt(p, L + '.dm-gr[data-i="0"] .dm-ga')), await txt(p, L + '.dm-gr[data-i="0"] .dm-ga'));
+    await lp(p, "role:pa"); ok("родитель видит ту же 10 в оценках за неделю", /^5Алгебра/.test(await txt(p, L + ".dm-feed .dm-fr")));
     await lp(p, "role:te");
-    await lp(p, "cell:a|3"); await lp(p, "set:н"); ok("«н» ставится и в средний не идёт", await txt(p, L + '[data-lp="cell:a|3"]') === "н" && await txt(p, L + '[data-b="ja-a"]') === "7,29", await txt(p, L + '[data-b="ja-a"]'));
-    await lp(p, "cell:v|1"); await lp(p, "set:3"); ok("плохая оценка выделена, средний пересчитан", await cnt(p, L + '[data-lp="cell:v|1"].yl-low') === 1 && await txt(p, L + '[data-b="ja-v"]') === "5,00", await txt(p, L + '[data-b="ja-v"]'));
+    await lp(p, "cell:a|3"); await lp(p, "set:н"); ok("«н» ставится и в средний не идёт", await txt(p, L + '[data-lp="cell:a|3"]') === "н" && await txt(p, L + '[data-b="ja-a"]') === "3,80", await txt(p, L + '[data-b="ja-a"]'));
+    await lp(p, "cell:v|1"); await lp(p, "set:2"); ok("двойка выделена, средний и «ниже 3» пересчитаны", await cnt(p, L + '[data-lp="cell:v|1"].yl-low') === 1 && await txt(p, L + '[data-b="ja-v"]') === "2,83" && await txt(p, L + '[data-b="j3"]') === "1", await txt(p, L + '[data-b="ja-v"]'));
     await lp(p, "cell:b|0"); await lp(p, "set:x"); ok("оценку можно убрать", await txt(p, L + '[data-lp="cell:b|0"]') === "" && await cnt(p, L + '[data-lp="cell:b|0"].yl-empty') === 1);
     await lp(p, "cell:s|6"); await p.keyboard.press("Escape"); ok("Escape закрывает окошко и возвращает фокус в клетку", await cnt(p, L + ".dm-pop") === 0 && await p.evaluate(() => document.activeElement.getAttribute("data-lp")) === "cell:s|6");
     await lp(p, "cell:s|6"); await p.mouse.click(40, 300); ok("нажатие мимо закрывает окошко", await cnt(p, L + ".dm-pop") === 0);
@@ -132,7 +131,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
   await run("parent", async () => {
     const p = await open({ ls: { "bai-motion": "off" } });
     await lp(p, "show:par");
-    const k4 = await txt(p, L + ".dm-k4"); ok("родитель: цифры Миши", /7,92/.test(k4) && /37оценок/.test(k4) && /1просрочено домашки/.test(k4) && /5 днейдо контрольной по физике/.test(k4), k4);
+    const k4 = await txt(p, L + ".dm-k4"); ok("родитель: цифры Миши", /4,19/.test(k4) && /37оценок/.test(k4) && /1просрочено домашки/.test(k4) && /5 днейдо контрольной по физике/.test(k4), k4);
     ok("родитель: оценки за неделю с сердечками, предметы от слабых", await cnt(p, L + ".dm-feed button.dm-like") === 6 && /^Русский язык/.test(await txt(p, L + ".dm-ps button")), await txt(p, L + ".dm-ps button"));
     await shot(p, "pc-parent");
     const key = await p.evaluate(() => document.querySelector("#yd-land .dm-feed button.dm-like").getAttribute("data-lp"));
@@ -172,7 +171,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await lp(p, "theme"); t = await th(); ok("тема: обратно светлая", !t.root && !t.card && !t.dm && t.attr === "light" && t.ls === "light", t);
     /* шапка: переходы и подсветка раздела */
     const nav = []; for(const id of ["about", "demo", "start", "faq", "schools", "contacts"]){ await lp(p, "to:" + id); await p.waitForTimeout(250); nav.push(await p.evaluate(() => { const R = document.getElementById("yd-land"), on = R.querySelector(".lp-nav .yl-on"); return [Math.round(R.scrollTop), on && on.textContent]; })); }
-    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Что внутри|Пример|Доступ|Вопросы|Школам|Контакты", nav);
+    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Что внутри|Попробовать|Доступ|Вопросы|Школам|Контакты", nav);
     await p.click(L + '.lp-hd [data-lp="to:login"]'); await p.waitForTimeout(200); ok("«Войти» в шапке → наверх, фокус в карточке", await p.evaluate(() => document.getElementById("yd-land").scrollTop === 0 && document.getElementById("yd-login").contains(document.activeElement)));
     ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
@@ -220,7 +219,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
         const cls = typeof e.className === "string" ? e.className : (e.className && e.className.baseVal) || ""; cls.split(/\s+/).filter(Boolean).forEach(c => { if(!/^(lp|dm|yl)-|^dm$/.test(c)) bad.add(c); });
         for(const sel of rules){ let m = false; try { m = e.matches(sel); } catch(x) {} if(m){ const parts = sel.split(",").map(x => x.trim()).filter(x => /[.\[]/.test(x) && (() => { try { return e.matches(x); } catch(z) { return false; } })()); if(parts.length) alien.add(parts.join(", ").slice(0, 80) + "  ←  " + e.tagName.toLowerCase() + "." + cls.trim().replace(/\s+/g, ".")); } } });
       scan();
-      for(const [role, tabs] of [["st", ["ov", "sc", "gr", "hw", "mn"]], ["pa", ["kid", "pg"]], ["te", ["jr", "th"]]]){ click("role:" + role); for(const t of tabs){ click("tab:" + t); if(t === "ov") click("les:4"); if(t === "sc"){ click("day:4"); click("les:5"); } if(t === "gr" || t === "pg") click("subj:0"); if(t === "hw") click("hw:5"); if(t === "kid") R.querySelector(".dm-feed button.dm-like").click(); if(t === "jr"){ click("cell:me|6"); scan(); click("set:3"); click("cell:a|3"); click("set:н"); } if(t === "th") click("hadd"); scan(); } }
+      for(const [role, tabs] of [["st", ["ov", "sc", "gr", "hw"]], ["pa", ["kid", "pg"]], ["te", ["jr", "th"]]]){ click("role:" + role); for(const t of tabs){ click("tab:" + t); if(t === "ov") click("les:4"); if(t === "sc"){ click("day:4"); click("les:5"); } if(t === "gr" || t === "pg") click("subj:0"); if(t === "hw") click("hw:5"); if(t === "kid") R.querySelector(".dm-feed button.dm-like").click(); if(t === "jr"){ click("cell:me|6"); scan(); click("set:3"); click("cell:a|3"); click("set:н"); } if(t === "th") click("hadd"); scan(); } }
       click("faq:1"); scan();
       return { rules: rules.length, els, bad: [...bad], alien: [...alien].filter(x => !/^\[hidden\]|^label input:focus/.test(x)) };
     });
@@ -236,7 +235,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
       const p = await open({ w, h, dpr: w < 500 ? 2 : 1, touch: w < 900, ls: { "bai-theme": theme, "bai-motion": "off" } }); const bad = [];
       const chk = async n => { const o = await ox(p); if(o.some(x => x > 0)) bad.push(n + ":" + o.join("/")); };
       await chk("page"); await shot(p, tag + "-1-hero");
-      for(const [role, tabs] of [["st", ["ov", "sc", "gr", "hw", "mn"]], ["pa", ["kid", "pg"]], ["te", ["jr", "th"]]]){ await lp(p, "role:" + role); for(const t of tabs){ await lp(p, "tab:" + t); if(t === "ov") await lp(p, "les:4"); if(t === "gr" || t === "pg") await lp(p, "subj:0"); await chk(role + "/" + t);
+      for(const [role, tabs] of [["st", ["ov", "sc", "gr", "hw"]], ["pa", ["kid", "pg"]], ["te", ["jr", "th"]]]){ await lp(p, "role:" + role); for(const t of tabs){ await lp(p, "tab:" + t); if(t === "ov") await lp(p, "les:4"); if(t === "gr" || t === "pg") await lp(p, "subj:0"); await chk(role + "/" + t);
         await p.evaluate(() => { const R = document.getElementById("yd-land"), c = R.querySelector("#lp-win"); R.scrollTop = c.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 66; }); await p.waitForTimeout(120); await shot(p, tag + "-" + role + "-" + t); } }
       await lp(p, "role:te"); await lp(p, "tab:jr");
       if(w < 500){ const j = await p.evaluate(() => { const sc = document.querySelector("#yd-land .dm-jsc"), a = document.querySelector('#yd-land [data-b="ja-me"]').getBoundingClientRect(), f = document.querySelector('#yd-land [data-b="jf-me"]').getBoundingClientRect(), c = document.querySelector('#yd-land [data-lp="cell:me|6"]').getBoundingClientRect(), s = sc.getBoundingClientRect(); return { scrolled: sc.scrollLeft > 0, avg: a.left >= s.left && a.right <= s.right + 1, fin: f.right <= s.right + 1, last: c.right <= a.left + 1 && c.left >= s.left }; });
@@ -244,7 +243,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
         await lp(p, "cell:me|6"); await p.evaluate(() => { document.querySelector("#yd-land .dm-jsc").scrollLeft = 0; }); await p.waitForTimeout(120); ok(w + "×" + h + " " + theme + ": сдвиг таблицы закрывает окошко оценки", await cnt(p, L + ".dm-pop") === 0); await p.evaluate(() => { const sc = document.querySelector("#yd-land .dm-jsc"); sc.scrollLeft = sc.scrollWidth; }); await p.waitForTimeout(120); }
       await lp(p, "cell:me|6"); await p.waitForTimeout(150);
       const pin = await p.evaluate(() => { const e = document.querySelector("#yd-land .dm-pop"); if(!e) return false; const r = e.getBoundingClientRect(), m = document.querySelector("#yd-land .dm").getBoundingClientRect(); return r.left >= m.left - 1 && r.right <= m.right + 1 && r.top >= m.top && r.bottom <= m.bottom + 1; });
-      await shot(p, tag + "-te-pop"); await lp(p, "set:10"); await p.waitForTimeout(150); await shot(p, tag + "-te-hint");
+      await shot(p, tag + "-te-pop"); await lp(p, "set:5"); await p.waitForTimeout(150); await shot(p, tag + "-te-hint");
       const hintVis = await p.evaluate(() => { const e = document.querySelector("#yd-land .dm-hint"), r = e.getBoundingClientRect(); return !e.hidden && r.bottom <= window.innerHeight + 1 && r.top > 0; });
       for(const id of ["about", "start", "faq", "schools"]){ await p.evaluate(id => { const R = document.getElementById("yd-land"), t = R.querySelector("#lp-" + id); R.scrollTop = t.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 70; }, id); await p.waitForTimeout(120); if(id === "faq") await lp(p, "faq:1"); await p.waitForTimeout(80); await shot(p, tag + "-z-" + id); }
       await chk("end");
