@@ -6226,7 +6226,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   function me(){ if(!meP) meP = meTry(4).then(function(j){
       if(!j.user && j.need2){ var go = function(){ loginUI({ need2: j.need2, name: j.name }); }; if(document.body) go(); else document.addEventListener("DOMContentLoaded", go); return new Promise(function(){}); }
       if(!j.user){ try { sessionStorage.setItem("yd-note", "Сеанс закончился. Войдите снова"); } catch(e) {} logout(); return new Promise(function(){}); }
-      USER = j.user; window.__ydUser = USER; window.__ydWeak2 = !!j.weak2; try { var ta = document.getElementById("tab-auth"); if(ta && USER) ta.hidden = true; var tp = document.querySelector("#tab-profile .tl"); if(tp && USER) tp.textContent = "Профиль и аккаунт"; } catch(x) {} return USER; }, function(e){ meP = null; throw e; }); return meP; }
+      USER = j.user; window.__ydUser = USER; window.__ydWeak2 = !!j.weak2; try { var ta = document.getElementById("tab-auth"); if(ta && USER) ta.hidden = true; } catch(x) {} return USER; }, function(e){ meP = null; throw e; }); return meP; }
 
   function mkDb(){
     function docRef(path){
@@ -15536,7 +15536,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "682";
+const BUILD = "683";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
