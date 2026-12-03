@@ -5834,7 +5834,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     pkOk: function(){ return pkOk; },
     pkAdd: function(){ return pkRegister(); },
     pkPrep: function(){ setTimeout(pkKeep, 80); },   // параметры заранее — только где это нужно (движок Safari) и пока кнопка на экране
-    pkInfo: function(){ return { ios: IOS, dev: PKD, way: PKWAY, webview: PKW, safari: PKSAF }; },
+    pkInfo: function(){ return { ios: IOS, dev: PKD, way: PKWAY, webview: PKW, where: PKWHERE, safari: PKSAF }; },
     pkRemove: function(id){ return call("pk_remove", { id: id }).then(function(j){   // сборка 678: строка в профиле узнаёт об удалении сразу
       try { if(String(localStorage.getItem("yd-pk-here") || "").split(":")[1] === id) localStorage.removeItem("yd-pk-here"); } catch(e) {}
       if(USER && j && j.user) USER.hasPasskey = !!j.user.hasPasskey; return j; }); },
@@ -5913,7 +5913,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       sub.textContent = "Войдите, чтобы увидеть дневник";
       var pkShow = pkOk && !PKW;   // во встроенном браузере приложения на iPhone ключи не работают: кнопки нет, есть подсказка
       body.innerHTML = (pkShow ? '<button id="yd-pk">' + (IOS ? "Войти по Face ID или Touch ID" : "Войти с ключом доступа") + '</button>' : "") + '<div style="display:grid;grid-template-columns:' + (hasYa ? "1fr 1fr" : "1fr") + ';gap:8px;margin-top:8px"><button class="' + (pkShow ? "g" : "") + '" id="yd-em" style="margin:0">Код на почту</button>' + (hasYa ? '<button class="g" id="yd-ya" style="margin:0">Яндекс ID</button>' : "") + '</div><p class="e" role="alert" aria-live="polite" style="margin-top:8px"></p>' +
-        (PKW ? '<p class="s" style="margin-top:10px">Вход по Face ID работает в Safari, а не внутри приложения. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
+        (PKW ? '<p class="s" style="margin-top:10px">Вход по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a>' + (YA ? ' или войдите через Яндекс ID.' : '') + '</p>' : "") +
         '<p class="s" style="margin-top:14px">Аккаунт создаётся только по приглашению школы: ссылке от администратора.<br><a id="yd-inv" role="button" tabindex="0">У меня код приглашения</a></p>';
       var pk = body.querySelector("#yd-pk"); if(pk){ pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
       body.querySelector("#yd-em").onclick = stepEmail;
@@ -6004,7 +6004,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       var pk2 = !!(via && via.pk && pkOk && !PKW);   // во встроенном браузере приложения на iPhone ключ не сработает
       body.innerHTML = '<p>' + (name ? name.replace(/[<>&"]/g, "") + ", для" : "Для") + ' входа администратора нужен второй шаг.</p>' + E +
         (pk2 ? '<button id="yd-2pk">' + (IOS ? "Подтвердить по Face ID или Touch ID" : "Подтвердить ключом доступа") + '</button>' : "") + (via && via.tg ? '<button class="' + (pk2 ? "g" : "") + '" id="yd-2tg">Прислать код в Telegram</button>' : "") +
-        (via && via.pk && PKW ? '<p class="s" style="text-align:left">Подтверждение по Face ID работает в Safari, а не внутри приложения. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
+        (via && via.pk && PKW ? '<p class="s" style="text-align:left">Подтверждение по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
         /* ключ хранится на том устройстве, где его создали (у Apple — на всех устройствах с тем же Apple ID): на новом телефоне его может не быть */
         (pk2 ? '<p class="s" style="text-align:left">Ключ должен быть на этом ' + (IOS ? PKD : "устройстве") + '. ' + (via && via.tg ? 'Если его здесь нет — подтвердите кодом в Telegram, а потом добавьте ключ в профиле.' : 'Если он на другом устройстве — войдите с него.') + '</p>' : "") +
         (!(via && via.tg) && !pk2 && !(via && via.pk && PKW) ? '<p class="s" style="text-align:left">На этом устройстве нет способа подтвердить вход: ключ доступа сохранён на другом устройстве. Войдите с него или напишите в поддержку.</p>' : "") +
@@ -6049,8 +6049,13 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var UA = navigator.userAgent || "";
   var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   var WK = IOS || (/Macintosh/.test(UA) && /AppleWebKit/.test(UA) && !/Chrome|Chromium|Edg\//.test(UA));   // движок Safari: любой браузер на iPhone и iPad, Safari на Mac
-  var PKW = IOS && !/Safari\//.test(UA) && !navigator.standalone;   // встроенный браузер приложения; значок сайта на экране «Домой» к нему не относится
-  var SAF = IOS && /Version\//.test(UA) && /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|YaBrowser|OPiOS|OPT\//.test(UA);   // сам Safari, а не другой браузер на iPhone
+  var SAF = IOS && /Version\//.test(UA) && /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|YaBrowser|YaApp|YaSearch|Yandex|OPiOS|OPT\//.test(UA);   // сам Safari, а не другой браузер на iPhone
+  /* сборка 680: Яндекс Браузер и приложение «Яндекс» на iPhone не открывают окно Face ID для сайтов — отказ приходит сразу (проверено владельцем 03.12).
+     Такие браузеры считаем как встроенный браузер приложения: кнопки ключа нет, есть подсказка. Другой браузер, который дважды отказал так же, запоминается. */
+  var YA = IOS && /YaBrowser|YaApp|YaSearch|Yandex/i.test(UA);
+  var PKNO = false; try { PKNO = IOS && !SAF && localStorage.getItem("yd-pk-no") === UA; } catch(e) {}
+  var PKW = (IOS && !/Safari\//.test(UA) && !navigator.standalone) || YA || PKNO;   // встроенный браузер приложения; значок сайта на экране «Домой» к нему не относится
+  var PKWHERE = YA ? "в Яндекс Браузере" : PKNO ? "в этом браузере" : "внутри приложения";
   var PKD = IOS ? (/iPhone|iPod/.test(UA) ? "iPhone" : "iPad") : /Android/.test(UA) ? "Android" : /Windows/.test(UA) ? "Windows" : /Macintosh|Mac OS X/.test(UA) ? "Mac" : "";
   var PKWAY = IOS ? "по Face ID или Touch ID" : PKD === "Android" ? "по отпечатку или блокировке экрана" : PKD === "Windows" ? "через Windows Hello" : PKD === "Mac" ? "по Touch ID" : "по лицу, отпечатку или PIN-коду";
   var PKSAF = "x-safari-https://" + location.host + "/";   // ссылка, которая открывает сайт в Safari из встроенного браузера (срабатывает не во всех приложениях — рядом всегда есть подсказка словами)
@@ -6119,6 +6124,10 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   function pkHere(set, uid, cid){ try { uid = uid || (USER && USER.id) || ""; if(set === true && uid) localStorage.setItem("yd-pk-here", uid + ":" + (cid || "")); else if(set === false) localStorage.removeItem("yd-pk-here"); return !!uid && String(localStorage.getItem("yd-pk-here") || "").split(":")[0] === uid; } catch(e) { return false; } }
   function pkFail(e, kind, waited){
     var n = e && e.name, msg = pkErr(e, kind, waited);
+    if(IOS && !SAF && !waited && (n === "NotAllowedError" || n === "AbortError") && typeof e.ms === "number" && e.ms < 900){
+      var c = 0; try { c = +(sessionStorage.getItem("yd-pk-q") || 0) + 1; sessionStorage.setItem("yd-pk-q", c); if(c >= 2) localStorage.setItem("yd-pk-no", UA); } catch(x) {}
+      msg = "Окно Face ID не открылось: этот браузер на iPhone не даёт сайтам входить по ключу. Откройте сайт в Safari или войдите по коду на почту.";
+    }
     PK.quick = (n === "NotAllowedError" || n === "AbortError") && typeof e.ms === "number" && e.ms < 900 ? PK.quick + 1 : 0;
     /* отказ самого устройства параметры не тратит — они останутся для повторного нажатия; любая другая неудача (разбор, сервер) — берём новые */
     if(!(n === "NotAllowedError" || n === "AbortError" || n === "TimeoutError" || n === "InvalidStateError") || (e && (e.api || e.net))){ if(kind === "reg") PK.reg = null; else PK.auth = null; }
@@ -6146,7 +6155,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     });
   }
   function pkRegister(){
-    if(PKW) return pkBad("Откройте сайт в Safari: во встроенном браузере приложения ключи доступа не работают");
+    if(PKW) return pkBad("Откройте сайт в Safari: " + PKWHERE + " ключи доступа на iPhone не работают");
     if(!pkOk) return pkBad("Этот браузер не поддерживает ключи доступа");
     if(PK.busy) return pkBad("Окно подтверждения уже открыто");
     PK.busy = "reg"; PK.err = "";
@@ -6184,7 +6193,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   /* строка «Ключ доступа» в блоке «Аккаунт и вход»: состояние, кнопка и текст отказа; перерисовывается на месте */
   function pkRow(){
     var u = USER || {}, has = !!u.hasPasskey, sub, btn = "";
-    if(PKW){ sub = "Здесь не работает: сайт открыт внутри приложения. Откройте его в Safari"; btn = '<a class="acr-b pri" href="' + PKSAF + '">Открыть в Safari</a>'; }
+    if(PKW){ sub = YA ? "Яндекс Браузер на iPhone не умеет входить по Face ID. Откройте сайт в Safari — ключ, созданный там, работает" : PKNO ? "Этот браузер на iPhone не открывает Face ID. Откройте сайт в Safari" : "Здесь не работает: сайт открыт внутри приложения. Откройте его в Safari"; btn = '<a class="acr-b pri" href="' + PKSAF + '">Открыть в Safari</a>'; }
     else if(!pkOk) sub = "Этот браузер не поддерживает ключи доступа" + (IOS ? ". Откройте сайт в Safari" : PKD === "Android" ? ". Откройте сайт в Chrome" : "");
     else {
       var here = has && pkHere();   // ключ есть именно здесь — кнопка ведёт к списку ключей; есть где-то ещё — предлагаем добавить это устройство
@@ -12800,7 +12809,7 @@ function auHtml(acc, line){
     acc("au-m", "Способы входа", sum,
       `<p class="set-hint">Первый вход — по приглашению школы: ссылке или коду от администратора. Потом входите привязанным способом. Если не привязать ни одного, для входа понадобится новый код.</p>
        <p class="au-lab">Ключи доступа</p>${pks || `<p class="set-hint">Ключей нет</p>`}${(() => { const I = A.pkInfo ? A.pkInfo() : {};   // сборка 678: слова — как на этом устройстве; во встроенном браузере приложения на iPhone вместо кнопки подсказка
-         return I.webview ? `<div class="set-line"><span class="muted">На ${esc(I.dev)} ключ включается в Safari, а не внутри приложения</span><a class="chip" href="${esc(I.safari)}">Открыть в Safari</a></div>`
+         return I.webview ? `<div class="set-line"><span class="muted">На ${esc(I.dev)} ключ включается в Safari, а не ${esc(I.where || "внутри приложения")}</span><a class="chip" href="${esc(I.safari)}">Открыть в Safari</a></div>`
            : A.pkOk() ? `<div class="set-line"><span class="muted">${I.ios ? "Face ID или Touch ID этого " + esc(I.dev) : "Лицо, отпечаток или PIN этого устройства"}</span>${btn('data-au="pk-add"', "Добавить ключ")}</div>` : ""; })()}
        <p class="au-lab">Почта</p>${emBody}
        ${A.yaOk() || m.ya ? `<p class="au-lab">Яндекс ID</p><div class="set-line"><span>${m.ya ? "Привязан" : "Не привязан"}</span>${m.ya ? btn('data-au="ya-un"', "Отвязать") : btn('data-au="ya-bind"', "Привязать")}</div>` : ""}`),
@@ -15522,7 +15531,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "678";
+const BUILD = "680";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
