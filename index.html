@@ -12568,8 +12568,8 @@ function nowRender(){
   let due = 0; try { due = HW.filter(h => key(h.dueD) === key(TODAY) && !isDone(h)).length; } catch(e) {}
   const pl = x => [x.room].filter(Boolean).join("");
   let main;
-  if(cur){ const a = nbMin(cur.time[0]), b = nbMin(cur.time[1]) || a + 40, left = b - m, f = Math.min(100, Math.max(0, (m - a) / (b - a) * 100));
-    main = `<span class="nb-k"><i class="nb-d on"></i>Сейчас</span><b>${esc(cur.sub.name)}</b><span class="nb-m">${pl(cur) ? esc(pl(cur)) + " · " : ""}до конца ${left} мин</span><span class="nb-p" aria-hidden="true"><i style="width:${f.toFixed(0)}%"></i></span>`; }
+  /* сборка 685: без «до конца N мин» и полоски — отсчёт до звонка на уроке не нужен (владелец 03.12) */
+  if(cur){ main = `<span class="nb-k"><i class="nb-d on"></i>Сейчас</span><b>${esc(cur.sub.name)}</b>${pl(cur) ? `<span class="nb-m">${esc(pl(cur))}</span>` : ""}`; }
   else { main = `<span class="nb-k"><i class="nb-d"></i>${nx && nx === L[0] ? "Скоро" : "Перемена"}</span>`; }
   const next = nx ? `<span class="nb-m">${cur ? "Дальше" : nx === L[0] ? "Первый урок" : "Следующий"}: <b>${esc(nx.sub.name)}</b>, ${esc(hhmm(nx.time[0]))}${pl(nx) ? ", " + esc(pl(nx)) : ""}</span>` : "";
   el.innerHTML = `<div class="nb-in">${main}${next}${due ? `<button type="button" class="nb-due" data-go="homework">Сдать сегодня: ${due}</button>` : ""}<button type="button" class="nb-kb" data-cmdk aria-label="Быстрый поиск, Ctrl+K"><kbd>Ctrl</kbd><kbd>K</kbd></button></div>`;
@@ -15536,7 +15536,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "684";
+const BUILD = "685";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
