@@ -22,7 +22,8 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     if(f.endsWith("index.html") && BREAK){ let h = fs.readFileSync(f, "utf8"); h = BREAK === "throw" ? h.replace("root.innerHTML = pageHtml();", "root.innerHTML = pageHtml(); throw new Error('проверка запасного варианта');") : h.replace('<script id="landing">', '<script id="landing">)(((syntax error here'); return s.end(h); }
     fs.createReadStream(f).pipe(s); });
   await new Promise(r => srv.listen(0, "127.0.0.1", r));
-  const url = "http://127.0.0.1:" + srv.address().port + "/";
+  /* сборка 688: на yadro-ed.ru страница о платформе открывается только с ?land=1 (сама витрина — about.yadro-ed.ru) */
+  const base = "http://127.0.0.1:" + srv.address().port + "/", url = base + "?land=1";
   const br = await pw.chromium.launch();
   const open = async o => { o = o || {}; const ctx = await br.newContext({ viewport: { width: o.w || 1300, height: o.h || 860 }, deviceScaleFactor: o.dpr || 1, reducedMotion: o.reduce ? "reduce" : "no-preference", colorScheme: "light", hasTouch: !!o.touch }); const p = await ctx.newPage(); p.errs = []; p.sent = [];
     p.on("pageerror", x => p.errs.push(x.message.slice(0, 200)));
@@ -32,7 +33,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
       if(/d4emaagg63hplr8c38ok/.test(u)){ let b = {}; try { b = JSON.parse(r.request().postData() || "{}"); } catch(e) {} p.sent.push(b); return r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(b.a === "support_send" ? { ok: true, id: "x" } : { ok: false, error: "стенд" }) }); }
       return r.abort(); });
     if(o.ls) await p.addInitScript(ls => { try { for(const k in ls) localStorage.setItem(k, ls[k]); } catch(e) {} }, o.ls);
-    await p.goto(url + (o.q || "")); await p.waitForTimeout(o.wait || 1500); await p.evaluate(() => document.fonts.ready); return p; };
+    await p.goto(o.plain ? base + (o.q || "") : url + (o.q ? o.q.replace(/^\?/, "&") : "")); await p.waitForTimeout(o.wait || 1500); await p.evaluate(() => document.fonts.ready); return p; };
   const L = "#yd-land ", DM = "#yd-land #lp-demo .lp-mac ";
   const lp = (p, a) => p.evaluate(a => { const b = document.querySelector('#yd-land #lp-demo [data-lp="' + a + '"]') || document.querySelector('#yd-land [data-lp="' + a + '"]'); if(!b) throw new Error("нет кнопки " + a); b.click(); }, a);
   const st = p => p.evaluate(() => { const d = document.querySelector("#yd-land #lp-demo .dm"), r = document.querySelector("#yd-land #lp-demo .dm-roles .yl-on"), n = d.querySelector(".dm-nav .yl-on span"); return { role: r && r.textContent, tab: n && n.textContent, tabs: d.querySelectorAll(".dm-nav button").length, auto: d.classList.contains("yl-auto"), open: d.querySelectorAll(".dm-body .yl-open").length }; });
@@ -48,7 +49,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     ok("страница собралась вокруг карточки входа", !!s && s.card, s);
     ok("заголовок: название и что это", s.h1 === "Ядроэлектронный дневник школы", s.h1);
     ok("разделы на месте", s.nav === 6 && s.feats === 8 && s.steps === 4 && s.faq === 6, [s.nav, s.feats, s.steps, s.faq]);
-    ok("заголовки разделов", s.h2.join("|") === "Как войти|Вход|Помощник к контрольной|Сделано для учёбы|Что внутри|Чем Ядро отличается|Вопросы|Другим школам|Контакты", s.h2);
+    ok("заголовки разделов", s.h2.join("|") === "Как войти|Вход в дневник|Помощник к контрольной|Сделано для учёбы|Что внутри|Чем Ядро отличается|Вопросы|Другим школам|Контакты", s.h2);
     ok("нет подписей ЗАГЛАВНЫМИ", s.caps === 0, s.caps);
     ok("у кнопки темы есть подпись", /тему/.test(s.th || ""), s.th);
     ok("горизонтальной прокрутки нет", (await ox(p)).every(x => x <= 0), await ox(p));
@@ -246,9 +247,39 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
   await run("fallback", async () => {
     for(const kind of ["syntax", "throw"]){ BREAK = kind; const p = await open();
       const s = await p.evaluate(() => { const C = document.getElementById("yd-login"); return { land: !!document.getElementById("yd-land"), card: !!C && C.parentNode === document.body, h: C && C.querySelector("#yd-h").tagName + ":" + C.querySelector("#yd-h").textContent, pos: C && getComputedStyle(C).position, btns: C && C.querySelectorAll("#yd-body button").length }; });
-      ok("сломанная страница (" + kind + ") → обычная карточка входа по центру", !s.land && s.card && s.h === "H1:Ядро" && s.pos === "fixed" && s.btns >= 1, s); await p.context().close(); }
+      ok("сломанная страница (" + kind + ") → обычная карточка входа по центру", !s.land && s.card && /^H1:(Вход в дневник|С возвращением|Ядро)$/.test(s.h) && s.pos === "fixed" && s.btns >= 1, s); await p.context().close(); }
     BREAK = false;
     const p = await open({ q: "?reg=" + "a".repeat(32) }); const s = await p.evaluate(() => ({ land: !!document.getElementById("yd-land") })); ok("анкета по ссылке: страницы о платформе нет", !s.land, s); ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
+  });
+
+  /* сборка 688: на yadro-ed.ru — только окно входа (вариант 1 «Face ID главный»), страница о платформе — на about.yadro-ed.ru */
+  await run("yadro", async () => {
+    for(const [w, th] of [[1300, "light"], [390, "light"], [390, "dark"]]){
+      const p = await open({ plain: true, w, ls: { "bai-theme": th } }), k = w + " " + th + ": ";
+      const s = await p.evaluate(() => { const C = document.getElementById("yd-login"), wh = C && C.querySelector("a.wh"), c = C && C.querySelector(".c");
+        return { land: !!document.getElementById("yd-land"), card: !!C && C.parentNode === document.body, v1: !!c && c.classList.contains("v1"), h: C && C.querySelector("#yd-h").textContent,
+          fld: !!C && !!C.querySelector(".fld #yd-em0") && C.querySelector("#yd-em").textContent, wh: wh && wh.getAttribute("href"), inv: C && (C.querySelector("#yd-inv") || {}).textContent,
+          sub: C && getComputedStyle(C.querySelector("#yd-sub")).display, over: document.documentElement.scrollWidth > innerWidth + 1, dk: !!C && C.classList.contains("dk") }; });
+      ok(k + "страницы о платформе нет, окно входа по центру", !s.land && s.card, s);
+      ok(k + "вариант 1: «Вход в дневник», поле почты с «Прислать код», без серого подзаголовка", s.v1 && s.h === "Вход в дневник" && s.fld === "Прислать код" && s.sub === "none", s);
+      ok(k + "внизу «Ввести код приглашения», под окном «Что такое Ядро» → about.yadro-ed.ru", s.inv === "Ввести код приглашения" && s.wh === "https://about.yadro-ed.ru", s);
+      ok(k + "тема и ширина", s.dk === (th === "dark") && !s.over, s);
+      if(w === 1300){
+        await shot(p, "yadro-login");
+        await p.click("#yd-inv"); await p.waitForTimeout(200);
+        ok("«Ввести код приглашения» → поле кода, заголовок снова «Ядро»", await cnt(p, "#yd-login #yd-iv") === 1 && await txt(p, "#yd-h") === "Ядро" && !(await p.evaluate(() => document.querySelector("#yd-login .c").classList.contains("v1"))));
+        await p.click("#yd-back"); await p.waitForTimeout(200);
+        await p.fill("#yd-em0", "anna@yandex.ru"); await p.click("#yd-em"); await p.waitForTimeout(500);
+        ok("«Прислать код» с почтой → запрос code_send с этой почтой, ответ сервера на экране", p.sent.some(b => b.a === "code_send" && b.email === "anna@yandex.ru") && /стенд|Если почта привязана/.test(await txt(p, "#yd-login .e") || ""), p.sent.map(b => b.a));
+      }
+      ok(k + "ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
+    }
+    let p = await open({ plain: true, q: "?invite=1" });
+    ok("ссылка с витрины ?invite=1 → сразу шаг «Ввести код приглашения»", await cnt(p, "#yd-login #yd-iv") === 1 && !(await cnt(p, "#yd-land")), await txt(p, "#yd-sub")); await p.context().close();
+    p = await open({ plain: true, ls: { "yd-pk-here": "u_x:abc" } });
+    const s = await p.evaluate(() => { const C = document.getElementById("yd-login"); return { h: C.querySelector("#yd-h").textContent, fid: !!C.querySelector(".c > .fid + #yd-h") && !!C.querySelector(".fid svg"), pk: C.querySelector("#yd-pk") && C.querySelector("#yd-pk").className, or: (C.querySelector(".or") || {}).textContent }; });
+    ok("ключ уже на устройстве → значок Face ID над «С возвращением», главная кнопка ключа, «или по коду на почту»", s.h === "С возвращением" && s.fid && s.pk === "fb" && s.or === "или по коду на почту", s);
+    await shot(p, "yadro-login-key"); await p.context().close();
   });
 
   await run("isolation", async () => {

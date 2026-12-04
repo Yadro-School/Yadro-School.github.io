@@ -61,7 +61,7 @@ const files = [...local].filter(u => !/^(https?:|data:|blob:|mailto:|tel:|javasc
       const br = await pw.chromium.launch();
       for(const vw of [1300, 390]){ const p = await br.newPage({ viewport: { width: vw, height: 900 } }), errs = [], s404 = [];
         p.on("pageerror", x => errs.push(x.message.slice(0, 140))); p.on("response", r => { if(r.url().startsWith(url) && r.status() >= 400) s404.push(r.status() + " " + r.url().slice(url.length - 1)); });
-        await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(url); await p.waitForTimeout(1500);
+        await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(url + "?land=1"); await p.waitForTimeout(1500);   /* сборка 688: страница о платформе на yadro-ed.ru — только с ?land=1 */
         const r = await p.evaluate(async () => { const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 0); im.onerror = () => res(false); im.src = src + (/^data:/.test(src) ? "" : "?g=" + Date.now()); });
           const out = { icons: [], imgs: [] }; for(const k of Object.keys(AUTH_ICONS)) if(!(await load(AUTH_ICONS[k]))) out.icons.push(k);
           for(const src of ["images/favicon.svg", "images/vshe-logo.png", "favicon.ico", "apple-touch-icon.png"]) if(!(await load(src))) out.imgs.push(src);

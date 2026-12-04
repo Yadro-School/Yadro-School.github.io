@@ -142,7 +142,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
   /* ===== В. iPhone, ключа ещё нет: параметры готовы заранее, окно открывается прямо из нажатия ===== */
   {
     const st = await open({ ua: UA_IPHONE, w: 390 }), p = st.page;
-    ok(await p.locator("#yd-login #yd-pk").textContent() === "Войти по Face ID или Touch ID", "В: на iPhone кнопка входа «Войти по Face ID или Touch ID»");
+    ok(await p.locator("#yd-login #yd-pk").textContent() === "Войти по Face ID", "В: на iPhone кнопка входа «Войти по Face ID»");
     await sleep(500); ok(st.count("pk_auth_begin") === 1, "В: на iPhone параметры входа готовы заранее");
     await shot(st, "c-login-iphone", "#yd-login .c");
     await loginByCode(st, "student@example.ru");
