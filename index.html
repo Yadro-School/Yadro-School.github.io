@@ -1,4 +1,12 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="ru"><head><meta charset=utf8><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+/* сборка 694: настоящие чаты */
+.rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
+.rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
+[data-tab="chats"]{position:relative}
+.rch-h{color:var(--muted);font-size:13.5px;margin:8px 2px}
+.rch-pl{max-height:360px;overflow:auto;margin-top:8px}
+.rch-pi{display:flex;align-items:center;gap:12px;margin:4px 0 8px}.rch-pi small{display:block;color:var(--muted)}
+</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* журнал: без пустого места — колонки выравнены по верху, виджеты по содержимому (ПК) */
 @media(min-width:1101px){
 .jr-u{align-items:start!important;align-content:start!important}
@@ -5995,7 +6003,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
-  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -9174,8 +9182,99 @@ const PEOPLE = [
 const PERM_DEF = () => ({ m: { msg: 1, voice: 1, media: 1, file: 1, save: 1, invite: 1 }, a: { edit: 1, pin: 1, del: 1, invite: 1 } });
 const nmInit = n => { const w = String(n).trim().split(/\s+/).filter(Boolean); return ((w[0] || "?").charAt(0) + (w[1] ? w[1].charAt(0) : "")).toUpperCase(); };
 const CH_COLORS = ["var(--good)", "var(--margin)", "var(--zero)", "#8E7CF0", "#E0629A", "#3FA7D6"];
+/* ---- сборка 694: настоящие чаты (сервер v29) — личные с любым человеком школы и общий чат класса.
+   Без входа или со старым сервером остаётся прежнее демо. Сообщения — с сервера; опрос раз в 5 с на вкладке «Чаты», раз в минуту на других ---- */
+const RCH = { on: false, dead: false, chats: [], msgs: {}, lv: {}, loading: {}, me: "", write: true, dm: true, t: 0, busy: false, tm: 0 };
+const rchApi = (a, b) => window.yadroApi ? window.yadroApi(a, b) : Promise.reject(new Error("Нужно войти"));
+const rchLive = () => !!(window.__ydUser && window.yadroApi) && !RCH.dead;
+const rchColor = s => { const h = [...String(s)].reduce((a, ch) => a + ch.charCodeAt(0), 0); return CH_COLORS[h % CH_COLORS.length]; };
+function rchConv(c){
+  const cls = c.kind === "c", nm = cls ? `${c.cls} — общий` : (c.peer ? fioShort(c.peer.name) || c.peer.name : "Чат");
+  return { id: "s:" + c.id, sid: c.id, srv: true, name: nm, av: cls ? nmInit(String(c.cls).replace(/[«»]/g, "")) : nmInit(c.peer ? c.peer.name : "?"), avc: rchColor(c.id),
+    sub: cls ? "общий чат класса" : c.peer ? [c.peer.rl, c.peer.cls].filter(Boolean).join(" · ") : "", kind: cls ? "group" : "one", unread: c.unread || 0, v: c.v || 0, last: c.last, peer: c.peer, cls: c.cls };
+}
+function rchMap(c, m){
+  const o = { sid: m.id, f: m.by === RCH.me ? "me" : "them", x: m.x || "", t: new Date(m.t).toISOString() };
+  if(o.f !== "me" && c.kind === "group") o.who = fioShort(m.nm) || m.nm;
+  if(m.a) o.a = m.a; if(m.r) o.r = m.r; if(m.ed) o.ed = true; return o;
+}
+function rchMsgs(id){
+  if(!RCH.msgs[id]){ const c = RCH.chats.find(x => "s:" + x.id === id); RCH.msgs[id] = c && c.last ? [{ syn: 1, f: c.last.by === RCH.me ? "me" : "them", who: c.kind === "c" && c.last.by !== RCH.me ? fioShort(c.last.nm) : undefined, x: c.last.x, t: new Date(c.last.t).toISOString() }] : []; }
+  return RCH.msgs[id];
+}
+const rchQuiet = () => !!(document.getElementById("mm") || document.getElementById("tgm") || CHAT.sel || (typeof VR !== "undefined" && VR));
+function rchPaint(list){
+  const on = document.querySelector('.tab.active[data-tab="chats"], .tab[aria-selected="true"][data-tab="chats"]') || (document.getElementById("chats") && !document.getElementById("chats").hidden && document.getElementById("chats").offsetParent);
+  const n = RCH.chats.reduce((a, c) => a + (c.unread || 0), 0);
+  document.querySelectorAll('[data-tab="chats"]').forEach(t => { let b = t.querySelector(".rch-n"); if(!n){ if(b) b.remove(); return; } if(!b){ b = document.createElement("i"); b.className = "rch-n"; t.appendChild(b); } b.textContent = n > 99 ? "99+" : n; });
+  if(on && !rchQuiet()){ const atEnd = (() => { const b = document.getElementById("tg-body"); return !b || b.scrollHeight - b.scrollTop - b.clientHeight < 60; })(); CHAT.hold = !atEnd; renderChats(true); if(atEnd) chatScroll(); }
+}
+async function rchPoll(force){
+  if(!rchLive() || RCH.busy) return; if(!force && document.hidden) return; RCH.busy = true;
+  try {
+    const j = await rchApi("chat_poll", {}); const was = RCH.on, sig = JSON.stringify(RCH.chats.map(c => [c.id, c.v, c.unread]));
+    RCH.on = !j.off; RCH.me = j.me || RCH.me; RCH.write = j.write !== false; RCH.dm = j.dm !== false; RCH.chats = j.chats || [];
+    if(!was && RCH.on){ if(String(CHAT.open).startsWith("s:") === false && !["ai", "bot"].includes(CHAT.open)) CHAT.open = RCH.chats[0] ? "s:" + RCH.chats[0].id : "ai"; rchPaint(); }
+    const cur = String(CHAT.open || ""); let changed = sig !== JSON.stringify(RCH.chats.map(c => [c.id, c.v, c.unread]));
+    if(cur.startsWith("s:")){ const c = RCH.chats.find(x => "s:" + x.id === cur); if(c && RCH.lv[cur] !== c.v && CHAT.view === "chat") { await rchLoad(cur); changed = false; } }
+    if(changed) rchPaint();
+  } catch(e) {
+    if(/Неизвестное действие|Нельзя/.test(String(e && e.message))){ RCH.dead = true; RCH.on = false; }   // сервер ещё без чатов — остаётся демо
+  } finally { RCH.busy = false; }
+}
+async function rchLoad(id){
+  const sid = id.slice(2); if(RCH.loading[id]) return; RCH.loading[id] = 1;
+  try {
+    const j = await rchApi("chat_get", { id: sid }), c = rchConv(RCH.chats.find(x => x.id === sid) || { id: sid, kind: sid.startsWith("c:") ? "c" : "p" });
+    const old = RCH.msgs[id] || [], pend = old.filter(m => m.pend);
+    const L = (j.m || []).filter(m => !m.del).map(m => rchMap(c, m));
+    const keep = new Map(old.filter(m => m.sid).map(m => [m.sid, m]));   // те же объекты — не мигают и не «прилетают» заново
+    RCH.msgs[id] = L.map(m => { const o = keep.get(m.sid); if(o){ o.x = m.x; o.ed = m.ed; return o; } if(old.length && !old[0].syn) FRESH.add(m); DELIV.add(m); return m; }).concat(pend);
+    RCH.lv[id] = j.v; const cc = RCH.chats.find(x => x.id === sid); if(cc) cc.unread = 0;
+    if(CHAT.open === id) rchPaint();
+  } catch(e) { tgToast((e && e.message) || "Чат не загрузился"); }
+  finally { delete RCH.loading[id]; }
+}
+function rchEnsure(cur){ if(cur && cur.srv && RCH.lv[cur.id] !== cur.v && !RCH.loading[cur.id]) setTimeout(() => rchLoad(cur.id), 0); }
+function rchSend(cur, um){
+  const id = cur.id, arr = rchMsgs(id); um.pend = 1; arr.push(um);
+  const a = (um.a || []).filter(x => x.k === "gr"), r = um.r ? { w: um.r.w, x: um.r.x, t: um.r.t } : undefined;
+  rchApi("chat_send", { id: cur.sid, x: um.x, att: a.length ? a : undefined, r }).then(j => { delete um.pend; um.sid = j.m.id; DELIV.add(um); RCH.lv[id] = j.v; const c = RCH.chats.find(x => x.id === cur.sid); if(c){ c.v = j.v; c.last = { by: RCH.me, x: um.x || "Оценка", t: j.m.t }; } if(CHAT.open === id) tgRerender(); })
+    .catch(e => { delete um.pend; um.err = true; tgToast((e && e.message) || "Сообщение не отправлено"); if(CHAT.open === id) tgRerender(); });
+}
+function rchDelete(idxs){
+  const cur = tgCur(), arr = chatMsgs(cur.id), list = [...idxs].sort((a, b) => b - a);
+  const ms = list.map(i => arr[i]).filter(Boolean); list.forEach(i => arr.splice(i, 1)); CHAT.sel = null; tgRerender();
+  Promise.all(ms.filter(m => m.sid).map(m => rchApi("chat_edit", { id: cur.sid, mid: m.sid, del: true }))).then(() => tgToast(ms.length > 1 ? "Удалено у всех: " + ms.length : "Удалено у всех")).catch(e => { tgToast((e && e.message) || "Не удалось удалить"); rchLoad(cur.id); });
+}
+/* новый личный чат: поиск по имени или классу среди всех пользователей школы */
+function rchNew(){
+  if(!RCH.dm){ tgToast("Писать лично вашей роли запрещено в «Ролях и правах»"); return; }
+  const o = tgModal("Личный чат", `<input class="tgm-in" data-rch-q placeholder="Фамилия, имя или класс" autocomplete="off"><div class="tgm-list rch-pl"><p class="rch-h">Введите хотя бы две буквы</p></div>`, ""); if(!o) return;
+  const inp = o.querySelector("[data-rch-q]"), box = o.querySelector(".rch-pl"); let tm = 0, seq = 0;
+  inp.addEventListener("input", () => { clearTimeout(tm); const q = inp.value.trim(); if(q.length < 2){ box.innerHTML = `<p class="rch-h">Введите хотя бы две буквы</p>`; return; }
+    tm = setTimeout(() => { const my = ++seq; box.innerHTML = `<p class="rch-h">Ищу…</p>`; rchApi("chat_people", { q }).then(j => { if(my !== seq) return; const P = j.people || [];
+      box.innerHTML = P.length ? P.map(p => `<button type="button" class="tgm-p go" data-rch-to="${esc(p.id)}"><span class="tg-av" style="background:${rchColor(p.id)}">${esc(nmInit(p.name))}</span><span>${esc(p.name)}<small>${esc([p.rl, p.cls].filter(Boolean).join(" · "))}</small></span><span></span></button>`).join("") : `<p class="rch-h">Никого не нашлось</p>`; })
+      .catch(e => { box.innerHTML = `<p class="rch-h">${esc((e && e.message) || "Поиск не работает")}</p>`; }); }, 250); });
+  o.addEventListener("click", e => { const b = e.target.closest("[data-rch-to]"); if(!b) return; b.disabled = true;
+    rchApi("chat_new", { to: b.dataset.rchTo }).then(j => { if(!RCH.chats.some(c => c.id === j.chat.id)) RCH.chats.unshift(j.chat); tgModalClose(); tgOpenChat("s:" + j.chat.id); }).catch(er => { b.disabled = false; tgToast((er && er.message) || "Не получилось"); }); });
+  setTimeout(() => inp.focus(), 200);
+}
+/* сведения о чате: для класса — участники с сервера */
+function rchInfo(cur){
+  const o = tgModal(cur.name, cur.kind === "group" ? `<p class="rch-h">Загружаю участников…</p>` : `<div class="rch-pi"><span class="tg-av" style="background:${cur.avc}">${esc(cur.av)}</span><div><b>${esc(cur.peer ? cur.peer.name : cur.name)}</b><small>${esc(cur.sub || "")}</small></div></div><p class="rch-h">Личная переписка: видите только вы двое.</p>`, ""); if(!o || cur.kind !== "group") return;
+  rchApi("chat_get", { id: cur.sid, members: 1 }).then(j => { const M = j.members || [], b = o.querySelector(".tgm-b"); if(!b) return; const by = r => M.filter(x => r(x));
+    const grp = (t, L) => L.length ? `<p class="tgm-lab">${t} · ${L.length}</p><div class="tgm-list">${L.map(p => `<button type="button" class="tgm-p ${p.id === RCH.me ? "" : "go"}" ${p.id === RCH.me ? "disabled" : `data-rch-to="${esc(p.id)}"`}><span class="tg-av" style="background:${rchColor(p.id)}">${esc(nmInit(p.name))}</span><span>${esc(p.name)}${p.id === RCH.me ? " (вы)" : ""}<small>${esc(p.rl)}</small></span><span></span></button>`).join("")}</div>` : "";
+    b.innerHTML = `<p class="rch-h">Видят все ученики класса, их родители и учителя класса.</p>${grp("Учителя", by(x => x.role !== "student" && x.role !== "parent"))}${grp("Ученики", by(x => x.role === "student"))}${grp("Родители", by(x => x.role === "parent"))}`;
+    b.addEventListener("click", e => { const x = e.target.closest("[data-rch-to]"); if(!x || !RCH.dm) return; rchApi("chat_new", { to: x.dataset.rchTo }).then(j => { if(!RCH.chats.some(c => c.id === j.chat.id)) RCH.chats.unshift(j.chat); tgModalClose(); tgOpenChat("s:" + j.chat.id); }).catch(er => tgToast((er && er.message) || "Не получилось")); });
+  }).catch(e => { const b = o.querySelector(".tgm-b"); if(b) b.innerHTML = `<p class="rch-h">${esc((e && e.message) || "Не загрузилось")}</p>`; });
+}
+function rchTick(){ const onChats = !!(document.getElementById("chats") && document.getElementById("chats").offsetParent); const gap = onChats ? 5000 : 60000; if(Date.now() - RCH.t >= gap - 200){ RCH.t = Date.now(); rchPoll(); } }
+setInterval(rchTick, 5000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ RCH.t = Date.now(); rchPoll(true); } });
+setTimeout(() => { RCH.t = Date.now(); rchPoll(true); }, 2500);
 const CHATS = () => {
-  const arr = [...CHATS_BASE(), ...CCH.map(c => ({ ...c }))].map(c => {
+  const arr = [...CHATS_BASE(), ...(RCH.on ? [] : CCH.map(c => ({ ...c })))].map(c => {
     const o = COPT[c.id] || {};
     if(o.name && !c.bot){ c.name = o.name; c.av = nmInit(o.name); }
     if(o.avc && !c.bot) c.avc = o.avc;
@@ -9186,7 +9285,11 @@ const CHATS = () => {
   });
   return [...arr.filter(c => c.pin), ...arr.filter(c => !c.pin)];
 };
-const CHATS_BASE = () => [
+const CHATS_BASE = () => RCH.on ? [
+  { id: "ai", name: "Помощник", av: "ai", pin: true, bot: true, ai: true, sub: "ИИ-помощник" },
+  { id: "bot", name: "Бот Ядра", av: "bot", pin: true, bot: true, sub: "Бот · отвечает по вашим данным" },
+  ...RCH.chats.map(rchConv)
+] : [
   { id: "ai", name: "Помощник", av: "ai", pin: true, bot: true, ai: true, sub: "ИИ-помощник" },
   { id: "bot", name: "Бот Ядра", av: "bot", pin: true, bot: true, sub: "Бот · отвечает по вашим данным" },
   { id: "class", name: "8 «А» — общий", av: "8А", avc: "var(--good)", sub: "28 участников", demo: true, kind: "group", owner: "me" },
@@ -9199,6 +9302,7 @@ function chatMsgs(id){
   if(ttl && Array.isArray(CHAT.msgs[id])){ const lim = Date.now() - ttl * 3600000, a = CHAT.msgs[id]; for(let k = a.length - 1; k >= 0; k--) if(new Date(a[k].t) < lim) a.splice(k, 1); }
   if(id === "ai") return CHAT.msgs.ai || [];
   if(id === "bot") return CHAT.msgs.bot || [];
+  if(String(id).startsWith("s:")) return rchMsgs(id);
   if(!DEMO[id]){ if(!Array.isArray(CHAT.msgs[id])) CHAT.msgs[id] = []; return CHAT.msgs[id]; }
   if(!Array.isArray(CHAT.msgs[id])) CHAT.msgs[id] = DEMO[id].map(m => ({ ...m, t: new Date(Date.now() + parseInt(m.t, 10) * 3600000).toISOString() }));
   return CHAT.msgs[id];
@@ -9273,7 +9377,7 @@ async function aiChatSend(q){
 }
 async function botSend(text){
   if(CHAT.busy) return;
-  if(CHAT.edit){ const em = CHAT.edit, nt = (text || "").trim(); if(!nt) return; if(nt !== em.x){ em.x = nt; em.ed = true; chatSave(); } CHAT.edit = null; CHAT.draft = ""; CHAT.hold = true; renderChats(true); return; }
+  if(CHAT.edit){ const em = CHAT.edit, nt = (text || "").trim(); if(!nt) return; if(nt !== em.x){ em.x = nt; em.ed = true; chatSave(); const ec = tgCur(); if(ec.srv && em.sid) rchApi("chat_edit", { id: ec.sid, mid: em.sid, x: nt }).catch(e => { tgToast((e && e.message) || "Не сохранилось"); rchLoad(ec.id); }); } CHAT.edit = null; CHAT.draft = ""; CHAT.hold = true; renderChats(true); return; }
   if(CHAT.open === "ai"){ const q0 = (text || "").trim(); if(q0) aiChatSend(q0); return; }
   const q = (text || "").trim(); if(!q) return;
   const um = { f: "me", x: q, t: new Date().toISOString() }; if(CHAT.reply){ um.r = CHAT.reply; CHAT.reply = null; } if(CHAT.att.length){ um.a = CHAT.att; CHAT.att = []; } FRESH.add(um); CHAT.msgs.bot.push(um);
@@ -9337,7 +9441,7 @@ function renderChats(keepScroll, mode){
       ${avatar(c)}
       <span class="tg-cm"><span class="tg-cn">${esc(c.name)}${c.bot ? `<svg class="tg-ver" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}${c.pin ? `<svg class="tg-pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></svg>` : ""}</span>
       <span class="tg-cp">${esc(preview(c))}</span></span>
-      <span class="tg-ct">${c.mute ? IC.mute : ""}${chatMsgs(c.id).length ? chatTime(chatMsgs(c.id).slice(-1)[0].t) : ""}</span>
+      <span class="tg-ct">${c.mute ? IC.mute : ""}${chatMsgs(c.id).length ? chatTime(chatMsgs(c.id).slice(-1)[0].t) : ""}${c.unread && c.id !== CHAT.open ? `<b class="rch-u">${c.unread > 99 ? "99+" : c.unread}</b>` : ""}</span>
     </button>`).join("");
   const AVC = ["var(--good)", "var(--margin)", "var(--zero)", "#8E7CF0", "#E0629A", "#3FA7D6"];
   const msgAv = m => {
@@ -9416,6 +9520,7 @@ function renderChats(keepScroll, mode){
   else if(!keepScroll) chatScroll(); else requestAnimationFrame(chatScroll);
   const f = document.getElementById("tg-text");
   if(f && CHAT.wantFocus && !CHAT.busy && CHAT.view !== "list") f.focus({ preventScroll: true });
+  try { if(cur && cur.srv) rchEnsure(cur); } catch(_) {}
 }
 
 /* ================= Действия над сообщениями ================= */
@@ -9455,14 +9560,15 @@ const chAt = l => { let c = "f"; try { if(VA.role) c = lvOf("chats"); } catch(e)
 function actOn(id){ let role = ""; try { role = VA.role || ME_ROLE || ""; } catch(_) {} if(!role || role === "admin") return true; try { const P = ADM.perm && ADM.perm[role]; if(P && P.acts && id in P.acts) return !!P.acts[id]; } catch(_) {} const R = ROLES_ALL.find(r => r.id === role); return !R || R.acts.includes(id); }
 function grpRole(g){ if(!g || g.owner === undefined || g.owner === "me") return "owner"; return (g.admins || []).includes("me") ? "admin" : "member"; }
 function grpCan(k){   // k: edit | pin | del | invite. Владелец может всё, администратор — что разрешил владелец, участник — только добавлять людей (если разрешено)
-  const c = tgCur(); if(c.kind !== "group") return true;
+  const c = tgCur(); if(c.srv) return k === "del" && ME_ROLE === "admin"; if(c.kind !== "group") return true;
   const g = grpGet(c.id), r = grpRole(g), p = g.perm || {};
   if(r === "owner" || actOn("grpadm")) return true;
   if(r === "member") return k === "invite" && (p.m || {}).invite !== 0;
   return (p.a || {})[k] !== 0;
 }
 function tgCan(k){
-  const c = tgCur(); if(c.kind !== "group") return true;
+  const c = tgCur(); if(c.srv) return k === "msg" ? RCH.write : k === "media" ? RCH.write && chgCan() : k === "save";
+  if(c.kind !== "group") return true;
   const g = grpGet(c.id); if(grpRole(g) !== "member") return true;
   const m = (g.perm || {}).m || {}; return m[k] !== 0;
 }
@@ -9507,15 +9613,14 @@ function mmOpen(row, px, py){
   const cur = tgCur(), mine = m.f === "me", live = !CHAT.busy;
   const items = [];
   if(live) items.push(["reply", "Ответить", IC.reply]);
-  if(live && mine && m.x) items.push(["edit", "Изменить", IC.edit]);
-  if(grpCan("pin")) items.push(["pin", m.pin ? "Открепить" : "Закрепить", m.pin ? IC.unpin : IC.pin]);
+  if(live && mine && m.x && (!cur.srv || m.sid)) items.push(["edit", "Изменить", IC.edit]);
+  if(!cur.srv && grpCan("pin")) items.push(["pin", m.pin ? "Открепить" : "Закрепить", m.pin ? IC.unpin : IC.pin]);
   items.push(["copy", "Копировать", IC.copy]);
   if((m.a || []).some(a => a.src || a.url) && tgCan("save")) items.push(["save", "Сохранить", IC.save]);
-  items.push(["fwd", "Переслать", IC.fwd]);
-  items.push(["select", "Выбрать", IC.sel]);
-  if(!CHAT.busy && (mine || grpCan("del"))) items.push(["del", "Удалить", IC.trash, "bad"]);
+  if(!cur.srv){ items.push(["fwd", "Переслать", IC.fwd]); items.push(["select", "Выбрать", IC.sel]); }
+  if(!CHAT.busy && (mine || grpCan("del")) && (!cur.srv || m.sid)) items.push(["del", "Удалить", IC.trash, "bad"]);
   const el = document.createElement("div"); el.id = "mm"; el.className = "mm" + (mine ? " r" : ""); el.dataset.mi = i;
-  el.innerHTML = `<div class="mm-rx">${RXS.map(([e]) => `<button type="button" data-mrx="${e}" class="${m.rx === e ? "on" : ""}">${rxImg(e)}</button>`).join("")}</div>
+  el.innerHTML = `${cur.srv ? "" : `<div class="mm-rx">${RXS.map(([e]) => `<button type="button" data-mrx="${e}" class="${m.rx === e ? "on" : ""}">${rxImg(e)}</button>`).join("")}</div>`}
     <div class="mm-list">${items.map(([k, t, ic, c]) => `<button type="button" class="mm-it ${c || ""}" data-mm="${k}">${ic}<span>${t}</span></button>`).join("")}</div>`;
   document.body.appendChild(el); el._src = row;
   row.classList.add("mm-on");
@@ -9527,6 +9632,7 @@ function mmOpen(row, px, py){
   el.style.setProperty("--ox", (mine ? "100%" : "0%")); el.style.setProperty("--oy", up ? "100%" : "0%");
 }
 function tgDelete(idxs){
+  if(tgCur().srv) return rchDelete(idxs);
   const id = CHAT.open, arr = chatMsgs(id), list = [...idxs].sort((a, b) => a - b);
   const rows = list.map(i => document.querySelector(`#tg-body [data-mi="${i}"]`)); rows.forEach(tgCollapse);
   setTimeout(() => {
@@ -9660,6 +9766,8 @@ function tgPush(text, att){
   const cur = tgCur(), um = { f: "me", x: text, t: new Date().toISOString() };
   if(att && att.length) um.a = att;
   if(CHAT.reply){ um.r = CHAT.reply; CHAT.reply = null; }
+  if(cur.srv){ if((um.a || []).some(a => a.k !== "gr")){ um.a = um.a.filter(a => a.k === "gr"); tgToast("Фото, файлы и голосовые в чатах пока не отправляются"); if(!um.a.length) delete um.a; if(!um.x && !um.a){ CHAT.att = []; tgRerender(); return; } }
+    FRESH.add(um); CHAT.draft = ""; CHAT.att = []; rchSend(cur, um); renderChats(true); if(text) modAfter(um, cur, text); return; }
   FRESH.add(um); DELIV.add(um); chatMsgs(cur.id).push(um); CHAT.draft = ""; CHAT.att = []; chatSave(); renderChats(true);
   if(text) modAfter(um, cur, text);
 }
@@ -9754,7 +9862,7 @@ function tgPopAct(k){
   mmClose();
   if(k === "img" || k === "vid" || k === "file"){ tgFileInputs(); const i = document.getElementById("tg-fi-" + k); if(i) i.click(); }
   else if(k === "grade") chgPick();
-  else if(k === "chat1") tgNewChat("one");
+  else if(k === "chat1"){ if(RCH.on) rchNew(); else tgNewChat("one"); }
   else if(k === "chat2") tgNewChat("group");
 }
 function tgOpenChat(id){ tgReset(); CHAT.open = id; CHAT.view = "chat"; CHAT.wantFocus = false; renderChats(); }
@@ -9890,7 +9998,7 @@ function tgInfo(){
   });
 }
 function tgForward(list){
-  const cur = tgCur(), chats = CHATS();
+  const cur = tgCur(), chats = CHATS().filter(c => !c.srv);
   const o = tgModal("Переслать в…", `<div class="tgm-list">${chats.map(c => `<button type="button" class="tgm-p go" data-fw="${c.id}">${avSmall(c)}<span>${esc(c.name)}<small>${esc(c.desc || c.sub || "")}</small></span><span></span></button>`).join("")}</div>`);
   o.addEventListener("click", e => {
     const b = e.target.closest("[data-fw]"); if(!b) return;
@@ -14754,10 +14862,11 @@ document.addEventListener("click", e => {
   const tgc = e.target.closest("[data-chat]"); if(tgc){ if(CHAT.open === tgc.dataset.chat && CHAT.view === "chat" && matchMedia("(min-width:761px)").matches && document.querySelector("#chats .tg-main")) return; tgReset(); CHAT.wantFocus = false; CHAT.open = tgc.dataset.chat; CHAT.view = "chat"; if(matchMedia("(min-width:761px)").matches && document.querySelector("#chats .tg-main")) renderChats(false, "pane"); else renderChats(); return; }
   { const me = document.getElementById("mm"); if(me && !e.target.closest("#mm")){ const same = me._src && (me._src.classList.contains("tg-row") ? e.target.closest(".tg-row") === me._src && !!e.target.closest(".tg-b") : me._src.contains(e.target)); mmClose(); if(same) return; } }
   { const pp = e.target.closest("#mm [data-pop]"); if(pp){ tgPopAct(pp.dataset.pop); return; } }
-  if(e.target.closest("[data-tg-att]")){ tgFileInputs(); tgPop(e.target.closest("[data-tg-att]"), [["img", "Фото", IC.photo], ["vid", "Видео", IC.video], ["file", "Файл", IC.file], ...(chgCan() ? [["grade", "Оценка", IC.note || IC.file]] : [])], true); return; }
+  if(e.target.closest("[data-tg-att]")){ tgFileInputs(); tgPop(e.target.closest("[data-tg-att]"), tgCur().srv ? [["grade", "Оценка", IC.note || IC.file]] : [["img", "Фото", IC.photo], ["vid", "Видео", IC.video], ["file", "Файл", IC.file], ...(chgCan() ? [["grade", "Оценка", IC.note || IC.file]] : [])], true); return; }
+  if(e.target.closest("[data-tg-new]") && RCH.on){ rchNew(); return; }
   if(e.target.closest("[data-tg-new]") && !actOn("writeparents")){ tgToast("Писать лично этой роли запрещено в «Ролях и правах»"); return; }
   if(e.target.closest("[data-tg-new]")){ tgPop(e.target.closest("[data-tg-new]"), [["chat1", "Личный чат", IC.user], ["chat2", "Новая группа", IC.users]], false); return; }
-  if(e.target.closest("[data-tg-info]") || e.target.closest(".tg-head:not(.tg-selh) .tg-av")){ tgInfo(); return; }
+  if(e.target.closest("[data-tg-info]") || e.target.closest(".tg-head:not(.tg-selh) .tg-av")){ const ic = tgCur(); if(ic.srv) rchInfo(ic); else tgInfo(); return; }
   if(e.target.closest("[data-tgm-x]") || (e.target.id === "tgm")){ tgModalClose(); return; }
   { const tx = e.target.closest("[data-tray-x]"); if(tx){ CHAT.att.splice(+tx.dataset.trayX, 1); tgTrayUpdate(); return; } }
   if(e.target.closest("[data-tg-mic]")){ vrStart(); return; }
@@ -16113,7 +16222,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "693";
+const BUILD = "694";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
