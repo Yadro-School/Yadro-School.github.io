@@ -7200,14 +7200,19 @@ function dayRow(L, wide){
   const a = hhmm(L.time[0]), b = hhmm(L.time[1]);
   const room = roomShort(L.room);
   const I = lessonInfo(L), mk = lessonMark(L, I);
-  const extra = wide ? [room ? (/^\d/.test(room) ? "каб. " + room : room) : "", L.teacher].filter(Boolean).join(" · ") : "";
+  const tchs0 = String(L.teacher || "").split("/").map(x => x.trim()).filter(Boolean);
+  /* сборка 695: учитель — кнопкой (окно с профилем), кабинет и оценка — отдельными колонками (макет «Расписание», 04.12) */
+  const flat0 = L.sid === "line";
+  const extra = flat0 ? esc([L.teacher, L.room].filter(Boolean).join(" · ")) : tchs0.map(t => `<button type="button" class="dr-tch" data-tch="${esc(t)}">${esc(t)}</button>`).join(" / ");
+  const rmCol = flat0 ? "" : String(L.room || "").split("/").map(x => roomShort(x)).filter(Boolean).map(r => /^\d/.test(r) ? r : r).join(" / ");
+  const gCol = (L.grades || []).map(g => dv(g.v)).join(" ");
   const info = [];
   const ROOM_FIRST = { chem: "311", phy: "211", pe: "Спортзал" };
   if(ROOM_FIRST[L.sid]) info.push(`<p class="di"><span class="di-l">Кабинет</span><span>${ROOM_FIRST[L.sid]}</span></p>`);
   const tchs = String(L.teacher || "").split("/").map(x => x.trim()).filter(Boolean);
   const rms = String(L.room || "").split("/").map(x => roomShort(x)).filter(Boolean);
-  if(tchs.length > 1) info.push(`<div class="di"><span class="di-l">Учитель</span><span class="di-tl">${tchs.map((t, i) => `<span class="di-tr"><span>${esc(t)}</span>${rms[i] ? `<span class="di-room">каб. ${esc(rms[i])}</span>` : ""}</span>`).join("")}</span></div>`);
-  else if(tchs.length) info.push(`<p class="di"><span class="di-l">Учитель</span><span class="di-tr"><span>${esc(tchs[0])}</span>${!ROOM_FIRST[L.sid] && rms[0] ? `<span class="di-room">каб. ${esc(rms[0])}</span>` : ""}</span></p>`);
+  if(tchs.length > 1) info.push(`<div class="di"><span class="di-l">Учитель</span><span class="di-tl">${tchs.map((t, i) => `<span class="di-tr"><button type="button" class="dr-tch" data-tch="${esc(t)}">${esc(t)}</button>${rms[i] ? `<span class="di-room">каб. ${esc(rms[i])}</span>` : ""}</span>`).join("")}</span></div>`);
+  else if(tchs.length) info.push(`<p class="di"><span class="di-l">Учитель</span><span class="di-tr"><button type="button" class="dr-tch" data-tch="${esc(tchs[0])}">${esc(tchs[0])}</button>${!ROOM_FIRST[L.sid] && rms[0] ? `<span class="di-room">каб. ${esc(rms[0])}</span>` : ""}</span></p>`);
   if(L.grades && L.grades.length) info.push(`<div class="di"><span class="di-l">${L.grades.length > 1 ? "Оценки" : "Оценка"}</span><span class="di-tl">${L.grades.map(g => `<span class="di-gr">${gradeChip(g, "sm")}<span class="di-gt">${esc(g.about || g.label || "Оценка за урок")}${g.w > 1 ? `<small>вес ×${String(g.w).replace(".", ",")}</small>` : ""}</span></span>`).join("")}</span></div>`);
   if(I.hw.length) info.push(`<div class="di"><button type="button" class="di-l di-go" data-hwgo="${I.hw.slice().sort((x, y) => isDone(x) - isDone(y))[0].id}" title="Открыть в разделе «Домашка»">Домашнее задание</button><span class="di-tl">${I.hw.slice().sort((x, y) => isDone(x) - isDone(y)).map(h => `<button type="button" class="di-hw di-go ${isDone(h) ? "is-done" : ""}" data-hwgo="${h.id}" title="Открыть в разделе «Домашка»">${esc(h.text)}</button>`).join("")}</span></div>`);
   if(I.today) info.push(`<p class="di di-t"><span class="di-l">${esc(I.today.type)}</span><span>${esc(I.today.topic)}${I.today.prep ? `<small>Повторить: ${esc(I.today.prep)}</small>` : ""}</span></p>`);
@@ -7216,14 +7221,18 @@ function dayRow(L, wide){
   const chT = L.off ? "Отмена" : L.ch ? (L.ch.was ? "Замена" : "Новый") : "";
   if(chT) info.unshift(`<p class="di di-ch"><span class="di-l">${chT === "Новый" ? "Изменение" : chT}</span><span>${L.off ? "Урок убрали из расписания" : L.ch.was ? "Было: " + esc(L.ch.was) : "Урок добавили в расписание"}</span></p>`);
   const nIso = L.date ? isoDate(L.date) : "";
-  if(nIso) info.push(`<div class="di di-nt"><span class="di-l">Заметки</span><div class="lnx" data-lnx="${nIso}|${L.sid}">${lnInner(nIso, L.sid)}</div></div>`);
+  const prepQ = "Помоги подготовиться к уроку по предмету «" + L.sub.name + "»" + (I.hw.length ? ". Задание: " + I.hw.map(h => h.text).join("; ") : "") + (I.today ? ". Сегодня " + I.today.type + ": " + I.today.topic : I.next ? ". Скоро " + I.next.type + ": " + I.next.topic : "") + ". Объясни тему простыми словами с примером и задай мне 3 проверочных вопроса.";
+  const prepB = L.sub.graded === false ? "" : `<button type="button" class="dr-prep" data-ai="${esc(L.sub.name)}" data-ai-t="${esc(I.hw.length ? I.hw[0].text : I.today ? I.today.topic : I.next ? I.next.topic : "")}" data-ai-q="${esc(prepQ)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .7-.8 2-.8-2-2-.7 2-.8z"/></svg>Подготовиться</button>`;
+  if(nIso) info.push(`<div class="di di-nt"><span class="di-l">Заметка к уроку</span><div class="dr-ntr"><div class="lnx" data-lnx="${nIso}|${L.sid}">${lnInner(nIso, L.sid)}</div>${prepB}</div></div>`);
   const hasNote = !!nIso && (CNOTES[nIso] || []).some(x => nS(x) === L.sid);
   const flat = L.sid === "line";
   return `<li class="dr ${L.off ? "dr-off" : ""} ${flat ? "dr-flat" : ""} ${L.sub.graded === false && !L.sub.soon ? "ng" : ""} ${L.now ? "is-now" : ""}" data-lesson>
     <div class="dr-row" ${flat ? "" : `role="button" tabindex="0" aria-expanded="false"`}>
       <span class="dr-n">${L.num || ""}</span>
       <span class="dr-t">${a || "—"}${b ? `<i>–${b}</i>` : ""}</span>
-      <span class="dr-s">${esc(L.sub.name)}${lessonGrades(L)}${extra ? `<small class="dr-x">${esc(extra)}</small>` : ""}</span>
+      <span class="dr-s"><b class="dr-sn">${esc(L.sub.name)}</b>${extra ? `<small class="dr-x">${extra}</small>` : ""}</span>
+      <span class="dr-rm">${rmCol ? (/^\d/.test(rmCol) ? "каб. " : "") + esc(rmCol) : ""}</span>
+      <span class="dr-gc">${esc(gCol)}</span>
       <span class="dr-tg">${chT ? `<span class="dr-ch" title="${L.off ? "Урок убрали" : L.ch.was ? "Было: " + esc(L.ch.was) : "Урок добавили"}">${chT}</span>` : ""}${hasNote ? `<span class="dr-nt" title="Есть заметка">✎</span>` : ""}<span class="dr-m ${mk ? "m-" + mk.c : ""}" ${mk ? `title="${esc(mk.t)}"` : ""}>${mk ? (mk.type === "ДЗ" ? `ДЗ` : (TEST_SHORT[mk.type] || "КР")) : ""}</span></span>
       ${flat ? `<span></span>` : `<svg class="dr-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
     </div>
@@ -9952,10 +9961,16 @@ function tgInfo(){
   const mediaHtml = () => {
     const F = [["all", "Все"], ["media", "Фото и видео"], ["link", "Ссылки"], ["voice", "Голосовые"], ["file", "Файлы"]], f = st.mdf || "all", all = mediaItems(), L = all.filter(x => f === "all" || x.f === f);
     const cnt = k => k === "all" ? all.length : all.filter(x => x.f === k).length;
-    const row = x => x.f === "link" ? `<a class="tgm-md" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><b>${esc(x.u.replace(/^https?:\/\//, "").slice(0, 46))}</b><small>Ссылка</small></a>`
-      : x.f === "media" ? `<div class="tgm-md">${x.a.src ? `<img src="${esc(x.a.src)}" alt="" loading="lazy">` : `<span class="tgm-mi">▶︎</span>`}<b>${esc(x.a.name || "Фото")}</b></div>`
-      : x.f === "voice" ? `<div class="tgm-md"><span class="tgm-mi">♪︎</span><b>Голосовое сообщение</b></div>`
-      : `<div class="tgm-md"><span class="tgm-mi">▤</span><b>${esc(x.a.name || "Файл")}</b>${x.a.size ? `<small>${Math.max(1, Math.round(x.a.size / 1024))} КБ</small>` : ""}</div>`;
+    /* сборка 695: всё нажимается — открыть фото, видео или файл; «К сообщению» — перемотка к нему в чате (макет 04.12) */
+    window.__md = { chat: cur.id, items: all };
+    const when = x => { try { const d = new Date(x.m.t); return isNaN(d) ? "" : d.getDate() + " " + MG[d.getMonth()]; } catch(_) { return ""; } };
+    const who = x => x.m.f === "me" ? "Вы" : (x.m.who || cur.name || "");
+    const sub = (x, a) => [a, who(x), when(x)].filter(Boolean).map(esc).join(" · ");
+    const go = k => `<span class="md-go" role="button" tabindex="0" data-md-go="${k}">К сообщению</span>`;
+    const row = x => { const k = all.indexOf(x); return x.f === "link" ? `<div class="tgm-md md-r"><a class="md-a" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="tgm-mi md-ln">www</span><span class="md-t"><b>${esc(x.u.replace(/^https?:\/\//, "").slice(0, 46))}</b><small>${sub(x, "Ссылка")}</small></span></a>${go(k)}</div>`
+      : x.f === "media" ? `<button type="button" class="tgm-md md-r" data-md="${k}">${x.a.src ? `<img src="${esc(x.a.src)}" alt="" loading="lazy">` : `<span class="tgm-mi">▶︎</span>`}<span class="md-t"><b>${esc(x.a.name || (x.a.k === "vid" ? "Видео" : "Фото"))}</b><small>${sub(x, "")}</small></span>${go(k)}</button>`
+      : x.f === "voice" ? `<button type="button" class="tgm-md md-r" data-md="${k}"><span class="tgm-mi">♪︎</span><span class="md-t"><b>Голосовое сообщение</b><small>${sub(x, "")}</small></span>${go(k)}</button>`
+      : `<button type="button" class="tgm-md md-r" data-md="${k}"><span class="tgm-mi">▤</span><span class="md-t"><b>${esc(x.a.name || "Файл")}</b><small>${sub(x, x.a.size ? Math.max(1, Math.round(x.a.size / 1024)) + " КБ" : "")}</small></span>${go(k)}</button>`; };
     return `<div class="tm-fc md-f">${F.map(([k, t]) => `<button type="button" class="tgm-chip ${f === k ? "on" : ""}" data-in-mdf="${k}">${t}${cnt(k) ? " · " + cnt(k) : ""}</button>`).join("")}</div><div class="tgm-mdl">${L.length ? L.map(row).join("") : `<p class="hwm-hint" style="text-align:center;padding:18px 0">Здесь пока ничего нет</p>`}</div>`;
   };
   const o = document.createElement("div"); o.className = "tg-info tgm-c";
@@ -10880,6 +10895,65 @@ const CONNECTORS = () => [
 ];
 /* Сайт вне Claude: платформа не говорит, кто владелец, поэтому пока нет настоящего входа — режим владельца включается кодом (Вход → «Режим владельца»). Заменится входом по почте. */
 function OWNER_LOCAL(){ return false; }   // режим владельца по коду удалён
+/* сборка 695: окно учителя из расписания (макет «Расписание», 04.12): кто это, что ведёт у вас, где найти, «Написать в чат» */
+function tchInfo(name){
+  const sur = String(name).trim().split(/\s+/)[0].toLowerCase(), subs = new Map(), rooms = new Map();
+  for(let i = -14; i <= 14; i++){ let ls = []; try { ls = lessonsFor(addDays(TODAY, i)); } catch(_) {}
+    ls.forEach(L => { const T = String(L.teacher || "").split("/").map(x => x.trim()), R = String(L.room || "").split("/").map(x => roomShort(x));
+      T.forEach((t, j) => { if(t.split(/\s+/)[0].toLowerCase() !== sur) return; subs.set(L.sub.name, (subs.get(L.sub.name) || 0) + 1); const r = R[j] || R[0]; if(r) rooms.set(r, (rooms.get(r) || 0) + 1); }); }); }
+  const top = m => [...m.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  let chat = null; try { chat = CHATS().find(c => !c.bot && c.kind !== "group" && String(c.name).toLowerCase().startsWith(sur)) || null; } catch(_) {}
+  return { name, sur, subs: top(subs), room: top(rooms)[0] || "", chat, head: chat && /классн|руковод/i.test(chat.sub || "") };
+}
+function tchOpen(name){
+  const T = tchInfo(name), full = T.chat && String(T.chat.name).trim().split(/\s+/).length >= 2 && String(T.chat.name).length > String(name).length ? T.chat.name : name;
+  const ini = String(full).trim().split(/\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase();
+  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const role = T.head ? "Учитель, классный руководитель" : "Учитель";
+  const tiles = [T.room ? ["Кабинет", (/^\d/.test(T.room) ? "" : "") + T.room] : null, T.head ? ["Классный руководитель", ME_INFO && ME_INFO.cls ? ME_INFO.cls : "вашего класса"] : null, T.subs.length ? ["Ведёт у вас", T.subs.join(", ")] : null].filter(Boolean);
+  tgModal("Учитель", `<div class="tch-w"><span class="tch-av" aria-hidden="true">${esc(ini)}</span><b class="tch-n">${esc(full)}</b><span class="tch-r">${esc(role)}</span>${tiles.length ? `<div class="tch-i">${tiles.map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join("")}</div>` : ""}</div>`,
+    `<button type="button" class="tgm-btn pri tch-go" data-tch-chat="${esc(name)}">Написать в чат</button>`);
+}
+function tchChat(name){
+  const T = tchInfo(name); tgModalClose(true); showTab("chats", true);
+  if(T.chat){ try { tgOpenChat(T.chat.id); } catch(_) {} } else { try { tgToast("Чата с учителем " + name + " пока нет — напишите в чат класса"); } catch(_) {} }
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest && e.target.closest("[data-tch-chat]"); if(c){ tchChat(c.dataset.tchChat); return; }
+  const b = e.target.closest && e.target.closest("[data-tch]"); if(!b) return;
+  e.preventDefault(); e.stopPropagation(); tchOpen(b.dataset.tch);
+}, true);
+/* сборка 695: «Материалы чата» — открыть и «К сообщению» */
+function mdGo(k){
+  const M = window.__md, x = M && M.items[k]; if(!x) return;
+  document.querySelectorAll(".md-lb").forEach(o => o.remove());
+  try { tgInfoClose(); } catch(_) {}
+  setTimeout(() => {
+    let idx = -1; try { idx = chatMsgs(M.chat).indexOf(x.m); } catch(_) {}
+    const row = idx >= 0 && document.querySelector(`#tg-body .tg-row[data-mi="${idx}"]`);
+    if(!row){ try { tgToast("Сообщение не найдено — возможно, его удалили"); } catch(_) {} return; }
+    row.scrollIntoView({ block: "center", behavior: document.documentElement.dataset.motion === "off" ? "auto" : "smooth" });
+    row.classList.remove("md-hl"); void row.offsetWidth; row.classList.add("md-hl"); setTimeout(() => row.classList.remove("md-hl"), 1800);
+  }, 320);
+}
+function mdOpen(k){
+  const M = window.__md, x = M && M.items[k]; if(!x) return;
+  const a = x.a || {}, src = a.src || a.url || "";
+  if(x.f === "media" && src){
+    const o = document.createElement("div"); o.className = "md-lb"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", a.name || "Просмотр");
+    o.innerHTML = (a.k === "vid" ? `<video src="${esc(src)}" controls autoplay playsinline></video>` : `<img src="${esc(src)}" alt="${esc(a.name || "")}">`) + `<button type="button" class="md-x" aria-label="Закрыть">✕</button><button type="button" class="md-lbgo" data-md-go="${k}">К сообщению</button>`;
+    const close = () => { o.remove(); document.removeEventListener("keydown", esc2); }, esc2 = e => { if(e.key === "Escape") close(); };
+    o.addEventListener("click", e => { if(e.target === o || e.target.closest(".md-x")) close(); else if(e.target.closest("[data-md-go]")) close(); });
+    document.addEventListener("keydown", esc2); document.body.append(o); return;
+  }
+  if(x.f === "file" && src){ const l = document.createElement("a"); l.href = src; l.download = a.name || "файл"; l.rel = "noopener"; document.body.append(l); l.click(); l.remove(); return; }
+  mdGo(k);   // у файла нет копии в этом браузере, у голосового — плеер в самом сообщении
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest && e.target.closest("[data-md-go]"); if(g){ e.preventDefault(); e.stopPropagation(); mdGo(+g.dataset.mdGo); return; }
+  const b = e.target.closest && e.target.closest("[data-md]"); if(b){ mdOpen(+b.dataset.md); }
+}, true);
+document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest("[data-md-go]"); if(g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); mdGo(+g.dataset.mdGo); } });
 /* сборка 692: приветствие при входе (владелец 04.12: «при входе должно быть приветствие, типа „Здравствуйте, Александр“, на пару секунд»).
    Один раз за открытие вкладки для каждого человека; ничего не закрывает и не мешает нажатиям. */
 function ydHello(m){
@@ -16222,7 +16296,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "694";
+const BUILD = "695";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -23135,7 +23209,8 @@ document.addEventListener("change", e => { if(e.target && e.target.id === "mt-f"
     const el = $id("profile"); if(!el) return;
     if(typeof VA !== "undefined" && VA && VA.role){ ON = false; return; }   // чужой профиль — без шестерёнки
     const hero = el.querySelector(".p2-hero .p2-id, .pp-me, .stf-hero"); if(!hero || hero.querySelector(".pf-gear")) return;
-    hero.insertAdjacentHTML("beforeend", `<button type="button" class="pf-gear" data-pf-gear aria-pressed="${ON}" aria-label="Настройки" title="Настройки">${GEAR}</button>`);
+    const lb = $id("tab-library"), lbOk = lb && !lb.hidden;   // сборка 695: «Библиотека» — маленькой кнопкой рядом с шестерёнкой (макет 04.12)
+    hero.insertAdjacentHTML("beforeend", (lbOk ? `<button type="button" class="pf-lib" data-go="library"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Библиотека</button>` : "") + `<button type="button" class="pf-gear" data-pf-gear aria-pressed="${ON}" aria-label="Настройки" title="Настройки">${GEAR}</button>`);
     if(!ON) return;
     const sec = hero.closest("section") || hero, keep = sec.cloneNode(true);
     keep.querySelectorAll(".p2-st, .p2-q, .p2-qk").forEach(x => x.remove());
@@ -23146,10 +23221,12 @@ document.addEventListener("change", e => { if(e.target && e.target.id === "mt-f"
   }
   const _rp = renderProfile; renderProfile = function(){ try { return _rp.apply(this, arguments); } finally { try { paint(); } catch(e) { try { console.warn("pf-gear", e); } catch(x) {} } } };
   /* «Настройки» — не в меню; открыты — подсвечен «Профиль» и есть «‹ Профиль» */
-  const mark = () => { const b = $id("tab-settings"); if(b) b.classList.add("tab-inner"); };
-  const back = () => { const s = $id("settings"); if(s && !s.querySelector(":scope > .pf-back")) s.insertAdjacentHTML("afterbegin", `<button type="button" class="pf-back" data-go="profile">‹ Профиль</button>`); };
-  const _rs = renderSettings; renderSettings = function(){ const r = _rs.apply(this, arguments); try { back(); } catch(e) {} return r; };
-  const _st = showTab; showTab = function(t){ if(t !== "profile" && t !== "settings") ON = false; const r = _st.apply(this, arguments); try { mark(); if(state.tab === "profile") paint(); if(state.tab === "settings"){ back(); const b = $id("tab-profile"); if(b){ b.setAttribute("aria-selected", "true"); movePill(true); } } } catch(e) {} return r; };
+  const INNER = ["settings", "library"];   // открываются из профиля, в меню их нет
+  const mark = () => INNER.forEach(id => { const b = $id("tab-" + id); if(b) b.classList.add("tab-inner"); });
+  const back = id => { const s = $id(id); if(s && !s.querySelector(":scope > .pf-back")) s.insertAdjacentHTML("afterbegin", `<button type="button" class="pf-back" data-go="profile">‹ Профиль</button>`); };
+  const _rs = renderSettings; renderSettings = function(){ const r = _rs.apply(this, arguments); try { back("settings"); } catch(e) {} return r; };
+  const _rl = renderLibrary; renderLibrary = function(){ const r = _rl.apply(this, arguments); try { if(LB.view !== "reader") back("library"); } catch(e) {} return r; };
+  const _st = showTab; showTab = function(t){ if(t !== "profile" && t !== "settings") ON = false; const r = _st.apply(this, arguments); try { mark(); if(state.tab === "profile") paint(); if(INNER.includes(state.tab)){ if(state.tab === "settings") back("settings"); const b = $id("tab-profile"); if(b){ b.setAttribute("aria-selected", "true"); movePill(true); } } } catch(e) {} return r; };
   document.addEventListener("click", e => {
     const g = e.target.closest && e.target.closest("[data-pf-gear]");
     if(g){ ON = !ON; renderProfile(); try { const n = $id("profile").querySelector(".pf-gear"); if(n) n.focus({ preventScroll: true }); } catch(x) {} return; }
@@ -23219,10 +23296,14 @@ try { if(state.tab === "online") renderOnline(); if(state.tab === "library") ren
 @media(max-width:600px){#mtd .vc-sub{overflow-x:auto;scrollbar-width:none}#mtd .vc-sub::-webkit-scrollbar{display:none}.sch-sw{display:flex;width:100%}.sch-sw button{flex:1;padding:0 8px}}
 @media(max-width:700px){:is(#admin,#mk-layer) .mk #mg .mg-s{flex:1 1 0%}}
 /* сборка 691: настройки под шестерёнкой в профиле */
-.pf-gear{flex:none;margin-left:auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background-color .15s}
+.pf-gear{flex:none;margin-left:auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background-color .15s}
 .pf-gear:hover{background:var(--pick)}
 .pf-gear[aria-pressed="true"]{background:var(--pick);border-color:transparent}
 .p2-id .p2-cls~.pf-gear{margin-left:14px}
+.pf-lib{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px var(--f-body);cursor:pointer;white-space:nowrap}
+.pf-lib+.pf-gear{margin-left:8px!important}
+.p2-id .p2-cls~.pf-lib{margin-left:14px}
+@media(max-width:600px){.pf-lib{width:36px;padding:0;justify-content:center;font-size:0;gap:0}.pf-lib svg{width:17px;height:17px}.p2-id:has(.pf-lib) .p2-cls{display:none}.p2-id .pf-lib{margin-left:auto!important}.p2-id .pf-lib+.pf-gear{margin-left:-6px!important}}
 .pf-w>section:first-child{margin-bottom:16px}
 .pfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .pfs.one{grid-template-columns:minmax(0,560px)}
@@ -23230,7 +23311,7 @@ try { if(state.tab === "online") renderOnline(); if(state.tab === "library") ren
 .pfs .acr-t{flex:1;min-width:0}
 .pfs-seg{flex:none;display:inline-flex;gap:2px;padding:2px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .pfs-seg button{appearance:none;border:0;height:26px;padding:0 10px;border-radius:99px;background:none;color:var(--muted);font:500 12.5px var(--f-body);cursor:pointer;white-space:nowrap}
-.pfs-seg button[aria-checked="true"]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pfs-seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .pfs-sw{appearance:none;flex:none;position:relative;width:38px;height:22px;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent);cursor:pointer;transition:background-color .2s}
 .pfs-sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
 .pfs-sw[aria-checked="true"]{background:#2E9E6B}
@@ -23241,7 +23322,7 @@ try { if(state.tab === "online") renderOnline(); if(state.tab === "library") ren
 .pf-back:hover{color:var(--ink)}
 @media(max-width:600px){#settings .set-tabs{grid-auto-columns:max-content!important;justify-content:start;overflow-x:auto;scrollbar-width:none}#settings .set-tabs::-webkit-scrollbar{display:none}#settings .set-tabs button{font-size:12.5px!important;padding:0 11px!important}}
 /* сборка 692: приветствие при входе */
-.yd-hi{position:fixed;left:50%;top:22px;z-index:9000;transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,30,20,.10);color:var(--ink);font:500 17px/1.2 var(--f-body);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;transition:opacity .35s ease,transform .35s ease}
+.yd-hi{position:fixed;left:50%;top:22px;z-index:9000;transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:99px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,30,20,.10);color:var(--ink);font:500 17px/1.2 var(--f-body);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;transition:opacity .35s ease,transform .35s ease}
 .yd-hi.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.yd-hi{top:auto;bottom:calc(98px + env(safe-area-inset-bottom));transform:translate(-50%,8px);font-size:16px;padding:11px 20px}}
 html[data-motion="off"] .yd-hi{transition:opacity .2s;transform:translate(-50%,0)}
@@ -23249,4 +23330,99 @@ html[data-motion="off"] .yd-hi{transition:opacity .2s;transform:translate(-50%,0
 /* шапка на телефоне: значок профиля справа */
 @media(max-width:900px){header.top .wrap{column-gap:0}header.top .wrap .brand{flex:1 1 auto;min-width:0}header.top .hd-prof-l{margin-left:auto}header.top .wrap>.who:not(:has(*:not([hidden]))){display:none}}
 </style>
-</body></html>
+<style id="fix695">
+/* сборка 695: расписание по макету 04.12 — строки одной высоты, предмет крупнее, кабинет и оценка колонками, подробности под уроком */
+@media(min-width:901px){.sched{max-width:none!important}}
+.dl>.dr>.dr-row{grid-template-columns:28px 112px minmax(0,1fr) minmax(64px,auto) 30px auto 18px!important;align-items:center!important;gap:0 12px!important;min-height:58px;padding:8px 12px!important;border-radius:20px!important;box-shadow:none!important;background:none}
+.dl>.dr>.dr-row>.dr-n{color:var(--muted);text-align:center}
+.dl>.dr>.dr-row>.dr-t{font-size:15px;font-weight:600;white-space:nowrap;transform:none!important}
+.dl>.dr>.dr-row>.dr-t i{color:color-mix(in srgb,var(--ink) 66%,transparent)!important;font-weight:400}
+.dl>.dr .dr-s{display:block!important;min-width:0}
+.dl>.dr .dr-sn{display:block;font-size:17px;font-weight:500;line-height:1.25;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl>.dr .dr-s .dr-x{display:block!important;text-align:left!important;margin:1px 0 0!important;font:400 13.5px/1.35 var(--f-body)!important;color:color-mix(in srgb,var(--ink) 66%,transparent)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-basis:auto!important}
+.dl>.dr .dr-rm{font-size:14px;color:color-mix(in srgb,var(--ink) 66%,transparent);white-space:nowrap;text-align:left}
+.dl>.dr .dr-gc{font-size:17px;font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}
+.dl>.dr.dr-flat .dr-sn{font-size:15.5px;color:var(--ink)}
+.dl>.dr.dr-flat .dr-s,.dl>.dr.dr-flat .dr-t{opacity:1!important}
+.dr-tch{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);line-height:inherit}
+.dr-tch:hover{color:var(--pen);border-bottom-color:var(--pen)}
+.dr-tch:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:4px}
+/* наведение: фон чуть темнее, без рамки */
+@media(hover:hover){.dl>.dr:not(.open):not(.dr-flat)>.dr-row:hover{background:color-mix(in srgb,var(--ink) 4.5%,transparent)!important;box-shadow:none!important}}
+.dl>.dr.dr-flat>.dr-row:hover{background:none!important;box-shadow:none!important}
+.dl>.dr::before,.dl>.dr+.dr::before{display:none!important}
+.dl>.dr+.dr{border-top:0!important;margin-top:2px}
+/* открытый урок: одна заливка на строку и подробности */
+.dl>.dr.open{background:color-mix(in srgb,var(--ink) 5.5%,transparent);border-radius:20px}
+.dl>.dr.open>.dr-row,.dl>.dr.open>.dr-row:hover{background:none!important;padding:8px 12px!important}
+.dl>.dr.is-now:not(.open)>.dr-row{background:var(--pen-soft)!important}
+.dl>.dr>.dr-d .dr-di{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:0 12px 0 52px;min-height:0;overflow:hidden}
+.dl>.dr.open>.dr-d .dr-di{padding-bottom:12px}
+.dl>.dr:not(.open)>.dr-d{padding:0!important}
+.dr-ntr{width:100%}
+.sd-head .sx-tm{font-size:.85em!important;color:color-mix(in srgb,var(--ink) 55%,transparent)!important;font-weight:400;margin-left:10px}
+.dl>.dr>.dr-d .dr-di>.di{background:var(--surface)!important;border-radius:16px!important;padding:10px 14px!important;border:0!important;margin:0!important}
+.dl>.dr>.dr-d .dr-di>.di .di-l{font-size:12px;color:var(--muted);font-weight:400}
+.dl>.dr>.dr-d .dr-di>.di:not(.di-nt){display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;grid-template-columns:none!important}
+.dl>.dr>.dr-d .dr-di>.di.di-nt{display:block!important}
+.dr-ntr .cnote-f{flex-direction:row!important;flex-wrap:nowrap!important;width:100%;margin:0!important}
+.dr-ntr .lnx{display:flex;flex-direction:column;gap:6px}
+.dl>.dr>.dr-d .dr-di>.di.di-nt,.dl>.dr>.dr-d .dr-di>.di.di-ch{grid-column:1/-1;background:none!important;padding:2px 0 0!important}
+.dl>.dr>.dr-d .dr-di>.di.di-nt>.di-l{display:none}
+.dr-ntr{display:flex;align-items:flex-start;gap:10px}
+.dr-ntr>.lnx{flex:1;min-width:0;max-width:520px}
+.dr-ntr .cnote-f{display:flex;gap:8px}
+.dr-ntr .cnote-f input{flex:1;min-width:0;height:38px;border-radius:99px!important;padding:0 16px!important;background:var(--surface)!important;border:1px solid var(--line)!important}
+.dr-ntr .cnote-f button{height:38px;padding:0 18px;border-radius:99px!important;border:0;background:var(--pen);color:#fff;font:500 13.5px var(--f-body);cursor:pointer;white-space:nowrap}
+.dr-prep{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:99px;border:0;background:var(--ink);color:#fff;font:500 13.5px var(--f-body);cursor:pointer;white-space:nowrap}
+.dr-prep:hover{opacity:.88}
+/* неделя: компактно, без кабинета */
+.wk-card .dl>.dr>.dr-row{grid-template-columns:20px 74px minmax(0,1fr) 0 22px auto 12px!important;gap:0 6px!important;min-height:0;padding:5px 6px!important;border-radius:12px!important}
+.wk-card .dl>.dr .dr-rm{display:none}
+.wk-card .dl>.dr .dr-sn{font-size:14px}.wk-card .dl>.dr .dr-gc{font-size:14px}.wk-card .dl>.dr>.dr-row>.dr-t{font-size:13px}
+.wk-card .dl>.dr .dr-s .dr-x{display:none!important}
+/* главная, «Сегодня»: колонка уже — кабинет прячем, он есть в подробностях */
+.ovs .dl>.dr>.dr-row{grid-template-columns:26px 104px minmax(0,1fr) 0 26px auto 16px!important}
+.ovs .dl>.dr .dr-rm{display:none}
+@media(max-width:600px){
+  .dl>.dr>.dr-row,.ovs .dl>.dr>.dr-row{grid-template-columns:18px 86px minmax(0,1fr) 0 24px auto 14px!important;gap:0 8px!important;padding:8px 8px!important;min-height:56px}
+  .dl>.dr .dr-rm{display:none}
+  .dl>.dr .dr-sn{font-size:16px}
+  .dl>.dr>.dr-row>.dr-t{font-size:14px}
+  .ovs .dl>.dr .dr-s .dr-x{display:block!important}
+  .dl>.dr>.dr-d .dr-di{grid-template-columns:minmax(0,1fr);padding:0 10px 0 10px}
+  .dr-ntr .cnote-f button{flex:none!important;padding:0 16px!important}
+  .dl>.dr>.dr-d .dr-di>.di:only-child,.dl>.dr>.dr-d .dr-di>.di:last-child:nth-child(odd):not(.di-nt){grid-column:1/-1}
+  .dr-ntr{flex-wrap:wrap!important}.dr-ntr>.lnx{max-width:none!important;flex:1 1 100%!important}.dr-ntr>.dr-prep{margin-left:0!important;flex:1 1 100%!important;width:100%!important;justify-content:center}
+}
+/* наведение везде одинаково: фон чуть темнее, без оранжевой рамки (рамка — только с клавиатуры), владелец 04.12 */
+@media(hover:hover){:is(.ag3-pop .pp-b button:hover,.ap-al button:hover,.lb-bk:hover,.lb-go:hover,.lk-ib button:hover,.lk-w .rega-act button.x:hover,.lk-w .rega-ph:hover,.mt-c:hover,.mt-ch:hover,.mt-drop:hover,.mx3-b button:hover,.mx3-i.need:hover,.plus:hover,.pn-f:hover,.pn-go:hover,.pn-i.open:hover,.sdt:hover,.seg-q .qb:not(.is-on):hover,.sj-rc:hover,.sjd-b:hover,.sx-wk:hover,.vc-b:hover,.vc-k:hover){box-shadow:none!important;background-image:linear-gradient(color-mix(in srgb,var(--ink) 6%,transparent),color-mix(in srgb,var(--ink) 6%,transparent))!important}}
+/* материалы чата */
+.tgm-md.md-r{appearance:none;border:0;width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer;transition:background-color .15s}
+.tgm-md.md-r:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tgm-md.md-r img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
+.tgm-md.md-r .tgm-mi{flex:none}
+.md-a{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.md-ln{font-size:10px;font-weight:700}
+.md-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.md-t b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-t small{margin:0!important;text-align:left!important;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-go{flex:none;font-size:12.5px;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:99px;padding:5px 11px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.tgm-md.md-r:hover .md-go,.tgm-md.md-r:focus-within .md-go,.md-go:focus-visible{opacity:1}
+@media(hover:none){.md-go{opacity:1}}
+.tg-row.md-hl .tg-b{box-shadow:0 0 0 2px var(--pen);transition:box-shadow .3s}
+.md-lb{position:fixed;inset:0;z-index:9500;background:rgba(20,18,16,.82);display:grid;place-items:center;padding:24px}
+.md-lb img,.md-lb video{max-width:min(100%,1100px);max-height:calc(100vh - 120px);border-radius:16px;background:#000}
+.md-x{position:absolute;right:18px;top:18px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer}
+.md-lbgo{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);height:40px;padding:0 18px;border-radius:99px;border:0;background:rgba(255,255,255,.92);color:#1d1b19;font:500 14px var(--f-body);cursor:pointer}
+/* окно учителя */
+.tch-w{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 2px}
+.tch-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pen) 16%,var(--surface));color:var(--pen);font:600 22px var(--f-body);margin-bottom:10px}
+.tch-n{font-size:18px;font-weight:500}
+.tch-r{font-size:13.5px;color:color-mix(in srgb,var(--ink) 66%,transparent);margin:2px 0 14px}
+.tch-i{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;text-align:left}
+.tch-i>div{background:color-mix(in srgb,var(--ink) 4.5%,transparent);border-radius:16px;padding:10px 14px}
+.tch-i>div:last-child:nth-child(odd){grid-column:1/-1}
+.tch-i small{display:block;font-size:12px;color:var(--muted);white-space:nowrap}.tch-i b{font-weight:500}
+.tch-go{width:100%;height:44px;border-radius:99px!important}
+</style></body></html>
