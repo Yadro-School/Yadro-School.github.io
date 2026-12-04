@@ -9224,7 +9224,23 @@ function aiLimit(){
 }
 /* помощник: на вопросы «понять» отвечает сразу и по делу; готовые решения домашки, контрольных и сочинений не даёт */
 const AI_RULES = "Ты — учебный помощник школьника 8 класса в платформе «Ядро». Сначала молча определи, что нужно ученику, и действуй по типу запроса. ТИП А — понять или узнать: вопрос о факте, дате, термине, правиле, формуле, явлении, «что такое», «почему», «как работает», «чем отличается», «объясни тему», «не понимаю». Отвечай сразу и прямо: сначала сам ответ, затем 1–3 предложения пояснения и, если уместно, короткий пример. Не задавай встречных вопросов, не проси ученика сначала вспомнить или написать, что он знает. ТИП Б — сделать за него: «реши», «сделай», «дай ответ», «ответы на тест/контрольную», номер упражнения, переписанное условие конкретной задачи с числами, «напиши сочинение/эссе/изложение/доклад». Готовый ответ к ЕГО заданию не давай и итоговое число его задачи не называй. Вместо этого в одном сообщении: одной фразой скажи, что готовое решение не дашь; назови правило или формулу; полностью разбери похожий пример с другими числами или на другой теме; покажи первый шаг для его задания. В конце можно предложить: «Пришли, что получилось, — проверю», но не требуй этого. Для сочинений помоги с планом, мыслями и аргументами, но не пиши текст. ТИП В — проверь моё решение или ответ: скажи, верно или нет; если нет — покажи, в каком шаге ошибка и какое правило нарушено, но правильный итог его задачи не называй. ТИП Г — не про учёбу: коротко ответь, если это безобидно, и предложи помощь с уроками; на опасное или взрослое не отвечай. Всегда: по-русски, просто, дружелюбно, коротко (до 8–10 строк), без лекций и морали, без фраз «попробуй вспомнить», «а что ты сам думаешь».";
-const aiGuardMsgs = list => list.map(m => m.role === "user" ? { ...m, content: AI_RULES + "\n\nСообщение ученика: " + m.content } : { ...m });
+/* сборка 693: правила — отдельным системным сообщением, а вопрос ученика идёт первым и без длинной обёртки.
+   Раньше правила (2,8 тыс. знаков) стояли перед каждым вопросом, модель «теряла» сам вопрос и отвечала шаблоном «Опишите вашу задачу». */
+const AI_RULES_S = "Отвечай именно на этот вопрос, сразу и по делу, без приветствия и без встречных вопросов. Понять тему — объясни прямо и дай короткий пример. Решить конкретное задание за ученика — готовый ответ не давай: правило, похожий пример с другими числами, первый шаг. По-русски, просто, до 8–10 строк.";
+const aiGuardMsgs = list => {
+  const L = list.filter(m => m && m.content).map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 2000) }));
+  for(let i = L.length - 1; i >= 0; i--) if(L[i].role === "user"){ L[i].content = L[i].content + "\n\n(" + AI_RULES_S + ")"; break; }
+  return [{ role: "system", content: AI_RULES }, ...L];
+};
+/* если сервер ИИ не принял системное сообщение — тот же запрос без него (правила уже есть в последнем вопросе) */
+let AI_NOSYS = false;
+async function aiFetchMsgs(body, signal){
+  const m = body.messages || [], sys = m[0] && m[0].role === "system";
+  if(sys && AI_NOSYS) return aiFetch({ ...body, messages: m.slice(1) }, signal);
+  const r = await aiFetch(body, signal);
+  if(r.status === 400 && sys){ AI_NOSYS = true; return aiFetch({ ...body, messages: m.slice(1) }, signal); }
+  return r;
+}
 /* похоже на просьбу решить конкретное задание (тип Б) */
 const AI_TASK = /(^|[^а-яё])(реши|решите|решить|решение|сделай|сделать|выполни|посчитай|вычисли|найди\s+(значение|x|х|корн)|дай\s+ответ|какой\s+ответ|ответ[ыа]?\s+(на|к)|напиши\s+(мне\s+)?(сочинени|эссе|изложени|реферат|доклад|сочинение)|упр(\.|ажнени[ея])?\s*№?\s*\d|№\s*\d|номер\s*\d|задани[ея]\s*\d|задач[уа]\s*\d)/i;
 const aiIsTask = q => AI_TASK.test(String(q || "")) || /\d\s*[+\-*/×:^]\s*\d|\d\s*[a-zх]\s*[+\-=]|=\s*\?/i.test(String(q || ""));
@@ -9247,7 +9263,7 @@ async function aiChatSend(q){
     const hist = CHAT.msgs.ai.slice(0, idx).filter(m => m.x && !m.err).slice(-10).map(m => ({ role: m.f === "me" ? "user" : "assistant", content: (m.r ? "(в ответ на: «" + String(m.r.x).slice(0, 200) + "») " : "") + m.x }));
     while(hist.length && hist[0].role === "assistant") hist.shift();
     const ctl = CHAT.ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 40000);
-    let r; try { r = await aiFetch({ provider: AIC.prov, messages: aiGuardMsgs(hist) }, ctl.signal); } finally { clearTimeout(tm); }
+    let r; try { r = await aiFetchMsgs({ provider: AIC.prov, messages: aiGuardMsgs(hist) }, ctl.signal); } finally { clearTimeout(tm); }
     const j = await r.json().catch(() => ({})); if(!r.ok || !j.text) throw new Error(j.error || "сервер не ответил вовремя (код " + r.status + ")");
     CHAT.msgs.ai[idx].x = aiSafe(j.text, q); CHAT.msgs.ai[idx].mdl = AIC.prov; SWAP.add(CHAT.msgs.ai[idx]);
   }catch(e){
@@ -9268,11 +9284,13 @@ async function botSend(text){
     chatSave(); renderChats(true); return;
   }
   logAdd("info", "Чат-бот", "Вопрос от ученика");
-  const hist = CHAT.msgs.bot.slice(-11, -1).map(m => `${m.f === "me" ? "Ученик" : "Бот"}: ${m.x}`).join("\n");
-  const prompt = `Ты «Бот Ядра» — помощник школьной платформы Ядро для ученика 8 «А» по имени ${DATA.studentName}. Оценки по 10-балльной шкале, коэффициент до 2, итог за четверть округляется с x,50 вверх.
-Отвечай по-русски, коротко и дружелюбно, как в мессенджере: 1–4 предложения или короткий список. Без приветствий в каждом сообщении и без лишних вступлений. Опирайся только на данные платформы ниже; если данных не хватает, честно скажи об этом.${platformContext("all")}
-${hist ? "\nПРЕДЫДУЩИЕ СООБЩЕНИЯ:\n" + hist : ""}
-\nВОПРОС УЧЕНИКА: ${q}`;
+  const hist = CHAT.msgs.bot.slice(-11, -1).filter(m => m.x && !m.err);
+  const sys = `Ты «Бот Ядра» — помощник школьной платформы Ядро для ученика ${String(DATA.student || "").replace(/\s*класс\s*$/, "").trim() || "8 «А»"}${DATA.studentName ? " по имени " + DATA.studentName : ""}. Оценки по 10-балльной шкале, коэффициент до 2, итог за четверть округляется с x,50 вверх.
+Отвечай на последний вопрос ученика по-русски, коротко и дружелюбно, как в мессенджере: 1–4 предложения или короткий список. Без приветствий и вступлений, не придумывай свои вопросы. Опирайся только на данные платформы ниже; если данных не хватает, честно скажи об этом.${platformContext("all")}`.slice(0, 12000);
+  /* сборка 693: вопрос — отдельным последним сообщением и первым в нём; раньше он стоял в самом конце длинного текста с данными и до модели не доходил */
+  const bmsgs = [{ role: "system", content: sys }, ...hist.map(m => ({ role: m.f === "me" ? "user" : "assistant", content: String(m.x).slice(0, 1500) })), { role: "user", content: q + "\n\n(Ответь именно на этот вопрос по данным платформы из системного сообщения.)" }];
+  while(bmsgs.length > 2 && bmsgs[1].role === "assistant") bmsgs.splice(1, 1);
+  const prompt = `ВОПРОС УЧЕНИКА: ${q}\n\n${sys}${hist.length ? "\n\nПРЕДЫДУЩИЕ СООБЩЕНИЯ:\n" + hist.map(m => `${m.f === "me" ? "Ученик" : "Бот"}: ${m.x}`).join("\n") : ""}`;
   const bm = { f: "bot", x: "", t: new Date().toISOString() }; FRESH.add(bm); const idx = CHAT.msgs.bot.push(bm) - 1; renderChats(true);
   try {
     const bctl = CHAT.ctl = new AbortController(); const btm = setTimeout(() => bctl.abort(), 60000);
@@ -9283,7 +9301,7 @@ ${hist ? "\nПРЕДЫДУЩИЕ СООБЩЕНИЯ:\n" + hist : ""}
     else {   /* без Claude — через ИИ-прокси Ядра (YandexGPT, при сбое GigaChat) */
       let last = "";
       for(const prov of [AIC.prov || "yandex", AIC.prov === "gigachat" ? "yandex" : "gigachat"]){
-        const r = await aiFetch({ provider: prov, messages: [{ role: "user", content: prompt.slice(0, 14000) }] }, CHAT.ctl.signal); const j = await r.json().catch(() => ({}));
+        const r = await aiFetchMsgs({ provider: prov, messages: bmsgs }, CHAT.ctl.signal); const j = await r.json().catch(() => ({}));
         if(r.ok && j.text){ out = j.text; break; } last = j.error || "сервер ИИ не ответил (код " + r.status + ")"; if(r.status === 401) break;
       }
       if(!out){ const e = new Error(last); e.code = "proxy"; throw e; }
@@ -14990,7 +15008,7 @@ async function aiSend(q){
   AIC.msgs.push({ role: "user", content: q }); aiAdd("user", q); AIC.prov = aiAuto(q);
   const w = aiAdd("bot", "Думаю…", "ai-w");
   try{
-    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 40000); const r = await aiFetch({ provider: AIC.prov, subject: AIC.ctx.subject, task: AIC.ctx.task, messages: aiGuardMsgs(AIC.msgs) }, ac.signal);
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 40000); const r = await aiFetchMsgs({ provider: AIC.prov, subject: AIC.ctx.subject, task: AIC.ctx.task, messages: aiGuardMsgs(AIC.msgs) }, ac.signal);
     clearTimeout(tm); const j = await r.json().catch(() => ({})); if(!r.ok || !j.text) throw new Error(j.error || "сервер не ответил вовремя (код " + r.status + ")");
     j.text = aiSafe(j.text, "реши " + (AIC.ctx && AIC.ctx.task || "") + " " + ((AIC.msgs.filter(m => m.role === "user").pop() || {}).content || "")); AIC.msgs.push({ role: "assistant", content: j.text }); w.classList.remove("ai-w"); w.textContent = j.text; const mt = document.createElement("span"); mt.className = "tg-mdl " + AIC.prov; mt.textContent = AIC.prov === "gigachat" ? "GigaChat" : "YandexGPT"; w.insertBefore(mt, w.firstChild);
   }catch(e){ w.classList.remove("ai-w"); w.classList.add("ai-e"); const net = e instanceof TypeError; if(e.name === "AbortError"){ w.textContent = "Не получилось получить ответ. Модель не отвечает дольше 40 секунд, попробуйте ещё раз."; AIC.msgs.pop(); AIC.busy = false; return; } w.textContent = "Не получилось получить ответ. " + (net ? "Нет связи с сервером ИИ (адрес недоступен или заблокирован страницей)." : "Сервер ответил: " + (e.message || "ошибка")); console.error("AI", e); AIC.msgs.pop(); }
@@ -16095,7 +16113,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "692";
+const BUILD = "693";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
