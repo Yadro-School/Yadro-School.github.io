@@ -110,7 +110,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     ok(st.count("pk_reg_begin") === 1 && st.count("pk_reg_finish") === 1, "А: один запрос параметров, одна отправка ключа");
     await st.profile(); let row = await st.row();
     ok(/^включён на этом устройстве · вход/.test(row.sub) && row.btn === "Настроить" && !row.err, "А: в профиле «включён на этом устройстве», кнопка «Настроить» — " + JSON.stringify(row));
-    ok(await p.evaluate(() => document.getElementById("tab-auth").hidden && document.querySelector("#tab-profile .tl").textContent === "Профиль и аккаунт"), "А: пункта «Вход» нет, есть «Профиль и аккаунт»");
+    ok(await p.evaluate(() => document.getElementById("tab-auth").hidden && document.querySelector("#tab-profile .tl").textContent === "Профиль"), "А: пункта «Вход» нет, есть «Профиль»");
     await p.click("#profile [data-yd-out]"); await p.waitForSelector("#yd-login #yd-pk"); await sleep(400);
     await p.click("#yd-login #yd-pk"); await sleep(2500);
     ok(await p.evaluate(() => !document.getElementById("yd-login") && !!localStorage.getItem("yadro-token")), "А: вход ключом доступа — без почты и кода");

@@ -106,6 +106,181 @@
 .panel.ovnow .ovm{grid-row:2}
 .panel.ovnow .ovnx{grid-column:5;grid-row:1/3;height:auto!important;margin:0!important;padding:16px 18px!important;box-sizing:border-box;align-content:space-between}
 }
+
+/* сборка 686: главная родителя */
+html[data-par] .tab[data-tab="settings"]{display:none}
+.par-home{display:flex;flex-direction:column;gap:14px}
+.par-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+.par-g .ovi-s span{line-height:1.35}
+.par-kids .pp-k.par-k{cursor:pointer}
+.par-k .pp-kn small{white-space:normal}
+.par-g1{display:inline-block;min-width:18px;text-align:center;font-weight:600;color:var(--ink);padding:0 2px}
+.par-go{margin-left:auto;font-size:22px;color:var(--muted);line-height:1}
+.par-back{align-self:flex-start;font-size:14px}
+.par-kh{cursor:default}
+.ppg>b.bad{color:var(--ink)!important;background:none!important}
+.ppv-n b.bad,.ppv-r i.bad{color:inherit!important}
+.gm-b{display:flex;gap:14px;align-items:center}.gm-b p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.gm-v{min-width:48px;height:48px;border-radius:12px;background:var(--surface-2,rgba(0,0,0,.05));display:flex;align-items:center;justify-content:center;font:600 24px/1 var(--f-display);gap:2px}.gm-v small{font-size:12px;color:var(--muted)}
+.gm-n{color:var(--muted);font-size:13px;margin:12px 0 0}
+@media(max-width:820px){.par-g{grid-template-columns:1fr 1fr}}
+
+/* сборка 686: подтверждения, права, оценка в чате */
+.uzc p{margin:0 0 6px;line-height:1.5}.uzc-n{color:var(--muted);font-size:13.5px}.uzc .tgm-in{margin-top:6px;width:100%}
+.pm-dl{margin:0 0 8px;padding-left:18px;line-height:1.6;font-size:13.5px}
+.chg{display:inline-flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);max-width:100%;text-align:left}
+.chg-v{min-width:34px;height:34px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;font:600 17px/1 var(--f-display);color:var(--ink);gap:1px}.tg-b .chg-t small{color:inherit;opacity:.75}.chg-v small{font-size:10px;color:var(--muted)}
+.chg-t{display:flex;flex-direction:column;min-width:0}.chg-t b{font-weight:600;font-size:13.5px}.chg-t small{font-size:12px;color:var(--muted)}
+.tg-b .chg{margin-bottom:6px;display:flex}
+.tray-g{min-width:20px;text-align:center;font-weight:700}
+.chg-k{margin:0 0 8px}.chg-l{list-style:none;margin:8px 0 0;padding:0;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.chg-r{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;border-radius:12px;padding:3px;cursor:pointer;color:inherit;font:inherit}.chg-r:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.chg-r.on{background:var(--pen-soft)}
+.chg-r .chg{background:none}.chg-r i{margin-left:auto;font-style:normal;color:var(--pen);font-weight:700;width:18px}
+
+.gr-kids{margin:2px 2px 14px}
+.grb{padding:4px 0 6px}.grb-r{display:grid;column-gap:24px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}.grb-r:first-child{border-top:0}
+.grb-h{font-size:12.5px;color:var(--muted);padding-top:10px}.grb-f{font-size:13.5px;color:var(--muted)}.grb-f b{color:var(--ink)}
+.grb-c{display:grid;grid-template-columns:44px auto;align-items:center;gap:6px}.grb-c b{font-weight:600}.grb-0{color:var(--muted);font-size:13px}
+@media(max-width:760px){.grb-r{column-gap:10px;padding:8px 12px}.grb-c{grid-template-columns:1fr}.grb-c .chips{display:none}}
+
+/* сборка 686: агенты, компактный вид */
+#adm-ag{position:relative}
+.ax{display:flex;flex-direction:column;gap:10px;position:relative}
+.ax button{font:inherit;color:inherit;cursor:pointer}
+.ax-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ax-k>button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;transition:border-color .15s,transform .15s}
+.ax-k>button:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}.ax-k>button:active{transform:scale(.98)}
+.ax-k b{font-size:19px;font-weight:600;line-height:1.2}.ax-k span{font-size:12px;color:var(--muted);line-height:1.3}
+.ax-k .hot{border-color:color-mix(in srgb,var(--bad) 55%,var(--line));background:color-mix(in srgb,var(--bad) 5%,var(--card))}.ax-k .hot b{color:var(--bad)}
+.ax-b{height:30px;padding:0 11px;border-radius:9px;border:0;background:var(--surface,rgba(0,0,0,.05));font-size:13px!important;font-weight:500;white-space:nowrap;transition:background .15s,transform .1s}
+.ax-b:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}.ax-b:active{transform:scale(.97)}
+.ax-b.pri{background:var(--pen);color:#fff!important}.ax-b.pri:hover{background:color-mix(in srgb,var(--pen) 88%,#000)}
+.ax-b.gh{background:none;color:var(--pen)!important;padding:0 6px}.ax-b.gh:hover{background:var(--pen-soft)}
+.ax-b.red{background:none;color:var(--bad)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 40%,transparent)}
+.ax-b.redf{background:var(--bad);color:#fff!important}
+.ax-b.on{background:var(--pen-soft);color:var(--pen)!important}
+.ax-dot{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none;display:inline-block}
+.ax-dot.w{background:var(--warn)}.ax-dot.f{background:var(--bad)}.ax-dot.n{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.ax-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ax-fl{display:flex;gap:4px;flex-wrap:wrap}
+.ax-fl button{height:30px;border:0;border-radius:9px;background:none;padding:0 10px;font-size:13px!important;color:var(--muted)!important}
+.ax-fl button:hover{background:var(--surface,rgba(0,0,0,.05))}.ax-fl button.on{background:var(--card);color:var(--ink)!important;box-shadow:0 0 0 1px var(--line)}
+.ax-fl span{opacity:.6;font-size:12px}
+.ax-qw{position:relative;margin-left:auto;display:block}.ax-qw svg{position:absolute;left:9px;top:8px;width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.ax-q{height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 10px 0 29px;font:inherit;font-size:13px;width:190px;color:var(--ink)}
+.ax-q:focus{outline:2px solid color-mix(in srgb,var(--pen) 45%,transparent);outline-offset:0}
+.ax-sec{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:visible}
+.ax-t{display:grid;grid-template-columns:8px minmax(0,1.5fr) 112px 92px minmax(0,1.4fr) 50px 132px 28px 28px;column-gap:10px;align-items:center}
+.ax-th{padding:7px 14px;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.ax-gh{display:flex;align-items:center;gap:8px;padding:7px 14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2.5%,transparent);font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+.ax-gh:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.ax-gh b{color:var(--ink);font-weight:600;font-size:13px}.ax-gh .ch{width:10px;font-size:10px}.ax-gh em{font-style:normal;color:color-mix(in srgb,var(--warn) 75%,var(--ink))}
+.ax-r{padding:5px 14px;border-top:1px solid var(--line);font-size:13px;cursor:pointer;position:relative;min-height:38px;transition:background .12s}
+.ax-r:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}.ax-r.open{background:color-mix(in srgb,var(--pen) 4%,transparent)}
+.ax-r:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
+.ax-r.off .nm b{color:var(--muted)}
+.ax-r.flash{animation:axf 1.4s ease}@keyframes axf{0%,40%{background:var(--pen-soft)}100%{background:transparent}}
+.ax-r .nm{display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden;white-space:nowrap}
+.ax-r .nm b{font-weight:500;flex:none}.ax-r .nm small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.ax-r .wh,.ax-r .nx{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-ls{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ax-ls time{color:var(--muted);margin-right:6px}.ax-ls.f{color:var(--bad)}.ax-ls.w{color:color-mix(in srgb,var(--warn) 72%,var(--ink))}.ax-ls.ok{color:var(--good)}
+.ax-mk{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--pen);background:var(--pen-soft);border-radius:6px;padding:0 6px;margin-left:6px;font-weight:500;vertical-align:1px}.ax-mk svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.2}
+.ax .r7{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.ax .r7.w{color:color-mix(in srgb,var(--warn) 72%,var(--ink))}
+.ax-24{display:flex;gap:1.5px;align-items:center;height:20px}
+.ax-24 i{flex:1;height:12px;border-radius:2px;background:var(--line);opacity:.5;transition:transform .1s}
+.ax-24 i:hover{transform:scaleY(1.35);opacity:1}
+.ax-24 i.o{background:var(--good);opacity:.75}.ax-24 i.w{background:var(--warn);opacity:1}.ax-24 i.f{background:var(--bad);opacity:1}.ax-24 i.now{box-shadow:0 0 0 1.5px var(--ink)}
+.ax-ic{width:28px;height:28px;border-radius:8px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--muted)!important}
+.ax-ic:hover:not(:disabled){background:var(--surface,rgba(0,0,0,.06));color:var(--ink)!important}.ax-ic:disabled{opacity:.3;cursor:default}
+.ax-ic svg{width:14px;height:14px;fill:currentColor}.ax-ic.dots svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.ax-run{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--pen)}
+.ax-run i{width:56px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.ax-run i::after{content:"";position:absolute;inset:0;width:40%;background:var(--pen);border-radius:2px;animation:axr 1s linear infinite}@keyframes axr{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.ax-menu{position:absolute;right:12px;top:36px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px rgba(0,0,0,.35);padding:4px;display:flex;flex-direction:column;min-width:220px;cursor:default}
+.ax-menu button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font-size:13px!important}.ax-menu button:hover{background:var(--surface,rgba(0,0,0,.05))}.ax-menu button.red{color:var(--bad)!important}
+.ax-x{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;padding:8px 14px 14px 32px;background:color-mix(in srgb,var(--pen) 4%,transparent)}
+.ax-wb{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.5;margin-bottom:8px}
+.ax-wb.f{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}.ax-wb.w{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.ax-wb p{margin:0}.ax-wb b{font-weight:600}
+.ax-acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ax-kv{display:grid;grid-template-columns:62px minmax(0,1fr);gap:5px 10px;align-items:center;font-size:12.5px}
+.ax-kv>span:nth-child(odd){color:var(--muted)}
+.ax-ch{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ax-ch button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:1px 8px;font-size:12.5px!important}.ax-ch button:hover{border-color:var(--pen);color:var(--pen)!important}
+.ax-ch button.tm{font-weight:600}.ax-ch button.gh{border:0;color:var(--pen)!important;padding:1px 4px}.ax-ch em{font-style:normal;color:var(--muted)}
+.ax-tmp{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.ax-tmp button{border:0;background:none;border-radius:7px;padding:4px 9px;font-size:12.5px!important}.ax-tmp button:hover{background:var(--surface,rgba(0,0,0,.05))}.ax-tmp button.on{background:var(--pen-soft);color:var(--pen)!important}
+.ax-lbl{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ax-runs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 4px}
+.ax-run1{display:grid;grid-template-columns:78px 8px minmax(0,1fr) 40px;column-gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:5px 6px;border-radius:8px;font-size:12.5px!important}
+.ax-run1:hover{background:var(--surface,rgba(0,0,0,.04))}.ax-run1.on{background:var(--pen-soft)}.ax-run1.on span{white-space:normal}
+.ax-run1 time,.ax-run1 em{color:var(--muted);font-style:normal}.ax-run1 em{text-align:right}.ax-run1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-empty{color:var(--muted);font-size:13px;margin:4px 0}
+.ax-tip{position:absolute;z-index:30;transform:translate(-50%,-100%);background:var(--card);border:1px solid var(--line);box-shadow:0 10px 26px -12px rgba(0,0,0,.35);border-radius:9px;padding:6px 9px;font-size:12px;white-space:nowrap;line-height:1.4;pointer-events:none}
+.ax-tip b{font-weight:600}
+.ax-stop{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--bad) 7%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line));border-radius:12px;padding:8px 12px;font-size:13px}.ax-stop .ax-b{margin-left:auto}
+.ax-mb{position:fixed;inset:0;background:rgba(20,18,16,.28);z-index:90}
+.ax-md{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:91;background:var(--card);border-radius:18px;padding:18px 20px;width:min(420px,92vw);box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
+.ax-md h3{margin:0 0 8px;font-size:17px;font-weight:600}.ax-md p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}.ax-md p b{color:var(--ink);font-weight:500}
+.ax-ma{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.ax-ma .ax-b{height:36px;padding:0 16px}
+.ax-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px -14px rgba(0,0,0,.4);border-radius:12px;padding:9px 14px;font-size:13.5px;animation:axt .2s ease}
+@keyframes axt{from{opacity:0;transform:translate(-50%,8px)}}
+/* Механик */
+.axm{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.axm-h{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.axm-av{width:32px;height:32px;border-radius:10px;background:var(--pen-soft);display:flex;align-items:center;justify-content:center;position:relative;flex:none;margin-right:4px}
+.axm-av svg{width:17px;height:17px;stroke:var(--pen);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.axm-av i{position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:var(--good);border:2px solid var(--card)}
+.axm-t b{display:block;font-size:14px;font-weight:600;line-height:1.2}.axm-t small{font-size:12px;color:var(--muted)}
+.axm-sp{flex:1}
+.axm-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.axm-g>div{padding:8px 12px 10px;min-width:0}.axm-g>div+div{border-left:1px solid var(--line)}
+.axm-l{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:2px 0 5px;display:flex;gap:6px;align-items:center}
+.axm-l em{font-style:normal;color:var(--ink);font-weight:600;background:var(--surface,rgba(0,0,0,.05));border-radius:5px;padding:0 5px;letter-spacing:0}
+.axm-it{border:1px solid color-mix(in srgb,var(--warn) 50%,var(--line));border-radius:11px;padding:7px 10px;margin-bottom:8px}
+.axm-ih{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;overflow:hidden}.axm-ih b{font-weight:600}.axm-ih span{color:var(--muted);overflow:hidden;text-overflow:ellipsis}.axm-ih time{margin-left:auto;font-size:12px;color:var(--muted)}
+.axm-pr{height:4px;border-radius:2px;background:var(--line);margin:7px 0;overflow:hidden}.axm-pr i{display:block;height:100%;width:45%;background:var(--pen);border-radius:2px}
+.axm-ia{display:flex;gap:6px}
+.axm-need{display:grid;grid-template-columns:8px auto minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+.axm-need:first-of-type{border-top:0}.axm-need b{font-weight:500;white-space:nowrap}.axm-need span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.axm-need .ax-b{height:26px;font-size:12.5px!important}
+.axm-log{display:grid;grid-template-columns:38px 8px minmax(0,1fr);column-gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:4px 4px;border-radius:7px;font-size:12.5px!important}
+.axm-log:hover{background:var(--surface,rgba(0,0,0,.04))}.axm-log time{color:var(--muted)}.axm-log span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.axm-log b{font-weight:500}
+.axm-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;padding:6px 12px;border-bottom:1px solid var(--line)}
+.axm-rule{display:flex;align-items:center;gap:10px;padding:6px 0;border:0;background:none;text-align:left;font-size:13px!important;border-bottom:1px solid var(--line)}
+.axm-rule span{flex:1}.axm-rule small{display:block;font-size:11.5px;color:var(--muted)}.axm-rule.no{cursor:default}
+.axm-sw{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .15s}.axm-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.axm-sw.on{background:var(--good)}.axm-sw.on::after{left:14px}
+.axm-learn{padding:8px 12px;border-bottom:1px solid var(--line)}
+.axm-lk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.axm-lk div{background:var(--surface,rgba(0,0,0,.04));border-radius:10px;padding:6px 10px}.axm-lk b{font-size:16px;font-weight:600;display:block}.axm-lk span{font-size:11.5px;color:var(--muted)}
+.axm-sk>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;align-items:center;padding:4px 0;border-top:1px solid var(--line);font-size:12.5px}.axm-sk>div:first-child{border-top:0}
+.axm-sk b{font-weight:500}.axm-sk small{color:var(--muted);margin-left:6px}.axm-sk .ok{color:var(--good);font-size:12px}.axm-sk .nw{font-style:normal;font-size:10.5px;color:var(--pen);background:var(--pen-soft);border-radius:4px;padding:0 4px;margin-left:5px}
+.axm-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.axm-chat{border-top:1px solid var(--line);padding:8px 12px 10px;display:flex;flex-direction:column;gap:7px}
+.axm-chips{display:flex;gap:5px;flex-wrap:wrap}.axm-chips button{height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 9px;font-size:12.5px!important}.axm-chips button:hover{border-color:var(--pen);color:var(--pen)!important}
+.axm-in{display:flex;gap:6px}.axm-in input{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--paper,var(--card));padding:0 11px;font:inherit;font-size:13.5px;color:var(--ink)}
+.axm-me{align-self:flex-end;background:var(--pen-soft);border-radius:12px 12px 4px 12px;padding:6px 10px;font-size:13px;max-width:70%}
+.axm-ans{align-self:flex-start;border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:7px 11px;font-size:13px;line-height:1.5;max-width:88%}.axm-ans ol{margin:3px 0 0;padding-left:18px}
+@media(max-width:820px){
+ .ax-k{grid-template-columns:1fr 1fr}
+ .ax-t{grid-template-columns:8px minmax(0,1fr) 28px 28px;row-gap:1px}.ax-th{display:none}
+ .ax-r .wh,.ax-r .nx,.ax-r .r7,.ax-r .ax-24{display:none}
+ .ax-r .nm{grid-column:2;grid-row:1}.ax-r .nm small{display:none}.ax-r>.ax-ls,.ax-r>.ax-run{grid-column:2;grid-row:2}.ax-r>.ax-dot{grid-row:1/3}.ax-r>.ax-ic{grid-row:1/3}
+ .ax-x{grid-template-columns:1fr;padding-left:14px}
+ .ax-qw{margin-left:0;flex:1}.ax-q{width:100%}
+ .axm-g{grid-template-columns:1fr}.axm-g>div+div{border-left:0;border-top:1px solid var(--line)}.axm-rules{grid-template-columns:1fr}.axm-lk{grid-template-columns:1fr 1fr}
+ .axm-need{grid-template-columns:8px minmax(0,1fr) auto}.axm-need span{display:none}
+}
+
+.ax-gh .ax-sp{flex:1}.ax-gh .ax-b{height:26px;font-size:12.5px!important}
+.ax-r:active,.ax-gh:active{scale:none!important}.ax-r.mopen{z-index:25}.ax-ic:active:not(:disabled){scale:.9}
+@media(max-width:820px){.ax-gh>span:nth-of-type(2){display:none}.axm-h .axm-t small{display:none}}
+
+.mx-sg{display:none!important}
+#adm-ag{--card:var(--surface)}
+@media(max-width:820px){.ax-fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ax-fl button{flex:none}.ax-bar{flex-wrap:wrap}}
+.ax-foot{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--muted)}.ax-back{margin:0 0 10px;font-size:14px}
+.ax .ax-x .imp-grid{margin:8px 0 4px}.ax .ax-x .ag-out{max-height:260px;overflow:auto}
+.ax .ax-fl i{font-style:normal;opacity:.6;font-size:12px}
 </style></head><body>
 <title>Ядро</title>
 <meta name="description" content="Электронный дневник лицея: расписание с заменами, оценки и средний балл, домашка, онлайн-уроки и учебники — в одном месте, на телефоне и компьютере.">
@@ -387,10 +562,9 @@ h2 .beta{margin-left:8px;vertical-align:2px}
 :root[data-shape="round"] .gt-row .g:not(.g-final){width:24px;height:24px;font-size:12.5px}
 :root[data-shape="round"] .g.sm:not(.g-final){width:22px;height:22px;font-size:12px}
 :root[data-shape="none"] .g:not(.g-final){--gb:transparent;--gbd:transparent}
-:root[data-shape="none"] .bn{--gc:var(--muted)}
-:root[data-shape="none"] .bt{--gc:var(--good)}
-:root[data-shape="none"] .bl{--gc:var(--toxic)}
-:root[data-shape="none"] .bz{--gc:var(--zero)}
+:root[data-shape="none"] :is(.bn,.bt,.bl,.bz){--gc:var(--ink)}   /* сборка 686: без плашек оценки чёрные — не бледные и не цветные */
+:root[data-shape="none"] .g:not(.g-final){font-weight:600}
+:root[data-shape="none"] .avg :is(.avg-num){color:var(--ink)!important}
 .gv{position:relative;line-height:1}
 .g .k{position:absolute;left:100%;bottom:-1px;margin-left:1px;font-size:8.5px;font-weight:600;line-height:1;opacity:.9}
 .g.heavy .gv{transform:translateX(-3px)}
@@ -7068,20 +7242,14 @@ function renderOverview(){
   /* сборка 673: родителю сначала главное о ребёнке — новые оценки, на что обратить внимание, контрольные; потом расписание и объявления */
   let parHome = false, K = null;   // ME_ROLE и ME_INFO объявлены ниже по файлу: до их строки обращение бросает ошибку
   let KS = []; try { parHome = VA.role ? VA.role === "parent" : ME_ROLE === "parent"; KS = VA.role ? [] : parKids(); K = (VA.role ? null : parKid()) || (VA.role ? { name: VA.kid || "", cls: "" } : null); } catch(_) {}
+  try { if(!parHome) delete document.documentElement.dataset.par; } catch(_) {}
   if(parHome){
-    const attn = [...focus.slice(0, 4).map(f => ({ c: f.cls === "bad" ? "bad" : f.cls === "warn" ? "warn" : "ok", t: f.s.name, v: f.s.avg != null ? "средний " + num(f.s.avg) : "мало оценок" })),
-      ...(late.length ? [{ c: "bad", t: "Домашка", v: "просрочено " + late.length, go: "homework" }] : [])];
-    document.getElementById("overview").innerHTML = `${ovAlertHtml()}${KS.length > 1 ? `<div class="ov-kids" role="tablist" aria-label="Дети">${KS.map((k, i) => `<button type="button" role="tab" aria-selected="${i === PK.i}" class="${i === PK.i ? "on" : ""}" data-pk-pick="${i}">${esc(String(k.name || "Ребёнок").trim().split(/\s+/).slice(0, 2).join(" "))}${k.cls ? " · " + esc(k.cls) : ""}</button>`).join("")}<button type="button" class="link" data-go="profile">Профиль ребёнка</button></div>` : ""}${KS.length <= 1 && K && K.name ? `<div class="ov-kid"><span>Ребёнок</span><b>${esc(String(K.name).trim().split(/\s+/).slice(0, 2).join(" "))}</b>${K.cls ? `<em>${esc(K.cls)}</em>` : ""}<button type="button" class="link" data-go="profile">Профиль ребёнка</button></div>` : ""}
-    <div class="ovc c3 ov-par">
-      ${gnCardHtml()}
-      <section class="panel ovc-p"><div class="panel-head"><h2>Сигналы</h2><button class="link" data-go="grades">Оценки</button></div>
-        ${attn.length ? `<ul class="ovl">${attn.map(a => `<li><button type="button" class="ovl-r" data-go="${a.go || "grades"}"><i class="p2-dot ${a.c}" aria-hidden="true"></i><span class="ovl-s">${esc(a.t)}</span><em class="${a.c === "bad" ? "bad" : ""}">${esc(a.v)}</em></button></li>`).join("")}</ul>` : `<p class="ovt-no">Всё спокойно: низких оценок и долгов по домашке нет.</p>`}</section>
-      <section class="panel ovc-p"><div class="panel-head"><h2>Контрольные впереди</h2><button class="link" data-go="tests">Все</button></div>
-        ${upcoming.length ? `<ul class="ovl">${upcoming.slice(0, 5).map(t => `<li><button type="button" class="ovl-r" data-cal-test="${isoDate(t.d)}"><u class="cdc k">${TEST_SHORT[t.type] || "КР"}</u><span class="ovl-s">${esc(subjName(t.s))}</span><em>${esc(rel(t.d))}</em></button></li>`).join("")}</ul>` : `<p class="ovt-no">Контрольных впереди нет.</p>`}</section>
-    </div>
-    ${ovTodayHtml()}${ovInfoHtml()}${ovNewsHtml()}`;
-    try { const ov = document.getElementById("overview"), td = ov.querySelector(".ov-top .ovtd"), ovi = ov.querySelector(".ovi"), wk = ovi && ovi.children.length === 3 ? ovi.children[1] : null;
-      if(td && wk){ const col = document.createElement("div"); col.className = "ov-col"; td.replaceWith(col); col.append(td, wk); ovi.classList.add("c2"); } } catch(e) {}
+    try { document.documentElement.dataset.par = "1"; } catch(_) {}
+    if(PAR_V.kid && !VA.role){ document.getElementById("overview").innerHTML = parKidHtml(); return; }
+    let ann = ""; try { const t = document.createElement("div"); t.innerHTML = ovInfoHtml(); const a = t.querySelector(".ovi-ann"); ann = a ? a.outerHTML : ""; } catch(_) {}
+    const KS2 = KS.length ? KS : K ? [{ id: (ME_INFO && ME_INFO.child) || "", name: K.name || DATA.studentName || "", cls: K.cls || "" }] : [];
+    if(!VA.role) parLoadAll();
+    document.getElementById("overview").innerHTML = parHomeHtml(KS2, ann);
     return;
   }
   document.getElementById("overview").innerHTML = `${ovAlertHtml()}${ovNowHtml()}${ovTodayHtml()}${ovInfoHtml()}
@@ -7580,7 +7748,27 @@ function summaryHtml(rows){
   const cell = (l, v, c="") => `<div class="sum-c"><span class="sum-l">${l}</span><span class="sum-v ${c}">${v}</span></div>`;
   return `<div class="sumbar">${cell("Средний по предметам", overall == null ? "—" : da(overall))}${cell("Оценок", all.length)}${cell("Десяток", tens, tens ? "up" : "")}${cell("Ниже 4", low, low ? "down" : "")}${best ? cell("Лучший", `${esc(best.name)} · ${da(best.avg)}`) : ""}${worst ? cell("Подтянуть", `${esc(worst.name)} · ${da(worst.avg)}`, worst.avg < 5 ? "down" : "") : ""}</div>`;
 }
-function renderGrades(){ renderGradesRaw(); glInit(document.getElementById("grades")); }
+function renderGrades(){ renderGradesRaw(); try { grKidsUi(); } catch(e) {} glInit(document.getElementById("grades")); }
+/* сборка 686: у родителя с несколькими детьми — переключатель ребёнка и «Оба» (макет 18) */
+const GRK = { both: false };
+function grKidsUi(){
+  const el = document.getElementById("grades"), ks = parKids(); if(!el || ks.length < 2 || VA.role || stfOn()) return;
+  const vh = el.querySelector(".view-head"); if(!vh) return;
+  vh.insertAdjacentHTML("afterend", `<div class="ov-kids gr-kids" role="tablist">${ks.map((k, i) => `<button type="button" role="tab" class="${!GRK.both && i === PK.i ? "on" : ""}" data-grk="${i}">${esc(ppShort(k.name) || "Ребёнок")}${k.cls ? " · " + esc(k.cls) : ""}</button>`).join("")}<button type="button" role="tab" class="${GRK.both ? "on" : ""}" data-grk="all">${ks.length === 2 ? "Оба" : "Все"}</button></div>`);
+  if(!GRK.both) return;
+  const need = ks.filter(k => !PARD[k.id]); if(need.length){ Promise.all(need.map(k => parGrades(k.id))).then(() => { if(GRK.both) renderGrades(); }); }
+  const qs = CUR && CUR.s ? CUR.s : addDays(TODAY, -90), qe = CUR && CUR.e ? CUR.e : TODAY;
+  const per = ks.map(k => { const o = {}; ((PARD[k.id] || {}).L || []).filter(g => g.date >= qs && g.date <= qe).sort((a, b) => a.date - b.date).forEach(g => { (o[g.sid] = o[g.sid] || []).push(g); }); return o; });
+  const subs = [...new Set([].concat(...per.map(o => Object.keys(o))))].sort((a, b) => subjName(a).localeCompare(subjName(b), "ru"));
+  const cols = `minmax(140px,1.1fr) repeat(${ks.length},minmax(0,1fr))`;
+  const cell = L => L ? `<span class="grb-c"><b>${da(ppAvg(L))}</b><span class="chips">${L.slice(-5).map(g => gradeChip(g)).join("")}</span></span>` : `<span class="grb-0">нет оценок</span>`;
+  const tbl = `<section class="panel grb"><div class="grb-r grb-h" style="grid-template-columns:${cols}"><span>Предмет</span>${ks.map(k => `<span>${esc(parFirst(k.name))}</span>`).join("")}</div>
+    ${subs.length ? subs.map(sid => `<div class="grb-r" style="grid-template-columns:${cols}"><span class="subj">${esc(subjName(sid))}</span>${per.map(o => cell(o[sid])).join("")}</div>`).join("") : `<p class="lk-0">${need.length ? "Загружаем оценки…" : "Оценок в этой четверти пока нет"}</p>`}
+    <div class="grb-r grb-f" style="grid-template-columns:${cols}"><span>Средний</span>${per.map(o => { const all = [].concat(...Object.values(o)); return `<b>${all.length ? da(ppAvg(all)) : "—"}</b>`; }).join("")}</div></section>`;
+  const gc = el.querySelector(".gcols"); if(gc) gc.innerHTML = tbl; el.querySelectorAll(".gbar,.gflt,.gt-sorts").forEach(x => x.remove());
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-grk]"); if(!b) return; const v = b.dataset.grk;
+  if(v === "all"){ GRK.both = true; renderGrades(); return; } GRK.both = false; if(+v !== PK.i) parPick(+v); else renderGrades(); });
 function gLegScale(){
   const c = (cls, v, t) => `<span><i class="g ${cls} sm">${v}</i> ${t}</span>`;
   if(SCALE === "s5") return c("bt", 5, "= 8, 9, 10") + c("bn", 4, "= 6, 7") + c("bn", 3, "= 4, 5") + c("bl", 2, "= 1, 2, 3");
@@ -8486,7 +8674,7 @@ const AGR_T = { ok: "работал", warn: "замечание", fail: "сбо�
 function agrLoad(force){
   if(!CN.isAdmin || AGR.busy || (AGR.loaded && !force)) return;
   AGR.busy = true;
-  tgCall("ag_runs").then(j => { AGR.runs = (j && j.runs) || {}; AGR.jobs = (j && j.jobs) || []; AGR.stop = (j && j.stop) || null; AGR.v15 = !!j && "stop" in j; errsLoad(); AGR.loaded = true; }).catch(() => { AGR.loaded = true; }).finally(() => { AGR.busy = false; try { if(document.getElementById("adm-ag")) renderAgents(); } catch(e) {} });
+  tgCall("ag_runs").then(j => { AGR.runs = (j && j.runs) || {}; AGR.jobs = (j && j.jobs) || []; AGR.stop = (j && j.stop) || null; AGR.mechq = (j && j.mechq) || {}; AGR.v15 = !!j && "stop" in j; errsLoad(); AGR.loaded = true; }).catch(() => { AGR.loaded = true; }).finally(() => { AGR.busy = false; try { if(document.getElementById("adm-ag")) renderAgents(); } catch(e) {} });
 }
 function agrOf(src){ try { return BUILTIN().find(a => a.name === src || (src && src.length > 4 && a.name.startsWith(src))) || null; } catch(e) { return null; } }
 function agrNote(lvl, src, msg){
@@ -9196,11 +9384,12 @@ const rxImg = e => { const r = RXS.find(x => x[0] === e); return r ? `<img class
 document.addEventListener("error", ev => { const t = ev.target; if(t && t.classList && t.classList.contains("rx-i")){ const sp = document.createElement("span"); sp.className = "rx-t"; sp.textContent = t.alt; t.replaceWith(sp); } }, true);
 const CHR = { n: 0, v: 1, e: 2, f: 3 };
 const chAt = l => { let c = "f"; try { if(VA.role) c = lvOf("chats"); } catch(e) {} return CHR[c] >= CHR[l]; };   // уровень доступа роли к чатам: v — общаться, e — править, f — управлять
+function actOn(id){ let role = ""; try { role = VA.role || ME_ROLE || ""; } catch(_) {} if(!role || role === "admin") return true; try { const P = ADM.perm && ADM.perm[role]; if(P && P.acts && id in P.acts) return !!P.acts[id]; } catch(_) {} const R = ROLES_ALL.find(r => r.id === role); return !R || R.acts.includes(id); }
 function grpRole(g){ if(!g || g.owner === undefined || g.owner === "me") return "owner"; return (g.admins || []).includes("me") ? "admin" : "member"; }
 function grpCan(k){   // k: edit | pin | del | invite. Владелец может всё, администратор — что разрешил владелец, участник — только добавлять людей (если разрешено)
   const c = tgCur(); if(c.kind !== "group") return true;
   const g = grpGet(c.id), r = grpRole(g), p = g.perm || {};
-  if(r === "owner") return true;
+  if(r === "owner" || actOn("grpadm")) return true;
   if(r === "member") return k === "invite" && (p.m || {}).invite !== 0;
   return (p.a || {})[k] !== 0;
 }
@@ -9330,16 +9519,45 @@ function msgText(m){
   const a = (m.a || [])[0]; if(!a) return "";
   return a.k === "img" ? "Фото" : a.k === "vid" ? "Видео" : a.k === "vo" ? "Голосовое сообщение" : "Файл: " + a.name;
 }
+/* ---- сборка 686: оценка в чате (макет 20) — карточка оценки во вложении сообщения ---- */
+function chgCan(){ let r = ""; try { r = VA.role || ME_ROLE || ""; } catch(_) {} return r === "parent" || r === "student" || r === "admin" || !r; }
+function chgFrom(sid, g, kid){ const kind = KIND[g.k] || KIND[""]; return { k: "gr", sid, s: subjName(sid), v: dv(g.v), bad: g.v <= 4 ? 1 : 0, w: g.w || 1, l: kind.label || "Оценка", d: g.date.getDate() + " " + MS[g.date.getMonth()], who: ppShort((parKid() || {}).name || "") || "", name: "Оценка" }; }
+function chgCard(a){ return `<span class="chg"><span class="chg-v${a.bad ? " bad" : ""}">${esc(a.v)}${a.w > 1 ? `<small>×${a.w}</small>` : ""}</span><span class="chg-t"><b>${esc(a.s)} · ${esc(String(a.l || "").toLowerCase())}</b><small>${esc([a.who, a.d].filter(Boolean).join(" · "))}${a.w > 1 ? " · считается как " + a.w : ""}</small></span></span>`; }
+const CHG = { q: "", sel: -1, kid: -1 };
+function chgList(){ const L = [].concat(...Object.keys(ALLG).map(id => (ALLG[id] || []).map(g => ({ sid: id, g })))).sort((a, b) => b.g.date - a.g.date); const q = CHG.q.trim().toLowerCase(); return (q ? L.filter(x => subjName(x.sid).toLowerCase().includes(q)) : L).slice(0, 30); }
+function chgBody(){ const L = chgList(), ks = parKids();
+  return `${ks.length > 1 ? `<div class="ov-kids chg-k">${ks.map((k, i) => `<button type="button" class="${i === PK.i ? "on" : ""}" data-chg-kid="${i}">${esc(ppShort(k.name) || "Ребёнок")}</button>`).join("")}</div>` : ""}<input class="tgm-in" data-chg-q placeholder="Найти по предмету" value="${esc(CHG.q)}" autocomplete="off">
+  <ul class="chg-l">${L.length ? L.map((x, i) => `<li><button type="button" class="chg-r${CHG.sel === i ? " on" : ""}" data-chg-i="${i}">${chgCard(chgFrom(x.sid, x.g))}<i aria-hidden="true">${CHG.sel === i ? "✓" : ""}</i></button></li>`).join("") : `<li class="lk-0">Оценок не нашлось</li>`}</ul>`; }
+function chgPick(){ CHG.q = ""; CHG.sel = -1; const o = tgModal("Прикрепить оценку", `<div class="chg-w">${chgBody()}</div>`, `<button type="button" class="tgm-btn" data-chg-no>Отмена</button><button type="button" class="tgm-btn pri" data-chg-ok>Прикрепить</button>`); if(!o) return;
+  const w = o.querySelector(".chg-w"), re = () => { w.innerHTML = chgBody(); };
+  o.addEventListener("input", e => { if(e.target.matches("[data-chg-q]")){ CHG.q = e.target.value; CHG.sel = -1; const l = w.querySelector(".chg-l"), t = document.createElement("div"); t.innerHTML = chgBody(); l.replaceWith(t.querySelector(".chg-l")); } });
+  o.addEventListener("click", e => { let b;
+    if((b = e.target.closest("[data-chg-kid]"))){ parPick(+b.dataset.chgKid); setTimeout(re, 900); re(); return; }
+    if((b = e.target.closest("[data-chg-i]"))){ CHG.sel = +b.dataset.chgI; w.querySelectorAll(".chg-r").forEach((r, i) => { r.classList.toggle("on", i === CHG.sel); r.querySelector("i").textContent = i === CHG.sel ? "✓" : ""; }); return; }
+    if(e.target.closest("[data-chg-no]")){ tgModalClose(); return; }
+    if(e.target.closest("[data-chg-ok]")){ const x = chgList()[CHG.sel]; if(!x){ tgToast("Выберите оценку"); return; } CHAT.att.push(chgFrom(x.sid, x.g)); tgModalClose(); tgTrayUpdate(); }
+  });
+}
+/* из окна оценки: «Написать учителю» — чат с учителем предмета, оценка уже во вложении */
+function chgToTeacher(code){
+  const [sid, iso, v, k] = String(code).split("|"), g = (ALLG[sid] || []).find(x => isoDate(x.date) === iso && String(x.v) === v && (x.k || "") === (k || "")); if(!g){ showTab("chats", true); return; }
+  let tch = ""; for(let i = -14; i < 14 && !tch; i++){ try { const L = lessonsFor(addDays(TODAY, i)).find(x => x.sid === sid || (x.sub && x.sub.id === sid)); if(L && L.teacher) tch = L.teacher; } catch(_) {} }
+  const sur = String(tch).split(/\s+/)[0].toLowerCase(), all = CHATS().filter(c => !c.bot && c.kind !== "group");
+  const c = (sur && all.find(c => String(c.name).toLowerCase().startsWith(sur))) || all.find(c => /учител|руковод/i.test(c.sub || "")) || all[0];
+  showTab("chats", true); if(c) tgOpenChat(c.id); CHAT.att = [chgFrom(sid, g)]; setTimeout(tgTrayUpdate, 60);
+  if(c && sur && !String(c.name).toLowerCase().startsWith(sur)) tgToast("Чата с учителем " + tch + " нет — открыт чат «" + c.name + "»");
+}
 function attHtml(m){
   return (m.a || []).map((a, j) => {
     if(a.k === "img") return a.src ? `<img class="tg-img" src="${a.src}" alt="">` : `<span class="tg-ph2">${IC.photo}<span>${esc(a.name || "Фото")}</span></span>`;
     if(a.k === "vid") return a.url ? `<video class="tg-vid" src="${a.url}" controls playsinline preload="metadata"></video>` : `<span class="tg-ph2">${IC.video}<span>${esc(a.name || "Видео")}</span></span>`;
+    if(a.k === "gr") return chgCard(a);
     if(a.k === "vo") return `<span class="tg-vo" data-vo="${esc(m.t)}|${j}"><button type="button" class="vo-p" data-vo-play aria-label="Воспроизвести">${IC.play}</button><span class="vo-b">${(a.bars || []).map(h => `<i style="height:${h}%"></i>`).join("")}</span><span class="vo-d">${fmtDur(a.dur || 0)}</span></span>`;
     return `<span class="tg-file">${IC.file}<span class="tf-m"><b>${esc(a.name)}</b><span>${fmtSize(a.size || 0)}</span></span></span>`;
   }).join("");
 }
 function trayHtml(){
-  return CHAT.att.map((a, j) => `<span class="tray-i">${a.k === "img" && a.src ? `<img src="${a.src}" alt="">` : a.k === "vid" ? IC.video : IC.file}<span>${esc(a.name)}</span><button type="button" data-tray-x="${j}" aria-label="Убрать">${IC.x}</button></span>`).join("");
+  return CHAT.att.map((a, j) => `<span class="tray-i">${a.k === "img" && a.src ? `<img src="${a.src}" alt="">` : a.k === "vid" ? IC.video : a.k === "gr" ? `<b class="tray-g">${esc(a.v)}</b>` : IC.file}<span>${esc(a.k === "gr" ? "Оценка " + a.v + " · " + a.s : a.name)}</span><button type="button" data-tray-x="${j}" aria-label="Убрать">${IC.x}</button></span>`).join("");
 }
 function tgTrayUpdate(){
   const t = document.getElementById("tg-tray"); if(t) t.innerHTML = trayHtml();
@@ -9467,6 +9685,7 @@ function tgPop(btn, items, up){
 function tgPopAct(k){
   mmClose();
   if(k === "img" || k === "vid" || k === "file"){ tgFileInputs(); const i = document.getElementById("tg-fi-" + k); if(i) i.click(); }
+  else if(k === "grade") chgPick();
   else if(k === "chat1") tgNewChat("one");
   else if(k === "chat2") tgNewChat("group");
 }
@@ -10164,7 +10383,196 @@ function agStrip(a, big){
 /* понятные слова вместо «Отклик», «Пауза», «Журнал» */
 const agSec = ms => ms == null ? "" : ms < 1000 ? "меньше секунды" : (Math.round(ms / 100) / 10).toString().replace(".", ",") + " с";
 const agRes = r => !r ? "" : r.st === "ok" ? "всё хорошо" : r.st === "warn" ? "замечание" : r.st === "fail" ? "сбой" : "пропущен";
+/* ---- сборка 686: вкладка «Агенты» по прототипу — компактная таблица на живых данных; Механик чинит сам, без режимов ---- */
+const AXV = { f: "all", q: "", open: {}, coll: {}, menu: "", rsel: "", mx: false, mxQ: "", mxAns: "", mxDraft: "", rules: false, learn: false, modal: null, old: false, focusQ: false };
+const AX_GR = [["sched", "По расписанию", "сами, на сервере"], ["btn", "По кнопке", "ИИ: файл, фото, текст"], ["page", "На странице", "работают, пока открыт сайт"], ["mine", "Свои", "созданы на платформе"], ["off", "Не подключены", "ждут сервера или доступа"]];
+const AX_IC = { p: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>', d: '<svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>', s: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', w: '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-1.5 1.5-2.6-.4-6.8 6.8a2.1 2.1 0 0 1-3-3l6.8-6.8-.4-2.6L15 7z"/></svg>' };
+const axB = (t, a, c) => `<button type="button" class="ax-b ${c || ""}" ${a || ""}>${t}</button>`;
+const axDot = st => `<i class="ax-dot ${st === "o" ? "" : st}"></i>`;
+const axSt = s => s === "fail" ? "f" : s === "warn" ? "w" : s === "ok" ? "o" : "n";
+function axDay(t){ const d = new Date(t), n = Math.round((sod(new Date()) - sod(d)) / 864e5); return n <= 0 ? ag3hm(t) : n === 1 ? "вчера " + ag3hm(t) : d.getDate() + " " + MS[d.getMonth()]; }
+/* следующий запуск по строке расписания сервера: «в 07:00 и 19:00», «каждые полчаса», «каждый час», «каждые 3 часа», «по пятницам в 18:00» */
+function axNext(w){
+  w = String(w || ""); const n = new Date(), H = n.getHours(), M = n.getMinutes(), pad = v => String(v).padStart(2, "0");
+  if(/полчаса/.test(w)) return M < 30 ? pad(H) + ":30" : pad((H + 1) % 24) + ":00";
+  const ev = w.match(/кажд(?:ый|ые)\s*(\d+)?\s*час/); if(ev){ const k = +(ev[1] || 1), h = (Math.floor(H / k) + 1) * k; return h >= 24 ? "завтра " + pad(h - 24) + ":00" : pad(h) + ":00"; }
+  const hs = (w.match(/\d{2}:\d{2}/g) || []).map(x => +x.slice(0, 2)).sort((a, b) => a - b); if(!hs.length) return "—";
+  const wd = ["воскресень", "понедельник", "вторник", "сред", "четверг", "пятниц", "суббот"].findIndex(x => w.includes(x));
+  if(wd >= 0){ const dd = (wd - n.getDay() + 7) % 7, ok = dd > 0 || H < hs[0]; return (ok && dd === 0 ? "сегодня " : ["вс", "пн", "вт", "ср", "чт", "пт", "сб"][wd] + " ") + pad(hs[0]) + ":00"; }
+  const h = hs.find(x => x > H); return h != null ? pad(h) + ":00" : "завтра " + pad(hs[0]) + ":00";
+}
+function axItem(a){
+  const j = agJob(a.id), st0 = agStatus(a).st, R = AGR.runs[a.id] || [], last = R[R.length - 1], tpl = a.builtin ? null : tplOf(a);
+  const mode = a.builtin ? a.run : (tpl && tpl.runHere && a.enabled !== false ? "ai" : "none");
+  const g = !a.builtin ? "mine" : j ? "sched" : st0 === "ok" ? (mode === "ai" ? "btn" : "page") : "off";
+  let st = st0 === "ok" ? "o" : "n";
+  if(last && Date.now() - last.t < 36 * 36e5 && (last.st === "fail" || last.st === "warn")) st = axSt(last.st);
+  if(j && j.off) st = "n";
+  const lt = typeof a.last === "function" ? (() => { try { return a.last(); } catch(_) { return ""; } })() : a.last;
+  const w7 = R.filter(r => Date.now() - r.t < 7 * 864e5), today = sod(new Date()).getTime(), h = {};
+  R.filter(r => r.t >= today).forEach(r => { const k = new Date(r.t).getHours(), s = axSt(r.st), o = h[k]; if(!o || s === "f" || (s === "w" && o === "o")) h[k] = s; });
+  const I = ag3Inc([a]).find(x => !x.fixed), q = (AGR.mechq || {})[a.id], dg = I ? mxDiag(I.note) : null;
+  const mech = q && !q.done ? `чинит — повтор ${Math.min(q.tries + 1, 2)} из 2 в ${ag3hm(q.next)}` : q && q.done ? "два повтора не помогли — нужен ты" : I ? (dg.kind === "restart" ? "повторит запуск по таймеру" : "сам не починит — нужен ты") : "";
+  return { a, id: a.id, g, st, mode, j, nm: a.name, d: agShort(a.desc || a.role || "", a.builtin ? a.id : ""),
+    when: j ? (j.off ? "выключен" : String(j.when).replace(/^по /, "")) : g === "btn" ? "по кнопке" : g === "page" ? "на странице" : g === "mine" ? (mode === "ai" ? "по кнопке" : "—") : "—",
+    next: j ? (j.off ? "—" : axNext(j.when)) : g === "off" ? "—" : "по кнопке",
+    last: last ? [axDay(last.t), String(last.note || AGR_T[last.st] || "").replace(/^Вручную: /, "вручную: ")] : ["", agLine(a, lt, "") || (st0 === "ok" ? "запусков ещё не было" : agStatus(a).t || "")],
+    ok7: [w7.filter(r => r.st === "ok").length, w7.length], h, I, dg, q, mech, fix: I ? dg.fix : !a.builtin || st0 === "ok" ? "" : (a.needs || []).join("; "),
+    src: a.from || [], dst: a.to || [], runs: R.slice(-6).reverse() };
+}
+function axAll(){ return [...BUILTIN(), ...AG.list.map(a => ({ ...a }))].map(axItem); }
+const axPass = x => { if(AXV.f === "warn"){ if(x.st !== "w" && x.st !== "f") return false; } else if(AXV.f !== "all" && x.g !== AXV.f) return false; return !AXV.q || (x.nm + " " + x.d + " " + x.src.join(" ") + " " + x.dst.join(" ")).toLowerCase().includes(AXV.q.toLowerCase()); };
+function axStrip(x){ const H = new Date().getHours(); let s = ""; for(let k = 0; k < 24; k++){ const c = k > H ? "" : (x.h[k] || ""); s += `<i class="${c}${k === H ? " now" : ""}" data-axtip="${x.id}:${k}"></i>`; } return `<span class="ax-24">${s}</span>`; }
+function axLast(x){
+  if(AGR.srv[x.id] === "run" || (AG.busy && AG.run === x.id)) return `<span class="ax-run"><i></i>Работает…</span>`;
+  const cls = x.st === "f" ? "f" : x.st === "w" ? "w" : "", mk = x.q && !x.q.done ? `<span class="ax-mk">${AX_IC.w}чинит</span>` : "";
+  return `<span class="ax-ls ${cls}"><time>${esc(x.last[0])}</time>${esc(x.last[1])}${mk}</span>`;
+}
+function axMenu(x){ const it = [["run", "Запустить сейчас", x.g === "off"], ["open", "Подробнее"], ["ask", "Спросить Механика"], ["copy", "Скопировать промпт для Claude"]]; if(x.j) it.push(["off", x.j.off ? "Включить" : "Выключить"]);
+  return `<div class="ax-menu" role="menu">${it.map(i => `<button type="button" role="menuitem" data-axmi="${i[0]}" data-id="${esc(x.id)}" ${i[2] ? "disabled" : ""} class="${i[0] === "off" && !x.j.off ? "red" : ""}">${i[1]}</button>`).join("")}</div>`; }
+function axRow(x){
+  const open = !!AXV.open[x.id], r7 = x.ok7[1] ? `${x.ok7[0]}/${x.ok7[1]}` : "—", r7c = x.ok7[1] && x.ok7[0] < x.ok7[1] ? "w" : "";
+  return `<div class="ax-t ax-r${open ? " open" : ""}${x.g === "off" ? " off" : ""}${AXV.menu === x.id ? " mopen" : ""}" data-axrow="${esc(x.id)}" tabindex="0" role="button" aria-expanded="${open}">
+  ${axDot(x.st)}<span class="nm"><b>${esc(x.nm)}</b><small>${esc(x.d)}</small></span><span class="wh">${esc(x.when)}</span><span class="nx">${esc(x.next)}</span>${axLast(x)}<span class="r7 ${r7c}" title="Без замечаний за 7 дней">${r7}</span>${axStrip(x)}
+  <button type="button" class="ax-ic" data-axrun="${esc(x.id)}" aria-label="Запустить ${esc(x.nm)}" ${x.g === "off" || (x.j && x.j.off) ? "disabled" : ""}>${AX_IC.p}</button><button type="button" class="ax-ic dots" data-axmenu="${esc(x.id)}" aria-label="Ещё">${AX_IC.d}</button>
+  ${AXV.menu === x.id ? axMenu(x) : ""}</div>${open ? axDetail(x) : ""}`;
+}
+function axDetail(x){
+  const a = x.a, warn = x.st === "f" || x.st === "w" || x.st === "n";
+  const run = x.g === "off" ? "" : x.j ? axB(x.j.off ? "Включить" : "Запустить сейчас", x.j.off ? `data-axmi="off" data-id="${esc(x.id)}"` : `data-axrun="${esc(x.id)}"`, "pri")
+    : a.id === "mod" ? modActs() : a.id === "qa" ? qaActs() : x.mode === "local" ? axB(a.id === "backup" ? "Собрать копию" : "Проверить", `data-ag-local="${esc(a.id)}"`, "pri")
+    : x.mode === "open" && a.action ? `<button type="button" class="ax-b pri" ${a.action.attr}>${esc(a.action.label)}</button>` : x.mode === "ai" ? axB(AG.busy && AG.run === a.id ? "Работает…" : "Запустить", `data-ag-go="${esc(a.id)}" ${AG.busy ? "disabled" : ""}`, "pri") : "";
+  const ai = x.mode === "ai" && x.g !== "off" ? `<div class="imp-grid ag-in"><label class="imp-drop" for="ag-file"><input type="file" id="ag-file" accept=".pdf,.xlsx,.xlsm,.xls,.ods,.csv,.txt,.png,.jpg,.jpeg,.webp" data-ag-file><b>${AG.file && AG.run === a.id ? esc(AG.file.name) : "Файл (необязательно)"}</b><span>PDF, Excel, CSV, текст, фото</span></label><div class="imp-fields"><label for="ag-text">Текст или уточнение</label><textarea id="ag-text" class="imp-text" rows="3" data-ag-text>${AG.run === a.id ? esc(AG.text) : ""}</textarea></div></div>${AG.run === a.id && (AG.out || AG.busy) ? `<pre class="ag-out" id="ag-out">${esc(AG.out || "Думаю…")}</pre>` : ""}${AG.run === a.id && AG.err ? `<p class="mk-err">${esc(AG.err)}</p>` : ""}` : "";
+  const chips = L => L.length ? L.map(v => `<button type="button" data-axq="${esc(v)}">${esc(v)}</button>`).join("") : "<em>—</em>";
+  return `<div class="ax-x"><div>
+    ${warn && (x.mech || x.fix) ? `<div class="ax-wb ${x.st}">${x.mech ? `<p><b>Механик:</b> ${esc(x.mech)}.</p>` : ""}${x.fix ? `<p><b>Что сделать:</b> ${esc(x.fix)}</p>` : ""}</div>` : ""}
+    <div class="ax-acts">${run}${axB("Спросить Механика", `data-axmi="ask" data-id="${esc(x.id)}"`)}${x.j ? axB(x.j.off ? "Включить" : "Выключить", `data-axmi="off" data-id="${esc(x.id)}"`, x.j.off ? "" : "red") : ""}${!a.builtin ? axB("Править", `data-ag-edit="${esc(a.id)}"`) : ""}</div>
+    ${ai}
+    <div class="ax-kv"><span>Берёт</span><span class="ax-ch">${chips(x.src)}</span><span>Кладёт</span><span class="ax-ch">${chips(x.dst)}</span>
+    <span>Когда</span><span class="ax-ch"><em>${esc(x.j ? (x.j.off ? "выключен вручную" : x.j.when + " · следующий " + x.next) : String(a.who || x.when))}</em></span>
+    <span>7 дней</span><span class="ax-ch"><em>${x.ok7[1] ? `без замечаний ${x.ok7[0]} из ${x.ok7[1]}` : "не запускался"}</em></span></div>
+    ${a.id === "mod" ? modPanel() : ""}${a.id === "qa" ? qaPanel() : ""}
+  </div><div><div class="ax-lbl">Последние запуски</div>${x.runs.length ? `<div class="ax-runs">${x.runs.map((r, i) => `<button type="button" class="ax-run1${AXV.rsel === x.id + i ? " on" : ""}" data-axrsel="${esc(x.id + i)}"><time>${esc(axDay(r.t))}</time>${axDot(axSt(r.st))}<span>${esc(String(r.note || AGR_T[r.st] || "").replace(/^Вручную: /, "вручную: "))}</span><em>${r.ms != null ? esc(agSec(r.ms)) : ""}</em></button>`).join("")}</div>` : `<p class="ax-empty">Запусков ещё не было</p>`}</div></div>`;
+}
+/* Механик: чинит сам (повтор до 2 раз через 5 минут, затем запасной источник), тебе — только то, что без тебя не решить */
+function axMech(X){
+  const all = X.map(x => x.a), I = ag3Inc(all), MQ = AGR.mechq || {};
+  const now = Object.entries(MQ).filter(([, q]) => !q.done).map(([id, q]) => ({ x: X.find(y => y.id === id), q })).filter(o => o.x);
+  const need = X.filter(x => x.I && !(MQ[x.id] && !MQ[x.id].done) && (x.st === "f" || (MQ[x.id] && MQ[x.id].done) || (x.dg && x.dg.kind !== "restart")));
+  const did = []; X.forEach(x => (AGR.runs[x.id] || []).forEach(r => { if(Date.now() - r.t < 864e5 && /Механик/.test(r.note || "")) did.push({ x, r }); }));
+  I.filter(i => i.fixed).forEach(i => { if(!did.some(o => o.x.id === i.a.id)) did.push({ x: X.find(y => y.id === i.a.id), r: { t: i.t, st: "ok", note: "после сбоя следующий запуск прошёл" } }); });
+  did.sort((p, q) => q.r.t - p.r.t);
+  const fixed = I.filter(i => i.fixed).length, nTot = I.length;
+  const nowH = now.map(o => `<div class="axm-it"><div class="axm-ih">${axDot("w")}<b>${esc(o.x.nm)}</b><span>${esc(o.q.note || "сбой")} · повтор ${Math.min(o.q.tries + 1, 2)} из 2</span><time>${o.q.next > Date.now() ? "через " + Math.max(1, Math.round((o.q.next - Date.now()) / 6e4)) + " мин" : "сейчас"}</time></div><div class="axm-pr"><i style="width:${Math.min(100, Math.round((o.q.tries + 1) / 2 * 100))}%"></i></div><div class="axm-ia">${axB("Повторить сейчас", `data-axrun="${esc(o.x.id)}"`)}${axB("Что делает", `data-axgo="${esc(o.x.id)}"`, "gh")}</div></div>`).join("");
+  const needAct = x => x.dg && x.dg.kind === "owner" ? "Что сделать" : x.id === "mod" ? "Открыть рапорты" : "Разобрать";
+  return `<section class="axm" id="axm"><div class="axm-h"><span class="axm-av">${AX_IC.w}<i></i></span><div class="axm-t"><b>Механик</b><small>чинит сам · за сутки ${nTot ? `починил ${fixed} из ${nTot}` : "сбоев не было"} · обход каждый час</small></div><span class="axm-sp"></span>
+    ${axB("Проверить всё", 'data-axask="check"')}${axB("Правила", 'data-axtg="rules"', AXV.rules ? "on" : "")}${axB("Обучение", 'data-axtg="learn"', AXV.learn ? "on" : "")}${axB("Спросить", 'data-axtg="mx"', AXV.mx ? "on" : "")}</div>
+    ${AXV.rules ? `<div class="axm-rules">${[["Перезапускает после сбоя", "до 2 раз, через 5 минут — для агентов на сервере"], ["Берёт запасной источник", "если повторы не помогли: вчерашние данные с пометкой «не обновлено»"], ["Пишет тебе инструкцию", "в Telegram: что сломалось, что сделать, промпт для Claude"], ["Забывает починенное через сутки", "новый сбой снова чинится с начала"]].map(r => `<div class="axm-rule"><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")}</div>` : ""}
+    ${AXV.learn ? `<div class="axm-learn"><div class="axm-lk"><div><b>${MX_KNOWN.length}</b><span>видов сбоев распознаёт</span></div><div><b>${nTot ? Math.round(fixed / nTot * 100) + "%" : "—"}</b><span>чинит сам за сутки</span></div><div><b>${did.length}</b><span>действий за сутки</span></div><div><b>2</b><span>повтора до тебя</span></div></div>
+      <div class="axm-sk">${MX_KNOWN.map(k => `<div><b>${esc(k[1])}</b><span>${k[3] === "restart" ? "повтор и проверка" : "нужен ты"}</span></div>`).join("")}</div>
+      <p class="axm-note">Новые умения Механику дают агенты-учителя: разбирают сбои, проверяют рецепт и добавляют его сюда. Они подключатся с обновлением сервера.</p></div>` : ""}
+    <div class="axm-g"><div>${nowH ? `<div class="axm-l">Чинит сейчас</div>${nowH}` : ""}<div class="axm-l">Нужен ты <em>${need.length}</em></div>
+      ${need.map(x => `<div class="axm-need">${axDot(x.st === "f" ? "f" : "w")}<b>${esc(x.nm)}</b><span>${esc((x.dg && x.dg.what) || x.last[1])}</span>${axB(needAct(x), `data-axneed="${esc(x.id)}"`)}</div>`).join("") || `<p class="ax-empty">Ничего не ждёт тебя</p>`}</div>
+      <div><div class="axm-l">Сделал за сутки <em>${did.length}</em></div>${did.slice(0, 6).map(o => `<button type="button" class="axm-log" data-axgo="${esc(o.x.id)}"><time>${ag3hm(o.r.t)}</time>${axDot(axSt(o.r.st))}<span><b>${esc(o.x.nm)}</b> — ${esc(String(o.r.note || "").replace(/^Механик[:,]\s*/, ""))}</span></button>`).join("") || `<p class="ax-empty">За сутки чинить было нечего</p>`}</div></div>
+    ${AXV.mx ? `<div class="axm-chat">${AXV.mxQ ? `<div class="axm-me">${esc(AXV.mxQ)}</div><div class="axm-ans">${AXV.mxAns}</div>` : ""}
+      <div class="axm-chips">${[["broke", "Что сломалось за сутки?"], ["next", "Что запустится дальше?"], ["check", "Проверь всё сейчас"], ["slow", "Кто работает медленно?"]].map(q => `<button type="button" data-axask="${q[0]}">${q[1]}</button>`).join("")}</div>
+      <form class="axm-in" data-axaskf><input name="q" placeholder="Спроси Механика: что случилось, почему, что сделать…" value="${esc(AXV.mxDraft)}"><button type="submit" class="ax-b pri">Спросить</button></form></div>` : ""}
+  </section>`;
+}
+function axAnswer(k, X){
+  const I = ag3Inc(X.map(x => x.a));
+  if(k === "broke"){ if(!I.length) return "<b>За сутки сбоев не было.</b> Все агенты отработали без замечаний.";
+    return `<b>${I.length} ${plural(I.length, ["проблема", "проблемы", "проблем"])} за сутки, исправлено ${I.filter(i => i.fixed).length}.</b><ol>${I.slice(0, 6).map(i => `<li>${esc(i.a.name)}, ${ag3hm(i.t)} — ${esc(i.note)}${i.fixed ? " · исправлено" : " · " + esc(mxDiag(i.note).fix)}</li>`).join("")}</ol>`; }
+  if(k === "next"){ const L = X.filter(x => x.j && !x.j.off).map(x => [x.next, x.nm]).sort((a, b) => (a[0].startsWith("завтра") - b[0].startsWith("завтра")) || a[0].localeCompare(b[0])).slice(0, 6);
+    return L.length ? `<ol>${L.map(l => `<li>${esc(l[0])} — ${esc(l[1])}</li>`).join("")}</ol>` : "Расписание сервера ещё не загрузилось."; }
+  if(k === "slow"){ const L = X.map(x => { const ms = (AGR.runs[x.id] || []).slice(-5).filter(r => r.ms != null).map(r => r.ms); return [x.nm, ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0]; }).filter(l => l[1] > 3000).sort((a, b) => b[1] - a[1]);
+    return L.length ? `<b>Дольше 3 секунд в среднем:</b><ol>${L.slice(0, 5).map(l => `<li>${esc(l[0])} — ${esc(agSec(l[1]))}</li>`).join("")}</ol>` : "<b>Все агенты укладываются в 3 секунды.</b>"; }
+  const bad = X.filter(x => x.st === "f"), w = X.filter(x => x.st === "w"), ok = X.filter(x => x.st === "o").length;
+  return `<b>Проверил ${X.length} ${plural(X.length, ["агента", "агентов", "агентов"])}.</b> ${ok} — в порядке${bad.length ? `, сбой: ${bad.map(x => esc(x.nm)).join(", ")}` : ""}${w.length ? `, с замечанием: ${w.map(x => esc(x.nm)).join(", ")}` : ""}.`;
+}
+function axKpi(X){
+  const ok = X.filter(x => x.st === "o").length, I = ag3Inc(X.map(x => x.a)).filter(i => !i.fixed && i.st === "fail");
+  const nx = X.filter(x => x.j && !x.j.off && x.next !== "—").sort((a, b) => (a.next.startsWith("завтра") - b.next.startsWith("завтра")) || a.next.localeCompare(b.next))[0];
+  const R = [].concat(...X.map(x => (AGR.runs[x.id] || []).filter(r => Date.now() - r.t < 864e5))), ms = R.filter(r => r.ms != null).map(r => r.ms);
+  return `<div class="ax-k"><button type="button" data-axf="all"><b>${ok} из ${X.length}</b><span>работают без замечаний</span></button>
+  <button type="button" data-axf="warn" class="${I.length ? "hot" : ""}"><b>${I.length ? I.length + " " + plural(I.length, ["сбой", "сбоя", "сбоев"]) : "0 сбоев"}</b><span>${I.length ? "за сутки · " + esc(I[0].a.name) + ", " + ag3hm(I[0].t) : "за сутки — всё починено"}</span></button>
+  <button type="button" ${nx ? `data-axgo="${esc(nx.id)}"` : ""}><b>${nx ? esc(nx.next) : "—"}</b><span>${nx ? "дальше: " + esc(nx.nm) : "расписание загружается"}</span></button>
+  <button type="button" data-axtg="mx"><b>${R.length}</b><span>запусков за сутки${ms.length ? " · в среднем " + esc(agSec(ms.reduce((a, b) => a + b, 0) / ms.length)) : ""}</span></button></div>`;
+}
+function axRender(){
+  const el = document.getElementById("adm-ag"); if(!el) return;
+  agrLoad(); const X = axAll(), shown = X.filter(axPass), sch = X.filter(x => x.g === "sched").length;
+  const cnt = f => X.filter(x => f === "all" ? true : f === "warn" ? (x.st === "w" || x.st === "f") : x.g === f).length;
+  const groups = AX_GR.map(([g, name, sub]) => { const L = shown.filter(x => x.g === g); if(!L.length) return "";
+    const bad = L.filter(x => x.st === "f" || x.st === "w").length;
+    return `<div class="ax-gh" data-axcoll="${g}" role="button" tabindex="0" aria-expanded="${!AXV.coll[g]}"><span class="ch">${AXV.coll[g] ? "▸" : "▾"}</span><b>${name}</b><span>${L.length} · ${sub}${bad ? ` · <em>${bad} с замечанием</em>` : ""}</span>${g === "sched" ? `<span class="ax-sp"></span>${axB(AGR.stop ? "Запустить всех" : "Остановить всех", `data-axstop="${AGR.stop ? 0 : 1}"`, AGR.stop ? "pri" : "red")}` : ""}</div>${AXV.coll[g] ? "" : L.map(axRow).join("")}`; }).join("");
+  el.innerHTML = `${AG.wizard ? `<div class="wiz-wrap ${AG.wizIn ? "wiz-in" : ""}"><div class="wiz-inner">${wizardHtml()}</div></div>` : ""}<div class="ax">${AGR.stop ? `<div class="ax-stop"><b>Агенты по расписанию остановлены${AGR.stop.at ? " с " + esc(new Date(AGR.stop.at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })) : ""}.</b> Агенты на странице и по кнопке работают. ${axB("Запустить всех", 'data-axstop="0"', "pri")}</div>` : ""}${axKpi(X)}${axMech(X)}
+  <div class="ax-bar"><div class="ax-fl" role="tablist">${[["all", "Все"], ["warn", "Внимание"], ["sched", "По расписанию"], ["btn", "По кнопке"], ["page", "На странице"], ["mine", "Свои"], ["off", "Не подключены"]].filter(f => f[0] === "all" || f[0] === "warn" || cnt(f[0])).map(f => `<button type="button" role="tab" data-axf="${f[0]}" class="${AXV.f === f[0] ? "on" : ""}">${f[1]} <i>${cnt(f[0])}</i></button>`).join("")}</div>
+  <label class="ax-qw">${AX_IC.s}<input class="ax-q" data-axq-in placeholder="Найти агента" value="${esc(AXV.q)}"></label></div>
+  <section class="ax-sec"><div class="ax-t ax-th"><span></span><span>Агент</span><span>Когда</span><span>Следующий</span><span>Последний запуск</span><span title="Без замечаний за 7 дней">7 дн.</span><span>Сегодня по часам</span><span></span><span></span></div>
+  ${groups || `<p class="ax-empty" style="padding:16px">${!AGR.loaded ? "Загружаю агентов…" : `Ничего не нашлось${AXV.q ? ` по «${esc(AXV.q)}»` : ""}. ${axB("Сбросить", 'data-axf="all" data-axclear', "gh")}`}</p>`}</section>
+  <div class="ax-foot">${axB("Журнал событий и проверки системы →", "data-axold", "gh")}${!AG.loaded ? `<span>Загружаю созданных агентов…</span>` : AG.store !== "db" ? `<span>Свои агенты хранятся только в этом браузере.</span>` : ""}</div>
+  ${AXV.modal ? `<div class="ax-mb" data-axmclose></div><div class="ax-md" role="dialog" aria-modal="true"><h3>${AXV.modal.t}</h3><p>${AXV.modal.b}</p><div class="ax-ma">${axB("Отмена", "data-axmclose")}${axB(AXV.modal.ok, "data-axmok", AXV.modal.red ? "redf" : "pri")}</div></div>` : ""}</div>`;
+  const qi = el.querySelector("[data-axq-in]"); if(AXV.focusQ && qi){ qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
+}
+function axRun(id){
+  const x = axAll().find(y => y.id === id); if(!x || x.g === "off") return; AXV.menu = "";
+  if(x.j){ if(AGR.srv[id]) return; AGR.srv[id] = "run"; renderAgents();
+    tgCall("ag_run", { id }).then(r => { if(r.run){ (AGR.runs[id] = AGR.runs[id] || []).push(r.run); } if(AGR.mechq && AGR.mechq[id] && r.run && r.run.st !== "fail") delete AGR.mechq[id]; tgToast(x.nm + ": " + (r.run ? String(r.run.note || AGR_T[r.run.st]).replace(/^Вручную: /, "") : "запущен")); try { actLog("adm", "Агент «" + x.nm + "» запущен вручную"); } catch(_) {} })
+      .catch(er => tgToast((er && er.message) || "Не удалось запустить")).finally(() => { delete AGR.srv[id]; renderAgents(); }); return; }
+  if(x.mode === "local"){ AG.run = id; runLocal(id, x.nm); return; }
+  if(x.mode === "open" && x.a.action){ AXV.open[id] = true; renderAgents(); const b = document.querySelector(`[data-axrow="${CSS.escape(id)}"] + .ax-x .ax-acts .pri`); if(b) b.click(); return; }
+  if(id === "qa"){ AXV.open[id] = true; renderAgents(); const b = document.querySelector("[data-qa-run]"); if(b) b.click(); return; }
+  AXV.open[id] = true; if(AG.run !== id){ AG.run = id; AG.file = null; AG.text = ""; AG.out = ""; AG.err = ""; } renderAgents();
+  if(x.mode === "ai"){ const t = document.getElementById("ag-text"); if(t) t.focus(); tgToast("Добавьте файл или текст и нажмите «Запустить»"); }
+}
+function axModal(t, b, ok, red, act){ AXV.modal = { t, b, ok, red, act }; renderAgents(); }
+document.addEventListener("click", e => {
+  if(AXV.old || !e.target.closest) return; const g = s => e.target.closest(s); if(!g("#adm-ag")) { if(AXV.menu){ AXV.menu = ""; renderAgents(); } return; } let x;
+  if(!g(".ax-menu") && !g("[data-axmenu]") && AXV.menu){ AXV.menu = ""; renderAgents(); if(!g("[data-axrun],[data-axrow]")) return; }
+  if((x = g("[data-axrun]"))){ e.stopPropagation(); axRun(x.dataset.axrun); return; }
+  if((x = g("[data-axmenu]"))){ AXV.menu = AXV.menu === x.dataset.axmenu ? "" : x.dataset.axmenu; renderAgents(); return; }
+  if((x = g("[data-axmi]"))){ const id = x.dataset.id, it = axAll().find(y => y.id === id), mi = x.dataset.axmi; AXV.menu = ""; if(!it) return;
+    if(mi === "run") return axRun(id);
+    if(mi === "open"){ AXV.open[id] = true; renderAgents(); const r = document.querySelector(`[data-axrow="${CSS.escape(id)}"]`); if(r) r.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    if(mi === "ask"){ AXV.mx = true; AXV.mxQ = `Что с агентом «${it.nm}»?`; AXV.mxAns = it.st === "o" ? `<b>${esc(it.nm)} работает без замечаний.</b> ${it.ok7[1] ? `За 7 дней ${it.ok7[0]} из ${it.ok7[1]} запусков без замечаний. ` : ""}${it.last[0] ? "Последний — " + esc(it.last[0]) + ": " + esc(it.last[1]) + "." : ""}` : `<b>${esc(it.nm)}: ${esc((it.dg && it.dg.what) || it.last[1])}.</b>${it.mech ? " " + esc(it.mech) + "." : ""}${it.fix ? `<br>Что сделать: ${esc(it.fix)}` : ""}`; renderAgents(); const m = document.getElementById("axm"); if(m) m.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    if(mi === "copy"){ const p = it.I ? ag3Prompt({ a: it.a, t: it.I.t, note: it.I.note, n: it.I.n }) : `Агент «${it.nm}» (id ${it.id}) платформы Ядро: ${it.last[1]}. Проверь, всё ли с ним в порядке.`; try { navigator.clipboard.writeText(p); } catch(_) {} tgToast("Промпт для Claude скопирован"); renderAgents(); return; }
+    if(mi === "off"){ const j = it.j; if(!j) return; const go = () => { AGR.srv[id] = "pause"; tgCall("ag_pause", { id, off: !j.off }).then(r => { j.off = !!r.off; tgToast(r.off ? it.nm + " выключен" : it.nm + " снова работает по расписанию"); }).catch(er => tgToast((er && er.message) || "Не удалось")).finally(() => { delete AGR.srv[id]; renderAgents(); }); };
+      if(j.off){ go(); return; } axModal(`Выключить «${esc(it.nm)}»?`, `Агент перестанет запускаться по расписанию (${esc(j.when)}). Механик не будет его чинить, пока не включите.`, "Выключить", true, go); return; }
+    return; }
+  if((x = g("[data-axrsel]"))){ AXV.rsel = AXV.rsel === x.dataset.axrsel ? "" : x.dataset.axrsel; renderAgents(); return; }
+  if((x = g("[data-axq]"))){ AXV.q = x.dataset.axq.split(" ")[0]; AXV.f = "all"; renderAgents(); return; }
+  if((x = g("[data-axf]"))){ AXV.f = x.dataset.axf; if(x.hasAttribute("data-axclear")) AXV.q = ""; renderAgents(); return; }
+  if((x = g("[data-axgo]"))){ const id = x.dataset.axgo; AXV.f = "all"; AXV.q = ""; AXV.open[id] = true; AXV.coll = {}; renderAgents(); const r = document.querySelector(`[data-axrow="${CSS.escape(id)}"]`); if(r){ r.scrollIntoView({ block: "center", behavior: "smooth" }); r.classList.add("flash"); } return; }
+  if((x = g("[data-axneed]"))){ const id = x.dataset.axneed; if(id === "mod"){ AXV.open.mod = true; renderAgents(); return; } try { mxOpen("all"); } catch(_) { AXV.open[id] = true; renderAgents(); } return; }
+  if((x = g("[data-axtg]"))){ const k = x.dataset.axtg; AXV[k] = !AXV[k]; renderAgents(); if(k === "mx" && AXV.mx){ const i = document.querySelector(".axm-in input"); if(i) i.focus(); } return; }
+  if((x = g("[data-axask]"))){ const k = x.dataset.axask, T = { broke: "Что сломалось за сутки?", next: "Что запустится дальше?", check: "Проверь всё сейчас", slow: "Кто работает медленно?" };
+    AXV.mx = true; AXV.mxQ = T[k]; AXV.mxAns = "Смотрю журнал…"; renderAgents(); if(k === "check"){ agrLoad(true); setTimeout(() => { AXV.mxAns = axAnswer(k, axAll()); renderAgents(); }, 1500); } else { AXV.mxAns = axAnswer(k, axAll()); renderAgents(); } return; }
+  if((x = g("[data-axstop]"))){ const on = x.dataset.axstop === "1", go = () => tgCall("ag_stop", { on }).then(j => { AGR.stop = j.stop || null; tgToast(AGR.stop ? "Агенты остановлены" : "Агенты снова работают"); try { actLog("adm", AGR.stop ? "Аварийная остановка агентов" : "Агенты снова запущены"); } catch(_) {} }).catch(er => tgToast((er && er.message) || "Не удалось")).finally(renderAgents);
+    if(!on){ go(); return; } const n = axAll().filter(y => y.g === "sched" && !(y.j && y.j.off)).length; axModal("Остановить всех агентов?", `Перестанут работать <b>${n} ${plural(n, ["агент", "агента", "агентов"])} по расписанию</b>: расписание, замены, новости, напоминания, копии. Агенты на странице и по кнопке продолжат работать.`, "Остановить всех", true, go); return; }
+  if(g("[data-axmok]")){ const m = AXV.modal; AXV.modal = null; renderAgents(); if(m && m.act) m.act(); return; }
+  if(g("[data-axmclose]")){ AXV.modal = null; renderAgents(); return; }
+  if(g("[data-axold]")){ AXV.old = true; renderAgents(); return; }
+  if((x = g("[data-axcoll]"))){ const k = x.dataset.axcoll; AXV.coll[k] = !AXV.coll[k]; renderAgents(); return; }
+  if((x = g("[data-axrow]")) && !g("button")){ const id = x.dataset.axrow; AXV.open[id] = !AXV.open[id]; renderAgents(); return; }
+});
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-axnew]")){ AXV.old = false; renderAgents(); } });
+document.addEventListener("submit", e => { if(!e.target.matches || !e.target.matches("[data-axaskf]")) return; e.preventDefault(); const q = e.target.q.value.trim(); if(!q) return;
+  const k = /слом|сбо|ошиб|упал/i.test(q) ? "broke" : /утр|завтра|дальше|когда|следующ/i.test(q) ? "next" : /медлен|долго|скорост/i.test(q) ? "slow" : /провер|всё|все/i.test(q) ? "check" : "";
+  AXV.mxQ = q; AXV.mxDraft = ""; AXV.mxAns = k ? axAnswer(k, axAll()) : `Отвечу по журналу агентов. Для разбора с ИИ ${axB("откройте разбор сбоев", 'data-axneed="ai"', "gh")}.`; renderAgents(); });
+document.addEventListener("input", e => { if(!e.target.matches) return; if(e.target.matches("[data-axq-in]")){ AXV.q = e.target.value; AXV.focusQ = true; renderAgents(); AXV.focusQ = false; } if(e.target.matches(".axm-in input")) AXV.mxDraft = e.target.value; });
+document.addEventListener("keydown", e => { if(AXV.old || !document.querySelector("#adm-ag .ax")) return; if(e.key === "Escape" && (AXV.modal || AXV.menu)){ AXV.modal = null; AXV.menu = ""; renderAgents(); return; } const r = e.target.closest && e.target.closest("[data-axrow],[data-axcoll]"); if(r && e.target === r && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); r.click(); } });
+document.addEventListener("mouseover", e => { const root = document.getElementById("adm-ag"); if(!root || !root.querySelector(".ax")) return; const c = e.target.closest && e.target.closest("[data-axtip]");
+  let tp = document.getElementById("ax-tip"); if(!tp){ tp = document.createElement("div"); tp.id = "ax-tip"; tp.className = "ax-tip"; tp.hidden = true; root.appendChild(tp); } else if(tp.parentNode !== root) root.appendChild(tp);
+  if(!c){ tp.hidden = true; return; } const [id, h] = c.dataset.axtip.split(":"), x = axAll().find(y => y.id === id); if(!x){ tp.hidden = true; return; }
+  const s = x.h[h], hr = (AGR.runs[id] || []).filter(r => r.t >= sod(new Date()).getTime() && new Date(r.t).getHours() === +h), t = s === "f" ? "сбой" : s === "w" ? "замечание" : s === "o" ? "без замечаний" : +h > new Date().getHours() ? "ещё не было" : "не запускался";
+  tp.innerHTML = `<b>${String(h).padStart(2, "0")}:00 · ${t}</b>${hr.length && s !== "o" ? "<br>" + esc(String(hr[hr.length - 1].note || "")) : hr.length > 1 ? "<br>" + hr.length + " запусков" : ""}`;
+  const rb = root.getBoundingClientRect(), cb = c.getBoundingClientRect(); tp.style.left = (cb.left - rb.left + cb.width / 2) + "px"; tp.style.top = (cb.top - rb.top - 8) + "px"; tp.hidden = false; });
 function renderAgents(){
+  if(!AXV.old){ try { axRender(); return; } catch(e) { console.error(e); AXV.old = true; } }
+  renderAgentsOld(); const el = document.getElementById("adm-ag"); if(el && !el.querySelector("[data-axnew]")) el.insertAdjacentHTML("afterbegin", `<button type="button" class="link ax-back" data-axnew>‹ Компактный вид агентов</button>`);
+}
+function renderAgentsOld(){
   const el = document.getElementById("adm-ag"); if(!el) return;
   try { ag3PopHide(); } catch(e) {}
   agrLoad();
@@ -10416,7 +10824,7 @@ function _renderAdmin(){
 
 /* ================= Пользователи, роли и доступ ================= */
 const RES = [["schedule","Расписание"],["grades","Оценки"],["journal","Журнал"],["homework","Домашка"],["tests","Контрольные"],["chats","Чаты"],["agents","Агенты"],["calendar","Календарь"],["profile","Профиль"],["users","Пользователи"],["access","Роли и права"],["connectors","Коннекторы и сервер"],["monitoring","Мониторинг"],["online","Онлайн-уроки"],["library","Библиотека"],["subs","Замены и загрузка расписания"]];
-const ACTS = [["setgrades","Ставить и менять оценки"],["sethw","Задавать домашние задания"],["editsched","Менять расписание и замены"],["writeparents","Писать родителям"],["export","Выгружать данные (Excel, PDF)"],["pii","Видеть контакты и личные данные"],["runagents","Запускать и настраивать агентов"],["invite","Добавлять и блокировать пользователей"],["viewas","Смотреть платформу глазами другой роли"],["modreports","Рассматривать рапорты модерации чатов"]];
+const ACTS = [["setgrades","Ставить и менять оценки"],["sethw","Задавать домашние задания"],["editsched","Менять расписание и замены"],["writeparents","Писать любому лично"],["grpadm","Править чужие группы и назначать в них админов"],["export","Выгружать данные (Excel, PDF)"],["pii","Видеть контакты и личные данные"],["runagents","Запускать и настраивать агентов"],["invite","Добавлять и блокировать пользователей"],["viewas","Смотреть платформу глазами другой роли"],["modreports","Рассматривать рапорты модерации чатов"]];
 const LVC = { n: "Нет", v: "Смотрит", e: "Правит", f: "Управляет" }, LVNEXT = { n: "v", v: "e", e: "f", f: "n" };
 const SCOPES = { own: "Только своё", cls: "Свои классы", par: "Курируемые параллели", all: "Вся школа" };
 const PH = ["phone", "Рабочий телефон", "tel"];
@@ -10446,6 +10854,8 @@ const CUST = (() => { try { const j = JSON.parse(localStorage.getItem("bai-adm-c
 const custSave = () => { try { localStorage.setItem("bai-adm-custom", JSON.stringify(CUST)); } catch(e) {} };
 function custRoleMake(c){ const b = ROLES_ALL.find(r => r.id === c.base) || ROLES_ALL[0]; return { id: c.id, name: c.name, pl: c.name, c: c.c, d: c.d || "Своя роль", lv: b.lv, acts: [...b.acts], sc: b.sc, f: b.f, custom: true, base: b.id }; }
 CUST.acts.forEach(a => { ACTS.push([a.id, a.name, true]); ROLES_ALL.find(r => r.id === "admin").acts.push(a.id); });
+/* сборка 686: писать лично может любая роль; править чужие группы — завуч, замдиректора и администратор */
+ROLES_ALL.forEach(r => { if(!r.acts.includes("writeparents")) r.acts.push("writeparents"); if(["zavuch", "deputy", "admin"].includes(r.id) && !r.acts.includes("grpadm")) r.acts.push("grpadm"); });
 CUST.roles.forEach(c => { const r = custRoleMake(c); ROLES_ALL.push(r); ROLES.push(r); });
 const ROLE = id => ROLES_ALL.find(r => r.id === id) || ROLES_ALL[0];
 /* списки классов и педагогов не хранятся в коде сайта: после входа они приходят с сервера (документ roster/all, читать — только сотрудникам) */
@@ -10625,6 +11035,64 @@ function parPick(i){
   try { renderAll(); } catch(_) {}
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pk-pick]"); if(!b) return; parPick(+b.dataset.pkPick); });
+/* ---- сборка 686: главная родителя по макету 16–17 — сводка по всем детям, список детей, страница ребёнка ---- */
+const PARD = {}, PAR_V = { kid: false };
+async function parGrades(uid){
+  const c = PARD[uid]; if(c && Date.now() - c.t < 120000) return c;
+  const o = { t: Date.now(), L: [], N: [] }; PARD[uid] = o;
+  try { const snap = await DB.collection("grades/" + uid).get();
+    snap.docs.forEach(d => { const x = d.data(); if(!x || !x.key || !x.D) return; const sid = String(x.key).split("|")[0];
+      (x.D.cols || []).forEach(c => { const v = (x.D.marks || {})[c.id]; if(v == null) return; const [dd0, mm0] = String(c.d || "").split("."); const date = new Date(+mm0 >= 8 ? DATA.yearStart : DATA.yearStart + 1, +mm0 - 1, +dd0);
+        if(v === "н"){ o.N.push({ sid, date }); return; } const val = +v; if(!(val >= 1 && val <= 10)) return; const kind = KIND[c.k] || KIND[""];
+        o.L.push({ sid, date, v: val, k: c.k || "", w: kind.w || 1, label: kind.label }); }); });
+  } catch(e) { o.err = 1; }
+  return o;
+}
+function parLoadAll(){ const ks = parKids(); if(!DB || !ks.length) return; let need = ks.filter(k => !PARD[k.id] || Date.now() - PARD[k.id].t > 120000); if(!need.length) return;
+  Promise.all(need.map(k => parGrades(k.id))).then(() => { try { if(document.getElementById("overview") && !PAR_V.kid) renderOverview(); } catch(_) {} }); }
+const parFirst = n => String(n || "").trim().split(/\s+/)[1] || String(n || "").trim().split(/\s+/)[0] || "Ребёнок";
+function parHomeHtml(KS, annHtml){
+  const wk = addDays(TODAY, -7), qs = CUR && CUR.s ? CUR.s : addDays(TODAY, -90);
+  const cur = () => ({ L: [].concat(...Object.keys(ALLG).map(id => (ALLG[id] || []).map(g => ({ ...g, sid: id })))), N: (PARD[(parKid() || {}).id] || {}).N || [] });
+  const D = KS.map((k, i) => { const mine = VA.role || (KS.length === 1) || i === PK.i, d = mine && Object.keys(ALLG).some(id => (ALLG[id] || []).length) ? cur() : PARD[k.id] || { L: [], N: [] }, w = d.L.filter(g => g.date >= wk && g.date <= TODAY), low = w.filter(g => g.v <= 4), q = d.L.filter(g => g.date >= qs);
+    const last = d.L.slice().sort((a, b) => b.date - a.date).slice(0, 3);
+    return { k, i, w, low, nn: d.N.filter(g => g.date >= wk && g.date <= TODAY).length, avgQ: ppAvg(q), avgW: ppAvg(w), last, ready: !!PARD[k.id] || d.L.length > 0 || !!VA.role }; });
+  const many = KS.length > 1, by = f => many ? D.map(x => parFirst(x.k.name) + " " + f(x)).join(", ") : "";
+  const sumW = D.reduce((a, x) => a + x.w.length, 0), sumL = D.reduce((a, x) => a + x.low.length, 0), sumN = D.reduce((a, x) => a + x.nn, 0);
+  const allW = [].concat(...D.map(x => x.w)), avgW = ppAvg(allW);
+  const lowT = sumL ? D.filter(x => x.low.length).map(x => (many ? parFirst(x.k.name) + ": " : "") + x.low.slice(0, 2).map(g => subjName(g.sid).toLowerCase() + " " + dv(g.v)).join(", ")).join("; ") : "плохих оценок нет";
+  const tile = (v, l) => `<div class="ovi-s"><b>${v}</b><span>${l}</span></div>`;
+  const sum = `<section class="panel ovi-p par-sum"><div class="panel-head"><h2>Сводка за неделю</h2>${many ? `<span class="aside">${KS.length} ${plural(KS.length, ["ребёнок", "ребёнка", "детей"])}</span>` : ""}</div>
+    <div class="ovi-g par-g">${tile(sumW, plural(sumW, ["новая оценка", "новые оценки", "новых оценок"]) + (many ? " · " + by(x => x.w.length) : ""))}${tile(sumL, sumL ? "низкие · " + esc(lowT) : esc(lowT))}${tile(sumN, plural(sumN, ["пропуск", "пропуска", "пропусков"]) + " («н»)" + (many && sumN ? " · " + by(x => x.nn) : ""))}${tile(avgW == null ? "—" : da(avgW), "средний за неделю" + (many ? " · " + by(x => x.avgW == null ? "—" : da(x.avgW)) : ""))}</div></section>`;
+  const ini = n => esc((parFirst(n)[0] || "?").toUpperCase());
+  const row = x => `<li class="pp-ki"><button type="button" class="pp-k par-k" data-par-kid="${x.i}"><span class="prof-ava pp-ka" aria-hidden="true">${ini(x.k.name)}</span><span class="pp-kn"><b>${esc(ppShort(x.k.name) || "Ребёнок")}</b><small>${ppRel(x.k.name)}${x.k.cls ? " · " + esc(x.k.cls) : ""}${x.ready ? ` · средний ${x.avgQ == null ? "—" : da(x.avgQ)}${x.last.length ? " · последние " + x.last.map(g => `<span class="par-g1${g.v <= 4 ? " bad" : ""}">${dv(g.v)}</span>`).join(" ") : ""}` : " · загружаем…"}</small></span><span class="par-go" aria-hidden="true">›</span></button></li>`;
+  const kids = `<section class="panel pp-kids par-kids"><div class="p2-h"><h2>${many ? "Дети" : "Ребёнок"}</h2>${many ? `<span class="aside">${KS.length}</span>` : ""}</div>${KS.length ? `<ul class="pp-kl">${D.map(row).join("")}</ul>` : `<p class="lk-0">Ребёнок пока не привязан. Напишите администратору — он привяжет аккаунт ребёнка к вашему.</p>`}</section>`;
+  return `${ovAlertHtml()}<div class="par-home">${sum}${kids}${annHtml || ""}</div>`;
+}
+function parKidHtml(){
+  const k = parKid() || { name: DATA.studentName || "", cls: "" };
+  return `<div class="par-home"><button type="button" class="link par-back" data-par-back>‹ ${parKids().length > 1 ? "Дети" : "Главное"}</button>
+  <section class="panel pp-kids"><ul class="pp-kl"><li class="pp-ki open"><div class="pp-k par-kh"><span class="prof-ava pp-ka" aria-hidden="true">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="pp-kn"><b>${esc(ppShort(k.name) || "Ребёнок")}</b><small>${ppRel(k.name)}${k.cls ? " · " + esc(k.cls) : ""}</small></span></div><div class="pp-kb">${ppKidBody()}</div></li></ul></section></div>`;
+}
+document.addEventListener("click", e => { let b;
+  if((b = e.target.closest && e.target.closest("[data-par-kid]"))){ const i = +b.dataset.parKid; PAR_V.kid = true; if(i !== PK.i) parPick(i); else renderOverview(); try { window.scrollTo({ top: 0 }); } catch(_) {} return; }
+  if(e.target.closest && e.target.closest("[data-par-back]")){ PAR_V.kid = false; renderOverview(); try { window.scrollTo({ top: 0 }); } catch(_) {} return; }
+  if((b = e.target.closest && e.target.closest("[data-gm]"))){ e.preventDefault(); gmOpen(b.dataset.gm); }
+});
+/* окно оценки: что за работа, как повлияла на средний, «Все оценки», «Написать учителю» (оценка прикрепится) */
+function gmOpen(code){
+  const [sid, iso, v, k] = String(code).split("|"), L = (ALLG[sid] || []).slice().sort((a, b) => a.date - b.date);
+  const g = L.find(x => isoDate(x.date) === iso && String(x.v) === v && (x.k || "") === (k || "")); if(!g) return;
+  const idx = L.indexOf(g), before = ppAvg(L.slice(0, idx)), after = ppAvg(L.slice(0, idx + 1)), kind = KIND[g.k] || KIND[""];
+  const eff = before == null ? "первая оценка по предмету" : `средний по предмету ${da(before)} → ${da(after)}`;
+  tgModal(esc(subjName(sid)) + " · " + dv(g.v), `<div class="gm-b"><span class="gm-v${g.v <= 4 ? " bad" : ""}">${dv(g.v)}${(g.w || 1) > 1 ? `<small>×${g.w}</small>` : ""}</span><div><b>${esc(kind.label || "Оценка")} · ${g.date.getDate()} ${MS[g.date.getMonth()]}</b><p>${esc(eff)}${(g.w || 1) > 1 ? " · считается как " + g.w : ""}</p>${g.about ? `<p>${esc(g.about)}</p>` : ""}</div></div>
+    <p class="gm-n">«Написать учителю» откроет чат с учителем — оценка уже будет прикреплена.</p>`,
+    `<button type="button" class="tgm-btn" data-gm-all="${esc(sid)}">Все оценки</button><button type="button" class="tgm-btn pri" data-gm-tch="${esc(code)}">Написать учителю</button>`);
+}
+document.addEventListener("click", e => { let b;
+  if((b = e.target.closest && e.target.closest("[data-gm-all]"))){ tgModalClose(true); showTab("grades", true); return; }
+  if((b = e.target.closest && e.target.closest("[data-gm-tch]"))){ tgModalClose(true); try { chgToTeacher(b.dataset.gmTch); } catch(_) { showTab("chats", true); } return; }
+});
 /* ---- Новая оценка (сборка 666): ученик и родитель сразу видят новые оценки, родитель ставит ♥ ----
    Сравниваем оценки с теми, что этот человек уже видел (хранится в браузере). Первый вход только запоминает.
    ♥ лежит в likes/<id ученика>; пока сервер этот путь не принимает — у родителя в data/users/<его id>/likes. */
@@ -10780,7 +11248,7 @@ document.addEventListener("click", e => {
   if(g("[data-sch-file]")){ const f = document.getElementById("sch-file"); if(f) f.click(); return; }
   if(g("[data-sch-save]")){ schSave(); return; }
 });
-function admSave(){ try { localStorage.setItem("bai-adm-users", JSON.stringify(ADM.users)); localStorage.setItem("bai-adm-perm", JSON.stringify(ADM.perm)); } catch(e) {} try { permPush(); } catch(e) {} }
+function admSave(){ try { localStorage.setItem("bai-adm-users", JSON.stringify(ADM.users)); localStorage.setItem("bai-adm-perm", JSON.stringify(ADM.perm)); } catch(e) {} if(ADM.edit) return; try { permPush(); } catch(e) {} }   /* сборка 686: пока идёт правка, на сервер не уходит — только после «Применить» */
 /* меню админки: группы и подвкладки, как в макете (сборка 627) */
 const ADM_GR = [["panel", "Панель", [["panel", "Панель"]]], ["plan", "План", [["plan", "План"]]], ["users", "Пользователи", [["links", "Ссылки и заявки"], ["users", "Все пользователи"], ["roles", "Роли и права"]]], ["security", "Безопасность", [["security", "Безопасность"], ["actlog", "Журнал действий"]]], ["sched", "Расписание", [["sched", "Расписание"]]], ["docs", "Правила", [["docs", "Правила"], ["reports", "Рапорты"]]], ["agents", "Агенты", [["agents", "Агенты"], ["conn", "Коннекторы"]]]];
 const ADM_ORDER = ADM_GR.flatMap(g => g[2].map(x => x[0]));
@@ -11531,19 +11999,34 @@ document.addEventListener("click", e => {
   if((x = g("[data-uz-role]"))){ const id = x.dataset.uzRole; UZ.role = UZ.role === id ? "" : id; UZ.open = ""; uzRefresh(); return; }
   if((x = g("[data-uz-setrole]"))){
     const [id, r] = x.dataset.uzSetrole.split("|"), u = (INV.users || []).find(y => y.id === id); UZ.role = ""; if(!u || uzG(u) === r){ uzRefresh(); return; }
-    const prev = UZ.roles[id]; UZ.roles[id] = r; uzRefresh();
+    if(!x._ok){ uzRefresh(); uzConfirm("Сменить роль?", `<p><b>${esc(fioShort(u.name))}</b>: ${esc(uzRole(uzG(u)).toLowerCase())} → <b>${esc(uzRole(r).toLowerCase())}</b>.</p><p class="uzc-n">Его сеансы закроются, разделы прежней роли пропадут. Оценки и сообщения останутся.</p>`, "Сменить роль", false, () => uzRe("uz-setrole", id + "|" + r)); return; }
+    x._ok = 0; const prev = UZ.roles[id]; UZ.roles[id] = r; uzRefresh();
     window.yadroApi("user_set", { id, role: r }).then(j => { if(j && j.user) Object.assign(u, j.user); delete UZ.roles[id]; tgToast(fioShort(u.name) + " теперь " + uzRole(r).toLowerCase() + " · сессии закрыты"); })
       .catch(err => { if(prev) UZ.roles[id] = prev; else delete UZ.roles[id]; tgToast(err.message || "Не получилось"); }).then(uzRefresh);
     return;
   }
-  if((x = g("[data-uz-out]"))){ const id = x.dataset.uzOut, u = (INV.users || []).find(y => y.id === id); UZ.open = ""; uzRefresh();
+  if((x = g("[data-uz-out]"))){ const id = x.dataset.uzOut, u = (INV.users || []).find(y => y.id === id);
+    if(!x._ok){ uzConfirm("Выйти на всех устройствах?", `<p>У <b>${esc(fioShort(u ? u.name : ""))}</b> закроются все сеансы на телефонах и компьютерах.</p><p class="uzc-n">Войти заново можно по ключу доступа или коду на почту.</p>`, "Выйти везде", false, () => uzRe("uz-out", id)); return; }
+    x._ok = 0; UZ.open = ""; uzRefresh();
     window.yadroApi("user_set", { id, revoke: true }).then(() => tgToast(fioShort(u ? u.name : "") + ": вышли на всех устройствах")).catch(err => tgToast(err.message || "Не получилось")); return; }
   if((x = g("[data-uz-unb]"))){ const id = x.dataset.uzUnb, u = (INV.users || []).find(y => y.id === id); if(!u) return;
+    if(!x._ok){ uzConfirm("Отвязать почту?", `<p><b>${esc(u.email || "Почта")}</b> станет свободной.</p><p class="uzc-n">Вход по коду на эту почту перестанет работать. Ключ доступа, если он есть, останется.</p>`, "Отвязать", false, () => uzRe("uz-unb", id)); return; }
+    x._ok = 0;
     uzLater("Почта " + (u.email || "") + " свободна", () => { UZ.unb[id] = 1; }, () => { delete UZ.unb[id]; }, () => window.yadroApi("user_email_unbind", { id }).then(() => { delete UZ.unb[id]; })); return; }
   if((x = g("[data-uz-del]"))){ const id = x.dataset.uzDel, u = (INV.users || []).find(y => y.id === id); if(!u) return;
+    if(!x._ok){ const sur = String(u.name || "").trim().split(/\s+/)[0] || ""; uzConfirm("Удалить аккаунт?", `<p>Удалятся аккаунт <b>${esc(fioShort(u.name))}</b>, его ключи и привязки. Оценки в журнале останутся.</p><p class="uzc-n">Чтобы подтвердить, введите фамилию: <b>${esc(sur)}</b></p><input class="tgm-in" data-uzc-in autocomplete="off" aria-label="Фамилия">`, "Удалить", true, () => uzRe("uz-del", id), sur); return; }
+    x._ok = 0;
     uzLater("Удалено: " + fioShort(u.name) + " · почта свободна", () => { UZ.hide[id] = 1; }, () => { delete UZ.hide[id]; }, () => window.yadroApi("user_delete", { id }).then(() => { INV.users = (INV.users || []).filter(y => y.id !== id); delete UZ.hide[id]; })); return; }
   if(UZ.role && !g(".uz-menu")){ UZ.role = ""; uzRefresh(); }
 });
+/* сборка 686: всё, что меняет чужой доступ, — после окна подтверждения (макет 21) */
+function uzRe(attr, val){ const w = document.createElement("div"); w.className = "mk-usr2"; w.hidden = true; const b = document.createElement("button"); b.setAttribute("data-" + attr, val); b._ok = 1; w.appendChild(b); document.body.appendChild(w); try { b.click(); } finally { w.remove(); } }
+function uzConfirm(title, body, ok, danger, fn, must){
+  const o = tgModal(title, `<div class="uzc">${body}</div>`, `<button type="button" class="tgm-btn" data-uzc-no>Отмена</button><button type="button" class="tgm-btn ${danger ? "bad" : "pri"}" data-uzc-ok ${must ? "disabled" : ""}>${esc(ok)}</button>`); if(!o) return;
+  const inp = o.querySelector("[data-uzc-in]"), btn = o.querySelector("[data-uzc-ok]");
+  if(inp){ inp.addEventListener("input", () => { btn.disabled = inp.value.trim().toLowerCase() !== String(must).toLowerCase(); }); setTimeout(() => inp.focus(), 60); }
+  o.addEventListener("click", e => { if(e.target.closest("[data-uzc-no]")) tgModalClose(); else if(e.target.closest("[data-uzc-ok]") && !btn.disabled){ tgModalClose(true); fn(); } });
+}
 document.addEventListener("keydown", e => { if(e.key === "Escape" && (UZ.role || UZ.open) && document.querySelector(".mk-usr2")){ UZ.role = ""; UZ.open = ""; uzRefresh(); } });
 document.addEventListener("click", e => {
   const g = s => e.target.closest(s); let x;
@@ -11717,13 +12200,20 @@ function renderAdmRoles(el){
 }
 document.addEventListener("click", e => { const x = e.target.closest(".mk-rol [data-zsc]"); if(!x || !ADM.edit) return; const p = ADM.perm[x.dataset.zsc]; p.sc = ZSC_NEXT[p.sc] || "own"; admSave(); if(VA.role) vaApply(); admRerender(); });
 
+function pmDiff(){
+  let A = {}; try { A = JSON.parse(ADM._snap || "{}"); } catch(_) {} const LVN = { n: "нет", v: "смотрит", e: "правит", f: "управляет" }, out = [];
+  ROLES_ALL.forEach(r => { const a = A[r.id] || {}, b = ADM.perm[r.id] || {};
+    RES.forEach(x => { const p = (a.res || {})[x[0]], q = (b.res || {})[x[0]]; if(p !== q) out.push(`<b>${esc(r.name)}</b> · ${esc(x[1])}: ${LVN[p] || p} → <b>${LVN[q] || q}</b>`); });
+    ACTS.forEach(x => { const p = !!(a.acts || {})[x[0]], q = !!(b.acts || {})[x[0]]; if(p !== q) out.push(`<b>${esc(r.name)}</b> · ${esc(x[1])}: ${p ? "можно" : "нельзя"} → <b>${q ? "можно" : "нельзя"}</b>`); }); });
+  return out;
+}
 function pmEditBtn(){ return `<button type="button" class="btn pm-edit ${ADM.edit ? "on" : ""}" data-pm-edit>${ADM.edit ? "Завершить правку" : "Править"}</button>`; }
 function pmEdit(){
   const el = document.getElementById("admin");
   if(!ADM.edit){ ADM._snap = JSON.stringify(ADM.perm); ADM.edit = true; renderAdmRoles(el); return; }
   const changed = JSON.stringify(ADM.perm) !== ADM._snap;
   if(!changed){ ADM.edit = false; renderAdmRoles(el); return; }
-  const o = tgModal("Применить изменения?", `<p class="adm-cf">Права ролей изменятся для всех пользователей. Вы хотите подтвердить свои действия?</p>`, `<button type="button" class="tgm-btn" data-pm-undo style="margin-right:auto">Отменить правки</button><button type="button" class="tgm-btn" data-cf-no>Продолжить правку</button><button type="button" class="tgm-btn pri" data-cf-ok>Да, применить</button>`);
+  const dl = pmDiff(); const o = tgModal("Применить изменения?", `<p class="adm-cf">Изменится для всех пользователей этих ролей:</p><ul class="pm-dl">${dl.slice(0, 12).map(x => `<li>${x}</li>`).join("")}${dl.length > 12 ? `<li>и ещё ${dl.length - 12}</li>` : ""}</ul><p class="uzc-n">Начнёт действовать сразу после «Применить».</p>`, `<button type="button" class="tgm-btn" data-pm-undo style="margin-right:auto">Отменить правки</button><button type="button" class="tgm-btn" data-cf-no>Продолжить правку</button><button type="button" class="tgm-btn pri" data-cf-ok>Да, применить</button>`);
   if(!o) return;
   o.addEventListener("click", e => {
     if(e.target.closest("[data-cf-ok]")){ tgModalClose(); ADM.edit = false; admSave(); if(VA.role) vaApply(); renderAdmRoles(el); tgToast("Права сохранены"); }
@@ -12291,7 +12781,7 @@ function ppChartCard(rows, all){
   const keyOf = new Map(); try { gnKeys().forEach(x => keyOf.set(x.g, x.key)); } catch(_) {}
   const lastG = pick.slice().sort((a, b) => b.date - a.date).slice(0, 5);
   const lg = lastG.length ? `<div class="ppl"><span class="ppl-h">Последние${sr ? " · " + esc(sr.name.toLowerCase()) : ""}</span>${lastG.map(g => { const k = keyOf.get(ALLG[g.sid] ? ALLG[g.sid].find(x => x.date === g.date && x.v === g.v && x.k === g.k) : null), lk = k && GN.likes[k];
-    return `<button type="button" class="ppg"><b class="${ppBad(g.v) ? "bad" : ""}">${dv(g.v)}</b><small>${esc(ppAbbr(g.label))} · ${g.date.getDate()} ${MS[g.date.getMonth()]}</small><span class="ppg-t" role="tooltip"><b>${dv(g.v)} · ${esc(g.label || "Оценка")}</b>${!sel ? `<span>${esc(subjName(g.sid))}</span>` : ""}${g.about ? `<span>${esc(g.about)}</span>` : ""}<span class="m">${g.date.getDate()} ${MG[g.date.getMonth()]}${g.w && g.w !== 1 ? " · вес " + String(g.w).replace(".", ",") : ""}</span>${lk ? `<span class="r">♥ вы отметили</span>` : ""}</span></button>`; }).join("")}</div>` : "";
+    return `<button type="button" class="ppg" data-gm="${esc(g.sid + "|" + isoDate(g.date) + "|" + g.v + "|" + (g.k || ""))}"><b class="${ppBad(g.v) ? "bad" : ""}">${dv(g.v)}</b><small>${esc(ppAbbr(g.label))} · ${g.date.getDate()} ${MS[g.date.getMonth()]}</small><span class="ppg-t" role="tooltip"><b>${dv(g.v)} · ${esc(g.label || "Оценка")}</b>${!sel ? `<span>${esc(subjName(g.sid))}</span>` : ""}${g.about ? `<span>${esc(g.about)}</span>` : ""}<span class="m">${g.date.getDate()} ${MG[g.date.getMonth()]}${g.w && g.w !== 1 ? " · вес " + String(g.w).replace(".", ",") : ""}</span>${lk ? `<span class="r">♥ вы отметили</span>` : ""}</span></button>`; }).join("")}</div>` : "";
   return `<div class="ppv-c"><div class="ppv-ct"><b>Как меняется средний</b>${chips}</div><div class="ppv-cb"><div class="ppv-cg">${svg || `<p class="lk-0">График появится после пары оценок.</p>`}${cap}</div>${lg}</div></div>`;
 }
 function ppTip(i){
@@ -14179,8 +14669,8 @@ document.addEventListener("click", e => {
   const tgc = e.target.closest("[data-chat]"); if(tgc){ if(CHAT.open === tgc.dataset.chat && CHAT.view === "chat" && matchMedia("(min-width:761px)").matches && document.querySelector("#chats .tg-main")) return; tgReset(); CHAT.wantFocus = false; CHAT.open = tgc.dataset.chat; CHAT.view = "chat"; if(matchMedia("(min-width:761px)").matches && document.querySelector("#chats .tg-main")) renderChats(false, "pane"); else renderChats(); return; }
   { const me = document.getElementById("mm"); if(me && !e.target.closest("#mm")){ const same = me._src && (me._src.classList.contains("tg-row") ? e.target.closest(".tg-row") === me._src && !!e.target.closest(".tg-b") : me._src.contains(e.target)); mmClose(); if(same) return; } }
   { const pp = e.target.closest("#mm [data-pop]"); if(pp){ tgPopAct(pp.dataset.pop); return; } }
-  if(e.target.closest("[data-tg-att]")){ tgFileInputs(); tgPop(e.target.closest("[data-tg-att]"), [["img", "Фото", IC.photo], ["vid", "Видео", IC.video], ["file", "Файл", IC.file]], true); return; }
-  if(e.target.closest("[data-tg-new]") && !chAt("e")){ tgToast("Создавать чаты может роль с уровнем «Правит»"); return; }
+  if(e.target.closest("[data-tg-att]")){ tgFileInputs(); tgPop(e.target.closest("[data-tg-att]"), [["img", "Фото", IC.photo], ["vid", "Видео", IC.video], ["file", "Файл", IC.file], ...(chgCan() ? [["grade", "Оценка", IC.note || IC.file]] : [])], true); return; }
+  if(e.target.closest("[data-tg-new]") && !actOn("writeparents")){ tgToast("Писать лично этой роли запрещено в «Ролях и правах»"); return; }
   if(e.target.closest("[data-tg-new]")){ tgPop(e.target.closest("[data-tg-new]"), [["chat1", "Личный чат", IC.user], ["chat2", "Новая группа", IC.users]], false); return; }
   if(e.target.closest("[data-tg-info]") || e.target.closest(".tg-head:not(.tg-selh) .tg-av")){ tgInfo(); return; }
   if(e.target.closest("[data-tgm-x]") || (e.target.id === "tgm")){ tgModalClose(); return; }
@@ -15536,7 +16026,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "685";
+const BUILD = "686";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
