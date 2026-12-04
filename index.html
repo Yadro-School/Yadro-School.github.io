@@ -6107,6 +6107,59 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     run();
   }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  /* ---------- сборка 697: MAX (решение 32, доски 26–28). Бот ничего не пишет: сайт показывает QR (на телефоне — «Открыть MAX»),
+     человек сам открывает мини-приложение «Ядро» и нажимает «Войти» / «Привязать». Сайт ждёт ответа сервера (max_poll).
+     Кнопки MAX видны, только когда сервер их включил (max_cfg: задан токен бота) ---------- */
+  var MXP = null, MXON = false;
+  function maxCfg(){ if(!MXP) MXP = call("max_cfg").then(function(j){ MXON = !!(j && j.on); return MXON; }, function(){ MXP = null; return false; }); return MXP; }
+  var MOB = /iPhone|iPad|iPod|Android/.test(navigator.userAgent || "") || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1);
+  var MXATOM = '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="9" fill="#fff"/></svg>';
+  var MXCSS = ".mxw{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 4px}" +
+    ".mxq{position:relative;width:172px;height:172px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(128,128,128,.25);box-sizing:border-box;transition:opacity .2s}" +
+    ".mxq svg{display:block;width:100%;height:100%}.mxq.dim{opacity:.2}.mxq i{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:9px;background:#c25e3a;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}.mxq i svg{width:22px;height:22px}" +
+    ".mxt{margin:4px 0 0;font-size:13.5px;line-height:1.4;text-align:center}.mxt b{font-weight:600}.mxs{margin:0;font-size:12px;opacity:.6;text-align:center;font-variant-numeric:tabular-nums}.mxs:empty{display:none}" +
+    "a.mxo{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none}a.mxo[aria-disabled=true]{opacity:.6;pointer-events:none}" +
+    "#yd-login a.mxo{display:flex;padding:0;margin:0;height:48px;border-radius:14px;background:#d9663d;color:#fff;font:500 15px Inter,system-ui,sans-serif}.mxb a.mxo{height:40px;font-size:14px}";
+  function mxQr(text){
+    return new Promise(function(res){ if(window.qrcode) return res(window.qrcode); var sc = document.createElement("script"); sc.src = "vendor/qrcode.js"; sc.onload = function(){ res(window.qrcode); }; sc.onerror = function(){ res(null); }; document.head.appendChild(sc); })
+      .then(function(q){ if(!q) return ""; var qr = q(0, "Q"); qr.addData(text); qr.make(); return qr.createSvgTag({ cellSize: 4, margin: 0 }); });
+  }
+  /* QR или «Открыть MAX» и ожидание ответа. o: begin() → {rid, bs, link, ttl}; ok(ответ); deny(); expired(); fail(текст); yes — слово кнопки в MAX; btn — класс кнопки «Открыть MAX» */
+  function maxFlow(box, o){
+    if(!document.getElementById("ydmx-css")){ var s0 = document.createElement("style"); s0.id = "ydmx-css"; s0.textContent = MXCSS; document.head.appendChild(s0); }
+    var cur = null, rot = 0, seen = false, dead = false, tm = null, cd = null, left = 0;
+    box.innerHTML = '<div class="mxw">' + (MOB ? '<a class="' + (o.btn || "") + ' mxo" target="_blank" rel="noopener" aria-disabled="true">Открыть MAX</a>' : '<div class="mxq" role="img" aria-label="QR-код: откроется «Ядро» в MAX"></div>') + '<p class="mxt" aria-live="polite"></p><p class="mxs"></p></div>';
+    var q = box.querySelector(".mxq"), a = box.querySelector(".mxo"), t = box.querySelector(".mxt"), s = box.querySelector(".mxs");
+    function say(x, y){ t.innerHTML = x || ""; s.textContent = y || ""; }
+    function stop(){ dead = true; clearTimeout(tm); clearInterval(cd); document.removeEventListener("visibilitychange", vis); }
+    function alive(){ if(!box.isConnected) stop(); return !dead; }
+    function vis(){ if(!document.hidden && alive() && cur){ clearTimeout(tm); tick(); } }   // вернулись из MAX на телефоне — сразу спросить ответ
+    document.addEventListener("visibilitychange", vis);
+    function start(){
+      if(!alive()) return; if(!MOB) say("Загружаем QR-код…");
+      o.begin().then(function(j){
+        if(!alive()) return; cur = j; seen = false; left = j.ttl || 120;
+        if(a){ a.href = j.link; a.removeAttribute("aria-disabled"); }
+        if(q){ q.classList.remove("dim"); mxQr(j.link).then(function(svg){ if(alive() && cur === j) q.innerHTML = svg ? svg + "<i>" + MXATOM + "</i>" : '<a href="' + j.link + '" target="_blank" rel="noopener">Открыть MAX</a>'; }); }
+        say(MOB ? "Нажмите «" + (o.yes || "Войти") + "» и вернитесь сюда" : "Отсканируйте камерой телефона —<br>откроется «Ядро» в MAX");
+        clearInterval(cd); cd = setInterval(function(){ if(!alive() || seen){ clearInterval(cd); return; } left--; if(!MOB) s.textContent = left > 0 ? "Обновится через " + Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2) : "Обновляем…"; }, 1000);
+        clearTimeout(tm); tm = setTimeout(tick, 2000);
+      }, function(e){ if(!alive()) return; stop(); o.fail(human(e)); });
+    }
+    function tick(){
+      if(!alive() || !cur) return; var j0 = cur;
+      call("max_poll", { rid: j0.rid, bs: j0.bs }).then(function(r){
+        if(!alive() || cur !== j0) return;
+        if(r.st === "ok"){ stop(); o.ok(r); return; }
+        if(r.st === "deny"){ stop(); o.deny(); return; }
+        if(r.st === "seen" && !seen){ seen = true; clearInterval(cd); if(q) q.classList.add("dim"); say("<b>Подтвердите в MAX</b>", "Нажмите «" + (o.yes || "Войти") + "» в мини-приложении «Ядро»"); }
+        if(r.st === "expired"){ if(!seen && ++rot < 5){ start(); return; } stop(); o.expired(); return; }   // QR меняется сам до 5 раз (около 10 минут)
+        tm = setTimeout(tick, 2000);
+      }, function(){ if(alive()) tm = setTimeout(tick, 4000); });
+    }
+    start();
+    return stop;
+  }
   /* Вход: первый раз — только по приглашению (ссылка или код от администратора); потом — привязанными способами (ключ доступа, почта, Яндекс ID) */
   function loginUI(startAt){
     /* страница о платформе — только на обычном входе: не на втором шаге администратора, не при возврате от Яндекса и не под анкетой по ссылке */
@@ -6135,7 +6188,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       var fld = '<div class="fld"><input id="yd-em0" type="email" inputmode="email" autocomplete="username" placeholder="Ваша почта" aria-label="Почта"><button id="yd-em" type="button">Прислать код</button></div>';
       body.innerHTML = (main ? '<button id="yd-pk" class="fb">' + PKBTN + '</button><div class="or">или по коду на почту</div>' + fld
           : fld + (pkShow ? '<div class="or">или</div><button id="yd-pk" class="g">' + PKBTN + '</button>' : "")) +
-        '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p>' +
+        '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p><div id="yd-mxs"></div>' +
         (hasYa ? '<p class="s" style="margin-top:4px"><a id="yd-ya" role="button" tabindex="0">Войти через Яндекс ID</a></p>' : "") +
         (PKW ? '<p class="s" style="margin-top:10px">Вход по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a> или войдите по коду на почту.</p>' : "") +
         '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
@@ -6148,7 +6201,43 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       var iv = body.querySelector("#yd-inv"); iv.onclick = stepCode; iv.onkeydown = function(e){ if(e.key === "Enter") stepCode(); };
       var h2 = body.querySelector("#yd-hp2"), hlp = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
       h2.onclick = hlp; h2.onkeydown = function(e){ if(e.key === "Enter") hlp(); };
+      /* сборка 697: «Войти через MAX» — только когда сервер включил MAX */
+      maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on || !sl) return;
+        sl.innerHTML = '<button class="g" id="yd-mx" type="button" style="margin-top:8px">Войти через MAX</button>';
+        sl.querySelector("#yd-mx").onclick = function(){ var v = em0.value.trim().toLowerCase(); if(!EMAIL_RE.test(v)){ err("Введите почту, потом нажмите «Войти через MAX»"); em0.focus(); return; } email = v; stepMax(); }; });
       if(note) err(note);
+    }
+    /* сборка 697: вход через MAX — почта уже введена, сайт показывает QR (доска 26). Код на почту — запасной путь */
+    function stepMax(){
+      v1(false);
+      sub.textContent = "Вход через MAX";
+      body.innerHTML = '<p class="s" style="margin:-10px 0 10px">' + email.replace(/[<>&"]/g, "") + ' · <a id="yd-back" role="button" tabindex="0">сменить</a></p><div id="yd-mxb"></div>' + E +
+        '<button class="g" id="yd-mc">Прислать код на почту</button>';
+      var back = body.querySelector("#yd-back"), toStart = function(){ stepStart(); };
+      back.onclick = toStart; back.onkeydown = function(e){ if(e.key === "Enter") toStart(); };
+      body.querySelector("#yd-mc").onclick = function(){ stepEmail(); var g = body.querySelector("#yd-go"); if(g) g.click(); };
+      var again = function(t){ err(t); var b = document.createElement("button"); b.id = "yd-mxa"; b.textContent = "Показать QR-код снова"; if(MOB) b.textContent = "Попробовать снова"; b.onclick = stepMax; var box = body.querySelector("#yd-mxb"); box.innerHTML = ""; box.appendChild(b); };
+      maxFlow(body.querySelector("#yd-mxb"), { yes: "Войти",
+        begin: function(){ return call("max_begin", { email: email }); },
+        ok: function(j){ done(j, "max"); },
+        deny: function(){ again("Вход отменён в MAX."); },
+        expired: function(){ again("QR-код устарел."); },
+        fail: function(m){ again(m); } });
+    }
+    /* второй шаг администратора в MAX (доска 28): вместо кода в Telegram */
+    function step2Max(via, name){
+      v1(false);
+      sub.textContent = "Вход администратора";
+      body.innerHTML = '<p class="s" style="margin:-10px 0 10px">Второй шаг: подтвердите вход в MAX</p><div id="yd-mxb"></div>' + E + '<p class="s"><a id="yd-back" role="button" tabindex="0">Другой способ</a> · <a id="yd-out" role="button" tabindex="0">Выйти</a></p>';
+      body.querySelector("#yd-back").onclick = function(){ step2(via, name); };
+      body.querySelector("#yd-out").onclick = function(){ logout(); };
+      var box = body.querySelector("#yd-mxb"), again = function(t){ err(t); box.innerHTML = '<button id="yd-mxa">Попробовать снова</button>'; box.querySelector("#yd-mxa").onclick = function(){ step2Max(via, name); }; };
+      maxFlow(box, { yes: "Войти",
+        begin: function(){ return call("l2_max_begin"); },
+        ok: function(j){ tok = j.token; try { localStorage.setItem(TK, tok); } catch(e) {} location.reload(); },
+        deny: function(){ box.innerHTML = ""; err("Вход отклонён в MAX. Все сеансы администратора закрыты. Если это были не вы — смените почту и войдите по ключу доступа."); },
+        expired: function(){ again("Время вышло."); },
+        fail: function(m){ again(m); } });
     }
     function stepCode(){
       v1(false);
@@ -6239,13 +6328,14 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       sub.textContent = "Вход администратора";
       var pk2 = !!(via && via.pk && pkOk && !PKW);   // во встроенном браузере приложения на iPhone ключ не сработает
       body.innerHTML = '<p>' + (name ? name.replace(/[<>&"]/g, "") + ", для" : "Для") + ' входа администратора нужен второй шаг.</p>' + E +
-        (pk2 ? '<button id="yd-2pk">' + (IOS ? "Подтвердить по Face ID или Touch ID" : "Подтвердить ключом доступа") + '</button>' : "") + (via && via.tg ? '<button class="' + (pk2 ? "g" : "") + '" id="yd-2tg">Прислать код в Telegram</button>' : "") +
+        (pk2 ? '<button id="yd-2pk">' + (IOS ? "Подтвердить по Face ID или Touch ID" : "Подтвердить ключом доступа") + '</button>' : "") + (via && via.max ? '<button class="' + (pk2 ? "g" : "") + '" id="yd-2mx">Подтвердить в MAX</button>' : "") + (via && via.tg ? '<button class="' + (pk2 || (via && via.max) ? "g" : "") + '" id="yd-2tg">Прислать код в Telegram</button>' : "") +
         (via && via.pk && PKW ? '<p class="s" style="text-align:left">Подтверждение по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
         /* ключ хранится на том устройстве, где его создали (у Apple — на всех устройствах с тем же Apple ID): на новом телефоне его может не быть */
         (pk2 ? '<p class="s" style="text-align:left">Ключ должен быть на этом ' + (IOS ? PKD : "устройстве") + '. ' + (via && via.tg ? 'Если его здесь нет — подтвердите кодом в Telegram, а потом добавьте ключ в профиле.' : 'Если он на другом устройстве — войдите с него.') + '</p>' : "") +
-        (!(via && via.tg) && !pk2 && !(via && via.pk && PKW) ? '<p class="s" style="text-align:left">На этом устройстве нет способа подтвердить вход: ключ доступа сохранён на другом устройстве. Войдите с него или напишите в поддержку.</p>' : "") +
+        (!(via && via.tg) && !(via && via.max) && !pk2 && !(via && via.pk && PKW) ? '<p class="s" style="text-align:left">На этом устройстве нет способа подтвердить вход: ключ доступа сохранён на другом устройстве. Войдите с него или напишите в поддержку.</p>' : "") +
         '<p class="s"><a id="yd-out" role="button" tabindex="0">Выйти</a></p>';
       var p2 = body.querySelector("#yd-2pk"); if(p2){ p2.onclick = function(){ pkGo(p2, true); }; if(WK) pkPrepAuth(30000); }
+      var m2 = body.querySelector("#yd-2mx"); if(m2) m2.onclick = function(){ step2Max(via, name); };
       var t2 = body.querySelector("#yd-2tg"); if(t2) t2.onclick = function(){ t2.disabled = true; err("");
         call("l2_send").then(function(){
           sub.textContent = "Код отправлен в Telegram";
@@ -6442,6 +6532,37 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     return '<div data-acr-pk><div class="acr"><div class="acr-t"><b>Ключ доступа</b><span>' + sub + '</span></div>' + btn + '</div><p class="acr-e" role="alert"' + (PK.err ? "" : " hidden") + '>' + esc(PK.err) + '</p></div>';
   }
   function pkPaint(){ var L = document.querySelectorAll("[data-acr-pk]"), h = pkRow(); for(var i = 0; i < L.length; i++) L[i].outerHTML = h; }
+  /* сборка 697: строка «MAX» в карточке «Аккаунт» (доска 27): привязать — QR или «Открыть MAX», отвязать — с подтверждением */
+  function mxRow(){
+    if(!MXON || !USER) return '<div data-acr-mx></div>';
+    var on = !!USER.max;
+    return '<div data-acr-mx><div class="acr"><div class="acr-t"><b>MAX</b><span>' + (on ? "привязан · вход подтверждается в MAX" : "вход без кодов и паролей") + '</span></div>' +
+      (on ? '<button type="button" class="acr-b" data-yd-mx="off">Отвязать</button>' : '<button type="button" class="acr-b pri" data-yd-mx="on">Привязать</button>') + '</div><p class="acr-e" role="alert" hidden></p></div>';
+  }
+  function mxPaint(){ var L = document.querySelectorAll("[data-acr-mx]"), h = mxRow(); for(var i = 0; i < L.length; i++) L[i].outerHTML = h; }
+  document.addEventListener("click", function(e){
+    var bt = e.target.closest && e.target.closest("[data-yd-mx]"); if(!bt) return;
+    var wrap = bt.closest("[data-acr-mx]"), v = bt.getAttribute("data-yd-mx"), er = wrap && wrap.querySelector(".acr-e");
+    var fail = function(t){ if(er){ er.textContent = t; er.hidden = !t; } };
+    if(v === "x"){ mxPaint(); return; }
+    if(v === "off"){
+      if(!bt.dataset.sure){ bt.dataset.sure = "1"; bt.textContent = "Точно отвязать?"; bt.classList.add("pri"); setTimeout(function(){ if(bt.isConnected){ delete bt.dataset.sure; bt.textContent = "Отвязать"; bt.classList.remove("pri"); } }, 4000); return; }
+      bt.disabled = true; call("max_unbind").then(function(j){ if(j.user) USER.max = !!j.user.max; mxPaint(); try { tgToast("MAX отвязан"); } catch(x) {} }, function(x){ bt.disabled = false; fail(human(x)); });
+      return;
+    }
+    if(v === "on" && wrap && !wrap.querySelector(".mxb")){
+      fail(""); bt.hidden = true;
+      var bx = document.createElement("div"); bx.className = "mxb";
+      bx.innerHTML = '<b>Привязать MAX</b><p>Откроется «Ядро» в MAX — нажмите «Привязать». Ссылка работает 10 минут.</p><div class="mxf"></div><button type="button" class="acr-b" data-yd-mx="x">Отмена</button>';
+      wrap.appendChild(bx);
+      maxFlow(bx.querySelector(".mxf"), { yes: "Привязать", btn: "acr-b pri",
+        begin: function(){ return call("max_link_begin"); },
+        ok: function(r){ USER.max = !!(r.user ? r.user.max : true); mxPaint(); try { tgToast("MAX привязан: теперь вход подтверждается в MAX"); } catch(x) {} },
+        deny: function(){ mxPaint(); try { tgToast("Привязка MAX отменена"); } catch(x) {} },
+        expired: function(){ mxPaint(); var w = document.querySelector("[data-acr-mx] .acr-e"); if(w){ w.textContent = "Ссылка устарела. Нажмите «Привязать» ещё раз"; w.hidden = false; } },
+        fail: function(t){ mxPaint(); var w = document.querySelector("[data-acr-mx] .acr-e"); if(w){ w.textContent = t; w.hidden = false; } } });
+    }
+  });
   window.yadroAddPasskey = function(){ return pkRegister().then(function(){ return true; }); };
 
   /* ---------- window.claude ---------- */
@@ -6494,7 +6615,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var b = function(attr, txt, pri){ return '<button type="button" class="acr-b' + (pri ? " pri" : "") + '" ' + attr + '>' + txt + '</button>'; };
     return '<section class="panel acc" aria-label="' + (set ? "Аккаунт" : "Аккаунт и вход") + '"><div class="acc-h"><h2>' + (set ? "Аккаунт" : "Аккаунт и вход") + '</h2></div>' +
       row("Почта", esc(u.email || "не указана"), b('data-yd-ways="m"', u.email ? "Изменить" : "Привязать")) +
-      pkRow() +
+      pkRow() + mxRow() +
       row("Устройства и сеансы", "выход на всех устройствах", b('data-yd-ways="s"', "Открыть")) +
       (set ? "" : row("Поддержка", "не получается войти, ошибка в данных", b('data-yd-help=""', "Написать"))) +
       '<button type="button" class="acc-out" data-yd-out>Выйти из аккаунта</button></section>';
@@ -6532,6 +6653,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       pkRegister().then(function(){ pkPaint(); try { tgToast("Ключ доступа включён: теперь вход " + PKWAY); } catch(x) {} }, function(){ pkPaint(); });
       pkPaint(); return; }
   });
+  me().then(function(){ maxCfg().then(function(on){ if(on) mxPaint(); }); }, function(){});
   me().then(function(){ try { if(typeof renderAuth === "function") renderAuth(); } catch(x) {} }, function(x){ window.__yadroErr = (x && x.message) || "нет ответа сервера"; try { if(typeof renderAuth === "function") renderAuth(); } catch(y) {} });
 
   var NS = {
@@ -15679,7 +15801,7 @@ function ovAlertHtml(){
 const SY_HELP = { "Ядро": "Версия платформы. Меняется с каждым обновлением.", "Среда": "Где открыт сайт. Без Claude агенты с ИИ работают только через сервер.", "Хранилище": "Где лежат данные: в этом браузере или в общей базе для всех.", "Сервер": "Отдельная машина, чтобы агенты запускались сами по расписанию.", "Источник": "Откуда берутся оценки: вручную или из ЭПОС.", "Данные": "Сколько оценок, предметов и уроков загружено.", "Целостность": "Проверка, что в коде платформы нет ошибок.", "Отклик": "За сколько собирается страница. До 500 мс — быстро." };
 /* ---- настоящая статистика с сервера (yadro-api, действие sec_stats) ---- */
 const SECSTAT = { data: null, err: "", busy: false, at: 0 };
-const SEC_EVL = { login_ok: "Вход", code_send: "Запрос кода", code_fail: "Неверный код", brute_block: "Подбор кода: вход закрыт на 15 мин", login_blocked: "Вход отклонён: доступ закрыт", session_blocked: "Сессия отклонена", forbidden: "Запрос без прав", limited: "Сработал лимит запросов", code_limit: "Слишком много запросов кода", unknown_action: "Несуществующее действие", passkey_fail: "Ключ доступа не принят" };
+const SEC_EVL = { login_ok: "Вход", code_send: "Запрос кода", code_fail: "Неверный код", brute_block: "Подбор кода: вход закрыт на 15 мин", login_blocked: "Вход отклонён: доступ закрыт", session_blocked: "Сессия отклонена", forbidden: "Запрос без прав", limited: "Сработал лимит запросов", code_limit: "Слишком много запросов кода", unknown_action: "Несуществующее действие", passkey_fail: "Ключ доступа не принят", max_deny: "«Это не я» в MAX", max_link: "Привязан MAX", max_bad: "Подпись MAX не принята" };
 const SEC_G = [   // что считаем «отбитым»: id, название, события, что это, как защищено
   ["closed", "Вход при закрытом доступе", ["login_blocked", "session_blocked"], "Запросы кода и попытки входа, пока доступ открыт только администратору.", "Запросы отклонены, сессии не выданы."],
   ["brute", "Подбор кода", ["code_fail", "brute_block"], "Неверные коды подтверждения.", "5 ошибок подряд блокируют вход с адреса на 15 минут."],
@@ -15770,7 +15892,7 @@ const SEC_PR = { crit: ["Критично", "bad"], imp: ["Важно", "warn"],
 const secState = c => c === "lock" ? (SECSTAT.data && SECSTAT.data.lock ? "ok" : "off") : c === "live" ? (SECSTAT.data ? "ok" : "off") : c === "part" ? "part" : c ? "ok" : "off";
 /* ---- плитки слева и журнал подключений справа ---- */
 const SEC_DENY = ["login_blocked", "session_blocked", "code_fail", "brute_block", "passkey_fail", "code_limit", "limited", "forbidden", "unknown_action"];
-const SEC_ACT = { code_send: "Запрос кода на почту", code_verify: "Ввод кода из письма", ya_login: "Вход через Яндекс ID", pk_auth_finish: "Вход по ключу доступа", pk_auth_start: "Вход по ключу доступа", me: "Проверка сессии" };
+const SEC_ACT = { code_send: "Запрос кода на почту", code_verify: "Ввод кода из письма", ya_login: "Вход через Яндекс ID", pk_auth_finish: "Вход по ключу доступа", pk_auth_start: "Вход по ключу доступа", me: "Проверка сессии", max_begin: "Вход через MAX", max_app: "Мини-приложение MAX", max_app_ok: "Подтверждение в MAX", l2_max_begin: "Второй шаг в MAX" };
 /* что произошло: заголовок, исход (bad — отказано, ok — вошли, mid — нейтрально), что это значит, что делать */
 function secWhat(f){
   const a = SEC_ACT[f.a] ? "«" + SEC_ACT[f.a] + "»" : (f.a ? "«" + f.a + "»" : "запрос к серверу"), sc = f.ua === "script" ? " Источник — программа, а не браузер." : "";
@@ -16301,7 +16423,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "696";
+const BUILD = "697";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -22423,6 +22545,8 @@ section.acc{padding:14px 18px;display:flex;flex-direction:column}
 a.acr-b{display:inline-flex;align-items:center;text-decoration:none}
 .acr-b[disabled]{opacity:.6;cursor:default}
 .acr-e{margin:0 2px 10px;font-size:12.5px;line-height:1.45;color:var(--bad)}
+/* сборка 697: привязка MAX в карточке «Аккаунт» */
+.mxb{margin:2px 0 10px;padding:13px 15px;border-radius:16px;background:var(--pen-soft);font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:6px}.mxb>b{font-weight:600}.mxb>p{margin:0}.mxb>.acr-b{align-self:center}
 a.chip{text-decoration:none}
 .acc-wrap{margin-top:16px;max-width:560px}
 @media(max-width:980px){.pp.pp-acc{grid-template-columns:minmax(0,1fr)}.acc-wrap{max-width:none}}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://st.max.ru; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://functions.yandexcloud.net; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Ядро</title>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<!-- Мини-приложение «Ядро» в MAX (сборка 697, решение 32, доски 26–28).
+     Бот ничего не пишет: человек сам открывает это мини-приложение по QR-коду или ссылке с сайта
+     (https://max.ru/<бот>?startapp=<номер запроса>). Страница отправляет на сервер initData — подпись MAX,
+     сервер проверяет её токеном бота и показывает, что подтверждать: вход, привязку или второй шаг администратора. -->
+<script src="https://st.max.ru/js/max-web-app.js"></script>
+<style>
+:root{--bg:#EEF0F4;--card:#fff;--ink:#1F1E1B;--muted:#6F6B64;--line:#E1E5EC;--pen:#C8643C;--soft:#F1EEE8;--ok:#2F7A4C;--okbg:#E3F1E2;--bad:#A33A2F;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1d1a;--ink:#f2efe8;--muted:#a49d8f;--line:#2e2c28;--soft:#262522;--okbg:rgba(47,122,76,.22);--ok:#7fc79a;--bad:#f0907c;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border-radius:20px;padding:20px 18px;box-shadow:0 0 0 1px var(--line);max-width:420px;width:100%;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand i{width:34px;height:34px;border-radius:50%;background:#C25E3A;display:grid;place-items:center;flex:none}.brand i svg{width:23px;height:23px}
+.brand b{font-weight:600;font-size:15px}
+h1{margin:0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+.g{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}.g dt{color:var(--muted)}.g dd{margin:0;overflow-wrap:anywhere}
+p{margin:10px 0 0;color:var(--muted);font-size:13.5px}
+.btns{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+button{height:48px;border:0;border-radius:14px;font-weight:500;font-size:16px;font-family:inherit;cursor:pointer;width:100%;background:var(--pen);color:#fff;-webkit-tap-highlight-color:transparent}
+button.s{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+button:disabled{opacity:.6}
+.st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0}
+.st .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--soft);color:var(--muted)}
+.st .ic.ok{background:var(--okbg);color:var(--ok)}.st .ic.no{color:var(--bad)}
+.st h1{margin-top:4px}.st p{margin:0}
+.err{color:var(--bad);margin-top:10px}.err:empty{display:none}
+.list{margin:12px 0 0;padding:0;list-style:none}.list li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.list li span{color:var(--muted)}
+.load{display:flex;justify-content:center;padding:30px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<main><div class="card" id="c"><div class="load">Загружаем…</div></div></main>
+<script>
+(function(){
+  var API = "https://functions.yandexcloud.net/d4emaagg63hplr8c38ok";
+  var ATOM = '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="9" fill="#fff"/></svg>';
+  var ROLES = { admin: "администратор", student: "ученик", parent: "родитель", teacher: "учитель", methodist: "методист", zavuch: "завуч", deputy: "замдиректора", director: "директор", controller: "контролёр" };
+  var c = document.getElementById("c"), WA = window.WebApp || null;
+  function esc(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(x){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]; }); }
+  function head(){ return '<div class="brand"><i>' + ATOM + '</i><b>Ядро</b></div>'; }
+  function show(html){ c.innerHTML = head() + html; }
+  function state(icon, cls, title, text){ show('<div class="st"><span class="ic ' + (cls || "") + '" aria-hidden="true">' + icon + '</span><h1>' + title + '</h1>' + (text ? "<p>" + text + "</p>" : "") + '</div>' + (WA && WA.close ? '<div class="btns"><button class="s" id="x">Закрыть</button></div>' : "")); var x = document.getElementById("x"); if(x) x.onclick = function(){ try { WA.close(); } catch(e) {} }; }
+  function haptic(t){ try { WA.HapticFeedback.notificationOccurred(t); } catch(e) {} }
+  function call(a, body){
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ a: a }, body)) })
+      .then(function(r){ return r.json().catch(function(){ return { ok: false, error: "Сервер не ответил. Попробуйте ещё раз" }; }); }, function(){ return { ok: false, error: "Нет связи. Проверьте интернет и попробуйте ещё раз" }; })
+      .then(function(j){ if(!j.ok) throw new Error(j.error || "Не получилось"); return j; });
+  }
+  var init = WA && typeof WA.initData === "string" ? WA.initData : "";
+  if(!init){ state("!", "no", "Откройте в MAX", "Эта страница работает только внутри MAX. Вернитесь на сайт yadro-ed.ru и нажмите «Войти через MAX»."); return; }
+  try { WA.ready && WA.ready(); } catch(e) {}
+  /* номер запроса: из start_param (MAX может отдать строку или объект) */
+  var rid = "";
+  try { var sp = WA.initDataUnsafe && WA.initDataUnsafe.start_param; if(sp && typeof sp === "object") sp = sp.startapp || sp.value || sp.start_param || ""; rid = String(sp || ""); } catch(e) {}
+  if(!rid){ var m = /(?:^|&)start_param=([^&]*)/.exec(init); if(m) try { rid = decodeURIComponent(m[1]); } catch(e) {} }
+  if(!/^[A-Za-z0-9_-]{20,40}$/.test(rid)) rid = "";
+  function hm(t){ try { return new Date(t).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); } catch(e) { return ""; } }
+  function who(acc){ return esc(acc.name || "") + (acc.role ? '<br><span style="color:var(--muted)">' + esc(ROLES[acc.role] || acc.role) + (acc.cls ? " · " + esc(acc.cls) : "") + "</span>" : ""); }
+  function ask(j){
+    var k = j.kind, phone = /iPhone|iPad|Android/.test(j.dev || "");
+    var title = k === "link" ? "Привязать этот MAX?" : k === "l2" ? "Вход администратора" : "Войти на " + (phone ? "телефоне" : "компьютере") + "?";
+    var rows = k === "link" ? [["Аккаунт", who(j.acc)], ["Почта", esc(j.acc.email || "—")]]
+      : [["Аккаунт", esc(j.acc.email || j.acc.name || "")], ["Устройство", esc(j.dev || "браузер")], ["Где", esc([j.where, hm(j.at)].filter(Boolean).join(" · "))]];
+    var note = k === "link" ? "Потом вход на сайт будет подтверждаться здесь. Пароль и коды Ядро не спрашивает." : k === "l2" ? "Код из письма уже введён. Это второй шаг." : "Если вы сейчас не входите на сайт — нажмите «Это не я».";
+    if(k === "link" && j.already){ state("✓", "ok", "MAX уже привязан", "Этот MAX уже привязан к аккаунту " + esc(j.acc.name || "") + ". Можно вернуться на сайт."); return; }
+    if(k === "link" && j.full){ state("!", "no", "Слишком много аккаунтов", "К этому MAX уже привязано 6 аккаунтов. Отвяжите лишний в его профиле на сайте."); return; }
+    show('<h1>' + title + '</h1><dl class="g">' + rows.map(function(r){ return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + '</dl><p>' + note + '</p><p class="err" role="alert"></p>' +
+      '<div class="btns"><button id="y">' + (k === "link" ? "Привязать" : "Войти") + '</button><button class="s" id="n">Это не я</button></div>');
+    var y = document.getElementById("y"), n = document.getElementById("n"), er = c.querySelector(".err");
+    function go(yes){ y.disabled = n.disabled = true; er.textContent = "";
+      call("max_app_ok", { init: init, rid: rid, yes: yes }).then(function(r){
+        if(r.st === "ok"){ haptic("success");
+          if(k === "link") state("✓", "ok", "MAX привязан", "Можно вернуться на сайт: строка «MAX» в профиле обновится сама.");
+          else state("✓", "ok", "Готово", "Вход подтверждён. Вернитесь на сайт — он откроется сам."); }
+        else if(r.st === "deny"){ haptic("warning"); state("✕", "no", k === "link" ? "Привязка отменена" : "Вход отменён", k === "l2" ? "Все сеансы администратора закрыты. Код из письма знает кто-то ещё — смените почту и входите по ключу доступа." : "На сайт никто не вошёл."); }
+        else if(r.st === "notlinked") state("!", "no", "MAX не привязан", "Этот MAX больше не привязан к аккаунту.");
+        else state("⏱", "", "Время вышло", "Обновите страницу на сайте и отсканируйте новый QR-код.");
+      }, function(e){ er.textContent = e.message; y.disabled = n.disabled = false; });
+    }
+    y.onclick = function(){ go(true); }; n.onclick = function(){ go(false); };
+  }
+  call("max_app", { init: init, rid: rid }).then(function(j){
+    if(!rid){
+      var L = j.linked || [];
+      if(!L.length){ state("i", "", "Здесь подтверждается вход", "Привяжите MAX в профиле на сайте yadro-ed.ru: шестерёнка → «Аккаунт» → MAX → «Привязать». Потом вход на сайт подтверждается здесь."); return; }
+      show('<h1>MAX привязан</h1><ul class="list">' + L.map(function(a){ return "<li>" + who(a) + "</li>"; }).join("") + '</ul><p>Чтобы войти, нажмите на сайте yadro-ed.ru «Войти через MAX» и отсканируйте QR-код.</p>' + (WA.close ? '<div class="btns"><button class="s" id="x">Закрыть</button></div>' : ""));
+      var x = document.getElementById("x"); if(x) x.onclick = function(){ try { WA.close(); } catch(e) {} };
+      return;
+    }
+    if(j.st === "ask") return ask(j);
+    if(j.st === "notlinked") return state("!", "no", "MAX не привязан", "Этот MAX не привязан к аккаунту с этой почтой. Войдите на сайт по коду на почту и привяжите MAX в профиле: шестерёнка → «Аккаунт» → MAX.");
+    if(j.st === "admin") return state("!", "no", "Вход администратора", "Администратор входит по ключу доступа или по коду на почту. MAX — второй шаг после кода.");
+    if(j.st === "taken") return state("!", "no", "QR-код уже отсканирован", "Этот код открыли с другого телефона. Обновите страницу на сайте.");
+    state("⏱", "", "Время вышло", "QR-код устарел. Обновите страницу на сайте и отсканируйте новый.");
+  }, function(e){ state("!", "no", "Не получилось", esc(e.message)); });
+})();
+</script>
+</body>
+</html>
