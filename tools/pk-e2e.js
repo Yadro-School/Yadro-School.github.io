@@ -225,7 +225,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     const st2 = await open({ ua: UA_WEBVIEW, standalone: true }); ok(await st2.page.locator("#yd-login #yd-pk").count() === 1, "Ж: значок сайта на экране «Домой» — не встроенный браузер, кнопка ключа есть"); await st2.cx.close();
     /* Яндекс на iPhone окно Face ID не открывает (проверено владельцем 03.12): кнопки нет, подсказка про Safari и Яндекс ID */
     const st3 = await open({ ua: UA_YA_IOS, w: 390 }), q3 = st3.page;
-    ok(await q3.locator("#yd-login #yd-pk").count() === 0 && /а не в Яндекс Браузере/.test(await q3.locator("#yd-body").textContent()) && /Яндекс ID/.test(await q3.locator("#yd-body").textContent()), "Ж: Яндекс Браузер на iPhone — кнопки ключа нет, подсказка «Safari или Яндекс ID»");
+    ok(await q3.locator("#yd-login #yd-pk").count() === 0 && /а не в Яндекс Браузере/.test(await q3.locator("#yd-body").textContent()) && /по коду на почту/.test(await q3.locator("#yd-body").textContent()) && !/Яндекс ID/.test(await q3.locator("#yd-body").textContent()), "Ж: Яндекс Браузер на iPhone — кнопки ключа нет, подсказка «Safari или код на почту», Яндекс ID нет");
     ok(st3.count("pk_auth_begin") === 0, "Ж: Яндекс — параметры входа не запрашиваются");
     await shot(st3, "g-login-yandex", "#yd-login .c");
     await loginByCode(st3, "parent@example.ru"); await sleep(2500); await st3.profile(); const r3 = await st3.row();
@@ -301,7 +301,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await mkUser("u_set", "set@example.ru", "Лебедева Ирина Олеговна", "parent");
     const st = await open({ ua: UA_IPHONE, token: await tokenFor("set@example.ru") }), p = st.page;
     await st.profile();
-    await p.click("#profile .acc [data-yd-ways] >> nth=2"); await sleep(900);
+    await p.click('#profile .acc [data-yd-ways="s"]'); await sleep(900);
     ok(await p.evaluate(() => { const a = document.querySelector("#settings .set-acc.open"); return !!a && /Выйти везде/.test(a.textContent); }), "М: «Устройства и сеансы → Открыть» — настройки входа, раздел «Сеансы» сразу раскрыт");
     await st.profile(); await p.click("#profile .acc [data-yd-ways] >> nth=0"); await p.waitForSelector('[data-au="pk-add"]', { timeout: 8000 }); await sleep(600);
     const txt = await p.evaluate(() => document.querySelector('[data-au="pk-add"]').closest(".set-line").textContent);

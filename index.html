@@ -6047,14 +6047,26 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       '#yd-login .fld{display:flex;align-items:center;gap:8px;height:46px;padding:0 5px 0 14px;border-radius:18px;box-shadow:inset 0 0 0 1.5px #ddd6c8;background:#fff;box-sizing:border-box;margin-bottom:6px}#yd-login .fld:focus-within{box-shadow:inset 0 0 0 2px #d9663d}' +
       '#yd-login .fld input{flex:1;min-width:0;height:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent}#yd-login .fld input:focus{outline:none}#yd-login .fld button{width:auto;flex:none;height:36px;margin:0;padding:0 14px;border-radius:14px;font-size:14px}' +
       '#yd-login .v1f{margin:14px 0 0;padding-top:12px;border-top:1px solid #eee9df}#yd-login .v1f p{margin:0 0 6px;font-size:13.5px}#yd-login .v1f div{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;font-size:13.5px;font-weight:500}#yd-login .c.v1 .e:empty{min-height:0;margin:0!important}#yd-login .c.v1 .ft{display:none}' +
-      '#yd-login .wh{justify-self:center;font-size:14px;font-weight:500}' +
+      /* сборка 689: вариант A — знак и «Ядро» над окном на всех шагах; заголовок шага — в окне; «Что такое Ядро» — заметная кнопка */
+      '#yd-login .br{display:flex;align-items:center;justify-content:center;gap:10px;color:inherit;font:500 24px/1 Unbounded,Inter,system-ui,sans-serif;letter-spacing:-.02em}#yd-login .br svg{width:38px;height:38px;color:#d9663d}' +
+      '#yd-login.br-on .c{text-align:center}#yd-login.br-on .e:empty{min-height:0;margin:0!important}#yd-login.br-on .c:not(.v1) #yd-h{display:none}#yd-login.br-on .c:not(.v1) #yd-sub{margin:0 0 14px;color:inherit;font:400 22px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}' +
+      '#yd-login a.wh{justify-self:center;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(217,102,61,.45),0 14px 30px -20px rgba(217,102,61,.6);color:#1f1d1a;font-size:15px;font-weight:500;text-decoration:none}' +
+      '#yd-login a.wh:hover{background:#fff;box-shadow:inset 0 0 0 1.5px #d9663d,0 16px 32px -18px rgba(217,102,61,.7)}#yd-login a.wh i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(217,102,61,.12);color:#c25e3a}#yd-login a.wh svg{width:16px;height:16px}' +
+      '#yd-login.dk a.wh{background:#1e1d1a;color:#f2efe8}#yd-login.dk a.wh i{background:rgba(217,102,61,.18);color:#e8865f}' +
       '#yd-login.dk .fid{background:rgba(217,102,61,.18);color:#e8865f}#yd-login.dk .fld{background:#161513;box-shadow:inset 0 0 0 1.5px #3a3833}#yd-login.dk .or::before,#yd-login.dk .or::after{background:#2e2c28}#yd-login.dk .v1f{border-top-color:#2e2c28}' +
       '#yd-login .ft{margin:16px 0 0;padding-top:12px;border-top:1px solid #eee9df;text-align:center;font-size:13px}' +
       '#yd-login.dk{background:#141311;color:#f2efe8}#yd-login.dk .c{background:#1e1d1a;border-color:#2e2c28}#yd-login.dk input{background:#161513;color:#f2efe8;border-color:#3a3833}#yd-login.dk button.g{background:#262522;color:#f2efe8;border-color:#3a3833}#yd-login.dk p,#yd-login.dk .s,#yd-login.dk a[aria-disabled=true]{color:#a49d8f}#yd-login.dk .e{color:#f0907c}#yd-login.dk a{color:#ee8a63}#yd-login.dk .ft{border-color:#2e2c28}</style>' +
       '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-h"><h1 id="yd-h">Ядро</h1><p id="yd-sub">Войдите, чтобы увидеть дневник</p><div id="yd-body"></div><p class="ft"><a id="yd-help" role="button" tabindex="0">Не получается войти?</a></p></div>';
     var page = null;
     if(land && window.ydLanding){ try { page = window.ydLanding.mount(el, ydDark()); } catch(e) { page = null; try { console.error("landing:", e); } catch(x) {} } }
-    if(!page){ var wh = document.createElement("a"); wh.className = "wh"; wh.href = "https://about.yadro-ed.ru"; wh.target = "_blank"; wh.rel = "noopener"; wh.textContent = "Что такое Ядро"; el.appendChild(wh); document.body.appendChild(el); }
+    if(!page){
+      var br = document.createElement("div"); br.className = "br"; br.setAttribute("aria-hidden", "true");
+      br.innerHTML = '<svg viewBox="0 0 100 100" fill="none"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="8" fill="currentColor"/></svg><span>Ядро</span>';
+      el.insertBefore(br, el.querySelector(".c")); el.classList.add("br-on");
+      var wh = document.createElement("a"); wh.className = "wh"; wh.href = "https://about.yadro-ed.ru"; wh.target = "_blank"; wh.rel = "noopener";
+      wh.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></i>Что такое Ядро';
+      el.appendChild(wh); document.body.appendChild(el);
+    }
     var hp = el.querySelector("#yd-help"), help = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
     hp.onclick = help; hp.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); help(); } };
     return el;
@@ -6095,7 +6107,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var land = /[?&]land=1/.test(location.search) && !startAt && !/[?&](reg|code|error)=/.test(location.search); try { if(sessionStorage.getItem("yd-mail")) land = false; } catch(e) {}
     var el = overlay(land), body = el.querySelector("#yd-body"), sub = el.querySelector("#yd-sub"), email = "";
     var err = function(t){ var e = body.querySelector(".e"); if(e) e.textContent = t || ""; };
-    var hasYa = location.host === "yadro-ed.ru";
+    var hasYa = false;   // сборка 689: вход через Яндекс ID убран (владелец 04.12: «Яндекс ID уберём вообще»)
     var E = '<p class="e" role="alert" aria-live="polite"></p>';
     var pkGo = function(btn, second){ err(""); if(btn) btn.disabled = true; pkLogin(second).catch(function(e){ if(btn && btn.isConnected) btn.disabled = false; err(e.message || "Не получилось войти по ключу"); }); };
     /* сборка 668: первый экран — три способа входа; код приглашения (сотрудникам) — ссылкой ниже */
@@ -6117,7 +6129,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
           : fld + (pkShow ? '<div class="or">или</div><button id="yd-pk" class="g">' + PKBTN + '</button>' : "")) +
         '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p>' +
         (hasYa ? '<p class="s" style="margin-top:4px"><a id="yd-ya" role="button" tabindex="0">Войти через Яндекс ID</a></p>' : "") +
-        (PKW ? '<p class="s" style="margin-top:10px">Вход по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a>' + (YA ? ' или войдите через Яндекс ID.' : '') + '</p>' : "") +
+        (PKW ? '<p class="s" style="margin-top:10px">Вход по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a> или войдите по коду на почту.</p>' : "") +
         '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
       var pk = body.querySelector("#yd-pk"); if(pk){ pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
       var em0 = body.querySelector("#yd-em0"); em0.value = email;
@@ -6132,9 +6144,9 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     }
     function stepCode(){
       v1(false);
-      sub.textContent = "Введите код доступа от администратора";
+      sub.textContent = "Код приглашения";
       body.innerHTML = '<input id="yd-iv" maxlength="9" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="Код, например ABCD-2345" aria-label="Код приглашения">' + E + '<button id="yd-go">Войти</button>' +
-        '<p class="s">Код выдаёт администратор школы. Он действует один раз.</p><p class="s"><a id="yd-back" role="button" tabindex="0">Назад</a></p>';
+        '<p class="s">Его выдаёт школа. Подходит один раз.</p><p class="s"><a id="yd-back" role="button" tabindex="0">Назад</a></p>';
       var iv = body.querySelector("#yd-iv"), go = body.querySelector("#yd-go"); iv.focus();
       iv.oninput = function(){ var v = iv.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); iv.value = v.length > 4 ? v.slice(0, 4) + "-" + v.slice(4) : v; };
       function redeem(){ var v = iv.value.replace(/[^A-Z0-9]/gi, ""); if(v.length !== 8){ err("Код — 8 букв и цифр"); iv.focus(); return; } if(go.disabled) return; go.disabled = true; go.textContent = "Проверяю…"; err("");
@@ -6216,7 +6228,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     /* второй шаг администратора: ключ доступа или код в Telegram */
     function step2(via, name){
       v1(false);
-      sub.textContent = "Подтвердите вход администратора";
+      sub.textContent = "Вход администратора";
       var pk2 = !!(via && via.pk && pkOk && !PKW);   // во встроенном браузере приложения на iPhone ключ не сработает
       body.innerHTML = '<p>' + (name ? name.replace(/[<>&"]/g, "") + ", для" : "Для") + ' входа администратора нужен второй шаг.</p>' + E +
         (pk2 ? '<button id="yd-2pk">' + (IOS ? "Подтвердить по Face ID или Touch ID" : "Подтвердить ключом доступа") + '</button>' : "") + (via && via.tg ? '<button class="' + (pk2 ? "g" : "") + '" id="yd-2tg">Прислать код в Telegram</button>' : "") +
@@ -6475,7 +6487,6 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     return '<section class="panel acc" aria-label="Аккаунт и вход"><div class="acc-h"><h2>Аккаунт и вход</h2></div>' +
       row("Почта", esc(u.email || "не указана"), b('data-yd-ways="m"', u.email ? "Изменить" : "Привязать")) +
       pkRow() +
-      row("Яндекс ID", u.ya ? "привязан" : "не привязан", b('data-yd-ways="m"', u.ya ? "Настроить" : "Привязать")) +
       row("Устройства и сеансы", "выход на всех устройствах", b('data-yd-ways="s"', "Открыть")) +
       row("Поддержка", "не получается войти, ошибка в данных", b('data-yd-help=""', "Написать")) +
       '<button type="button" class="acc-out" data-yd-out>Выйти из аккаунта</button></section>';
@@ -13334,8 +13345,8 @@ function auHtml(acc, line){
     ? `<div class="set-line"><span>${esc(m.email)}</span>${m.ownerEmail ? `<span class="muted">почта владельца</span>` : btn('data-au="em-un"', "Отвязать")}</div>`
     : AUS.emStep === 1 ? `<div class="set-line au-f"><input class="au-in" id="au-cd" inputmode="numeric" maxlength="6" placeholder="Код из письма на ${esc(AUS.em)}" autocomplete="one-time-code">${btn('data-au="em-ok"', "Привязать")}</div>`
     : `<div class="set-line au-f"><input class="au-in" id="au-em" type="email" inputmode="email" placeholder="Почта" value="${esc(AUS.em)}" autocomplete="email">${btn('data-au="em-send"', "Получить код")}</div>`;
-  const n = m.passkeys.length + (m.email ? 1 : 0) + (m.ya ? 1 : 0);
-  const sum = n ? [m.passkeys.length ? plural(m.passkeys.length, ["ключ", "ключа", "ключей"]).replace(/^/, m.passkeys.length + " ") : "", m.email ? "почта" : "", m.ya ? "Яндекс ID" : ""].filter(Boolean).join(" · ") : "не привязаны";
+  const n = m.passkeys.length + (m.email ? 1 : 0);
+  const sum = n ? [m.passkeys.length ? plural(m.passkeys.length, ["ключ", "ключа", "ключей"]).replace(/^/, m.passkeys.length + " ") : "", m.email ? "почта" : ""].filter(Boolean).join(" · ") : "не привязаны";
   return [
     AUS.msg || AUS.err ? `<p class="set-hint au-msg">${esc(AUS.msg || AUS.err)}</p>` : "",
     U.role === "admin" && window.__ydWeak2 ? `<p class="set-hint au-warn">Второй шаг входа администратора не настроен: добавьте ключ доступа или привяжите Telegram-бот на вкладке «Безопасность».</p>` : "",
@@ -13345,7 +13356,7 @@ function auHtml(acc, line){
          return I.webview ? `<div class="set-line"><span class="muted">На ${esc(I.dev)} ключ включается в Safari, а не ${esc(I.where || "внутри приложения")}</span><a class="chip" href="${esc(I.safari)}">Открыть в Safari</a></div>`
            : A.pkOk() ? `<div class="set-line"><span class="muted">${I.ios ? "Face ID или Touch ID этого " + esc(I.dev) : "Лицо, отпечаток или PIN этого устройства"}</span>${btn('data-au="pk-add"', "Добавить ключ")}</div>` : ""; })()}
        <p class="au-lab">Почта</p>${emBody}
-       ${A.yaOk() || m.ya ? `<p class="au-lab">Яндекс ID</p><div class="set-line"><span>${m.ya ? "Привязан" : "Не привязан"}</span>${m.ya ? btn('data-au="ya-un"', "Отвязать") : btn('data-au="ya-bind"', "Привязать")}</div>` : ""}`),
+       `),
     acc("au-s", "Сеансы", "Выход на устройствах",
       AUS.ask ? `<div class="confirm" role="alertdialog"><b>Выйти на всех устройствах?</b><p class="muted">На других телефонах и компьютерах придётся войти заново. Это устройство останется в аккаунте.</p><div class="confirm-btns">${btn('data-au="rv-ok"', "Да, выйти везде", "chip-danger")}${btn('data-au="rv-no"', "Отмена")}</div></div>`
         : `<div class="set-line"><span class="muted">Если потеряли телефон или входили с чужого компьютера</span>${btn('data-au="rv"', "Выйти везде")}</div><div class="set-line"><span class="muted">Выйти только здесь</span>${btn('data-au="out"', "Выйти")}</div>`),
@@ -16064,7 +16075,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "688";
+const BUILD = "689";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
