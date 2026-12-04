@@ -11551,6 +11551,7 @@ function permPush(){
 }
 const lvOf = res => { const r = permRole(); return r ? ADM.perm[r].res[res] || "n" : "f"; };
 const vaOk = res => res === "auth" ? !window.__ydUser : !permRole() || (res === "overview" || res === "settings" || res === "auth") || lvOf(res) !== "n";
+let VA_SIG = "";
 function vaApply(){
   document.querySelectorAll(".tab[data-tab]").forEach(b => {
     const t = b.dataset.tab;
@@ -11559,7 +11560,11 @@ function vaApply(){
   document.querySelectorAll("[role=tabpanel]").forEach(p => { if(permRole() && lvOf(p.id) === "v") p.setAttribute("data-ro", ""); else p.removeAttribute("data-ro"); });
   document.body.classList.toggle("va", !!VA.role);
   document.body.dataset.chlv = VA.role ? lvOf("chats") : "f";
-  try { if(typeof renderChats === "function" && document.getElementById("chats") && !document.getElementById("chats").hidden) renderChats(true); } catch(e) {}
+  /* сборка 696: первые ~15 с после загрузки vaApply зовётся каждые 250 мс — чаты и нижнее меню перерисовываем, только если что-то правда поменялось
+     (раньше открытое окно «Профиль группы» и меню «Ещё» закрывались сами) */
+  const vaSig = [...document.querySelectorAll(".tab[data-tab]")].map(b => b.hidden ? 0 : 1).join("") + "|" + [...document.querySelectorAll("[role=tabpanel][data-ro]")].map(p => p.id).join(",") + "|" + (VA.role || "") + "|" + (VA.uid || "") + "|" + document.body.dataset.chlv;
+  const vaChanged = vaSig !== VA_SIG; VA_SIG = vaSig;
+  try { if(vaChanged && typeof renderChats === "function" && document.getElementById("chats") && !document.getElementById("chats").hidden) renderChats(true); } catch(e) {}
   let bar = document.getElementById("va-bar");
   if(!VA.role){ if(bar) bar.remove(); }
   else {
@@ -11569,7 +11574,7 @@ function vaApply(){
     bar.style.setProperty("--rc", r.c);
     bar.innerHTML = `<span class="va-dot"></span><div class="va-t"><b>Вы смотрите как: ${esc(r.name)}${u ? " · " + esc(u.name) : ""}</b><span>${[grp("f") && "Управляет: " + grp("f"), grp("e") && "Правит: " + grp("e"), grp("v") && "Только смотрит: " + grp("v")].filter(Boolean).join(" · ")} · Охват: ${SCOPES[pm.sc].toLowerCase()}</span></div><button class="btn primary" data-va-exit>Выйти из режима</button>`;
   }
-  if(typeof buildBnav === "function") buildBnav();
+  if(vaChanged && typeof buildBnav === "function") buildBnav();
   const cur = document.getElementById("tab-" + state.tab);
   if(cur && cur.hidden) showTab(["grades", "schedule", "homework", "chats", "profile", "settings"].find(vaOk) || "settings", false);
   rsSync();
@@ -16296,7 +16301,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "695";
+const BUILD = "696";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
