@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="ru"><head><meta charset=utf8><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* журнал: без пустого места — колонки выравнены по верху, виджеты по содержимому (ПК) */
 @media(min-width:1101px){
 .jr-u{align-items:start!important;align-content:start!important}
@@ -7314,7 +7314,8 @@ function renderOverview(){
     ${ovNewsHtml()}`;
   /* сборка 666: компактнее — «Неделя в цифрах» встаёт под напоминание, без пустой колонки */
   try { const ov = document.getElementById("overview"), td = ov.querySelector(".ov-top .ovtd"), ovi = ov.querySelector(".ovi"), wk = ovi && ovi.children.length === 3 ? ovi.children[1] : null;
-    if(td && wk){ const col = document.createElement("div"); col.className = "ov-col"; td.replaceWith(col); col.append(td, wk); ovi.classList.add("c2"); } } catch(e) {}
+    /* сборка 690: правая колонка — напоминание, неделя в цифрах, объявление и совет дня одной стопкой: без пустоты рядом с расписанием */
+    if(td && wk){ const col = document.createElement("div"); col.className = "ov-col"; td.replaceWith(col); col.append(td, wk, ...[...ovi.children]); ovi.remove(); } } catch(e) {}
 }
 
 /* ================= Задания ================= */
@@ -10760,6 +10761,7 @@ const CN = { list: [], loaded: false, open: null, form: false, edit: null, err: 
   try { CN.isAdmin = !!(user && ((await user.isOwner()) || (await user.canEdit()))); } catch(e) { CN.isAdmin = false; }
   try { localStorage.removeItem("bai-owner"); } catch(e) {}   // старая отметка режима владельца больше ничего не открывает
   try { if(user && user.me){ const m = await user.me(); ME_ROLE = (m && m.role) || ""; ME_INFO = m || null; realMode(m); if(ME_ROLE === "student" && m && m.cls) schForStudent(m.cls); if(ME_ROLE && ME_ROLE !== "student" && ME_ROLE !== "parent") schForStudent("8 «А»", true); if(ME_ROLE === "student" && m && m.id) gradesForMe(m.id); if(ME_ROLE === "parent" && m){ const k = parBoot(m); if(k){ if(k.cls) schForStudent(k.cls); gradesForMe(k.id); } } if(ME_ROLE && ME_ROLE !== "student"){ try { vaApply(); } catch(_) {} buildBnav(); try { renderAll(); } catch(_) {} } if(ME_ROLE) permLoad(); } } catch(e) {}
+  try { document.documentElement.classList.remove("yd-boot"); } catch(e) {}   // сборка 690: данные человека на месте — показываем страницу
   const btn = document.getElementById("tab-admin");
   if(btn) btn.hidden = !CN.isAdmin;
   try { if(CN.isAdmin) renderSettings(); } catch(e) {}
@@ -13657,7 +13659,7 @@ function jrWidgets(D, stats){
   const dyRow = (x, k) => `<li data-jr-go="${x.r.id}" data-tip="${esc("Средний был " + da(x.p) + ", за последние 3 оценки — " + da(x.l))}"><span>${esc(jrShort(x.r.nm))}</span><b class="${k}"><i>${num(x.p, 1)}</i> → ${num(x.l, 1)}</b></li>`;
   const quiet = rows.map(r => { const ds = sc.filter(c => typeof (D.marks[r.id] || {})[c.id] === "number").map(c => jrDt(c)); const last = ds.length ? ds[ds.length - 1] : null; return { r, last, days: last ? Math.max(0, Math.round((TODAY - last) / 864e5)) : null }; })
     .sort((a, b) => (b.days == null ? 1e9 : b.days) - (a.days == null ? 1e9 : a.days)).slice(0, 3);
-  const qRow = x => `<li data-jr-go="${x.r.id}"><span>${esc(jrShort(x.r.nm))}</span><em>${x.last ? x.last.getDate() + " " + MS3[x.last.getMonth()] : "—"}</em><b>${x.days == null ? "нет оценок" : x.days + " дн."}</b></li>`;
+  const qRow = x => `<li data-jr-go="${x.r.id}"><span>${esc(jrShort(x.r.nm))}</span><em>${x.last ? x.last.getDate() + " " + MS3[x.last.getMonth()] : "—"}</em><b${x.days == null ? ' class="jq-n"' : ""}>${x.days == null ? "нет оценок" : x.days + " дн."}</b></li>`;
   const quietHtml = `<section class="jr-w jr-w-wide jr-quiet"><header><h3>Давно без оценки</h3></header>${quiet.length ? `<ul class="jr-qt">${quiet.map(qRow).join("")}</ul>` : `<p class="jr-ok">Оценки у всех свежие.</p>`}</section>`;
   const dynHtml = `<section class="jr-w jr-w-wide jr-dyn"><header><h3>Динамика</h3><span>средний: был → сейчас</span></header><div class="jr-dy2"><div><h4>Растут</h4>${up.length ? `<ul>${up.map(x => dyRow(x, "up")).join("")}</ul>` : `<p class="jr-ok">Заметного роста нет.</p>`}</div><div><h4>Снижаются</h4>${dn.length ? `<ul>${dn.map(x => dyRow(x, "dn")).join("")}</ul>` : `<p class="jr-ok">Заметного снижения нет.</p>`}</div></div></section>`;
   return `<aside class="jr-aside">
@@ -15269,11 +15271,13 @@ function ovNewsHtml(){
     const has = new Set(NEWS.items.map(x => x.cat)); if(NEWS_F !== "all" && !has.has(NEWS_F)) NEWS_F = "all";
     const fl = NEWS.items.filter(x => NEWS_F === "all" || x.cat === NEWS_F).sort(byD);
     const hse = fl.filter(x => x.cat === "hse").sort((a, b) => newsHseRank(a) - newsHseRank(b) || byD(a, b));
-    const it = NEWS_F === "all" ? hse.slice(0, 2).concat(fl.filter(x => x.cat !== "hse")).concat(hse.slice(2)).slice(0, 6) : fl.slice(0, 6);
+    const it = NEWS_F === "all" ? hse.slice(0, 2).concat(fl.filter(x => x.cat !== "hse")).concat(hse.slice(2)).slice(0, 8) : fl.slice(0, 8);
+    /* сборка 690: ряды всегда полные — 8 (4×2), 6 (3×2), 4 или 3 карточки; без пустого места справа */
+    const nN = it.length >= 8 ? 8 : it.length >= 6 ? 6 : it.length >= 4 ? 4 : it.length, nC = nN === 6 || nN === 3 ? 3 : nN >= 4 ? 4 : Math.max(1, nN); it.length = nN;
     const tabs = Object.entries(NEWS_CAT).filter(([k]) => k === "all" || has.has(k));
     return `<section class="panel ovn"><div class="panel-head"><h2>Интересное</h2><span class="ovn-ag on" data-tip="Агент новостей|Обновляет новости раз в час"><i></i>Агент новостей · ${newsAgo(new Date(NEWS.upd || NEWS.at).toISOString())}</span></div>
     <div class="ovn-f">${tabs.map(([k, l]) => `<button type="button" class="${NEWS_F === k ? "on" : ""}" data-news-f="${k}">${l}</button>`).join("")}</div>
-    <div class="ovn-g nw">${it.map(x => `<button type="button" class="ovn-i nw ${newsImgOf(x) ? "hasimg" : ""}" data-news-i="${esc(x.link)}"><span class="ovn-cv ${x.cat}" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${NEWS_ICO[x.cat] || NEWS_ICO.school}"/></svg>${newsImgOf(x) ? `<img src="${esc(newsImgOf(x))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="ovn-c ${x.cat}">${NEWS_CAT[x.cat] || ""}</span><b>${esc(x.title)}</b>${x.text ? `<span class="ovn-tx">${esc(x.text)}</span>` : ""}<span>${esc(x.src)} · ${newsAgo(x.date)}</span></button>`).join("") || `<p class="empty">В этой рубрике пока пусто.</p>`}</div></section>`;
+    <div class="ovn-g nw n${nC}">${it.map(x => `<button type="button" class="ovn-i nw ${newsImgOf(x) ? "hasimg" : ""}" data-news-i="${esc(x.link)}"><span class="ovn-cv ${x.cat}" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${NEWS_ICO[x.cat] || NEWS_ICO.school}"/></svg>${newsImgOf(x) ? `<img src="${esc(newsImgOf(x))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="ovn-c ${x.cat}">${NEWS_CAT[x.cat] || ""}</span><b>${esc(x.title)}</b>${x.text ? `<span class="ovn-tx">${esc(x.text)}</span>` : ""}<span>${esc(x.src)} · ${newsAgo(x.date)}</span></button>`).join("") || `<p class="empty">В этой рубрике пока пусто.</p>`}</div></section>`;
   }
   const list = NEWS_SRC.filter(x => NEWS_F === "all" || x[0] === NEWS_F);
   return `<section class="panel ovn"><div class="panel-head"><h2>Интересное</h2><span class="ovn-ag" data-news-retry data-tip="Агент новостей|${NEWS_URL ? (NEWS.err ? NEWS.err + ". Нажмите — повторю" : "Загружаю новости…") : "Подключите функцию news-func — появятся свежие новости"}"><i></i>Агент новостей · ${NEWS_URL ? (NEWS.err ? "ошибка" : "загружаю") : "ждёт сервер"}</span></div>
@@ -15924,7 +15928,7 @@ function buildBnav(){
 }
 function syncBnav(instant){
   const el = document.getElementById("bnav"); if(!el || !el.offsetWidth) return;
-  const cur = bnMain().includes(state.tab) ? state.tab : "more";
+  const tb = state.tab === "mtd" ? "schedule" : state.tab, cur = bnMain().includes(tb) ? tb : "more";   // сборка 690: «Замены» — внутри «Расписания»
   el.querySelectorAll(".bnb").forEach(b => { const on = b.dataset.bn === cur; b.classList.toggle("is-on", on); if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const more = document.querySelector('#bnav-more [data-bn="more"]'); if(more){ more.classList.toggle("is-open", SHEET_OPEN); more.classList.toggle("is-on", cur === "more"); more.setAttribute("aria-expanded", String(SHEET_OPEN)); }
   { const h = el.getBoundingClientRect().height; if(h) document.documentElement.style.setProperty("--bn-h", h + "px"); }
@@ -15941,7 +15945,7 @@ function renderSheet(){
   const list = document.getElementById("bsheet-list"); if(!list) return;
   if(matchMedia("(max-width:900px)").matches){ const g = document.getElementById("gs"); if(g && list.parentElement && g.parentElement !== list.parentElement) list.parentElement.insertBefore(g, list); }
   let sep = false;
-  list.innerHTML = [...document.querySelectorAll(".tabs .tab")].filter(t => !t.hidden && t.dataset.tab && !bnMain().includes(t.dataset.tab)).map(t => {
+  list.innerHTML = [...document.querySelectorAll(".tabs .tab")].filter(t => !t.hidden && t.dataset.tab && !t.classList.contains("tab-inner") && !bnMain().includes(t.dataset.tab)).map(t => {
     const id = t.dataset.tab, soon = t.classList.contains("tab-soon");
     const head = !sep && t.closest(".tabs-extra") ? (sep = true, `<div class="bs-sep"></div>`) : "";
     return head + `<button class="bs-i ${state.tab === id ? "is-on" : ""}" ${soon ? "disabled" : `data-bs="${id}"`}>${bnIcon(t)}<span>${esc(t.querySelector(".tl").textContent)}</span>${soon ? `<span class="soon">скоро</span>` : t.classList.contains("tab-beta") ? `<span class="beta">${esc((t.querySelector(".beta") || {}).textContent || "бета")}</span>` : ""}</button>`;
@@ -16075,7 +16079,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "689";
+const BUILD = "690";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -16599,15 +16603,18 @@ function mkChartHover(H){
   w.addEventListener("mouseleave", () => { lab.textContent = "мс"; });
 }
 /* ---- объявления: несколько, с типом, адресатами и сроком ---- */
-const ANN2_KEY = "bai-ann2";
+/* сборка 690: var и запасное имя — главная рисуется раньше этой строки; с const чтение падало и главная перерисовывалась ~900 раз подряд при каждой загрузке */
+var ANN2_KEY = "bai-ann2";
 const ANN_IC = { info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/>', warn: '<path d="M10 6.4Q12 3 14 6.4L20.5 17.2Q22.4 20.6 18.5 20.6H5.5Q1.6 20.6 3.5 17.2Z"/><path d="M12 9.6v4.4"/><path d="M12 17h.01"/>', urg: '<path d="M6 17V11a6 6 0 0112 0v6l1.5 1.5h-15z"/><path d="M10 20.5h4"/>' };
 function annAll(){
-  try { const L = JSON.parse(localStorage.getItem(ANN2_KEY) || "null"); if(Array.isArray(L)) return L; } catch(e) {}
+  const K = ANN2_KEY || "bai-ann2";
+  try { const L = JSON.parse(localStorage.getItem(K) || "null"); if(Array.isArray(L)) return L; } catch(e) {}
   let old = null; try { old = JSON.parse(localStorage.getItem("bai-announce") || "null"); } catch(e) {}
   const L = old && old.text ? [{ id: "a" + Date.now(), t: old.text.slice(0, 60), x: old.text.length > 60 ? old.text : "", ty: "info", f: ["Ученики", "Родители"], s: "", st: "", u: "", ut: "", on: !!old.on }] : [];
-  annPut(L); return L;
+  try { localStorage.setItem(K, JSON.stringify(L)); } catch(e) {}   // перенос старого объявления — без перерисовки (иначе главная вызывает сама себя)
+  return L;
 }
-function annPut(L){ try { localStorage.setItem(ANN2_KEY, JSON.stringify(L)); } catch(e) {} try { renderOverview(); } catch(e) {} }
+function annPut(L){ try { localStorage.setItem(ANN2_KEY || "bai-ann2", JSON.stringify(L)); } catch(e) {} try { renderOverview(); } catch(e) {} }
 const annTs = (d, t) => d ? new Date(d + "T" + (t || "00:00")).getTime() : null;
 function annLive(o, role){
   if(!o.on) return false; const now = Date.now(), s = annTs(o.s, o.st), u = annTs(o.u, o.ut || "23:59");
@@ -22183,7 +22190,7 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk-usr2 .uz-qb.del:hover:not(.off
 /* ===== сборка 678: «Аккаунт и вход» в профиле (макет 10) ===== */
 .pp.pp-acc{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 .pp-l{display:flex;flex-direction:column;gap:16px;min-width:0}
-.acc{padding:14px 18px;display:flex;flex-direction:column}
+section.acc{padding:14px 18px;display:flex;flex-direction:column}
 .acc-h h2{margin:0 0 4px;font-size:15px;font-weight:600}
 .acr{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line)}.acc-h+.acr{border-top:0}
 .acr-t{flex:1;min-width:0;display:flex;flex-direction:column}.acr-t b{font-size:14px;font-weight:500}.acr-t span{font-size:12.5px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
@@ -22963,8 +22970,60 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => { if(e.target && e.target.id === "mt-f" && e.target.files && e.target.files[0]) mtParseFile(e.target.files[0]); });
 
+/* сборка 690: «Замены» — не отдельный пункт меню, а вкладка внутри «Расписания» у тех, кому они доступны (владелец 04.12; решение 31) */
+(function(){
+  const can = () => { try { return vcLv("subs") !== "n" && vcStaffed(); } catch(e) { return false; } };
+  const mark = () => { const b = $id("tab-mtd"); if(b) b.classList.add("tab-inner"); };
+  const seg = on => `<div class="sch-sw" role="tablist" aria-label="Расписание"><button type="button" role="tab" aria-selected="${!on}" data-sch-sw="schedule">Моё расписание</button><button type="button" role="tab" aria-selected="${on}" data-sch-sw="mtd">Школа и замены</button></div>`;
+  const put = (id, on) => { const el = $id(id); if(!el || !can()) return; const old = el.querySelector(":scope > .sch-sw"); if(old) old.remove(); el.insertAdjacentHTML("afterbegin", seg(on)); };
+  const _rs = renderSchedule; renderSchedule = function(){ const r = _rs.apply(this, arguments); try { mark(); put("schedule", false); } catch(e) {} return r; };
+  const _rm = renderMtd; renderMtd = window.renderMtd = function(){ const r = _rm.apply(this, arguments); try { mark(); put("mtd", true); } catch(e) {} return r; };
+  const _st = showTab; showTab = function(t){ const r = _st.apply(this, arguments); try { mark(); if(state.tab === "mtd"){ const b = $id("tab-schedule"); if(b){ b.setAttribute("aria-selected", "true"); movePill(true); } } } catch(e) {} return r; };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sch-sw]"); if(!b) return; const t = b.dataset.schSw; if(t !== state.tab){ showTab(t, true); try { location.hash = t; } catch(x) {} } });
+  mark();
+})();
 /* первый рендер, если раздел уже открыт по хэшу */
 try { if(state.tab === "online") renderOnline(); if(state.tab === "library") renderLibrary(); if(state.tab === "mtd") renderMtd(); } catch(e) {}
 })();
 </script>
+<style id="fix690">
+/* сборка 690: правки пропорций по скриншотам владельца 04.12 */
+/* главная: ряды одной высоты, без пустот */
+.ov-top{align-items:stretch!important}
+.ov-top>.ovs{display:flex;flex-direction:column;margin:0}.ov-top>.ovs>.empty-day{flex:1;display:grid;place-content:center;justify-items:center}
+.ov-col>.panel.ovi-ann{min-height:0;align-self:stretch!important;width:auto!important;order:0!important}.ov-col>.panel{order:0!important}
+.ovc.c3{align-items:stretch!important;margin-bottom:16px}
+@media(min-width:601px){
+  .ovn-g.nw.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ovn-g.nw.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ovn-g.nw.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ovn-g.nw.n1{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:601px) and (max-width:1100px){.ovn-g.nw.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:601px) and (max-width:900px){.ovn-g.nw.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* маленькие кнопки-капсулы («Вся неделя», «В чат»): ниже и ровно по строке заголовка */
+.sx-wk{height:30px;padding:0 10px 0 12px;gap:4px;font-size:13px;line-height:1}
+.sx-wk svg{width:13px;height:13px;margin-right:-2px}
+.ovi-ah{align-items:center}.ovi-ah .sx-wk{align-self:center}
+/* кнопки «Результат» и «Разобрать» одного размера */
+.p2-mb .p2-b{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;line-height:1}
+/* Механик: точка состояния ровно на углу значка, с обводкой */
+.axm-av i{right:-3px;bottom:-3px;width:10px;height:10px;border:2px solid var(--card);box-sizing:border-box}
+/* «Давно без оценки»: дни — обычным текстом, «нет оценок» — серым, без плашек */
+.jr-quiet .jr-qt b{background:none!important;padding:0!important;border-radius:0!important;color:var(--ink)!important;font-weight:500;font-size:13px}
+.jr-quiet .jr-qt b.jq-n{color:var(--muted)!important;font-weight:400}
+/* новости на телефоне — четыре, чтобы главная не тянулась на десять экранов */
+@media(max-width:600px){.ovn-g.nw>.ovn-i:nth-child(n+5){display:none}}
+/* «Замены» внутри «Расписания»: переключатель сверху, пункт меню скрыт */
+.tab.tab-inner{display:none!important}
+.sch-sw{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.sch-sw button{appearance:none;border:0;height:32px;padding:0 14px;border-radius:999px;background:none;color:var(--muted);font:500 13.5px var(--f-body);cursor:pointer;transition:background-color .15s,color .15s}
+.sch-sw button[aria-selected="true"]{background:var(--pick);color:var(--ink)}
+.sch-sw button:hover{color:var(--ink)}
+#mtd .vc-seg button{white-space:nowrap}
+@media(max-width:600px){#mtd .vc-sub{overflow-x:auto;scrollbar-width:none}#mtd .vc-sub::-webkit-scrollbar{display:none}.sch-sw{display:flex;width:100%}.sch-sw button{flex:1;padding:0 8px}}
+@media(max-width:700px){:is(#admin,#mk-layer) .mk #mg .mg-s{flex:1 1 0%}}
+/* шапка на телефоне: значок профиля справа */
+@media(max-width:900px){header.top .wrap{column-gap:0}header.top .wrap .brand{flex:1 1 auto;min-width:0}header.top .hd-prof-l{margin-left:auto}header.top .wrap>.who:not(:has(*:not([hidden]))){display:none}}
+</style>
 </body></html>
