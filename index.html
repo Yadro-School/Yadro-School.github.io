@@ -6480,15 +6480,15 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var st = document.createElement("style"); st.textContent = ".yd-u{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(128,128,128,.18)}.yd-u:first-child{border-top:0}.yd-ui{min-width:0;display:flex;flex-direction:column}.yd-ui b{font-weight:600}.yd-ui span{font-size:12.5px;opacity:.65;overflow:hidden;text-overflow:ellipsis}.yd-role{height:36px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit;padding:0 8px;max-width:48%}";
   document.head.appendChild(st);
   /* сборка 678: «Аккаунт и вход» в профиле (макет 10) — строками: что это, состояние, одна кнопка */
-  window.__yadroAcc = function(){
-    var u = USER; if(!u) return "";
+  window.__yadroAcc = function(o){
+    var u = USER; if(!u) return ""; var set = o && o.set;
     var row = function(t, sub, btn){ return '<div class="acr"><div class="acr-t"><b>' + t + '</b><span>' + sub + '</span></div>' + (btn || "") + '</div>'; };
     var b = function(attr, txt, pri){ return '<button type="button" class="acr-b' + (pri ? " pri" : "") + '" ' + attr + '>' + txt + '</button>'; };
-    return '<section class="panel acc" aria-label="Аккаунт и вход"><div class="acc-h"><h2>Аккаунт и вход</h2></div>' +
+    return '<section class="panel acc" aria-label="' + (set ? "Аккаунт" : "Аккаунт и вход") + '"><div class="acc-h"><h2>' + (set ? "Аккаунт" : "Аккаунт и вход") + '</h2></div>' +
       row("Почта", esc(u.email || "не указана"), b('data-yd-ways="m"', u.email ? "Изменить" : "Привязать")) +
       pkRow() +
       row("Устройства и сеансы", "выход на всех устройствах", b('data-yd-ways="s"', "Открыть")) +
-      row("Поддержка", "не получается войти, ошибка в данных", b('data-yd-help=""', "Написать")) +
+      (set ? "" : row("Поддержка", "не получается войти, ошибка в данных", b('data-yd-help=""', "Написать"))) +
       '<button type="button" class="acc-out" data-yd-out>Выйти из аккаунта</button></section>';
   };
   window.__yadroCard = function(){
@@ -12742,7 +12742,7 @@ function renderProfile(){
         <div class="p2-ag">${agents.filter(a => !a.idea).map(a => `<article class="p2-a"><b>${esc(a.n)}</b><p>${esc(a.t)}</p><button type="button" class="p2-b" data-go="agents">${esc(a.b)}</button></article>`).join("")}</div>
       </section>`}
     </div>`;
-  const ACC = typeof window.__yadroAcc === "function" && !VA.role ? window.__yadroAcc() : "";
+  const ACC = "";   // сборка 691: «Аккаунт и вход» — под шестерёнкой у имени (владелец 04.12, вариант А)
   el.innerHTML = PAR ? ppHtml(PAR, ACC) : body + (ACC ? `<div class="acc-wrap">${ACC}</div>` : "");
   const nm = document.getElementById("prof-name"); if(nm) nm.textContent = name;
   PK_DATA = { all, heavy };
@@ -16079,7 +16079,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "690";
+const BUILD = "691";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -22970,6 +22970,58 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => { if(e.target && e.target.id === "mt-f" && e.target.files && e.target.files[0]) mtParseFile(e.target.files[0]); });
 
+/* сборка 691: настройки в профиле (владелец 04.12, макет «Настройки в профиле», вариант А).
+   Шестерёнка справа от имени: вместо сводки профиля — «Аккаунт» и «Вид и уведомления».
+   Пункт «Настройки» из меню убран; все настройки — ссылкой «Все настройки» внизу. */
+(function(){
+  let ON = false;
+  const GEAR = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
+  const row = (t, sub, ctl) => `<div class="acr"><div class="acr-t"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</div>${ctl}</div>`;
+  const sw = (k, on, lbl) => `<button type="button" class="pfs-sw" role="switch" aria-checked="${on}" aria-label="${lbl}" data-pfs="${k}"></button>`;
+  function view(){
+    let th = "system", mo = "on", nt = true;
+    try { th = PREF.theme; mo = PREF.motion; nt = !!NT.ch.app; } catch(e) {}
+    const seg = `<span class="pfs-seg" role="radiogroup" aria-label="Тема">${[["light", "Светлая"], ["dark", "Тёмная"], ["system", "Авто"]].map(([v, l]) => `<button type="button" role="radio" aria-checked="${th === v}" data-pfs="theme" data-val="${v}">${l}</button>`).join("")}</span>`;
+    const acc = typeof window.__yadroAcc === "function" ? window.__yadroAcc({ set: true }) : "";
+    return `<div class="pfs${acc ? "" : " one"}">${acc}<section class="panel acc" aria-label="Вид и уведомления"><div class="acc-h"><h2>Вид и уведомления</h2></div>
+      ${row("Тема", "", seg)}${row("Анимации", "", sw("motion", mo !== "off", "Анимации"))}${row("Уведомления", "оценки, домашка, замены", sw("nt", nt, "Уведомления"))}
+      ${row("Поддержка", "не получается войти, ошибка", `<button type="button" class="acr-b" data-yd-help="">Написать</button>`)}
+      <p class="pfs-more">Остальное — <button type="button" class="link" data-go="settings">все настройки</button></p></section></div>`;
+  }
+  function paint(){
+    const el = $id("profile"); if(!el) return;
+    if(typeof VA !== "undefined" && VA && VA.role){ ON = false; return; }   // чужой профиль — без шестерёнки
+    const hero = el.querySelector(".p2-hero .p2-id, .pp-me, .stf-hero"); if(!hero || hero.querySelector(".pf-gear")) return;
+    hero.insertAdjacentHTML("beforeend", `<button type="button" class="pf-gear" data-pf-gear aria-pressed="${ON}" aria-label="Настройки" title="Настройки">${GEAR}</button>`);
+    if(!ON) return;
+    const sec = hero.closest("section") || hero, keep = sec.cloneNode(true);
+    keep.querySelectorAll(".p2-st, .p2-q, .p2-qk").forEach(x => x.remove());
+    const head = el.querySelector(":scope > .view-head");
+    el.innerHTML = "";
+    if(head) el.append(head);
+    const w = document.createElement("div"); w.className = "pf-w"; w.append(keep); w.insertAdjacentHTML("beforeend", view()); el.append(w);
+  }
+  const _rp = renderProfile; renderProfile = function(){ try { return _rp.apply(this, arguments); } finally { try { paint(); } catch(e) { try { console.warn("pf-gear", e); } catch(x) {} } } };
+  /* «Настройки» — не в меню; открыты — подсвечен «Профиль» и есть «‹ Профиль» */
+  const mark = () => { const b = $id("tab-settings"); if(b) b.classList.add("tab-inner"); };
+  const back = () => { const s = $id("settings"); if(s && !s.querySelector(":scope > .pf-back")) s.insertAdjacentHTML("afterbegin", `<button type="button" class="pf-back" data-go="profile">‹ Профиль</button>`); };
+  const _rs = renderSettings; renderSettings = function(){ const r = _rs.apply(this, arguments); try { back(); } catch(e) {} return r; };
+  const _st = showTab; showTab = function(t){ if(t !== "profile" && t !== "settings") ON = false; const r = _st.apply(this, arguments); try { mark(); if(state.tab === "profile") paint(); if(state.tab === "settings"){ back(); const b = $id("tab-profile"); if(b){ b.setAttribute("aria-selected", "true"); movePill(true); } } } catch(e) {} return r; };
+  document.addEventListener("click", e => {
+    const g = e.target.closest && e.target.closest("[data-pf-gear]");
+    if(g){ ON = !ON; renderProfile(); try { const n = $id("profile").querySelector(".pf-gear"); if(n) n.focus({ preventScroll: true }); } catch(x) {} return; }
+    const b = e.target.closest && e.target.closest("[data-pfs]"); if(!b) return;
+    const k = b.dataset.pfs;
+    try {
+      if(k === "theme") applySetting("theme", b.dataset.val);
+      if(k === "motion") applySetting("motion", PREF.motion === "off" ? "on" : "off");
+      if(k === "nt") applySetting("nt", "ch.app");
+    } catch(x) {}
+    renderProfile();
+  });
+  mark();
+  try { paint(); } catch(e) {}   // профиль мог быть нарисован раньше этой строки (у администратора он после загрузки не перерисовывается)
+})();
 /* сборка 690: «Замены» — не отдельный пункт меню, а вкладка внутри «Расписания» у тех, кому они доступны (владелец 04.12; решение 31) */
 (function(){
   const can = () => { try { return vcLv("subs") !== "n" && vcStaffed(); } catch(e) { return false; } };
@@ -23023,6 +23075,28 @@ try { if(state.tab === "online") renderOnline(); if(state.tab === "library") ren
 #mtd .vc-seg button{white-space:nowrap}
 @media(max-width:600px){#mtd .vc-sub{overflow-x:auto;scrollbar-width:none}#mtd .vc-sub::-webkit-scrollbar{display:none}.sch-sw{display:flex;width:100%}.sch-sw button{flex:1;padding:0 8px}}
 @media(max-width:700px){:is(#admin,#mk-layer) .mk #mg .mg-s{flex:1 1 0%}}
+/* сборка 691: настройки под шестерёнкой в профиле */
+.pf-gear{flex:none;margin-left:auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background-color .15s}
+.pf-gear:hover{background:var(--pick)}
+.pf-gear[aria-pressed="true"]{background:var(--pick);border-color:transparent}
+.p2-id .p2-cls~.pf-gear{margin-left:14px}
+.pf-w>section:first-child{margin-bottom:16px}
+.pfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.pfs.one{grid-template-columns:minmax(0,560px)}
+@media(max-width:900px){.pfs{grid-template-columns:minmax(0,1fr)}}
+.pfs .acr-t{flex:1;min-width:0}
+.pfs-seg{flex:none;display:inline-flex;gap:2px;padding:2px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pfs-seg button{appearance:none;border:0;height:26px;padding:0 10px;border-radius:99px;background:none;color:var(--muted);font:500 12.5px var(--f-body);cursor:pointer;white-space:nowrap}
+.pfs-seg button[aria-checked="true"]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pfs-sw{appearance:none;flex:none;position:relative;width:38px;height:22px;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent);cursor:pointer;transition:background-color .2s}
+.pfs-sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.pfs-sw[aria-checked="true"]{background:#2E9E6B}
+.pfs-sw[aria-checked="true"]::after{transform:translateX(16px)}
+.pfs-more{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.pfs-more .link{font-size:13px}
+.pf-back{appearance:none;border:0;background:none;padding:0;margin:0 0 10px;color:var(--muted);font:500 13.5px var(--f-body);cursor:pointer}
+.pf-back:hover{color:var(--ink)}
+@media(max-width:600px){#settings .set-tabs{grid-auto-columns:max-content!important;justify-content:start;overflow-x:auto;scrollbar-width:none}#settings .set-tabs::-webkit-scrollbar{display:none}#settings .set-tabs button{font-size:12.5px!important;padding:0 11px!important}}
 /* шапка на телефоне: значок профиля справа */
 @media(max-width:900px){header.top .wrap{column-gap:0}header.top .wrap .brand{flex:1 1 auto;min-width:0}header.top .hd-prof-l{margin-left:auto}header.top .wrap>.who:not(:has(*:not([hidden]))){display:none}}
 </style>

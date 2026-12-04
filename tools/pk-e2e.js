@@ -76,7 +76,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     st.count = a => st.log.filter(x => x === a).length;
     st.calls = () => page.evaluate(() => window.__pk.calls);
     st.mode = m => page.evaluate(x => { window.__pk.mode = x; }, m);
-    st.profile = async () => { await page.evaluate(() => document.querySelector("[data-tab=profile]").click()); await page.waitForSelector("[data-acr-pk]", { timeout: 8000 }); await sleep(250); };
+    st.profile = async () => { await page.evaluate(() => document.querySelector("[data-tab=profile]").click()); await page.waitForSelector("#profile .pf-gear", { timeout: 8000 }); await page.evaluate(() => { const g = document.querySelector("#profile .pf-gear"); if(g && g.getAttribute("aria-pressed") !== "true") g.click(); }); await page.waitForSelector("#profile [data-acr-pk]", { state: "visible", timeout: 8000 }); await sleep(250); };   // сборка 691: аккаунт — под шестерёнкой в профиле
     st.row = () => page.evaluate(() => { const r = document.querySelector("#profile [data-acr-pk]") || document.querySelector("[data-acr-pk]"); if(!r) return null; const b = r.querySelector(".acr-b"), e = r.querySelector(".acr-e"); return { sub: r.querySelector(".acr-t span").textContent, btn: b ? b.textContent : "", dis: b ? !!b.disabled : null, href: b && b.getAttribute("href"), err: e && !e.hidden ? e.textContent : "" }; });
     st.pkBtn = "#profile [data-yd-pk]";
     await page.goto(ORIGIN + "/"); await sleep(opt.token ? 1500 : 900);
