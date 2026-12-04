@@ -10754,6 +10754,21 @@ const CONNECTORS = () => [
 ];
 /* Сайт вне Claude: платформа не говорит, кто владелец, поэтому пока нет настоящего входа — режим владельца включается кодом (Вход → «Режим владельца»). Заменится входом по почте. */
 function OWNER_LOCAL(){ return false; }   // режим владельца по коду удалён
+/* сборка 692: приветствие при входе (владелец 04.12: «при входе должно быть приветствие, типа „Здравствуйте, Александр“, на пару секунд»).
+   Один раз за открытие вкладки для каждого человека; ничего не закрывает и не мешает нажатиям. */
+function ydHello(m){
+  if(!m || !m.name) return;
+  const k = "yd-hi-" + (m.id || m.email || m.name);
+  try { if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch(e) {}
+  const w = String(m.name).trim().split(/\s+/).filter(Boolean), ini = x => /\./.test(x) || x.length < 2;
+  const nm = w.length >= 3 ? w[1] : w.length === 2 ? (ini(w[1]) ? w[0] : w[1]) : (w[0] || "");
+  if(!nm) return;
+  const el = document.createElement("div"); el.className = "yd-hi"; el.setAttribute("role", "status");
+  el.textContent = "Здравствуйте, " + nm;
+  document.body.append(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  setTimeout(() => { el.classList.remove("on"); setTimeout(() => el.remove(), 500); }, 2400);
+}
 const CN = { list: [], loaded: false, open: null, form: false, edit: null, err: "", confirmDel: null, checks: {}, isAdmin: false, db: null };
 (async () => {
   let user = null;
@@ -10762,6 +10777,7 @@ const CN = { list: [], loaded: false, open: null, form: false, edit: null, err: 
   try { localStorage.removeItem("bai-owner"); } catch(e) {}   // старая отметка режима владельца больше ничего не открывает
   try { if(user && user.me){ const m = await user.me(); ME_ROLE = (m && m.role) || ""; ME_INFO = m || null; realMode(m); if(ME_ROLE === "student" && m && m.cls) schForStudent(m.cls); if(ME_ROLE && ME_ROLE !== "student" && ME_ROLE !== "parent") schForStudent("8 «А»", true); if(ME_ROLE === "student" && m && m.id) gradesForMe(m.id); if(ME_ROLE === "parent" && m){ const k = parBoot(m); if(k){ if(k.cls) schForStudent(k.cls); gradesForMe(k.id); } } if(ME_ROLE && ME_ROLE !== "student"){ try { vaApply(); } catch(_) {} buildBnav(); try { renderAll(); } catch(_) {} } if(ME_ROLE) permLoad(); } } catch(e) {}
   try { document.documentElement.classList.remove("yd-boot"); } catch(e) {}   // сборка 690: данные человека на месте — показываем страницу
+  try { ydHello(ME_INFO); } catch(e) {}   // сборка 692: «Здравствуйте, Имя» на пару секунд
   const btn = document.getElementById("tab-admin");
   if(btn) btn.hidden = !CN.isAdmin;
   try { if(CN.isAdmin) renderSettings(); } catch(e) {}
@@ -16079,7 +16095,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "691";
+const BUILD = "692";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -23097,6 +23113,12 @@ try { if(state.tab === "online") renderOnline(); if(state.tab === "library") ren
 .pf-back{appearance:none;border:0;background:none;padding:0;margin:0 0 10px;color:var(--muted);font:500 13.5px var(--f-body);cursor:pointer}
 .pf-back:hover{color:var(--ink)}
 @media(max-width:600px){#settings .set-tabs{grid-auto-columns:max-content!important;justify-content:start;overflow-x:auto;scrollbar-width:none}#settings .set-tabs::-webkit-scrollbar{display:none}#settings .set-tabs button{font-size:12.5px!important;padding:0 11px!important}}
+/* сборка 692: приветствие при входе */
+.yd-hi{position:fixed;left:50%;top:22px;z-index:9000;transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,30,20,.10);color:var(--ink);font:500 17px/1.2 var(--f-body);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;transition:opacity .35s ease,transform .35s ease}
+.yd-hi.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.yd-hi{top:auto;bottom:calc(98px + env(safe-area-inset-bottom));transform:translate(-50%,8px);font-size:16px;padding:11px 20px}}
+html[data-motion="off"] .yd-hi{transition:opacity .2s;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.yd-hi{transition:opacity .2s;transform:translate(-50%,0)}}
 /* шапка на телефоне: значок профиля справа */
 @media(max-width:900px){header.top .wrap{column-gap:0}header.top .wrap .brand{flex:1 1 auto;min-width:0}header.top .hd-prof-l{margin-left:auto}header.top .wrap>.who:not(:has(*:not([hidden]))){display:none}}
 </style>
