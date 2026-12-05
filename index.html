@@ -1794,6 +1794,7 @@ button.jro-kv:hover,summary.jro-kv:hover{background:color-mix(in srgb,var(--ink)
 /* Настройки → Вход */
 @media(max-width:420px){#settings .set-tabs button{font-size:12px;padding:0 2px}}
 .au-lab{margin:12px 0 2px;font:500 12px var(--f-body);color:var(--muted)}
+.set-adm{margin:18px 6px 8px}
 .au-f{gap:8px}.au-in{flex:1;min-width:0;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:14px var(--f-body)}
 .au-in:focus{outline:none;border-color:color-mix(in srgb,var(--pen) 45%,var(--line))}
 .au-msg{color:var(--ink)}.au-warn{color:var(--ink);background:color-mix(in srgb,var(--margin) 16%,transparent);padding:8px 12px;border-radius:12px}
@@ -4310,7 +4311,7 @@ button.link:hover,.link[data-go]:hover,.link[data-pf-day]:hover{background:color
 /* ============ анимации взаимодействия везде ============ */
 :where(button,a,[role="button"],[role="tab"],[role="option"],[role="switch"],[role="menuitem"],.chip,.tab,.link,label.check,[data-tab],[data-go],[data-toggle],[data-jr-go],[data-jr-abs],[data-jr-stu],[data-tip],input,textarea,.g,.pk3,.jr-w,.panel li){transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .22s ease,opacity .18s ease,filter .18s ease,scale .14s cubic-bezier(.2,.8,.3,1.3),translate .18s ease}
 /* нажатие: лёгкое «вдавливание» (scale не мешает transform-позиционированию) */
-:where(button,[role="button"],[role="tab"],[role="option"],.chip,[data-tab],[data-go]):active:not(:disabled){scale:.96}
+:where(button,[role="button"],[role="tab"],[role="option"],.chip,[data-tab],[data-go]):active:not(:disabled){scale:.985}
 :where(.gt-row,.wk-r,.tg-c,.jr-c,.ug-h,.jp-ah,.set-acc>button,.acc-h,.mon-xb,.jr-xb,.pk-more,.jr-ddb,.cc-dd .jr-ddb,.au-yb,.tg-row button):active:not(:disabled){scale:.985}
 :where(.tg-b,.jr-sn,.nt-nm,input,textarea):active{scale:1}
 /* наведение на мелкие оценки и иконки */
@@ -5178,7 +5179,7 @@ body.fx-on #schedule .sd-panel.sd-in{animation:sdFade .22s ease both!important}
 .hws.on{background:var(--pen)}.hws.on i{transform:translateX(18px)}
 /* новые кнопки и плашки анимируются сами */
 :where(button,[role=button],[role=tab],[role=switch],summary,label.chip,.chip){transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s,transform .15s,filter .18s,scale .15s,opacity .18s}
-@media(hover:hover){:where(button,[role=button],[role=tab]):not(:disabled):hover{filter:brightness(1.1)}}
+/* сборка 699: без фильтра яркости при наведении — от него текст бледнел и размывался (владелец 05.12) */
 @media(hover:hover){
 .hwd-act:not(.is-soon):hover,.hwd-step:hover,#monitoring button:not(:disabled):not(.mon-xb):hover,#homework .hwd button:not(:disabled):hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--pen) 55%,var(--line));box-shadow:0 5px 14px -8px color-mix(in srgb,var(--pen) 60%,transparent);background-color:color-mix(in srgb,var(--pen) 9%,var(--surface))}
 .hwd-act.is-soon:hover{transform:none}
@@ -5817,7 +5818,7 @@ a.nwm-a{text-decoration:none;display:inline-flex;align-items:center}
 .hd-prof:hover{background:var(--pen-soft);border-color:color-mix(in srgb,var(--pen) 40%,var(--line));color:var(--pen);transform:translateY(-1px)}.hd-prof:active{transform:scale(.92)}
 .hd-prof:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
 .brand-logo{transform-origin:50% 50%;animation:lgSpin 14s linear infinite}
-.brand:hover .brand-logo{animation-duration:3.5s}
+
 @keyframes lgSpin{to{transform:rotate(360deg)}}
 .ovnow{align-items:flex-start!important}
 .ovnow .ovm-w{margin-left:0!important;flex:1 1 100%;order:3}
@@ -13653,8 +13654,20 @@ function renderSettings(listOnly){
           <div class="confirm-btns"><button class="chip chip-danger" data-set="reset" data-val="1">Да, сбросить</button><button class="chip" data-set="reset-cancel" data-val="1">Отмена</button></div></div>`
         : `<div class="set-line"><span class="muted">Оценки и данные не затрагиваются</span><button class="chip" data-set="reset-ask" data-val="1">Сбросить</button></div>`)
   ].join("");
-  const TABS = [["look", "Оформление"], ["system", "Система"], ["notify", "Уведомления"], ["data", "Данные"], ...(window.yadroAuth ? [["auth", "Вход"]] : [])];
-  const notify = ntHtml(acc, line, D), data = dataHtml(acc, line), curBody = () => SET_TAB === "system" ? system : SET_TAB === "notify" ? notify : SET_TAB === "data" ? data : SET_TAB === "auth" && window.yadroAuth ? auHtml(acc, line) : look;
+  /* сборка 699 (владелец 05.12: «очень много ненужного — оставь только то, что можно менять, шкалу оставь»): одна страница «Основное» + «Вход».
+     Остальное оформление — только у администратора (им задаются стандартные настройки для всех). Уведомления «нужен сервер», «Данные» и «Идеи» убраны */
+  const isAdm = typeof CN !== "undefined" && CN.isAdmin;
+  const main = [
+    acc("view", "Вид", `${THEME_NAMES[PREF.theme]} · ${DENS_NAMES[PREF.density]} · анимации ${PREF.motion === "off" ? "выключены" : "включены"}`,
+      line("Тема", D("theme", THEME_NAMES, PREF.theme, "Тема")) + line("Размер интерфейса", D("density", DENS_NAMES, PREF.density, "Размер интерфейса")) + line("Анимации", D("motion", MOTION_NAMES, PREF.motion, "Анимации"))),
+    acc("grades", "Оценки", `${SCALE_NAMES[SCALE]}`,
+      line("Шкала", dropHtml("scale", "", Object.entries(SCALE_NAMES), SCALE, true, "Шкала оценивания")) + `<p class="set-hint">${hintScale}.</p>`),
+    acc("sched", "Расписание", SCHED_NAMES[SCHED_VIEW], line("Вид", D("sched", SCHED_NAMES, SCHED_VIEW, "Вид расписания"))),
+    isAdm ? `<p class="au-lab set-adm">Для администратора — как сайт выглядит у всех</p>` + look + system.split("<section").filter(x => /data-val="defaults"/.test(x)).map(x => "<section" + x).join("") : "",
+    system.split("<section").filter(x => /data-val="reset"/.test(x)).map(x => "<section" + x).join("")
+  ].join("");
+  const TABS = [["look", "Основное"], ...(window.yadroAuth ? [["auth", "Вход"]] : [])];
+  const curBody = () => SET_TAB === "auth" && window.yadroAuth ? auHtml(acc, line) : main;
   /* смена вкладки: заголовок и «пилюля» остаются на месте, меняется только список — он въезжает с нужной стороны */
   if(listOnly){
     const l = el.querySelector(".set-list");
@@ -13705,7 +13718,7 @@ function auHtml(acc, line){
     acc("au-s", "Сеансы", "Выход на устройствах",
       AUS.ask ? `<div class="confirm" role="alertdialog"><b>Выйти на всех устройствах?</b><p class="muted">На других телефонах и компьютерах придётся войти заново. Это устройство останется в аккаунте.</p><div class="confirm-btns">${btn('data-au="rv-ok"', "Да, выйти везде", "chip-danger")}${btn('data-au="rv-no"', "Отмена")}</div></div>`
         : `<div class="set-line"><span class="muted">Если потеряли телефон или входили с чужого компьютера</span>${btn('data-au="rv"', "Выйти везде")}</div><div class="set-line"><span class="muted">Выйти только здесь</span>${btn('data-au="out"', "Выйти")}</div>`),
-    acc("au-h", "Поддержка", "Вопрос или ошибка", `<div class="set-line"><span class="muted">Не получается войти на другом устройстве, ошибка в данных или на сайте. Ответим письмом</span>${btn('data-yd-help=""', "Написать")}</div>`)
+    ""
   ].join("");
 }
 document.addEventListener("click", e => {
@@ -13801,7 +13814,7 @@ function placeSetPill(animate){
 function rerenderAll(){ renderOverview(); renderGrades(); renderProfile(); renderSchedule(); renderSettings(); }
 function applySetting(key, val){
   if(key === "settab"){
-    const ORD = ["look", "system", "notify", "data", "auth"], nt = ORD.includes(val) ? val : "look"; if(nt === SET_TAB) return;
+    const ORD = ["look", "auth"], nt = ORD.includes(val) ? val : "look"; if(nt === SET_TAB) return;
     const dir = ORD.indexOf(nt) > ORD.indexOf(SET_TAB) ? 1 : -1; SET_TAB = nt; SET_ASK = false; SET_OPEN = null;
     const root = document.getElementById("settings"), box = root && root.querySelector(".set-tabs"), list = root && root.querySelector(".set-list");
     if(!box || !list || (document.documentElement.dataset.motion === "off")){ renderSettings(); return; }
@@ -16423,7 +16436,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "698";
+const BUILD = "699";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -23356,6 +23369,12 @@ document.addEventListener("change", e => { if(e.target && e.target.id === "mt-f"
   const _rs = renderSettings; renderSettings = function(){ const r = _rs.apply(this, arguments); try { back("settings"); } catch(e) {} return r; };
   const _rl = renderLibrary; renderLibrary = function(){ const r = _rl.apply(this, arguments); try { if(LB.view !== "reader") back("library"); } catch(e) {} return r; };
   const _st = showTab; showTab = function(t){ if(t !== "profile" && t !== "settings") ON = false; const r = _st.apply(this, arguments); try { mark(); if(state.tab === "profile") paint(); if(INNER.includes(state.tab)){ if(state.tab === "settings") back("settings"); const b = $id("tab-profile"); if(b){ b.setAttribute("aria-selected", "true"); movePill(true); } } } catch(e) {} return r; };
+  /* сборка 699: «Профиль» в меню (и кнопка профиля в шапке) всегда ведёт на первую страницу профиля, даже из шестерёнки и настроек.
+     «‹ Профиль» из настроек по-прежнему возвращает к шестерёнке */
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest('#tab-profile, .bnav [data-tab="profile"], .hd-prof[data-go="profile"]'); if(!t || !ON) return;
+    ON = false; setTimeout(() => { try { if(state.tab === "profile") renderProfile(); } catch(x) {} }, 0);
+  }, true);
   document.addEventListener("click", e => {
     const g = e.target.closest && e.target.closest("[data-pf-gear]");
     if(g){ ON = !ON; renderProfile(); try { const n = $id("profile").querySelector(".pf-gear"); if(n) n.focus({ preventScroll: true }); } catch(x) {} return; }
@@ -23370,6 +23389,24 @@ document.addEventListener("change", e => { if(e.target && e.target.id === "mt-f"
   });
   mark();
   try { paint(); } catch(e) {}   // профиль мог быть нарисован раньше этой строки (у администратора он после загрузки не перерисовывается)
+})();
+/* сборка 699: логотип крутится ровно. Раньше при наведении менялась длительность CSS-анимации — угол прыгал, вращение дёргалось.
+   Теперь одна анимация, а скорость плавно разгоняется под мышью и плавно возвращается. Выключенные анимации — стоит */
+(function(){
+  if(!Element.prototype.animate) return;
+  const off = () => document.documentElement.getAttribute("data-motion") === "off" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  document.querySelectorAll(".brand-logo").forEach(el => {
+    el.style.animation = "none";
+    const a = el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 12000, iterations: Infinity });
+    let target = 1, raf = 0;
+    const step = () => { const r = a.playbackRate, d = target - r; if(Math.abs(d) < .03){ a.playbackRate = target; raf = 0; return; } a.playbackRate = r + d * .1; raf = requestAnimationFrame(step); };
+    const to = v => { target = v; if(!raf) raf = requestAnimationFrame(step); };
+    const host = el.closest(".brand") || el;
+    host.addEventListener("pointerenter", e => { if(e.pointerType === "mouse") to(4); });
+    host.addEventListener("pointerleave", () => to(1));
+    const sync = () => { if(off()) a.pause(); else if(a.playState !== "running") a.play(); };
+    sync(); new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  });
 })();
 /* сборка 690: «Замены» — не отдельный пункт меню, а вкладка внутри «Расписания» у тех, кому они доступны (владелец 04.12; решение 31) */
 (function(){
