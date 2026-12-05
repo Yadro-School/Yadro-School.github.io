@@ -178,7 +178,7 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 .ax-q{height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 10px 0 29px;font:inherit;font-size:13px;width:190px;color:var(--ink)}
 .ax-q:focus{outline:2px solid color-mix(in srgb,var(--pen) 45%,transparent);outline-offset:0}
 .ax-sec{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:visible}
-.ax-t{display:grid;grid-template-columns:8px minmax(0,1.5fr) 122px 98px minmax(0,1.4fr) 54px 150px 30px 30px;column-gap:12px;align-items:center}
+.ax-t{display:grid;grid-template-columns:8px minmax(0,1.5fr) 122px 98px minmax(0,1.4fr) 54px 190px 30px 30px;column-gap:12px;align-items:center}
 .ax-th{padding:8px 16px;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
 .ax-gh{display:flex;align-items:center;gap:8px;padding:7px 14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2.5%,transparent);font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
 .ax-gh:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.ax-gh b{color:var(--ink);font-weight:600;font-size:13px}.ax-gh .ch{width:10px;font-size:10px}.ax-gh em{font-style:normal;color:color-mix(in srgb,var(--warn) 75%,var(--ink))}
@@ -194,8 +194,8 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 .ax-ls time{color:var(--muted);margin-right:6px}.ax-ls.f{color:var(--bad)}.ax-ls.w{color:color-mix(in srgb,var(--warn) 72%,var(--ink))}.ax-ls.ok{color:var(--good)}
 .ax-mk{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--pen);background:var(--pen-soft);border-radius:6px;padding:0 6px;margin-left:6px;font-weight:500;vertical-align:1px}.ax-mk svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.2}
 .ax .r7{font-size:13.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.ax .r7.w{color:color-mix(in srgb,var(--warn) 72%,var(--ink))}
-.ax-24{display:flex;gap:1.5px;align-items:center;height:20px}
-.ax-24 i{flex:1;height:15px;border-radius:2px;background:var(--line);opacity:.5;transition:transform .1s}
+.ax-24{display:flex;gap:2.5px;align-items:center;height:26px}
+.ax-24 i{flex:1;height:22px;border-radius:2px;background:var(--line);opacity:.5;transition:transform .1s}
 .ax-24 i:hover{transform:scaleY(1.35);opacity:1}
 .ax-24 i.o{background:var(--good);opacity:.75}.ax-24 i.w{background:var(--warn);opacity:1}.ax-24 i.f{background:var(--bad);opacity:1}.ax-24 i.now{box-shadow:0 0 0 1.5px var(--ink)}
 .ax-ic{width:28px;height:28px;border-radius:8px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--muted)!important}
@@ -212,16 +212,16 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 .ax-x .ax-wb{font-size:14px;padding:10px 13px}
 .axl-hd{display:flex;align-items:baseline;gap:12px;margin-top:6px}.axl-hd .ax-lbl{margin:0}.axl-sum{font-size:13.5px;color:var(--muted)}.axl-sum b.f{color:var(--bad);font-weight:500}
 .axl{margin-top:8px}
-.axl-b{position:relative;height:48px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.axl-g{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.axl-t{position:absolute;top:12px;bottom:12px;width:7px;margin-left:-3.5px;padding:0;border:0;border-radius:4px;background:var(--good);opacity:.7;cursor:pointer;transition:opacity .12s,top .12s,bottom .12s}
-.axl-t.thin{width:3px;margin-left:-1.5px}
-.axl-t.w{background:var(--warn);opacity:1}.axl-t.f{background:var(--bad);opacity:1;top:7px;bottom:7px}.axl-t.n{background:var(--muted);opacity:.45}
-.axl-t:hover,.axl-t.on{opacity:1;top:5px;bottom:5px}.axl-t.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
-.axl-t:active{scale:1!important}
-.axl-now{position:absolute;right:-1px;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:var(--pen)}
-.axl-h{position:relative;height:20px;margin-top:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.axl-h span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.axl-h span.now{right:0;transform:none;color:var(--pen)}
+.axl-b{display:flex;align-items:stretch;height:40px;padding:0 6px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.axl-c{flex:1;min-width:0;padding:0;border:0;background:none;position:relative;cursor:pointer}
+.axl-c::before{content:"";position:absolute;left:50%;top:9px;bottom:9px;width:46%;max-width:9px;transform:translateX(-50%);border-radius:3px;background:var(--good);opacity:.75;transition:top .12s,bottom .12s,opacity .12s}
+.axl-c.w::before{background:var(--warn);opacity:1}.axl-c.f::before{background:var(--bad);opacity:1;top:6px;bottom:6px}.axl-c.n::before{background:var(--muted);opacity:.4}
+.axl-c.e{cursor:default}.axl-c.e::before{background:var(--line);opacity:.7}
+.axl-c:not(.e):hover::before{opacity:1;top:4px;bottom:4px}
+.axl-c.on::before{opacity:1;top:3px;bottom:3px;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
+.axl-c:active{scale:1!important}
+.axl-h{display:flex;justify-content:space-between;margin-top:5px;padding:0 6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.axl-lg{margin-left:auto;display:flex;gap:12px;font-size:12.5px;color:var(--muted)}.axl-lg span{display:flex;align-items:center;gap:5px}.axl-lg i{width:9px;height:9px;border-radius:3px;background:var(--good)}.axl-lg i.w{background:var(--warn)}.axl-lg i.f{background:var(--bad)}
 .axr-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px 12px;margin-bottom:12px}
 .axr-c.f{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.axr-c.w{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
 .axr-h{display:flex;align-items:center;gap:8px;font-size:14px}.axr-h b{font-weight:600}.axr-h span{color:var(--muted)}.axr-c.f .axr-h span{color:var(--bad)}.axr-h em{margin-left:auto;font-style:normal;color:var(--muted);font-size:13px}
@@ -295,7 +295,7 @@ html[data-par] .tab[data-tab="settings"]{display:none}
  .ax-t{grid-template-columns:8px minmax(0,1fr) 28px 28px;row-gap:1px}.ax-th{display:none}
  .ax-r .wh,.ax-r .nx,.ax-r .r7,.ax-r .ax-24{display:none}
  .ax-r .nm{grid-column:2;grid-row:1}.ax-r .nm small{display:none}.ax-r>.ax-ls,.ax-r>.ax-run{grid-column:2;grid-row:2}.ax-r>.ax-dot{grid-row:1/3}.ax-r>.ax-ic{grid-row:1/3}
- .ax-x{padding-left:14px;padding-right:14px}.ax-xg{grid-template-columns:1fr}.axl-t{width:3px;margin-left:-1.5px}.axl-h span:not(.now):nth-child(even){display:none}
+ .ax-x{padding-left:14px;padding-right:14px}.ax-xg{grid-template-columns:1fr}.axl-lg{display:none}.axl-c::before{width:60%}
  .ax-qw{margin-left:0;flex:1}.ax-q{width:100%}
  .axm-g{grid-template-columns:1fr}.axm-g>div+div{border-left:0;border-top:1px solid var(--line)}.axm-rules{grid-template-columns:1fr}.axm-lk{grid-template-columns:1fr 1fr}
  .axm-need{grid-template-columns:8px minmax(0,1fr) auto}.axm-need span{display:none}
@@ -10882,14 +10882,15 @@ function axRow(x){
   ${AXV.menu === x.id ? axMenu(x) : ""}</div>${open ? axDetail(x) : ""}`;
 }
 const axPl = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
-/* линия работы: последние 24 часа, отметка на каждый запуск, деления каждые 3 часа, справа — «сейчас» */
-function axLine(x, RR){
-  const now = Date.now(), t0 = now - 864e5, pos = t => ((t - t0) / 864e5 * 100).toFixed(2), thin = RR.length > 90 ? " thin" : "";
-  const sel = AXV.rsel || "", st0 = new Date(t0); st0.setMinutes(0, 0, 0); let h = st0.getTime() + 36e5; while(new Date(h).getHours() % 3) h += 36e5;
-  let grid = "", lab = ""; for(; h < now - 36e5 * .6; h += 3 * 36e5){ grid += `<i class="axl-g" style="left:${pos(h)}%"></i>`; lab += `<span style="left:${pos(h)}%">${("0" + new Date(h).getHours()).slice(-2)}:00</span>`; }
-  const ticks = RR.map(r => { const k = x.id + "@" + r.t, n = String(r.note || AGR_T[r.st] || "").replace(/^Вручную: /, "вручную: ");
-    return `<button type="button" class="axl-t ${axSt(r.st)}${thin}${sel === k ? " on" : ""}" style="left:${pos(r.t)}%" data-axrsel="${esc(k)}" data-tip="${esc(ag3hm(r.t) + " · " + (n.length > 60 ? n.slice(0, 58) + "…" : n))}" aria-label="${esc(ag3hm(r.t) + ": " + n)}"></button>`; }).join("");
-  return `<div class="axl"><div class="axl-b">${grid}${ticks}<i class="axl-now" aria-hidden="true"></i></div><div class="axl-h">${lab}<span class="now">сейчас</span></div></div>`;
+/* сборка 703: линия работы как раньше (владелец 05.12) — последние 50 запусков подряд, плотно, тонкими полосками; каждая нажимается */
+function axLine(x){
+  const L = (AGR.runs[x.id] || []).slice(-50), n = 50, pad = n - L.length, sel = AXV.rsel || "";
+  let c = ""; for(let i = 0; i < n; i++){ const r = L[i - pad];
+    if(!r){ c += `<i class="axl-c e"></i>`; continue; }
+    const k = x.id + "@" + r.t, nt = String(r.note || AGR_T[r.st] || "").replace(/^Вручную: /, "вручную: ");
+    c += `<button type="button" class="axl-c ${axSt(r.st)}${sel === k ? " on" : ""}" data-axrsel="${esc(k)}" data-tip="${esc(axDay(r.t) + " · " + (nt.length > 60 ? nt.slice(0, 58) + "…" : nt))}" aria-label="${esc(axDay(r.t) + ": " + nt)}"></button>`; }
+  const mid = L[Math.floor(L.length / 2)];
+  return `<div class="axl"><div class="axl-b">${c}</div><div class="axl-h"><span>${L.length ? esc(axDay(L[0].t)) : ""}</span><span>${L.length > 8 && mid ? esc(axDay(mid.t)) : ""}</span><span>${L.length ? esc(axDay(L[L.length - 1].t)) : ""}</span></div></div>`;
 }
 const AXRS = { o: "без замечаний", w: "замечание", f: "сбой", n: "пропущен" };
 function axRunAfter(x, r){ return (AGR.runs[x.id] || []).filter(q => q.t > r.t).sort((p, q) => p.t - q.t)[0] || null; }
@@ -10910,15 +10911,14 @@ function axDetail(x){
   const chips = L => L.length ? L.map(v => `<button type="button" data-axq="${esc(v)}">${esc(v)}</button>`).join("") : "<em>—</em>";
   /* сборка 702 (владелец 05.12: «очень мелко; при нажатии — нормальная линия работы, чтобы спросить Механика, что произошло»):
      линия работы за сутки — каждый запуск отдельной отметкой; нажатие на отметку или строку — карточка запуска и «Спросить Механика» */
-  const RR = (AGR.runs[x.id] || []).filter(r => r && r.t && Date.now() - r.t < 864e5).sort((p, q) => p.t - q.t);
+  const L50 = (AGR.runs[x.id] || []).slice(-50), okN = L50.filter(r => r.st === "ok").length, badN = L50.filter(r => r.st === "fail" || r.st === "warn").length, ms = L50.filter(r => r.ms != null).map(r => r.ms), avg = ms.length ? ms.reduce((p, q) => p + q, 0) / ms.length : null;
   const selT = AXV.rsel && AXV.rsel.startsWith(x.id + "@") ? +AXV.rsel.slice(x.id.length + 1) : 0, selR = selT ? (AGR.runs[x.id] || []).find(r => r.t === selT) : null;
-  const bad24 = RR.filter(r => r.st === "fail" || r.st === "warn").length;
   return `<div class="ax-x">
     ${warn && (x.mech || x.fix) ? `<div class="ax-wb ${x.st}">${x.mech ? `<p><b>Механик:</b> ${esc(x.mech)}.</p>` : ""}${x.fix ? `<p><b>Что сделать:</b> ${esc(x.fix)}</p>` : ""}</div>` : ""}
     <div class="ax-acts">${run}${axB("Спросить Механика", `data-axmi="ask" data-id="${esc(x.id)}"`)}${x.j ? axB(x.j.off ? "Включить" : "Выключить", `data-axmi="off" data-id="${esc(x.id)}"`, x.j.off ? "" : "red") : ""}${!a.builtin ? axB("Править", `data-ag-edit="${esc(a.id)}"`) : ""}</div>
     ${ai}
-    <div class="axl-hd"><span class="ax-lbl">Линия работы · сутки</span><span class="axl-sum">${RR.length ? `${RR.length} ${axPl(RR.length, "запуск", "запуска", "запусков")}${bad24 ? ` · <b class="f">${bad24} с замечаниями</b>` : " · без замечаний"}` : "за сутки не запускался"}</span></div>
-    ${axLine(x, RR)}
+    <div class="axl-hd"><span class="ax-lbl">Линия работы · последние ${L50.length || 50} ${axPl(L50.length || 50, "запуск", "запуска", "запусков")}</span><span class="axl-sum">${L50.length ? `${okN} из ${L50.length} без замечаний${badN ? ` · <b class="f">${badN} ${axPl(badN, "сбой", "сбоя", "сбоев")}</b>` : ""}${avg != null ? " · в среднем " + esc(agSec(avg)) : ""}` : "запусков ещё не было"}</span><span class="axl-lg"><span><i class="o"></i>работал</span><span><i class="w"></i>замечание</span><span><i class="f"></i>сбой</span></span></div>
+    ${axLine(x)}
     <div class="ax-xg"><div>
     <div class="ax-kv"><span>Берёт</span><span class="ax-ch">${chips(x.src)}</span><span>Кладёт</span><span class="ax-ch">${chips(x.dst)}</span>
     <span>Когда</span><span class="ax-ch"><em>${esc(x.j ? (x.j.off ? "выключен вручную" : x.j.when + " · следующий " + x.next) : String(a.who || x.when))}</em></span>
@@ -16608,7 +16608,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "702";
+const BUILD = "703";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
