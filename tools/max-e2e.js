@@ -156,13 +156,13 @@ function totp(sec, shift = 0){ let bits = 0, val = 0; const k = []; for(const ch
     await p.evaluate(() => document.querySelector("[data-tab=profile]").click()); await p.waitForSelector("#profile .pf-gear", { timeout: 10000 });
     await p.evaluate(() => { const g = document.querySelector("#profile .pf-gear"); if(g && g.getAttribute("aria-pressed") !== "true") g.click(); });
     await p.waitForSelector("#profile [data-acr-mx] [data-yd-mx=on]", { timeout: 10000 });
-    ok(/вход без кодов и паролей/.test(await p.textContent("#profile [data-acr-mx]")), "в «Аккаунте» строка MAX: «Привязать»");
+    ok(/не привязан/.test(await p.textContent("#profile [data-acr-mx]")) && !!(await p.$("#profile [data-acr-mx] img.ydt-i")), "в «Как вы входите» плитка MAX с логотипом: «не привязан», «Привязать» (сборка 702)");
     await p.click("#profile [data-yd-mx=on]"); await p.waitForSelector("#profile .mxb .mxq svg", { timeout: 8000 });
     await p.screenshot({ path: path.join(OUT, "7-profile-link.png") });
     const mini = await miniApp(111, lastRid("max_link_begin"), "8-mini-link");
     ok(mini.h === "Привязать этот MAX?" && /Бобрикова Анна/.test(await mini.page.textContent("#c")), "мини-приложение: «Привязать этот MAX?» с именем");
     await mini.page.click("#y"); await mini.page.waitForFunction(() => /MAX привязан/.test(document.querySelector("#c h1").textContent)); await mini.close();
-    await p.waitForFunction(() => /привязан · вход подтверждается/.test((document.querySelector("#profile [data-acr-mx]") || {}).textContent || ""), null, { timeout: 10000 });
+    await p.waitForFunction(() => ((document.querySelector("#profile [data-acr-mx] .ydt-s") || {}).textContent || "") === "привязан", null, { timeout: 10000 });
     ok(true, "строка MAX сама стала «привязан» (родитель и ребёнок на одном MAX)");
     await p.screenshot({ path: path.join(OUT, "9-profile-linked.png") });
     await p.click("#profile [data-yd-mx=off]"); ok((await p.textContent("#profile [data-yd-mx=off]")) === "Точно отвязать?", "отвязка — с подтверждением");
@@ -179,11 +179,7 @@ function totp(sec, shift = 0){ let bits = 0, val = 0; const k = []; for(const ch
     ok(/Войти по почте \(до /.test(await p.textContent("#yd-mlt")), "до конца перехода — ссылка «Войти по почте (до …)»");
     await p.click("#yd-mlt"); await p.waitForSelector("#yd-em"); await p.fill("#yd-em", "boss@yandex.ru"); await p.click("#yd-go");
     await p.waitForSelector("#yd-cd", { timeout: 8000 }); await sleep(300); await p.fill("#yd-cd", codes["boss@yandex.ru"]);
-    await p.waitForSelector("#yd-2mx", { timeout: 8000 });
-    ok((await p.textContent("#yd-sub")) === "Вход администратора" && !/Telegram/.test(await p.textContent("#yd-body")), "второй шаг: «Подтвердить в MAX», Telegram нет");
-    await p.click("#yd-2mx"); await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
-    const mini = await miniApp(555, lastRid("l2_max_begin"), "11-mini-admin"); ok(mini.h === "Вход администратора", "мини-приложение: «Вход администратора»");
-    await mini.page.click("#y"); await mini.page.waitForFunction(() => /Готово/.test(document.querySelector("#c h1").textContent)); await mini.close();
+    /* сервер v33: второй шаг сотрудника — только Яндекс Ключ; MAX уже есть, Ключа нет — сразу «Шаг 2 из 2» */
     await p.waitForFunction(() => /Подключите Яндекс Ключ/.test((document.querySelector("#yd-body") || {}).textContent || ""), null, { timeout: 10000 });
     ok(/Шаг 2 из 2/.test(await p.textContent("#yd-body")), "Ключа нет — сразу настройка: «Шаг 2 из 2 · Подключите Яндекс Ключ»");
     await p.waitForSelector("#yd-body .mxq svg", { timeout: 8000 }); await p.screenshot({ path: path.join(OUT, "10-admin-totp.png") });

@@ -77,7 +77,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     st.calls = () => page.evaluate(() => window.__pk.calls);
     st.mode = m => page.evaluate(x => { window.__pk.mode = x; }, m);
     st.profile = async () => { await page.evaluate(() => document.querySelector("[data-tab=profile]").click()); await page.waitForSelector("#profile .pf-gear", { timeout: 8000 }); await page.evaluate(() => { const g = document.querySelector("#profile .pf-gear"); if(g && g.getAttribute("aria-pressed") !== "true") g.click(); }); await page.waitForSelector("#profile [data-acr-pk]", { state: "visible", timeout: 8000 }); await sleep(250); };   // сборка 691: аккаунт — под шестерёнкой в профиле
-    st.row = () => page.evaluate(() => { const r = document.querySelector("#profile [data-acr-pk]") || document.querySelector("[data-acr-pk]"); if(!r) return null; const b = r.querySelector(".acr-b"), e = r.querySelector(".acr-e"); return { sub: r.querySelector(".acr-t span").textContent, btn: b ? b.textContent : "", dis: b ? !!b.disabled : null, href: b && b.getAttribute("href"), err: e && !e.hidden ? e.textContent : "" }; });
+    st.row = () => page.evaluate(() => { const r = document.querySelector("#profile [data-acr-pk]") || document.querySelector("[data-acr-pk]"); if(!r) return null; const b = r.querySelector(".acr-b"), e = r.querySelector(".acr-e"); return { sub: (r.querySelector(".ydt-s") || r.querySelector(".acr-t span")).textContent, btn: b ? b.textContent : "", dis: b ? !!b.disabled : null, href: b && b.getAttribute("href"), err: e && !e.hidden ? e.textContent : "" }; });
     st.pkBtn = "#profile [data-yd-pk]";
     await page.goto(ORIGIN + "/"); await sleep(opt.token ? 1500 : 900);
     return st;
@@ -110,7 +110,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     ok(u.passkeys && u.passkeys.length === 1 && (await st.creds()).length === 1, "А: ключ создан на устройстве и записан на сервере");
     ok(st.count("pk_reg_begin") === 1 && st.count("pk_reg_finish") === 1, "А: один запрос параметров, одна отправка ключа");
     await st.profile(); let row = await st.row();
-    ok(/^включён на этом устройстве · вход/.test(row.sub) && row.btn === "Настроить" && !row.err, "А: в профиле «включён на этом устройстве», кнопка «Настроить» — " + JSON.stringify(row));
+    ok(row.sub === "на этом устройстве" && row.btn === "Настроить" && !row.err, "А: в профиле (плитка, сборка 702) «на этом устройстве», кнопка «Настроить» — " + JSON.stringify(row));
     ok(await p.evaluate(() => document.getElementById("tab-auth").hidden && document.querySelector("#tab-profile .tl").textContent === "Профиль"), "А: пункта «Вход» нет, есть «Профиль»");
     await p.click("#profile [data-yd-out]"); await p.waitForSelector(".ydw [data-ydwo=out]");
     ok(/Выйти из аккаунта\?/.test(await p.locator(".ydw").textContent()), "А: выход со способом входа — «Выйти из аккаунта?»");
@@ -126,18 +126,18 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
   {
     const st = await open({ ua: UA_IPHONE, token: await tokenFor("parent@example.ru") }), p = st.page;
     await st.profile(); let row = await st.row();
-    ok(row.sub === "включён · вход по Face ID или Touch ID" && row.btn === "Добавить устройство", "Б: на iPhone слова про Face ID и Touch ID — " + JSON.stringify(row));
+    ok(row.sub === "на другом устройстве" && row.btn === "Добавить устройство" && await p.evaluate(() => /Face ID/.test(document.querySelector("#profile [data-acr-pk] .ydt-n b").textContent)), "Б: на iPhone — плитка «Face ID», «на другом устройстве» — " + JSON.stringify(row));
     await sleep(600); ok(st.count("pk_reg_begin") === 0, "Б: у кого ключ уже есть, параметры заранее не запрашиваются");
     await p.click(st.pkBtn); await sleep(1800); row = await st.row();
     const u = await get("users/u_par"), calls = await st.calls();
     ok(u.passkeys.length === 2 && u.passkeys[1].name === "iPhone", "Б: второй ключ принят и назван «iPhone»");
     ok(calls.length === 1 && calls[0].ex && calls[0].ex.length === 1 && calls[0].ex[0] > 0, "Б: устройству передан номер уже сохранённого ключа (не пустой) — " + JSON.stringify(calls[0].ex));
-    ok(row.sub === "включён на этом iPhone · вход по Face ID или Touch ID" && row.btn === "Настроить" && !row.err && (await st.calls()).length === 1, "Б: строка обновилась на месте: «включён на этом iPhone», кнопка «Настроить» — " + JSON.stringify(row));
+    ok(row.sub === "на этом iPhone" && row.btn === "Настроить" && !row.err && (await st.calls()).length === 1, "Б: строка обновилась на месте: «включён на этом iPhone», кнопка «Настроить» — " + JSON.stringify(row));
     /* сайт «забыл», что ключ здесь (другой браузер, очищенные данные): устройство само отвечает «уже есть» */
     await p.evaluate(() => { localStorage.removeItem("yd-pk-here"); location.reload(); }); await sleep(1800); await st.profile(); row = await st.row();
     ok(row.btn === "Добавить устройство", "Б: без отметки — «Добавить устройство»");
     await p.click(st.pkBtn); await sleep(1500); row = await st.row();
-    ok(/На этом iPhone ключ уже есть/.test(row.err) && row.btn === "Настроить" && /^включён на этом iPhone/.test(row.sub), "Б: повторно на том же iPhone — «ключ уже есть», строка запомнила это — " + row.err);
+    ok(/На этом iPhone ключ уже есть/.test(row.err) && row.btn === "Настроить" && /^на этом iPhone/.test(row.sub), "Б: повторно на том же iPhone — «ключ уже есть», строка запомнила это — " + row.err);
     ok((await get("users/u_par")).passkeys.length === 2 && !st.errs.length, "Б: лишний ключ не создан, ошибок скриптов нет");
     await st.cx.close();
   }
@@ -170,12 +170,12 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     ok(row.btn === "Ждём Face ID…" && row.dis === true, "Г: пока ждём — кнопка «Ждём Face ID…» и не нажимается");
     await sleep(2200); row = await st.row();
     ok(st.count("pk_reg_begin") === 1, "Г: нажатие во время подготовки не шлёт второй запрос — их " + st.count("pk_reg_begin"));
-    ok(row.err === "Почти готово. Нажмите кнопку ещё раз" && row.btn === "Включить" && row.dis === false, "Г: iPhone отказал без нажатия — «Почти готово. Нажмите кнопку ещё раз» — " + JSON.stringify(row));
+    ok(row.err === "Почти готово. Нажмите кнопку ещё раз" && row.btn === "Подключить" && row.dis === false, "Г: iPhone отказал без нажатия — «Почти готово. Нажмите кнопку ещё раз» — " + JSON.stringify(row));
     await p.click(st.pkBtn); await sleep(1800); row = await st.row();
     const calls = (await st.calls()).filter(c => c.kind === "create");
     ok(calls.length === 2 && calls[0].inClick === false && calls[1].inClick === true, "Г: второе нажатие открывает окно сразу, прямо из нажатия");
     ok(st.count("pk_reg_begin") === 1 && st.count("pk_reg_finish") === 1 && (await get("users/u_two")).passkeys.length === 1, "Г: параметры не сгорели от отказа: запрос на сервер был один, ключ создан");
-    ok(/^включён/.test(row.sub) && !row.err && !st.errs.length, "Г: строка «включён», ошибок нет");
+    ok(/^на /.test(row.sub) && !row.err && !st.errs.length, "Г: строка «включён», ошибок нет");
     await st.cx.close();
   }
 
@@ -195,7 +195,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     ok(/^Окно Face ID не ответило\. Нажмите ещё раз\./.test(row.err) && row.dis === false, "Д: зависшее окно не убивает кнопку навсегда — " + row.err);
     ok(st.count("pk_reg_begin") === 1 && st.count("pk_reg_finish") === 0, "Д: три отказа подряд — на сервер больше не ходили");
     await st.mode("real"); await p.click(st.pkBtn); await sleep(1800); row = await st.row();
-    ok(/^включён/.test(row.sub) && !row.err && (await get("users/u_old")).passkeys.length === 1, "Д: после отказов ключ включается с тех же параметров");
+    ok(/^на /.test(row.sub) && !row.err && (await get("users/u_old")).passkeys.length === 1, "Д: после отказов ключ включается с тех же параметров");
     ok(!st.errs.length, "Д: ошибок скриптов нет " + st.errs.join(" | "));
     await st.cx.close();
   }
@@ -206,7 +206,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await st.profile(); await sleep(700);
     st.drop.pk_reg_finish = 1;
     await p.click(st.pkBtn); await sleep(3800); let row = await st.row();
-    ok(st.count("pk_reg_finish") === 2 && (await get("users/u_net")).passkeys.length === 1 && /^включён/.test(row.sub) && !row.err, "Е: первая отправка оборвалась — сайт повторил сам, ключ на сервере");
+    ok(st.count("pk_reg_finish") === 2 && (await get("users/u_net")).passkeys.length === 1 && /^на /.test(row.sub) && !row.err, "Е: первая отправка оборвалась — сайт повторил сам, ключ на сервере");
     await st.cx.close();
   }
 
@@ -222,7 +222,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await loginByCode(st, "parent@example.ru"); await sleep(2500);
     ok(await p.evaluate(() => !document.getElementById("yd-login")), "Ж: вход по коду работает");
     await st.profile(); const row = await st.row();
-    ok(/внутри приложения/.test(row.sub) && row.btn === "Открыть в Safari" && /^x-safari-https:\/\/localhost/.test(row.href || ""), "Ж: в профиле вместо кнопки — «Открыть в Safari» — " + JSON.stringify(row));
+    ok(/только в Safari/.test(row.sub) && row.btn === "Открыть в Safari" && /^x-safari-https:\/\/localhost/.test(row.href || ""), "Ж: в профиле вместо кнопки — «Открыть в Safari» — " + JSON.stringify(row));
     await p.evaluate(() => document.querySelector("#profile [data-acr-pk]").scrollIntoView({ block: "center" })); await shot(st, "g-profile-webview", "#profile .acc");
     ok(st.count("pk_reg_begin") === 0 && !(await st.calls()).length && !st.errs.length, "Ж: окно устройства не вызывается, ошибок нет");
     await st.cx.close();
@@ -233,7 +233,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     ok(st3.count("pk_auth_begin") === 0, "Ж: Яндекс — параметры входа не запрашиваются");
     await shot(st3, "g-login-yandex", "#yd-login .c");
     await loginByCode(st3, "parent@example.ru"); await sleep(2500); await st3.profile(); const r3 = await st3.row();
-    ok(/Яндекс Браузер на iPhone не умеет входить по Face ID/.test(r3.sub) && r3.btn === "Открыть в Safari", "Ж: Яндекс — в профиле объяснение и «Открыть в Safari» — " + r3.sub);
+    ok(/только в Safari/.test(r3.sub) && r3.btn === "Открыть в Safari", "Ж: Яндекс — в профиле объяснение и «Открыть в Safari» — " + r3.sub);
     await st3.cx.close();
     /* другой браузер на iPhone, который отказывает сразу: после двух отказов сайт запоминает и прячет кнопку */
     const UA_OPERA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1 OPT/5.0.0";
@@ -296,7 +296,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await p.evaluate(() => { window.__pk.skew = 200000 + 215000; }); await p.click(st.pkBtn); await sleep(2200);
     const calls = (await st.calls()).filter(c => c.kind === "create"), row = await st.row();
     ok(st.count("pk_reg_begin") === 3 && calls.length === 1, "Л: параметрам 3 мин 35 с — для нажатия берутся новые, а не почти просроченные");
-    ok(/^включён/.test(row.sub) && !row.err && (await get("users/u_long")).passkeys.length === 1 && !st.errs.length, "Л: ключ создан" + (row.err ? " — " + row.err : ""));
+    ok(/^на /.test(row.sub) && !row.err && (await get("users/u_long")).passkeys.length === 1 && !st.errs.length, "Л: ключ создан" + (row.err ? " — " + row.err : ""));
     await st.cx.close();
   }
 
@@ -305,11 +305,12 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await mkUser("u_set", "set@example.ru", "Лебедева Ирина Олеговна", "parent");
     const st = await open({ ua: UA_IPHONE, token: await tokenFor("set@example.ru") }), p = st.page;
     await st.profile();
-    await p.click('#profile .acc [data-yd-ways="s"]'); await sleep(900);
-    ok(await p.evaluate(() => { const a = document.querySelector("#settings .set-acc.open"); return !!a && /Выйти везде/.test(a.textContent); }), "М: «Устройства и сеансы → Открыть» — настройки входа, раздел «Сеансы» сразу раскрыт");
-    await st.profile(); await p.click("#profile .acc [data-yd-ways] >> nth=0"); await p.waitForSelector('[data-au="pk-add"]', { timeout: 8000 }); await sleep(600);
+    await p.click('#profile [data-yd-dev]'); await p.waitForSelector(".ydd .ydd-here", { timeout: 8000 });
+    ok(/Вы здесь/.test(await p.locator(".ydd").textContent()), "М: «Устройства и сеансы → Открыть» — окно устройств, это устройство отмечено (сборка 702)");
+    await p.evaluate(() => tgModalClose(true));
+    await p.evaluate(() => { const b = document.createElement("button"); b.setAttribute("data-yd-ways", "m"); document.body.append(b); b.click(); b.remove(); }); await p.waitForSelector('[data-au="pk-add"]', { timeout: 8000 }); await sleep(600);
     const txt = await p.evaluate(() => document.querySelector('[data-au="pk-add"]').closest(".set-line").textContent);
-    ok(/Face ID или Touch ID этого iPhone/.test(txt), "М: «Почта → Изменить» — раздел «Способы входа» раскрыт; слова про этот iPhone — " + txt);
+    ok(/Face ID или Touch ID этого iPhone/.test(txt), "М: настройки входа — раздел «Способы входа» раскрыт; слова про этот iPhone — " + txt);
     ok(st.count("pk_reg_begin") === 1, "М: кнопка «Добавить ключ» на экране — параметры готовы заранее — запросов " + st.count("pk_reg_begin"));
     await p.click('[data-au="pk-add"]'); await sleep(2200);
     const calls = (await st.calls()).filter(c => c.kind === "create");
@@ -319,10 +320,10 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await p.click('[data-au="pk-rm"]'); await sleep(300); await p.click('[data-au="pk-rm-ok"]'); await sleep(1500);
     ok(!(await get("users/u_set")).passkeys.length && !st.errs.length, "М: ключ удаляется из списка с подтверждением, ошибок нет " + st.errs.join(" | "));
     await st.profile(); const rowM = await st.row();
-    ok(rowM.btn === "Включить" && /^Вход по Face ID/.test(rowM.sub) && await p.evaluate(() => !localStorage.getItem("yd-pk-here")), "М: после удаления строка в профиле снова «Включить», отметка снята — " + JSON.stringify(rowM));
+    ok(rowM.btn === "Подключить" && /^не подключено/.test(rowM.sub) && await p.evaluate(() => !localStorage.getItem("yd-pk-here")), "М: после удаления строка в профиле снова «Включить», отметка снята — " + JSON.stringify(rowM));
     await st.cx.close();
     const w = await open({ ua: UA_WEBVIEW, token: await tokenFor("set@example.ru") });
-    await w.profile(); await w.page.click("#profile .acc [data-yd-ways] >> nth=0"); await sleep(1200);
+    await w.profile(); await w.page.evaluate(() => { const b = document.createElement("button"); b.setAttribute("data-yd-ways", "m"); document.body.append(b); b.click(); b.remove(); }); await sleep(1200);
     const wt = await w.page.evaluate(() => { const a = document.querySelector('#settings a[href^="x-safari-https://"]'); return a ? a.closest(".set-line").textContent : ""; });
     ok(/включается в Safari/.test(wt) && await w.page.locator('[data-au="pk-add"]').count() === 0, "М: во встроенном браузере в настройках подсказка вместо кнопки — " + wt);
     await w.cx.close();
@@ -336,24 +337,12 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     const credId = crypto.randomBytes(20);
     await put("users/u_adm", "users", { id: "u_adm", email: "admin@example.ru", name: "Администратор Школы", role: "admin", tv: 0, passkeys: [{ id: credId.toString("base64url"), pub: cose.toString("base64url"), counter: 0, name: "iPhone", at: new Date().toISOString() }] });
     await put("idx/email/" + sha("admin@example.ru"), "idx", { uid: "u_adm" }); await put("pk/" + credId.toString("base64url"), "pk", { uid: "u_adm" });
-    /* а) на этом iPhone ключа нет */
+    /* сборка 702 / сервер v33: сотрудникам (и администратору) — только MAX + Яндекс Ключ; ключ доступа второй шаг не заменяет */
     const no = await open({ ua: UA_IPHONE, w: 390 }), q = no.page;
-    await loginByCode(no, "admin@example.ru"); await q.waitForSelector("#yd-2pk");
-    ok(await q.locator("#yd-2pk").textContent() === "Подтвердить по Face ID" && !/Telegram/.test(await q.locator("#yd-body").textContent()), "Н: второй шаг на iPhone — кнопка про Face ID, Telegram нет; пояснение, где должен быть ключ");
-    await shot(no, "n-step2", "#yd-login .c");
-    await no.mode("cancel"); await q.click("#yd-2pk"); await sleep(1900);
-    const e1 = await q.locator("#yd-login .e").textContent();
-    ok(/^Подтверждение не прошло\. Нажмите ещё раз\. Если на этом iPhone нет ключа администратора/.test(e1) && await q.evaluate(() => !document.querySelector("#yd-2pk").disabled), "Н: ключа на этом iPhone нет — понятный отказ, кнопка жива — " + e1);
+    await loginByCode(no, "admin@example.ru");
+    await q.waitForFunction(() => /Подключите MAX/.test((document.querySelector("#yd-body") || {}).textContent || ""), null, { timeout: 10000 });
+    ok(/Шаг 1 из 2/.test(await q.locator("#yd-body").textContent()) && !(await q.$("#yd-2pk")) && !no.errs.length, "Н: администратор только с ключом доступа — настройка «Шаг 1 из 2 · Подключите MAX», Face ID вторым шагом не предлагается");
     await no.cx.close();
-    /* б) ключ на этом iPhone есть */
-    const yes = await open({ ua: UA_IPHONE }), p = yes.page;
-    await yes.addCred({ credentialId: credId.toString("base64"), isResidentCredential: true, rpId: "localhost", privateKey: kp.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"), userHandle: Buffer.from("u_adm").toString("base64"), signCount: 0 });
-    await loginByCode(yes, "admin@example.ru"); await p.waitForSelector("#yd-2pk"); await sleep(600);
-    await p.click("#yd-2pk"); await sleep(3000);
-    ok(/Подключите MAX/.test(await p.locator("#yd-body").textContent()) && /Шаг 1 из 2/.test(await p.locator("#yd-body").textContent()), "Н: второй шаг пройден, но MAX и Яндекс Ключа нет — настройка «Шаг 1 из 2 · Подключите MAX» (сборка 701)");
-    const calls = (await yes.calls()).filter(c => c.kind === "get");
-    ok(calls.length === 1 && calls[0].inClick && !yes.errs.length, "Н: окно вызвано прямо из нажатия, ошибок нет " + yes.errs.join(" | "));
-    await yes.cx.close();
   }
 
   /* ===== О. Первый вход по коду приглашения на iPhone: привязка ключа сразу ===== */
@@ -373,7 +362,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
   {
     const st = await open({ ua: UA_IPHONE, noWebauthn: true, token: await tokenFor("net@example.ru") });
     await st.profile(); const row = await st.row();
-    ok(/не поддерживает ключи доступа\. Откройте сайт в Safari/.test(row.sub) && !row.btn && !st.errs.length, "К: нет поддержки — текст без кнопки — " + row.sub);
+    ok(/не работает в этом браузере/.test(row.sub) && !row.btn && !st.errs.length, "К: нет поддержки — текст без кнопки — " + row.sub);
     await st.cx.close();
   }
 
