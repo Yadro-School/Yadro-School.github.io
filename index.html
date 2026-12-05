@@ -178,24 +178,24 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 .ax-q{height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 10px 0 29px;font:inherit;font-size:13px;width:190px;color:var(--ink)}
 .ax-q:focus{outline:2px solid color-mix(in srgb,var(--pen) 45%,transparent);outline-offset:0}
 .ax-sec{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:visible}
-.ax-t{display:grid;grid-template-columns:8px minmax(0,1.5fr) 112px 92px minmax(0,1.4fr) 50px 132px 28px 28px;column-gap:10px;align-items:center}
-.ax-th{padding:7px 14px;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.ax-t{display:grid;grid-template-columns:8px minmax(0,1.5fr) 122px 98px minmax(0,1.4fr) 54px 150px 30px 30px;column-gap:12px;align-items:center}
+.ax-th{padding:8px 16px;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
 .ax-gh{display:flex;align-items:center;gap:8px;padding:7px 14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2.5%,transparent);font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
 .ax-gh:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.ax-gh b{color:var(--ink);font-weight:600;font-size:13px}.ax-gh .ch{width:10px;font-size:10px}.ax-gh em{font-style:normal;color:color-mix(in srgb,var(--warn) 75%,var(--ink))}
-.ax-r{padding:5px 14px;border-top:1px solid var(--line);font-size:13px;cursor:pointer;position:relative;min-height:38px;transition:background .12s}
+.ax-r{padding:6px 16px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer;position:relative;min-height:46px;transition:background .12s}
 .ax-r:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}.ax-r.open{background:color-mix(in srgb,var(--pen) 4%,transparent)}
 .ax-r:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
 .ax-r.off .nm b{color:var(--muted)}
 .ax-r.flash{animation:axf 1.4s ease}@keyframes axf{0%,40%{background:var(--pen-soft)}100%{background:transparent}}
 .ax-r .nm{display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden;white-space:nowrap}
-.ax-r .nm b{font-weight:500;flex:none}.ax-r .nm small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.ax-r .wh,.ax-r .nx{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ax-ls{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ax-r .nm b{font-weight:500;flex:none}.ax-r .nm small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.ax-r .wh,.ax-r .nx{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-ls{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .ax-ls time{color:var(--muted);margin-right:6px}.ax-ls.f{color:var(--bad)}.ax-ls.w{color:color-mix(in srgb,var(--warn) 72%,var(--ink))}.ax-ls.ok{color:var(--good)}
 .ax-mk{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--pen);background:var(--pen-soft);border-radius:6px;padding:0 6px;margin-left:6px;font-weight:500;vertical-align:1px}.ax-mk svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.2}
-.ax .r7{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.ax .r7.w{color:color-mix(in srgb,var(--warn) 72%,var(--ink))}
+.ax .r7{font-size:13.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.ax .r7.w{color:color-mix(in srgb,var(--warn) 72%,var(--ink))}
 .ax-24{display:flex;gap:1.5px;align-items:center;height:20px}
-.ax-24 i{flex:1;height:12px;border-radius:2px;background:var(--line);opacity:.5;transition:transform .1s}
+.ax-24 i{flex:1;height:15px;border-radius:2px;background:var(--line);opacity:.5;transition:transform .1s}
 .ax-24 i:hover{transform:scaleY(1.35);opacity:1}
 .ax-24 i.o{background:var(--good);opacity:.75}.ax-24 i.w{background:var(--warn);opacity:1}.ax-24 i.f{background:var(--bad);opacity:1}.ax-24 i.now{box-shadow:0 0 0 1.5px var(--ink)}
 .ax-ic{width:28px;height:28px;border-radius:8px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--muted)!important}
@@ -206,24 +206,46 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 .ax-run i::after{content:"";position:absolute;inset:0;width:40%;background:var(--pen);border-radius:2px;animation:axr 1s linear infinite}@keyframes axr{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .ax-menu{position:absolute;right:12px;top:36px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px rgba(0,0,0,.35);padding:4px;display:flex;flex-direction:column;min-width:220px;cursor:default}
 .ax-menu button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font-size:13px!important}.ax-menu button:hover{background:var(--surface,rgba(0,0,0,.05))}.ax-menu button.red{color:var(--bad)!important}
-.ax-x{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;padding:8px 14px 14px 32px;background:color-mix(in srgb,var(--pen) 4%,transparent)}
+.ax-x{padding:12px 18px 18px 36px;background:color-mix(in srgb,var(--pen) 4%,transparent);font-size:14px}
+.ax-xg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;margin-top:14px}
+.ax-x .ax-b{height:36px;padding:0 14px;border-radius:10px;font-size:14px!important}
+.ax-x .ax-wb{font-size:14px;padding:10px 13px}
+.axl-hd{display:flex;align-items:baseline;gap:12px;margin-top:6px}.axl-hd .ax-lbl{margin:0}.axl-sum{font-size:13.5px;color:var(--muted)}.axl-sum b.f{color:var(--bad);font-weight:500}
+.axl{margin-top:8px}
+.axl-b{position:relative;height:48px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.axl-g{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.axl-t{position:absolute;top:12px;bottom:12px;width:7px;margin-left:-3.5px;padding:0;border:0;border-radius:4px;background:var(--good);opacity:.7;cursor:pointer;transition:opacity .12s,top .12s,bottom .12s}
+.axl-t.thin{width:3px;margin-left:-1.5px}
+.axl-t.w{background:var(--warn);opacity:1}.axl-t.f{background:var(--bad);opacity:1;top:7px;bottom:7px}.axl-t.n{background:var(--muted);opacity:.45}
+.axl-t:hover,.axl-t.on{opacity:1;top:5px;bottom:5px}.axl-t.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.axl-t:active{scale:1!important}
+.axl-now{position:absolute;right:-1px;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:var(--pen)}
+.axl-h{position:relative;height:20px;margin-top:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.axl-h span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.axl-h span.now{right:0;transform:none;color:var(--pen)}
+.axr-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px 12px;margin-bottom:12px}
+.axr-c.f{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.axr-c.w{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
+.axr-h{display:flex;align-items:center;gap:8px;font-size:14px}.axr-h b{font-weight:600}.axr-h span{color:var(--muted)}.axr-c.f .axr-h span{color:var(--bad)}.axr-h em{margin-left:auto;font-style:normal;color:var(--muted);font-size:13px}
+.axr-x{width:26px;height:26px;border:0;background:none;border-radius:7px;color:var(--muted)!important;font-size:18px!important;line-height:1;padding:0}.axr-x:hover{background:var(--surface,rgba(0,0,0,.05))}
+.axr-n{margin:8px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.axr-m{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}.axr-m b{color:var(--ink);font-weight:500}
+.axr-a{margin-top:10px}
 .ax-wb{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.5;margin-bottom:8px}
 .ax-wb.f{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}.ax-wb.w{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
 .ax-wb p{margin:0}.ax-wb b{font-weight:600}
 .ax-acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.ax-kv{display:grid;grid-template-columns:62px minmax(0,1fr);gap:5px 10px;align-items:center;font-size:12.5px}
+.ax-kv{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
 .ax-kv>span:nth-child(odd){color:var(--muted)}
 .ax-ch{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.ax-ch button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:1px 8px;font-size:12.5px!important}.ax-ch button:hover{border-color:var(--pen);color:var(--pen)!important}
+.ax-ch button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 10px;font-size:13.5px!important}.ax-ch button:hover{border-color:var(--pen);color:var(--pen)!important}
 .ax-ch button.tm{font-weight:600}.ax-ch button.gh{border:0;color:var(--pen)!important;padding:1px 4px}.ax-ch em{font-style:normal;color:var(--muted)}
 .ax-tmp{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px}
 .ax-tmp button{border:0;background:none;border-radius:7px;padding:4px 9px;font-size:12.5px!important}.ax-tmp button:hover{background:var(--surface,rgba(0,0,0,.05))}.ax-tmp button.on{background:var(--pen-soft);color:var(--pen)!important}
-.ax-lbl{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ax-lbl{font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .ax-runs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 4px}
-.ax-run1{display:grid;grid-template-columns:78px 8px minmax(0,1fr) 40px;column-gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:5px 6px;border-radius:8px;font-size:12.5px!important}
+.ax-run1{display:grid;grid-template-columns:84px 8px minmax(0,1fr) 46px;column-gap:9px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 8px;border-radius:9px;font-size:14px!important}
 .ax-run1:hover{background:var(--surface,rgba(0,0,0,.04))}.ax-run1.on{background:var(--pen-soft)}.ax-run1.on span{white-space:normal}
 .ax-run1 time,.ax-run1 em{color:var(--muted);font-style:normal}.ax-run1 em{text-align:right}.ax-run1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ax-empty{color:var(--muted);font-size:13px;margin:4px 0}
+.ax-empty{color:var(--muted);font-size:14px;margin:4px 0}
 .ax-tip{position:absolute;z-index:30;transform:translate(-50%,-100%);background:var(--card);border:1px solid var(--line);box-shadow:0 10px 26px -12px rgba(0,0,0,.35);border-radius:9px;padding:6px 9px;font-size:12px;white-space:nowrap;line-height:1.4;pointer-events:none}
 .ax-tip b{font-weight:600}
 .ax-stop{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--bad) 7%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line));border-radius:12px;padding:8px 12px;font-size:13px}.ax-stop .ax-b{margin-left:auto}
@@ -266,14 +288,14 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 .axm-chat{border-top:1px solid var(--line);padding:8px 12px 10px;display:flex;flex-direction:column;gap:7px}
 .axm-chips{display:flex;gap:5px;flex-wrap:wrap}.axm-chips button{height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 9px;font-size:12.5px!important}.axm-chips button:hover{border-color:var(--pen);color:var(--pen)!important}
 .axm-in{display:flex;gap:6px}.axm-in input{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--paper,var(--card));padding:0 11px;font:inherit;font-size:13.5px;color:var(--ink)}
-.axm-me{align-self:flex-end;background:var(--pen-soft);border-radius:12px 12px 4px 12px;padding:6px 10px;font-size:13px;max-width:70%}
-.axm-ans{align-self:flex-start;border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:7px 11px;font-size:13px;line-height:1.5;max-width:88%}.axm-ans ol{margin:3px 0 0;padding-left:18px}
+.axm-me{align-self:flex-end;background:var(--pen-soft);border-radius:12px 12px 4px 12px;padding:7px 11px;font-size:14px;max-width:70%}
+.axm-ans{align-self:flex-start;border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:9px 13px;font-size:14px;line-height:1.5;max-width:88%}.axm-ans ol{margin:3px 0 0;padding-left:18px}
 @media(max-width:820px){
  .ax-k{grid-template-columns:1fr 1fr}
  .ax-t{grid-template-columns:8px minmax(0,1fr) 28px 28px;row-gap:1px}.ax-th{display:none}
  .ax-r .wh,.ax-r .nx,.ax-r .r7,.ax-r .ax-24{display:none}
  .ax-r .nm{grid-column:2;grid-row:1}.ax-r .nm small{display:none}.ax-r>.ax-ls,.ax-r>.ax-run{grid-column:2;grid-row:2}.ax-r>.ax-dot{grid-row:1/3}.ax-r>.ax-ic{grid-row:1/3}
- .ax-x{grid-template-columns:1fr;padding-left:14px}
+ .ax-x{padding-left:14px;padding-right:14px}.ax-xg{grid-template-columns:1fr}.axl-t{width:3px;margin-left:-1.5px}.axl-h span:not(.now):nth-child(even){display:none}
  .ax-qw{margin-left:0;flex:1}.ax-q{width:100%}
  .axm-g{grid-template-columns:1fr}.axm-g>div+div{border-left:0;border-top:1px solid var(--line)}.axm-rules{grid-template-columns:1fr}.axm-lk{grid-template-columns:1fr 1fr}
  .axm-need{grid-template-columns:8px minmax(0,1fr) auto}.axm-need span{display:none}
@@ -10859,6 +10881,26 @@ function axRow(x){
   <button type="button" class="ax-ic" data-axrun="${esc(x.id)}" aria-label="Запустить ${esc(x.nm)}" ${x.g === "off" || (x.j && x.j.off) ? "disabled" : ""}>${AX_IC.p}</button><button type="button" class="ax-ic dots" data-axmenu="${esc(x.id)}" aria-label="Ещё">${AX_IC.d}</button>
   ${AXV.menu === x.id ? axMenu(x) : ""}</div>${open ? axDetail(x) : ""}`;
 }
+const axPl = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+/* линия работы: последние 24 часа, отметка на каждый запуск, деления каждые 3 часа, справа — «сейчас» */
+function axLine(x, RR){
+  const now = Date.now(), t0 = now - 864e5, pos = t => ((t - t0) / 864e5 * 100).toFixed(2), thin = RR.length > 90 ? " thin" : "";
+  const sel = AXV.rsel || "", st0 = new Date(t0); st0.setMinutes(0, 0, 0); let h = st0.getTime() + 36e5; while(new Date(h).getHours() % 3) h += 36e5;
+  let grid = "", lab = ""; for(; h < now - 36e5 * .6; h += 3 * 36e5){ grid += `<i class="axl-g" style="left:${pos(h)}%"></i>`; lab += `<span style="left:${pos(h)}%">${("0" + new Date(h).getHours()).slice(-2)}:00</span>`; }
+  const ticks = RR.map(r => { const k = x.id + "@" + r.t, n = String(r.note || AGR_T[r.st] || "").replace(/^Вручную: /, "вручную: ");
+    return `<button type="button" class="axl-t ${axSt(r.st)}${thin}${sel === k ? " on" : ""}" style="left:${pos(r.t)}%" data-axrsel="${esc(k)}" data-tip="${esc(ag3hm(r.t) + " · " + (n.length > 60 ? n.slice(0, 58) + "…" : n))}" aria-label="${esc(ag3hm(r.t) + ": " + n)}"></button>`; }).join("");
+  return `<div class="axl"><div class="axl-b">${grid}${ticks}<i class="axl-now" aria-hidden="true"></i></div><div class="axl-h">${lab}<span class="now">сейчас</span></div></div>`;
+}
+const AXRS = { o: "без замечаний", w: "замечание", f: "сбой", n: "пропущен" };
+function axRunAfter(x, r){ return (AGR.runs[x.id] || []).filter(q => q.t > r.t).sort((p, q) => p.t - q.t)[0] || null; }
+/* карточка выбранного запуска: что было, что сказал Механик, что было потом */
+function axRunCard(x, r){
+  const st = axSt(r.st), note = String(r.note || AGR_T[r.st] || "").replace(/^Вручную: /, "вручную: "), bad = st === "f" || st === "w", dg = bad ? mxDiag(r.note) : null, af = axRunAfter(x, r);
+  const after = !bad ? "" : af ? (axSt(af.st) === "o" ? `Следующий запуск в ${ag3hm(af.t)} прошёл без замечаний.` : `Следующий запуск в ${ag3hm(af.t)} — тоже ${AXRS[axSt(af.st)]}.`) : "После него запусков ещё не было.";
+  return `<div class="axr-c ${st}"><div class="axr-h">${axDot(st)}<b>${esc(axDay(r.t))}</b><span>${AXRS[st]}</span><em>${r.ms != null ? esc(agSec(r.ms)) : ""}</em><button type="button" class="axr-x" data-axrsel="" aria-label="Закрыть">×</button></div>
+    <p class="axr-n">${esc(note)}</p>${bad ? `<p class="axr-m"><b>${esc(dg.what)}.</b> ${esc(after)}</p>` : ""}
+    <div class="axr-a">${axB(bad ? "Спросить Механика, что случилось" : "Спросить Механика", `data-axrask="${esc(x.id + "@" + r.t)}"`, bad ? "pri" : "")}</div></div>`;
+}
 function axDetail(x){
   const a = x.a, warn = x.st === "f" || x.st === "w" || x.st === "n";
   const run = x.g === "off" ? "" : x.j ? axB(x.j.off ? "Включить" : "Запустить сейчас", x.j.off ? `data-axmi="off" data-id="${esc(x.id)}"` : `data-axrun="${esc(x.id)}"`, "pri")
@@ -10866,15 +10908,23 @@ function axDetail(x){
     : x.mode === "open" && a.action ? `<button type="button" class="ax-b pri" ${a.action.attr}>${esc(a.action.label)}</button>` : x.mode === "ai" ? axB(AG.busy && AG.run === a.id ? "Работает…" : "Запустить", `data-ag-go="${esc(a.id)}" ${AG.busy ? "disabled" : ""}`, "pri") : "";
   const ai = x.mode === "ai" && x.g !== "off" ? `<div class="imp-grid ag-in"><label class="imp-drop" for="ag-file"><input type="file" id="ag-file" accept=".pdf,.xlsx,.xlsm,.xls,.ods,.csv,.txt,.png,.jpg,.jpeg,.webp" data-ag-file><b>${AG.file && AG.run === a.id ? esc(AG.file.name) : "Файл (необязательно)"}</b><span>PDF, Excel, CSV, текст, фото</span></label><div class="imp-fields"><label for="ag-text">Текст или уточнение</label><textarea id="ag-text" class="imp-text" rows="3" data-ag-text>${AG.run === a.id ? esc(AG.text) : ""}</textarea></div></div>${AG.run === a.id && (AG.out || AG.busy) ? `<pre class="ag-out" id="ag-out">${esc(AG.out || "Думаю…")}</pre>` : ""}${AG.run === a.id && AG.err ? `<p class="mk-err">${esc(AG.err)}</p>` : ""}` : "";
   const chips = L => L.length ? L.map(v => `<button type="button" data-axq="${esc(v)}">${esc(v)}</button>`).join("") : "<em>—</em>";
-  return `<div class="ax-x"><div>
+  /* сборка 702 (владелец 05.12: «очень мелко; при нажатии — нормальная линия работы, чтобы спросить Механика, что произошло»):
+     линия работы за сутки — каждый запуск отдельной отметкой; нажатие на отметку или строку — карточка запуска и «Спросить Механика» */
+  const RR = (AGR.runs[x.id] || []).filter(r => r && r.t && Date.now() - r.t < 864e5).sort((p, q) => p.t - q.t);
+  const selT = AXV.rsel && AXV.rsel.startsWith(x.id + "@") ? +AXV.rsel.slice(x.id.length + 1) : 0, selR = selT ? (AGR.runs[x.id] || []).find(r => r.t === selT) : null;
+  const bad24 = RR.filter(r => r.st === "fail" || r.st === "warn").length;
+  return `<div class="ax-x">
     ${warn && (x.mech || x.fix) ? `<div class="ax-wb ${x.st}">${x.mech ? `<p><b>Механик:</b> ${esc(x.mech)}.</p>` : ""}${x.fix ? `<p><b>Что сделать:</b> ${esc(x.fix)}</p>` : ""}</div>` : ""}
     <div class="ax-acts">${run}${axB("Спросить Механика", `data-axmi="ask" data-id="${esc(x.id)}"`)}${x.j ? axB(x.j.off ? "Включить" : "Выключить", `data-axmi="off" data-id="${esc(x.id)}"`, x.j.off ? "" : "red") : ""}${!a.builtin ? axB("Править", `data-ag-edit="${esc(a.id)}"`) : ""}</div>
     ${ai}
+    <div class="axl-hd"><span class="ax-lbl">Линия работы · сутки</span><span class="axl-sum">${RR.length ? `${RR.length} ${axPl(RR.length, "запуск", "запуска", "запусков")}${bad24 ? ` · <b class="f">${bad24} с замечаниями</b>` : " · без замечаний"}` : "за сутки не запускался"}</span></div>
+    ${axLine(x, RR)}
+    <div class="ax-xg"><div>
     <div class="ax-kv"><span>Берёт</span><span class="ax-ch">${chips(x.src)}</span><span>Кладёт</span><span class="ax-ch">${chips(x.dst)}</span>
     <span>Когда</span><span class="ax-ch"><em>${esc(x.j ? (x.j.off ? "выключен вручную" : x.j.when + " · следующий " + x.next) : String(a.who || x.when))}</em></span>
     <span>7 дней</span><span class="ax-ch"><em>${x.ok7[1] ? `без замечаний ${x.ok7[0]} из ${x.ok7[1]}` : "не запускался"}</em></span></div>
     ${a.id === "mod" ? modPanel() : ""}${a.id === "qa" ? qaPanel() : ""}
-  </div><div><div class="ax-lbl">Последние запуски</div>${x.runs.length ? `<div class="ax-runs">${x.runs.map((r, i) => `<button type="button" class="ax-run1${AXV.rsel === x.id + i ? " on" : ""}" data-axrsel="${esc(x.id + i)}"><time>${esc(axDay(r.t))}</time>${axDot(axSt(r.st))}<span>${esc(String(r.note || AGR_T[r.st] || "").replace(/^Вручную: /, "вручную: "))}</span><em>${r.ms != null ? esc(agSec(r.ms)) : ""}</em></button>`).join("")}</div>` : `<p class="ax-empty">Запусков ещё не было</p>`}</div></div>`;
+  </div><div>${selR ? axRunCard(x, selR) : ""}<div class="ax-lbl">Последние запуски</div>${x.runs.length ? `<div class="ax-runs">${x.runs.map(r => `<button type="button" class="ax-run1${selT === r.t ? " on" : ""}" data-axrsel="${esc(x.id + "@" + r.t)}"><time>${esc(axDay(r.t))}</time>${axDot(axSt(r.st))}<span>${esc(String(r.note || AGR_T[r.st] || "").replace(/^Вручную: /, "вручную: "))}</span><em>${r.ms != null ? esc(agSec(r.ms)) : ""}</em></button>`).join("")}</div>` : `<p class="ax-empty">Запусков ещё не было</p>`}</div></div></div>`;
 }
 /* Механик: чинит сам (повтор до 2 раз через 5 минут, затем запасной источник), тебе — только то, что без тебя не решить */
 function axMech(X){
@@ -10963,6 +11013,13 @@ document.addEventListener("click", e => {
       if(j.off){ go(); return; } axModal(`Выключить «${esc(it.nm)}»?`, `Агент перестанет запускаться по расписанию (${esc(j.when)}). Механик не будет его чинить, пока не включите.`, "Выключить", true, go); return; }
     return; }
   if((x = g("[data-axrsel]"))){ AXV.rsel = AXV.rsel === x.dataset.axrsel ? "" : x.dataset.axrsel; renderAgents(); return; }
+  if((x = g("[data-axrask]"))){ const k = x.dataset.axrask, at = k.lastIndexOf("@"), id = k.slice(0, at), t = +k.slice(at + 1), it = axAll().find(y => y.id === id), r = it && (AGR.runs[id] || []).find(q => q.t === t); if(!it || !r) return;
+    const st = axSt(r.st), note = String(r.note || AGR_T[r.st] || ""), bad = st === "f" || st === "w", dg = mxDiag(r.note), af = axRunAfter(it, r), okAfter = af && axSt(af.st) === "o";
+    const same = (AGR.runs[id] || []).filter(q => Date.now() - q.t < 864e5 && (q.st === "fail" || q.st === "warn") && mxDiag(q.note).what === dg.what).length;
+    AXV.mx = true; AXV.mxQ = `Что было у «${it.nm}» в ${ag3hm(t)}?`;
+    AXV.mxAns = !bad ? `<b>Запуск прошёл без замечаний.</b> ${esc(note)}${r.ms != null ? ". Длился " + esc(agSec(r.ms)) : ""}.`
+      : `<b>${esc(dg.what)}.</b> В журнале запуска: «${esc(note)}».<br>${af ? (okAfter ? `Следующий запуск в ${ag3hm(af.t)} прошёл без замечаний — сейчас всё работает.` : `Следующий запуск в ${ag3hm(af.t)} — тоже ${AXRS[axSt(af.st)]}.`) : "После него запусков ещё не было."}${same > 1 ? ` За сутки такое было ${same} ${axPl(same, "раз", "раза", "раз")}.` : ""}<br>Что сделать: ${okAfter && dg.kind === "restart" ? "ничего, повтор уже помог." : esc(dg.fix)}`;
+    renderAgents(); const m = document.getElementById("axm"); if(m) m.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
   if((x = g("[data-axq]"))){ AXV.q = x.dataset.axq.split(" ")[0]; AXV.f = "all"; renderAgents(); return; }
   if((x = g("[data-axf]"))){ AXV.f = x.dataset.axf; if(x.hasAttribute("data-axclear")) AXV.q = ""; renderAgents(); return; }
   if((x = g("[data-axgo]"))){ const id = x.dataset.axgo; AXV.f = "all"; AXV.q = ""; AXV.open[id] = true; AXV.coll = {}; renderAgents(); const r = document.querySelector(`[data-axrow="${CSS.escape(id)}"]`); if(r){ r.scrollIntoView({ block: "center", behavior: "smooth" }); r.classList.add("flash"); } return; }
@@ -16551,7 +16608,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "701";
+const BUILD = "702";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
