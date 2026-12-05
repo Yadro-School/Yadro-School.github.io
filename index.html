@@ -2802,6 +2802,10 @@ body{overflow-x:clip}
 .gfl-c{display:flex;flex-wrap:wrap;gap:6px}
 .gfl .chip i{font-style:normal;font-size:11px;margin-left:6px;opacity:.65}
 .gfl-s{display:flex;align-items:center;gap:6px;padding:0 12px;height:34px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted);min-width:170px}
+/* сборка 705 (владелец 05.12): период — в одном блоке с «Показать» и поиском; поиск длиннее и ровно по левому краю на телефоне */
+#grades .gfl{display:flex;flex-wrap:wrap!important;align-items:center;justify-content:flex-start!important;gap:8px!important}
+#grades .gfl .gfl-s{margin:0 0 0 auto!important;flex:1 1 240px!important;max-width:360px;min-width:180px;width:auto!important}
+@media(max-width:700px){#grades .gfl .gfl-s{flex:1 1 100%!important;max-width:none;min-width:0;margin:0!important}#grades .gfl .jr-ddb>span{display:none}}
 .gfl-s input{appearance:none;border:0;background:none;outline:0;font:inherit;font-size:13px;color:var(--ink);width:100%;min-width:0}
 #grades .avg-line{display:flex;align-items:center;gap:8px}
 .spark{flex:none;stroke:var(--good);fill:var(--good)}.spark.dn{stroke:var(--toxic);fill:var(--toxic)}.spark polyline{fill:none}
@@ -8327,11 +8331,10 @@ function renderGradesRaw(){
       <div class="hello"><p class="eyebrow">${isYear ? "Учебный год" : future ? "Четверть ещё не началась" : closed ? "Четверть закрыта" : "Текущая четверть"}</p><h1 class="headline">Оценки</h1></div>
     </div>
     <div class="gbar">
-    ${qDrop(per.name, per.id)}
     ${gStatsHtml(rows, future)}
     </div>
     <div class="gcols g-uni ${isYear ? "gy-uni" : ""}"><div class="gwrap">
-    <div class="gfl ${future ? "is-future" : ""}">${(() => { const fl = GFLT.filter(f => f[0] === "all" || gcnt(f[0])), cu = fl.find(f => f[0] === flt) || fl[0]; return `<div class="jr-dd gfd" data-dd="gf"><button type="button" class="jr-ddb" data-jr-dd="gf" aria-haspopup="listbox"><span>Показать</span><b>${cu[1]} <i>${gcnt(cu[0])}</i></b><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="jr-ddm gl-scroll"><ul class="glist jr-dl" role="listbox">${fl.map(([k, t]) => `<li><button type="button" role="option" class="${flt === k ? "on" : ""}" data-gflt="${k}">${t}<em>${gcnt(k)}</em></button></li>`).join("")}</ul><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>`; })()}
+    <div class="gfl ${future ? "is-future" : ""}">${qDrop(per.name, per.id)}${(() => { const fl = GFLT.filter(f => f[0] === "all" || gcnt(f[0])), cu = fl.find(f => f[0] === flt) || fl[0]; return `<div class="jr-dd gfd" data-dd="gf"><button type="button" class="jr-ddb" data-jr-dd="gf" aria-haspopup="listbox"><span>Показать</span><b>${cu[1]} <i>${gcnt(cu[0])}</i></b><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="jr-ddm gl-scroll"><ul class="glist jr-dl" role="listbox">${fl.map(([k, t]) => `<li><button type="button" role="option" class="${flt === k ? "on" : ""}" data-gflt="${k}">${t}<em>${gcnt(k)}</em></button></li>`).join("")}</ul><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>`; })()}
       ${state.gradeFin != null ? `<button type="button" class="chip fin-x" data-fin-x>${state.gradeFin < 0 ? "Без итога" : "Итог " + dv(state.gradeFin)} <span aria-hidden="true">×</span></button>` : ""}
       <label class="gfl-s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="g-q" placeholder="Поиск" autocomplete="off" value="${esc(state.gradeQ || "")}"></label></div>
     ${future ? `<section class="panel g-future ${changed ? "q-anim" : ""}"><span class="gf-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><h2>${esc(per.name)}</h2><p class="gf-t">Оценок пока нет</p><span class="gf-d">Начнётся ${per.s.getDate()} ${MS[per.s.getMonth()]}</span></section>` : ""}
@@ -16705,7 +16708,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "704";
+const BUILD = "705";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
