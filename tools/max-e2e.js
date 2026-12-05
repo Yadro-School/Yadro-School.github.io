@@ -72,10 +72,11 @@ function initData(maxId, sp){
       await route.fulfill({ status: r.statusCode, headers: Object.assign({}, r.headers, { "Access-Control-Allow-Origin": ORIGIN }), body: r.body });
     });
     await page.route(/st\.max\.ru/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-    await page.addInitScript(o => { window.WebApp = { initData: o.init, initDataUnsafe: { start_param: o.rid || undefined }, ready(){}, close(){ window.__closed = 1; }, HapticFeedback: { notificationOccurred(){} } }; }, { init: initData(maxId, rid), rid });
+    await page.addInitScript(o => { window.WebApp = { initData: o.init, initDataUnsafe: { start_param: o.rid || undefined }, ready(){ window.__ready = 1; }, close(){ window.__closed = 1; }, HapticFeedback: { notificationOccurred(){} } }; }, { init: initData(maxId, rid), rid });
     await page.goto(ORIGIN + "/max/");
     await page.waitForSelector("#c h1", { timeout: 8000 });
     const h = await page.textContent("#c h1");
+    if(!(await page.evaluate(() => window.__ready === 1))) errs.push("мини-приложение не сказало MAX «готово» (WebApp.ready)");
     if(shot) await page.screenshot({ path: path.join(OUT, shot + ".png") });
     return { page, cx, h, errs, close: () => cx.close() };
   }
@@ -87,7 +88,8 @@ function initData(maxId, sp){
     await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-em0");
     await p.waitForSelector("#yd-mx", { timeout: 8000 });
     ok(true, "на экране входа есть «Войти через MAX» (сервер включил MAX)");
-    await p.click("#yd-mx"); ok(/Введите почту/.test(await p.textContent("#yd-body .e")), "без почты — подсказка ввести почту");
+    await p.click("#yd-mx"); ok((await p.textContent("#yd-body .e")) === "Сначала введите почту", "без почты — короткая подсказка в одну строку");
+    await p.hover("#yd-mx"); ok(await p.evaluate(() => getComputedStyle(document.querySelector("#yd-mx")).color) === "rgb(31, 29, 26)", "светлая кнопка под пальцем не бледнеет (текст тёмный)");
     await p.fill("#yd-em0", "Ivan@Yandex.ru"); await p.click("#yd-mx");
     await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
     ok((await p.textContent("#yd-sub")) === "Вход через MAX" && /ivan@yandex\.ru/.test(await p.textContent("#yd-body")), "экран «Вход через MAX» с почтой и «сменить»");
@@ -96,6 +98,7 @@ function initData(maxId, sp){
     await p.screenshot({ path: path.join(OUT, "1-login-qr.png") });
     const rid = lastRid("max_begin"); ok(!!rid, "сайт запросил QR (max_begin)");
     const mini = await miniApp(111, rid, "2-mini-login");
+    ok(!mini.errs.length, "мини-приложение сразу говорит MAX «готово», ошибок нет" + (mini.errs.length ? ": " + mini.errs.join(" | ") : ""));
     ok(mini.h === "Войти на компьютере?" && /Windows · Яндекс Браузер/.test(await mini.page.textContent("#c")), "мини-приложение: «Войти на компьютере?», Windows · Яндекс Браузер");
     await p.waitForFunction(() => /Подтвердите в MAX/.test(document.querySelector("#yd-mxb .mxt").textContent), null, { timeout: 8000 });
     ok(await p.evaluate(() => document.querySelector("#yd-mxb .mxq").classList.contains("dim")), "сайт видит сканирование: QR бледнеет, «Подтвердите в MAX»");
@@ -182,6 +185,27 @@ function initData(maxId, sp){
     const mini = await miniApp(111, "", "12-mini-home"); ok(mini.h === "MAX привязан" && /Бобриков Иван/.test(await mini.page.textContent("#c")), "открыли из меню бота: список привязанных аккаунтов"); await mini.close();
     const cx = await br.newContext(); const page = await cx.newPage(); await page.route(/st\.max\.ru/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await page.goto(ORIGIN + "/max/"); await page.waitForSelector("#c h1"); ok((await page.textContent("#c h1")) === "Откройте в MAX", "в обычном браузере — «Откройте в MAX»"); await cx.close();
+  }
+  /* 6б. в MAX указан адрес главной, а не /max/ — главная сама передаёт данные мини-приложению */
+  {
+    const B = await A.max_begin({ email: "ivan@yandex.ru" }, null, sctx());
+    const cx = await br.newContext({ viewport: { width: 390, height: 760 }, userAgent: UA_IPHONE }); const page = await cx.newPage();
+    await page.route(/functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok/, async route => { const r = await M.handler({ httpMethod: "POST", headers: { origin: ORIGIN, "User-Agent": UA_IPHONE }, body: route.request().postData() || "{}", requestContext: { identity: { sourceIp: "10.9.9.8" } } }); await route.fulfill({ status: r.statusCode, headers: Object.assign({}, r.headers, { "Access-Control-Allow-Origin": ORIGIN }), body: r.body }); });
+    await page.route(/st\.max\.ru/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await page.route(/^https?:\/\/(?!localhost|functions\.yandexcloud\.net)/, r => r.abort());
+    const init = initData(111, B.rid);
+    await page.addInitScript(o => { window.WebApp = { initData: o.init, initDataUnsafe: { start_param: o.rid }, platform: "ios", ready(){ window.__ready = 1; }, HapticFeedback: { notificationOccurred(){} } }; }, { init, rid: B.rid });
+    await page.goto(ORIGIN + "/#WebAppData=" + encodeURIComponent(init) + "&WebAppPlatform=ios");
+    await page.waitForSelector("#c h1", { timeout: 10000 }).catch(() => {});
+    ok(new URL(page.url()).pathname === "/max/" && (await page.textContent("#c h1").catch(() => "")) === "Войти на компьютере?", "MAX открыл главную — сайт сразу переходит в мини-приложение");
+    await cx.close();
+    /* MAX открыл, но не передал данные: загрузка всё равно убирается, на экране — что случилось */
+    const cx2 = await br.newContext({ viewport: { width: 390, height: 760 }, userAgent: UA_IPHONE }); const p2 = await cx2.newPage();
+    await p2.route(/st\.max\.ru/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await p2.addInitScript(() => { window.WebApp = { initData: null, initDataUnsafe: {}, platform: "ios", version: "26.1", ready(){ window.__ready = 1; } }; });
+    await p2.goto(ORIGIN + "/max/"); await p2.waitForSelector("#c h1");
+    ok((await p2.evaluate(() => window.__ready)) === 1 && (await p2.textContent("#c h1")) === "MAX не передал данные", "без данных: «готово» отправлено, на экране «MAX не передал данные» и подробности");
+    await p2.screenshot({ path: path.join(OUT, "13-mini-nodata.png") }); await cx2.close();
   }
   /* 7. MAX выключен на сервере — кнопки нет */
   {

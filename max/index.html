@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Ядро</title>
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-<!-- Мини-приложение «Ядро» в MAX (сборка 697, решение 32, доски 26–28).
+<!-- Мини-приложение «Ядро» в MAX (сборка 697–698, решение 32, доски 26–28).
      Бот ничего не пишет: человек сам открывает это мини-приложение по QR-коду или ссылке с сайта
      (https://max.ru/<бот>?startapp=<номер запроса>). Страница отправляет на сервер initData — подпись MAX,
      сервер проверяет её токеном бота и показывает, что подтверждать: вход, привязку или второй шаг администратора. -->
@@ -56,9 +56,16 @@ button:disabled{opacity:.6}
       .then(function(r){ return r.json().catch(function(){ return { ok: false, error: "Сервер не ответил. Попробуйте ещё раз" }; }); }, function(){ return { ok: false, error: "Нет связи. Проверьте интернет и попробуйте ещё раз" }; })
       .then(function(j){ if(!j.ok) throw new Error(j.error || "Не получилось"); return j; });
   }
+  /* сборка 698: MAX показывает свою загрузку, пока страница не скажет «готово» — говорим сразу, даже если данных нет */
+  try { WA && WA.ready && WA.ready(); } catch(e) {}
   var init = WA && typeof WA.initData === "string" ? WA.initData : "";
-  if(!init){ state("!", "no", "Откройте в MAX", "Эта страница работает только внутри MAX. Вернитесь на сайт yadro-ed.ru и нажмите «Войти через MAX»."); return; }
-  try { WA.ready && WA.ready(); } catch(e) {}
+  if(!init){
+    var inMax = !!(WA && (WA.platform || window.WebViewHandler || window.self !== window.top));
+    if(!inMax){ state("!", "no", "Откройте в MAX", "Эта страница работает только внутри MAX. Вернитесь на сайт yadro-ed.ru и нажмите «Войти через MAX»."); return; }
+    var diag = [WA.platform || "?", WA.version || "?", /WebAppData=/.test(location.hash) ? "данные в адресе есть" : "данных в адресе нет", location.pathname].join(" · ");
+    state("!", "no", "MAX не передал данные", "Закройте мини-приложение и откройте снова по QR-коду с сайта.<br><span style=\"font-size:11.5px;opacity:.7\">" + esc(diag) + "</span>");
+    return;
+  }
   /* номер запроса: из start_param (MAX может отдать строку или объект) */
   var rid = "";
   try { var sp = WA.initDataUnsafe && WA.initDataUnsafe.start_param; if(sp && typeof sp === "object") sp = sp.startapp || sp.value || sp.start_param || ""; rid = String(sp || ""); } catch(e) {}
