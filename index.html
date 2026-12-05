@@ -12256,7 +12256,7 @@ const lkDate = t => { const d = new Date(t), n = new Date(); return ag3hm(t) + (
 /* текст, который уходит вместе со ссылкой: копируется и отправляется через «Поделиться» */
 function lkText(l){
   const rn = (INV_RN[l.role] || "").toLowerCase(), who = l.name ? l.name + (l.role === "student" ? "" : " (" + (rn || "сотрудник") + ")") : l.role === "parent" ? "родителя" + (l.child ? " — " + l.child : "") : l.role === "student" ? "ученика " + (l.cls || "") : rn || "сотрудника";
-  return `Ссылка для регистрации в «Ядро» — для ${who}.\n\nОткройте её, введите ФИО и почту, подтвердите почту кодом из письма. Не закрывайте страницу: когда заявку примут, вход произойдёт сам. Потом подключите Face ID или MAX — по почте войти нельзя.\n\nСсылка работает до ${lkDate(l.exp)} и только для одного человека.\n${l.url}`;
+  return `Ссылка для регистрации в «Ядро» — для ${who}.\n\nОткройте её, введите ФИО, телефон, почту и фото, подтвердите почту кодом из письма. Не закрывайте страницу: когда заявку примут, вход произойдёт сам. Потом подключите Face ID или MAX — по почте войти нельзя.\n\nСсылка работает до ${lkDate(l.exp)} и только для одного человека.\n${l.url}`;
 }
 function lkNewHtml(f, st, err){
   LK_STAFF = window.__ydUser && window.__ydUser.owner ? LK_STAFF0 : LK_STAFF0.filter(r => r[0] !== "admin");
@@ -19280,11 +19280,31 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
   var sup = el.querySelector("#yd-reg-sup"), supGo = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Регистрация", contact: PREV ? PREV.m : "", name: PREV ? PREV.n : "" }); };
   sup.onclick = supGo; sup.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); supGo(); } };
   function err(m){ var e = body.querySelector(".e"); if(e) e.textContent = m || ""; }
+  function avatarFrom(file){
+    return new Promise(function(res, rej){
+      if(!file) return rej(new Error("Добавьте фото"));
+      if(file.type && !/^image\//.test(file.type)) return rej(new Error("Это не фото. Выберите картинку JPG или PNG"));
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function(){
+        var max = 512, sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        var q = 0.9, d = c.toDataURL("image/jpeg", q);
+        while(d.length > 270000 && q > 0.4){ q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+        d.length > 270000 ? rej(new Error("Фото слишком большое. Выберите другое")) : res(d);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("Не получилось открыть фото. Попробуйте JPG или PNG")); };
+      img.src = url;
+    });
+  }
   var ROLE = "", PREV = null, INFO = {}, st = el.querySelector("#yd-reg-st"), pollT = null;
   var H = function(x){ return String(x == null ? "" : x).replace(/[<>&"]/g, function(c){ return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
   var mask = function(m){ return String(m || "").replace(/^(.{2})[^@]*/, "$1***"); };
   var hm = function(t){ var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); };
-  /* сборка 701 (макет «Вход только по ссылке»): ФИО и почта. Почта — только для кода и писем, входить по ней нельзя. Телефон и фото не спрашиваем */
+  /* телефон набирается как удобно, показывается как +7 900 000-00-00 */
+  function fmtTel(v){ var d = String(v).replace(/\D/g, ""); if(!d) return ""; if(d[0] === "8") d = "7" + d.slice(1); if(d[0] !== "7") d = "7" + d; d = d.slice(0, 11);
+    return "+7" + (d.length > 1 ? " " + d.slice(1, 4) : "") + (d.length > 4 ? " " + d.slice(4, 7) : "") + (d.length > 7 ? "-" + d.slice(7, 9) : "") + (d.length > 9 ? "-" + d.slice(9, 11) : ""); }
+  /* сборка 701: ФИО, телефон, почта, фото (владелец 05.12: «должен знать человека, кто это»). Почта — только для кода и писем, входить по ней нельзя */
   var RL = { student: "Ученик", parent: "Родитель", teacher: "Учитель", methodist: "Методист", zavuch: "Завуч", deputy: "Заместитель директора", director: "Директор", controller: "Контролёр", admin: "Администратор" };
   function formStep(role){
     clearTimeout(pollT); ROLE = role; st.textContent = "шаг 1 из 3"; sub.hidden = true;
@@ -19292,26 +19312,36 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
     var t = !until ? "" : left < 36e5 * 30 ? "ссылка до " + hm(until) + (until.toDateString() === new Date().toDateString() ? " сегодня" : " завтра") : "ссылка до " + until.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
     body.innerHTML = '<div><h1>Вас пригласили</h1><p style="margin-top:6px">' + (RL[role] || "Участник") + (INFO.cls ? " · " + H(INFO.cls) : "") + (t ? " · " + t : "") + '</p></div>' +
       '<label>Фамилия, имя, отчество<input id="yd-reg-n" type="text" autocomplete="name" maxlength="120"></label>' +
+      '<label>Телефон<input id="yd-reg-p" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="18"></label>' +
       '<label>Почта<input id="yd-reg-e" type="email" inputmode="email" autocomplete="email" maxlength="120"><span class="mut">Придёт код и письма о входе. Входить по почте нельзя</span></label>' +
+      '<div class="av"><span class="ph" id="yd-reg-ph">?</span><span class="t">Фото, чтобы школа узнала вас<br><label class="f">Выбрать фото<input id="yd-reg-f" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></span></div>' +
       '<label class="cb"><input id="yd-reg-c" type="checkbox"><span>Согласен(на) на обработку персональных данных для работы платформы</span></label>' +
       '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-go" type="button">Прислать код</button>' +
       '<p class="mut" style="text-align:center">Ссылка одноразовая</p>';
-    var go = body.querySelector("#yd-reg-go"), T0 = Date.now(), nm = body.querySelector("#yd-reg-n"), em = body.querySelector("#yd-reg-e");
-    [nm, em].forEach(function(i){ i.addEventListener("input", function(){ i.classList.remove("bad"); }); });
-    if(PREV){ nm.value = PREV.n; em.value = PREV.m; body.querySelector("#yd-reg-c").checked = true; em.focus(); } else nm.focus();
+    var file = null, go = body.querySelector("#yd-reg-go"), T0 = Date.now(), ph = body.querySelector("#yd-reg-ph"), nm = body.querySelector("#yd-reg-n"), tel = body.querySelector("#yd-reg-p"), em = body.querySelector("#yd-reg-e");
+    var ini = function(){ if(file) return; var w = nm.value.trim().split(/\s+/).filter(Boolean); ph.textContent = w.length ? (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase() : "?"; };
+    var showPh = function(d){ ph.innerHTML = '<img alt="" src="' + d + '">'; };
+    nm.addEventListener("input", ini);
+    tel.addEventListener("input", function(){ var caretEnd = tel.selectionStart === tel.value.length; var f = fmtTel(tel.value); if(caretEnd && f !== tel.value) tel.value = f; });
+    tel.addEventListener("blur", function(){ if(tel.value) tel.value = fmtTel(tel.value); });
+    [nm, tel, em].forEach(function(i){ i.addEventListener("input", function(){ i.classList.remove("bad"); }); });
+    if(PREV){ nm.value = PREV.n; tel.value = PREV.p; em.value = PREV.m; body.querySelector("#yd-reg-c").checked = true; file = PREV.file; if(file) showPh(file); em.focus(); } else nm.focus();
+    body.querySelector("#yd-reg-f").onchange = function(ev){ var f = ev.target.files[0]; if(!f) return; avatarFrom(f).then(function(d){ file = d; showPh(d); err(""); }).catch(function(e){ err(e.message); }); };
     var bad = function(i, m){ i.classList.add("bad"); i.focus(); err(m); };
     function submit(){
-      var n = nm.value.trim().replace(/\s+/g, " "), m = em.value.trim().toLowerCase();
+      var n = nm.value.trim().replace(/\s+/g, " "), p = tel.value.trim(), m = em.value.trim().toLowerCase();
       if(n.split(" ").length < 2) return bad(nm, "Укажите фамилию, имя и отчество");
+      if(String(p).replace(/\D/g, "").length < 10 || !/^\+?[\d\s()\-]{10,20}$/.test(p)) return bad(tel, "Проверьте номер телефона");
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return bad(em, "Проверьте почту: нужен адрес вида name@mail.ru");
+      if(!file) return err("Добавьте фото");
       if(!body.querySelector("#yd-reg-c").checked) return err("Нужно согласие на обработку данных");
       if(go.disabled) return; go.disabled = true; go.textContent = "Отправляю код…"; err("");
-      call("reg_apply", { token: token, name: n, email: m, fillMs: Date.now() - T0 })
-        .then(function(j){ PREV = { n: n, m: m }; codeStep(j.appId, m); })
+      call("reg_apply", { token: token, name: n, phone: p, email: m, avatar: file, fillMs: Date.now() - T0 })
+        .then(function(j){ PREV = { n: n, p: p, m: m, file: file }; codeStep(j.appId, m); })
         .catch(function(e){ err(e.message); go.disabled = false; go.textContent = "Прислать код"; });
     }
     go.onclick = submit;
-    [nm, em].forEach(function(i){ i.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); }); });
+    [nm, tel, em].forEach(function(i){ i.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); }); });
   }
   function codeStep(appId, mail){
     st.textContent = "шаг 2 из 3";
