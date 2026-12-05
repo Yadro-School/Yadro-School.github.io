@@ -192,7 +192,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     ok("«Ввести код приглашения» → шаг карточки входа с полем кода", await p.evaluate(() => ({ y: document.getElementById("yd-land").scrollTop, inp: !!document.querySelector("#yd-login #yd-iv"), focus: document.activeElement && document.activeElement.id, sub: document.getElementById("yd-sub").textContent })), undefined);
     const inv = await p.evaluate(() => ({ y: document.getElementById("yd-land").scrollTop, inp: !!document.querySelector("#yd-login #yd-iv"), focus: document.activeElement && document.activeElement.id }));
     ok("…карточка входа на экране, поле в фокусе", await p.evaluate(() => (() => { const c = document.querySelector("#yd-login .c").getBoundingClientRect(); return c.top >= 40 && c.top < 420; })()) && inv.inp && inv.focus === "yd-iv", inv);
-    await p.click("#yd-back"); await p.click("#yd-em"); await p.waitForTimeout(200); ok("«Код на почту» внутри страницы работает", await cnt(p, "#yd-login input[type=email]") === 1); await p.click("#yd-back");
+    await p.click("#yd-back"); await p.click("#yd-mlt"); await p.waitForTimeout(200); ok("«Войти по почте (до …)» внутри страницы работает (сборка 701)", await cnt(p, "#yd-login input[type=email]") === 1); await p.click("#yd-back");
     /* тема */
     const th = () => p.evaluate(() => ({ root: document.getElementById("yd-land").classList.contains("yl-dk"), card: document.getElementById("yd-login").classList.contains("dk"), dm: document.querySelector("#yd-land #lp-demo .dm").classList.contains("yl-dk"), attr: document.documentElement.getAttribute("data-theme"), ls: localStorage.getItem("bai-theme"), tip: document.querySelector('#yd-land [data-lp="theme"]').getAttribute("data-tip") }));
     await lp(p, "theme"); let t = await th(); ok("тема: тёмная везде и запомнена", t.root && t.card && t.dm && t.attr === "dark" && t.ls === "dark" && t.tip === "Светлая тема", t);
@@ -258,11 +258,11 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
       const p = await open({ plain: true, w, ls: { "bai-theme": th } }), k = w + " " + th + ": ";
       const s = await p.evaluate(() => { const C = document.getElementById("yd-login"), wh = C && C.querySelector("a.wh"), c = C && C.querySelector(".c");
         return { land: !!document.getElementById("yd-land"), card: !!C && C.parentNode === document.body, v1: !!c && c.classList.contains("v1"), h: C && C.querySelector("#yd-h").textContent,
-          fld: !!C && !!C.querySelector(".fld #yd-em0") && C.querySelector("#yd-em").textContent, wh: wh && wh.getAttribute("href"), inv: C && (C.querySelector("#yd-inv") || {}).textContent,
+          fld: !!C && !C.querySelector("#yd-em0") && !!C.querySelector("#yd-pk") && !!C.querySelector("#yd-mx"), wh: wh && wh.getAttribute("href"), inv: C && (C.querySelector("#yd-inv") || {}).textContent,
           br: !!C && !!C.querySelector(":scope > .br + .c") && /Ядро/.test(C.querySelector(".br").textContent) && !!C.querySelector(".br svg"), ya: !!C && /Яндекс/.test(C.textContent), whBtn: !!wh && !!wh.querySelector("i svg") && wh.getBoundingClientRect().height >= 40,
           sub: C && getComputedStyle(C.querySelector("#yd-sub")).display, over: document.documentElement.scrollWidth > innerWidth + 1, dk: !!C && C.classList.contains("dk") }; });
       ok(k + "страницы о платформе нет, окно входа по центру", !s.land && s.card, s);
-      ok(k + "вариант 1: «Вход в дневник», поле почты с «Прислать код», без серого подзаголовка", s.v1 && s.h === "Вход в дневник" && s.fld === "Прислать код" && s.sub === "none", s);
+      ok(k + "«Вход в дневник»: Face ID и MAX, поля почты нет (сборка 701), без серого подзаголовка", s.v1 && s.h === "Вход в дневник" && s.fld === true && s.sub === "none", s);
       ok(k + "внизу «Ввести код приглашения», под окном «Что такое Ядро» → about.yadro-ed.ru", s.inv === "Ввести код приглашения" && s.wh === "https://about.yadro-ed.ru", s);
       ok(k + "над окном знак и «Ядро», Яндекс ID нет, «Что такое Ядро» — кнопка", s.br && !s.ya && s.whBtn, s);
       ok(k + "тема и ширина", s.dk === (th === "dark") && !s.over, s);
@@ -272,7 +272,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
         ok("«Ввести код приглашения» → поле кода, заголовок шага в окне, знак «Ядро» над окном", await cnt(p, "#yd-login #yd-iv") === 1 && await p.evaluate(() => { const C = document.querySelector("#yd-login"), sub = C.querySelector("#yd-sub"); return getComputedStyle(C.querySelector("#yd-h")).display === "none" && /код/i.test(sub.textContent) && parseFloat(getComputedStyle(sub).fontSize) >= 20 && !!C.querySelector(".br"); }));
         await shot(p, "yadro-invite");
         await p.click("#yd-back"); await p.waitForTimeout(200);
-        await p.fill("#yd-em0", "anna@yandex.ru"); await p.click("#yd-em"); await p.waitForTimeout(500);
+        await p.click("#yd-mlt"); await p.waitForSelector("input#yd-em"); await p.fill("input#yd-em", "anna@yandex.ru"); await p.click("#yd-go"); await p.waitForTimeout(500);
         ok("«Прислать код» с почтой → запрос code_send с этой почтой, ответ сервера на экране", p.sent.some(b => b.a === "code_send" && b.email === "anna@yandex.ru") && /стенд|Если почта привязана/.test(await txt(p, "#yd-login .e") || ""), p.sent.map(b => b.a));
       }
       ok(k + "ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
@@ -281,7 +281,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     ok("ссылка с витрины ?invite=1 → сразу шаг «Ввести код приглашения»", await cnt(p, "#yd-login #yd-iv") === 1 && !(await cnt(p, "#yd-land")), await txt(p, "#yd-sub")); await p.context().close();
     p = await open({ plain: true, ls: { "yd-pk-here": "u_x:abc" } });
     const s = await p.evaluate(() => { const C = document.getElementById("yd-login"); return { h: C.querySelector("#yd-h").textContent, fid: !!C.querySelector(".c > .fid + #yd-h") && !!C.querySelector(".fid svg"), pk: C.querySelector("#yd-pk") && C.querySelector("#yd-pk").className, or: (C.querySelector(".or") || {}).textContent }; });
-    ok("ключ уже на устройстве → значок Face ID над «С возвращением», главная кнопка ключа, «или по коду на почту»", s.h === "С возвращением" && s.fid && s.pk === "fb" && s.or === "или по коду на почту", s);
+    ok("ключ уже на устройстве → тот же экран (сборка 701): «Вход в дневник», главная кнопка Face ID", s.h === "Вход в дневник" && s.pk === "fb", s);
     await shot(p, "yadro-login-key"); await p.context().close();
   });
 

@@ -6108,6 +6108,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     run();
   }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var MAIL_UNTIL = Date.parse("2026-12-19T19:00:00Z");   // 20.12 00:00 по Перми   // сборка 701: до этой даты на экране входа есть «Войти по почте» (сервер v32 — так же)
   /* ---------- сборка 697: MAX (решение 32, доски 26–28). Бот ничего не пишет: сайт показывает QR (на телефоне — «Открыть MAX»),
      человек сам открывает мини-приложение «Ядро» и нажимает «Войти» / «Привязать». Сайт ждёт ответа сервера (max_poll).
      Кнопки MAX видны, только когда сервер их включил (max_cfg: задан токен бота) ---------- */
@@ -6188,29 +6189,25 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
          кнопка та же, а по нажатию под ней короткая подсказка «Открыть в Safari» */
       var pkNo = PKW && IOS;
       try { here = !!localStorage.getItem("yd-pk-here"); } catch(e) {}
-      var main = pkShow && here;
-      v1(true, main); h1.textContent = main ? "С возвращением" : "Вход в дневник"; sub.textContent = "";
-      var fld = '<div class="fld"><input id="yd-em0" type="email" inputmode="email" autocomplete="username" placeholder="Ваша почта" aria-label="Почта"><button id="yd-em" type="button">Прислать код</button></div>';
-      body.innerHTML = (main ? '<button id="yd-pk" class="fb">' + PKBTN + '</button><div class="or">или по коду на почту</div>' + fld
-          : fld + (pkShow || pkNo ? '<div class="or">или</div><button id="yd-pk" class="g">' + PKBTN + '</button>' + (pkNo ? '<p class="s yd-pkno" hidden>Face ID работает только в Safari. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") : "")) +
-        '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p><div id="yd-mxs"></div>' +
-        (hasYa ? '<p class="s" style="margin-top:4px"><a id="yd-ya" role="button" tabindex="0">Войти через Яндекс ID</a></p>' : "") +
-        (PKW && !pkNo ? '<p class="s" style="margin-top:10px">Вход по ключу доступа не работает ' + PKWHERE + '. Войдите по коду на почту или через MAX.</p>' : "") +
-        '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
-      var pk = body.querySelector("#yd-pk"); if(pk && pkNo){ pk.onclick = function(){ var n = body.querySelector(".yd-pkno"); if(n) n.hidden = false; }; }
-      else if(pk){ pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
-      var em0 = body.querySelector("#yd-em0"); em0.value = email;
-      /* «Прислать код»: та же проверка и те же ответы сервера, что на шаге почты — он и отправляет */
-      var send0 = function(){ var v = em0.value.trim().toLowerCase(); email = v; stepEmail(); if(v){ var g = body.querySelector("#yd-go"); if(g) g.click(); } };
-      body.querySelector("#yd-em").onclick = send0; em0.onkeydown = function(e){ if(e.key === "Enter") send0(); };
-      var ya = body.querySelector("#yd-ya"); if(ya){ ya.onclick = function(){ yaStart(); }; ya.onkeydown = function(e){ if(e.key === "Enter") yaStart(); }; }
+      /* сборка 701 (владелец 05.12): входа по почте нет — Face ID и MAX. Почта — только при регистрации.
+         До даты перехода — маленькая ссылка «Войти по почте» для тех, кто ещё не подключил способ входа; владелец входит по ?mail=1 */
+      v1(true, false); h1.textContent = "Вход в дневник"; sub.textContent = "";
+      var mailT = MAIL_UNTIL - Date.now() > 0, mailD = new Date(MAIL_UNTIL - 1).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Asia/Yekaterinburg" });
+      body.innerHTML = '<button id="yd-pk" class="fb">' + PKBTN + '</button>' + (pkNo ? '<p class="s yd-pkno" hidden>Face ID работает только в Safari. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
+        '<div id="yd-mxs"><button class="g" id="yd-mx" type="button">Войти через MAX</button></div>' +
+        '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p>' +
+        (PKW && !pkNo ? '<p class="s" style="margin-top:6px">Face ID не работает ' + PKWHERE + '. Войдите через MAX.</p>' : "") +
+        (mailT ? '<p class="s" style="margin-top:2px"><a id="yd-mlt" role="button" tabindex="0">Войти по почте (до ' + mailD + ')</a></p>' : "") +
+        '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа — откройте ссылку-приглашение.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
+      var pk = body.querySelector("#yd-pk");
+      if(pkNo || !pkShow){ pk.onclick = function(){ var n = body.querySelector(".yd-pkno"); if(n){ n.hidden = false; return; } err("Face ID здесь не работает. Войдите через MAX"); }; }
+      else { pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
+      var ml = body.querySelector("#yd-mlt"); if(ml){ ml.onclick = stepEmail; ml.onkeydown = function(e){ if(e.key === "Enter") stepEmail(); }; }
       var iv = body.querySelector("#yd-inv"); iv.onclick = stepCode; iv.onkeydown = function(e){ if(e.key === "Enter") stepCode(); };
       var h2 = body.querySelector("#yd-hp2"), hlp = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
       h2.onclick = hlp; h2.onkeydown = function(e){ if(e.key === "Enter") hlp(); };
-      /* сборка 697: «Войти через MAX» — только когда сервер включил MAX */
-      maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on || !sl) return;
-        sl.innerHTML = '<button class="g" id="yd-mx" type="button" style="margin-top:8px">Войти через MAX</button>';
-        sl.querySelector("#yd-mx").onclick = function(){ stepMax(); }; });   // сборка 700: почта не нужна — MAX сам знает, к каким аккаунтам привязан
+      body.querySelector("#yd-mx").onclick = function(){ stepMax(); };
+      maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on && sl) sl.hidden = true; });   // MAX выключен на сервере — кнопки нет
       if(note) err(note);
     }
     /* сборка 697: вход через MAX — почта уже введена, сайт показывает QR (доска 26). Код на почту — запасной путь */
@@ -6233,7 +6230,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     function stepMaxNo(){
       v1(false);
       sub.textContent = "MAX не привязан";
-      body.innerHTML = '<p class="s" style="margin:-6px 0 14px;text-align:left">Этот MAX ещё не привязан к аккаунту. Войдите другим способом и привяжите MAX в профиле: шестерёнка → «Аккаунт» → MAX. В следующий раз хватит одной кнопки.</p>' +
+      body.innerHTML = '<p class="s" style="margin:-6px 0 14px;text-align:left">Этот MAX не привязан к аккаунту. Войдите по Face ID и привяжите MAX в профиле. Нет доступа к аккаунту — попросите у школы новую ссылку.</p>' +
         '<button id="yd-mxo">Войти другим способом</button><button class="g" id="yd-mxh">Написать администратору</button>';
       body.querySelector("#yd-mxo").onclick = function(){ stepStart(); };
       body.querySelector("#yd-mxh").onclick = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
@@ -6292,77 +6289,92 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     /* после входа: второй шаг (админ) или предложение привязать способ входа (после кода доступа) */
     function done(j, how){
       tok = j.token; try { localStorage.setItem(TK, tok); sessionStorage.removeItem("yd-mail"); } catch(e) {}
-      if(j.need2){ step2(j.need2, j.user && j.user.name); return; }
-      if(how === "invite" && j.user && !j.user.hasPasskey && !j.user.email && !j.user.ya){ stepBind(j.user); return; }
-      var skip = 0; try { skip = +localStorage.getItem("yd-pkskip") || 0; } catch(e) {}
-      if(pkOk && !PKW && j.user && !j.user.hasPasskey && Date.now() - skip > 14 * 864e5){ stepPk(j.user); return; }
+      if(j.setup){ stepSetup(j.setup, j.user && j.user.name); return; }
+      if(j.need2){ if(j.need2.totp && !(j.need2.pk && pkOk && !PKW)) step2Totp(j.need2, j.user && j.user.name); else step2(j.need2, j.user && j.user.name); return; }
+      try { localStorage.removeItem("yd-howin-t"); } catch(e) {}   // сборка 701: после входа без способа входа окно «Как входить дальше?» покажется сразу
       location.reload();
     }
-    /* сборка 668: вход в одно касание — после первого входа по коду из письма или Яндекс ID */
-    function stepPk(u){
-      v1(false);
-      sub.textContent = "Вход в одно касание";
-      body.innerHTML = '<p>' + (u && u.name ? "Здравствуйте, " + u.name.replace(/[<>&"]/g, "") + "! " : "") + 'Сохраните ключ доступа на этом ' + (IOS ? PKD : "устройстве") + ': в следующий раз войдёте ' + PKWAY + ', без кодов и писем.</p>' + E +
-        '<button id="yd-spk">Сохранить ключ доступа</button><button class="g" id="yd-later">Позже</button><p class="s">' + (IOS ? PKD + ' назовёт его «ключ входа» и сохранит в «Паролях». Ключ нельзя подсмотреть или украсть письмом.' : 'Ключ хранится только на устройстве. Его нельзя подсмотреть или украсть письмом.') + '</p>';
-      var sp = body.querySelector("#yd-spk"); if(WK) pkPrepReg(60000);
-      sp.onclick = function(){ err(""); sp.disabled = true; pkRegister().then(function(){ location.reload(); }).catch(function(e){ sp.disabled = false; err(e.message); }); };
-      body.querySelector("#yd-later").onclick = function(){ try { localStorage.setItem("yd-pkskip", String(Date.now())); } catch(e) {} location.reload(); };
-    }
-    function stepBind(u){
-      v1(false);
-      sub.textContent = "Как входить в следующий раз?";
-      body.innerHTML = '<p>' + (u && u.name ? "Здравствуйте, " + u.name.replace(/[<>&"]/g, "") + "! " : "") + 'Код доступа одноразовый. Привяжите способ входа — тогда новый код не понадобится.</p>' + E +
-        (pkOk && !PKW ? '<button id="yd-bpk">Ключ доступа (' + (IOS ? "Face ID или Touch ID" : "лицо или отпечаток") + ')</button>' : "") + '<button class="g" id="yd-bem">Почта</button>' + (hasYa ? '<button class="g" id="yd-bya">Яндекс ID</button>' : "") + '<button class="g" id="yd-bno">Позже</button>' +
-        '<p class="s">Без привязки в следующий раз понадобится новый код от администратора. Привязать можно и потом: Настройки → Вход.</p>';
-      var bpk = body.querySelector("#yd-bpk"); if(bpk && WK) pkPrepReg(60000); if(bpk) bpk.onclick = function(){ err(""); bpk.disabled = true; pkRegister().then(function(){ location.reload(); }).catch(function(e){ bpk.disabled = false; err(e.message); }); };
-      body.querySelector("#yd-bem").onclick = function(){ bindMail(""); };
-      var bya = body.querySelector("#yd-bya"); if(bya) bya.onclick = function(){ try { sessionStorage.setItem("yd-yb", "1"); } catch(e) {} yaStart(); };
-      body.querySelector("#yd-bno").onclick = function(){ location.reload(); };
-    }
-    function bindMail(em0){
-      v1(false);
-      sub.textContent = "Привязать почту";
-      body.innerHTML = '<input id="yd-em" type="email" inputmode="email" autocomplete="email" placeholder="Почта" aria-label="Почта">' + E + '<button id="yd-go">Получить код</button><p class="s"><a id="yd-back" role="button" tabindex="0">Назад</a></p>';
-      var em = body.querySelector("#yd-em"), go = body.querySelector("#yd-go"); em.value = em0; em.focus();
-      function send(){ var e1 = em.value.trim().toLowerCase(); if(!e1){ err("Введите почту"); return; } if(!EMAIL_RE.test(e1)){ err("Проверьте почту: нужен адрес вида name@mail.ru"); return; } if(go.disabled) return; go.disabled = true; go.textContent = "Отправляю…"; err("");
-        call("email_bind_send", { email: e1 }).then(function(){
-          sub.textContent = "Код отправлен на " + e1;
-          body.innerHTML = '<input id="yd-cd" class="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из письма" aria-label="Код из письма, 6 цифр">' + E + '<button id="yd-ok">Привязать</button><p class="s">Письма нет? Проверьте «Спам». <a id="yd-back" role="button" tabindex="0">Другая почта</a></p>';
-          var cd = body.querySelector("#yd-cd"), ok = body.querySelector("#yd-ok"); cd.focus();
-          function v(){ var c = cd.value.replace(/\D/g, ""); if(c.length !== 6){ err("Введите 6 цифр из письма"); return; } if(ok.disabled) return; ok.disabled = true; err(""); call("email_bind_verify", { email: e1, code: c }).then(function(){ location.reload(); }).catch(function(x){ err(human(x)); ok.disabled = false; cd.value = ""; cd.focus(); }); }
-          ok.onclick = v; codeBox(cd, v);
-          body.querySelector("#yd-back").onclick = function(){ bindMail(e1); };
-        }).catch(function(x){ err(human(x)); go.disabled = false; go.textContent = "Получить код"; }); }
-      go.onclick = send; em.onkeydown = function(e){ if(e.key === "Enter") send(); };
-      body.querySelector("#yd-back").onclick = function(){ stepBind(null); };
-    }
-    /* второй шаг администратора: ключ доступа или код в Telegram */
+    /* второй шаг администратора (сборка 701): Яндекс Ключ, ключ доступа или MAX. Telegram убран (владелец 05.12) */
     function step2(via, name){
       v1(false);
       sub.textContent = "Вход администратора";
-      var pk2 = !!(via && via.pk && pkOk && !PKW);   // во встроенном браузере приложения на iPhone ключ не сработает
+      var pk2 = !!(via && via.pk && pkOk && !PKW);
       body.innerHTML = '<p>' + (name ? name.replace(/[<>&"]/g, "") + ", для" : "Для") + ' входа администратора нужен второй шаг.</p>' + E +
-        (pk2 ? '<button id="yd-2pk">' + (IOS ? "Подтвердить по Face ID или Touch ID" : "Подтвердить ключом доступа") + '</button>' : "") + (via && via.max ? '<button class="' + (pk2 ? "g" : "") + '" id="yd-2mx">Подтвердить в MAX</button>' : "") + (via && via.tg ? '<button class="' + (pk2 || (via && via.max) ? "g" : "") + '" id="yd-2tg">Прислать код в Telegram</button>' : "") +
-        (via && via.pk && PKW ? '<p class="s" style="text-align:left">Подтверждение по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
-        /* ключ хранится на том устройстве, где его создали (у Apple — на всех устройствах с тем же Apple ID): на новом телефоне его может не быть */
-        (pk2 ? '<p class="s" style="text-align:left">Ключ должен быть на этом ' + (IOS ? PKD : "устройстве") + '. ' + (via && via.tg ? 'Если его здесь нет — подтвердите кодом в Telegram, а потом добавьте ключ в профиле.' : 'Если он на другом устройстве — войдите с него.') + '</p>' : "") +
-        (!(via && via.tg) && !(via && via.max) && !pk2 && !(via && via.pk && PKW) ? '<p class="s" style="text-align:left">На этом устройстве нет способа подтвердить вход: ключ доступа сохранён на другом устройстве. Войдите с него или напишите в поддержку.</p>' : "") +
+        (via && via.totp ? '<button id="yd-2tp">Код из Яндекс Ключа</button>' : "") +
+        (pk2 ? '<button class="' + (via && via.totp ? "g" : "") + '" id="yd-2pk">' + (IOS ? "Подтвердить по Face ID" : "Подтвердить ключом доступа") + '</button>' : "") +
+        (via && via.max ? '<button class="g" id="yd-2mx">Подтвердить в MAX</button>' : "") +
+        (!(via && (via.totp || via.max)) && !pk2 ? '<p class="s" style="text-align:left">На этом устройстве нечем подтвердить вход. Войдите с устройства, где сохранён ключ, или напишите владельцу.</p>' : "") +
         '<p class="s"><a id="yd-out" role="button" tabindex="0">Выйти</a></p>';
+      var t2 = body.querySelector("#yd-2tp"); if(t2) t2.onclick = function(){ step2Totp(via, name); };
       var p2 = body.querySelector("#yd-2pk"); if(p2){ p2.onclick = function(){ pkGo(p2, true); }; if(WK) pkPrepAuth(30000); }
       var m2 = body.querySelector("#yd-2mx"); if(m2) m2.onclick = function(){ step2Max(via, name); };
-      var t2 = body.querySelector("#yd-2tg"); if(t2) t2.onclick = function(){ t2.disabled = true; err("");
-        call("l2_send").then(function(){
-          sub.textContent = "Код отправлен в Telegram";
-          body.innerHTML = '<input id="yd-cd" class="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из Telegram" aria-label="Код из Telegram, 6 цифр">' + E + '<button id="yd-ok">Войти</button><p class="s">Сообщение может прийти через минуту.</p><p class="s"><a id="yd-back" role="button" tabindex="0">Назад</a></p>';
-          var cd = body.querySelector("#yd-cd"), ok = body.querySelector("#yd-ok"); cd.focus();
-          function v(){ var c = cd.value.replace(/\D/g, ""); if(c.length !== 6){ err("Введите 6 цифр"); return; } if(ok.disabled) return; ok.disabled = true; err(""); call("l2_verify", { code: c }).then(function(j){ tok = j.token; try { localStorage.setItem(TK, tok); } catch(e) {} location.reload(); }).catch(function(x){ err(human(x)); ok.disabled = false; cd.value = ""; cd.focus(); }); }
-          ok.onclick = v; codeBox(cd, v);
-          body.querySelector("#yd-back").onclick = function(){ step2(via, name); };
-        }).catch(function(x){ err(human(x)); t2.disabled = false; }); };
       body.querySelector("#yd-out").onclick = function(){ logout(); };
     }
+    /* 6 цифр из Яндекс Ключа: после MAX администратор попадает сразу сюда (макет 05.12, п. 5) */
+    function step2Totp(via, name){
+      v1(false);
+      sub.textContent = "Код из Яндекс Ключа";
+      var more = via && ((via.pk && pkOk && !PKW) || via.max);
+      body.innerHTML = '<p class="s" style="margin:-10px 0 12px;text-align:left">Откройте «Яндекс ID (Ключ)» → «Ядро». Код меняется каждые 30 секунд.</p>' +
+        '<input id="yd-cd" class="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр" aria-label="Код из Яндекс Ключа, 6 цифр">' + E + '<button id="yd-ok">Войти</button>' +
+        '<p class="s">' + (more ? '<a id="yd-back" role="button" tabindex="0">Другой способ</a> · ' : "") + '<a id="yd-lost" role="button" tabindex="0">Нет доступа к телефону</a> · <a id="yd-out" role="button" tabindex="0">Выйти</a></p>';
+      var cd = body.querySelector("#yd-cd"), ok = body.querySelector("#yd-ok"); cd.focus();
+      function v(){ var c = cd.value.replace(/\D/g, ""); if(c.length !== 6){ err("Введите 6 цифр"); cd.focus(); return; } if(ok.disabled) return; ok.disabled = true; ok.textContent = "Проверяю…"; err("");
+        call("l2_totp", { code: c }).then(function(j){ done(j, "totp"); }).catch(function(x){ err(human(x)); ok.disabled = false; ok.textContent = "Войти"; cd.value = ""; cd.focus(); }); }
+      ok.onclick = v; codeBox(cd, v);
+      var bk = body.querySelector("#yd-back"); if(bk) bk.onclick = function(){ step2(via, name); };
+      body.querySelector("#yd-lost").onclick = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
+      body.querySelector("#yd-out").onclick = function(){ logout(); };
+    }
+    /* настройка ключей администратора (сборка 701, макет п. 4): шаг 1 — MAX, шаг 2 — Яндекс Ключ. Права включаются, когда подключены оба */
+    function stepSetup(st, name){
+      st = st || {};
+      if(!st.max) return setupMax(st, name);
+      if(!st.totp) return setupTotp(st, name);
+      location.reload();
+    }
+    function setupHead(n, t, d){
+      v1(false); sub.textContent = "";
+      return '<p class="s" style="margin:-14px 0 2px;text-align:left">Шаг ' + n + ' из 2</p><h2 style="margin:0 0 6px;font-size:21px;font-weight:600;text-align:left">' + t + '</h2>' + (d ? '<p class="s" style="margin:0 0 12px;text-align:left">' + d + '</p>' : "");
+    }
+    function setupFoot(){ return '<p class="s">Права администратора включатся, когда подключены оба ключа. <a id="yd-out" role="button" tabindex="0">Выйти</a></p>'; }
+    function keepTok(j){ if(j && j.token){ tok = j.token; try { localStorage.setItem(TK, tok); } catch(e) {} } }
+    function setupMax(st, name){
+      body.innerHTML = setupHead(1, "Подключите MAX", "") + '<div id="yd-mxb"></div>' + E + setupFoot();   // что делать, пишет сам блок MAX под QR
+      body.querySelector("#yd-out").onclick = function(){ logout(); };
+      var box = body.querySelector("#yd-mxb"), again = function(t){ err(t); box.innerHTML = '<button id="yd-mxa">Попробовать снова</button>'; box.querySelector("#yd-mxa").onclick = function(){ setupMax(st, name); }; };
+      maxCfg().then(function(on){
+        if(!on){ err("MAX сейчас недоступен. Попробуйте позже"); return; }
+        maxFlow(box, { yes: "Привязать",
+          begin: function(){ return call("max_link_begin"); },
+          ok: function(j){ keepTok(j); if(j.setup) stepSetup(j.setup, name); else if(j.token) location.reload(); else stepSetup(Object.assign({}, st, { max: true }), name); },
+          deny: function(){ again("Привязка отменена в MAX."); },
+          expired: function(){ again("Время вышло."); },
+          fail: function(m){ again(m); } });
+      });
+    }
+    function setupTotp(st, name){
+      body.innerHTML = setupHead(2, "Подключите Яндекс Ключ", "1. Установите «Яндекс ID (Ключ)».<br>2. Нажмите «+» → «Сканировать QR».<br>3. Введите 6 цифр из приложения.") +
+        '<div class="mxw"><div class="mxq" role="img" aria-label="QR-код для Яндекс Ключа" style="opacity:.3"></div><p class="s" id="yd-tpm" style="margin:2px 0 0"></p></div>' +
+        '<input id="yd-cd" class="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр" aria-label="Код из Яндекс Ключа, 6 цифр">' + E + '<button id="yd-ok">Готово</button>' + setupFoot();
+      body.querySelector("#yd-out").onclick = function(){ logout(); };
+      if(!document.getElementById("ydmx-css")){ var s0 = document.createElement("style"); s0.id = "ydmx-css"; s0.textContent = MXCSS; document.head.appendChild(s0); }
+      var q = body.querySelector(".mxq"), m = body.querySelector("#yd-tpm"), cd = body.querySelector("#yd-cd"), ok = body.querySelector("#yd-ok");
+      call("totp_begin").then(function(j){
+        if(!q.isConnected) return;
+        mxQr(j.uri).then(function(svg){ if(q.isConnected){ q.innerHTML = svg; q.style.opacity = ""; } });
+        /* на самом телефоне QR не отсканировать — ключ можно ввести вручную в Яндекс Ключе */
+        m.innerHTML = '<a role="button" tabindex="0" id="yd-tpk">' + (MOB ? "QR на этом же телефоне? Ввести ключ вручную" : "Ввести ключ вручную") + '</a>';
+        m.querySelector("#yd-tpk").onclick = function(){ m.innerHTML = 'В Яндекс Ключе: «+» → «Ввести вручную».<br><b style="font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.06em;word-break:break-all;user-select:all">' + j.secret.replace(/(.{4})/g, "$1 ").trim() + '</b>'; };
+      }, function(x){ err(human(x)); });
+      function v(){ var c = cd.value.replace(/\D/g, ""); if(c.length !== 6){ err("Введите 6 цифр из Яндекс Ключа"); cd.focus(); return; } if(ok.disabled) return; ok.disabled = true; ok.textContent = "Проверяю…"; err("");
+        call("totp_confirm", { code: c }).then(function(j){ keepTok(j); if(j.setup) stepSetup(j.setup, name); else location.reload(); })
+          .catch(function(x){ err(human(x)); ok.disabled = false; ok.textContent = "Готово"; cd.value = ""; cd.focus(); }); }
+      ok.onclick = v; codeBox(cd, v);
+    }
     window.__ydDone = done;
-    if(startAt && startAt.need2){ step2(startAt.need2, startAt.name); return; }
+    if(startAt && startAt.setup){ stepSetup(startAt.setup, startAt.name); return; }
+    if(startAt && startAt.need2){ if(startAt.need2.totp && !(startAt.need2.pk && pkOk && !PKW)) step2Totp(startAt.need2, startAt.name); else step2(startAt.need2, startAt.name); return; }
     var qs = new URLSearchParams(location.search), qc = qs.get("code"), qst = qs.get("state"), want = "", note = "", mail0 = "";
     try { want = sessionStorage.getItem("yd-ys") || ""; note = sessionStorage.getItem("yd-note") || ""; sessionStorage.removeItem("yd-note"); mail0 = sessionStorage.getItem("yd-mail") || ""; } catch(e) {}
     if(qc || qs.get("error")){ try { history.replaceState(null, "", location.pathname); sessionStorage.removeItem("yd-ys"); } catch(e) {} }
@@ -6374,6 +6386,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     }
     if(mail0 && EMAIL_RE.test(mail0)){ var have = ""; try { have = sessionStorage.getItem("yd-have") || ""; sessionStorage.removeItem("yd-have"); sessionStorage.removeItem("yd-mail"); } catch(e) {} email = mail0; if(have) stepMail(true); else stepEmail(); return; }   // пришли со страницы «Заявка одобрена»: почта уже подставлена
     if(/[?&]invite=1/.test(location.search)){ stepCode(); return; }
+    if(/[?&]mail=1/.test(location.search)){ stepEmail(); return; }   // сборка 701: запасной вход владельца — на экране его нет
     stepStart(note);
   }
 
@@ -6591,6 +6604,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var meP = null;
   function meTry(n){ return call("me").catch(function(e){ if(n <= 0) throw e; return new Promise(function(r){ setTimeout(r, 1200 * (5 - n)); }).then(function(){ return meTry(n - 1); }); }); }
   function me(){ if(!meP) meP = meTry(4).then(function(j){
+      if(!j.user && j.setup){ var gs = function(){ loginUI({ setup: j.setup, name: j.name }); }; if(document.body) gs(); else document.addEventListener("DOMContentLoaded", gs); return new Promise(function(){}); }
       if(!j.user && j.need2){ var go = function(){ loginUI({ need2: j.need2, name: j.name }); }; if(document.body) go(); else document.addEventListener("DOMContentLoaded", go); return new Promise(function(){}); }
       if(!j.user){ try { sessionStorage.setItem("yd-note", "Сеанс закончился. Войдите снова"); } catch(e) {} logout(); return new Promise(function(){}); }
       USER = j.user; window.__ydUser = USER; window.__ydWeak2 = !!j.weak2; try { var ta = document.getElementById("tab-auth"); if(ta && USER) ta.hidden = true; } catch(x) {} return USER; }, function(e){ meP = null; throw e; }); return meP; }
@@ -6661,13 +6675,94 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   });
   new MutationObserver(function(){ var b = document.getElementById("yd-users"); if(b && !b.dataset.l){ b.dataset.l = "1"; loadUsers(); } }).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("click", function(e){
-    if(e.target.closest("[data-yd-out]")){ logout(); return; }
+    if(e.target.closest("[data-yd-out]")){ logoutAsk(); return; }
     /* сборка 678: окно устройства открывается первой же строкой нажатия (так требует iPhone), строка перерисовывается на месте, страница не перезагружается */
     if(e.target.closest("[data-yd-pk]")){
       pkRegister().then(function(){ pkPaint(); try { tgToast("Ключ доступа включён: теперь вход " + PKWAY); } catch(x) {} }, function(){ pkPaint(); });
       pkPaint(); return; }
   });
-  me().then(function(){ maxCfg().then(function(on){ if(on) mxPaint(); }); }, function(){});
+  /* ---------- сборка 701 (владелец 05.12, макет «Вход только по ссылке»): без Face ID или MAX войти снова нельзя ----------
+     окно «Как входить дальше?» — раз в день, пока способ не подключён; жёлтая строка в профиле; выход — с подтверждением */
+  var HWCSS = ".tgm.ydw .tgm-w{width:min(400px,calc(100vw - 32px));max-width:none}.ydw-p{margin:0;font-size:14px;line-height:1.45;color:var(--muted,#6e6960)}.ydw-l{display:grid;gap:8px}" +
+    ".ydw-o{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:0;background:var(--bg2,#f4f2ee);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s}" +
+    ".ydw-o[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--accent,#d9663d)}.ydw-o i{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--surface,#fff);font-style:normal}.ydw-o i svg{width:20px;height:20px}.ydw-o.mx i{background:#c25e3a}" +
+    ".ydw-o b{display:block;font-weight:600;font-size:14.5px}.ydw-o small{display:block;font-size:12.5px;opacity:.65;margin-top:1px}.ydw-e{margin:0;color:#b4532e;font-size:13px}" +
+    ".ydw .tgm-f{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px}.ydw .tgm-f button{height:46px;border-radius:14px;border:0;font:500 15px Inter,system-ui,sans-serif;cursor:pointer;background:#d9663d;color:#fff}.ydw .tgm-f button.x{background:var(--bg2,#f1ede4);color:inherit}.ydw .tgm-f button:disabled{opacity:.6;cursor:default}" +
+    ".ydw-line{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#fbefc9;color:#5a4508}.ydw-line>i{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;background:#e0a81e;color:#fff;font:700 13px Inter,system-ui,sans-serif;font-style:normal}" +
+    ".ydw-line span{flex:1;min-width:0;font-size:12.5px;line-height:1.3}.ydw-line b{display:block;font-weight:600;font-size:13.5px}.ydw-line button{flex:none;height:32px;padding:0 11px;border-radius:10px;border:0;background:#5a4508;color:#fff;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}" +
+    "html[data-theme=dark] .ydw-line{background:#3a2f12;color:#f3dc9a}html[data-theme=dark] .ydw-line button{background:#f3dc9a;color:#2a210a}" +
+    ".ydw-w{text-align:center}.ydw-w>i{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:#fbefc9;color:#a77a0c;font:700 20px Inter,system-ui,sans-serif;font-style:normal}";
+  function hwCss(){ if(!document.getElementById("ydw-css")){ var st = document.createElement("style"); st.id = "ydw-css"; st.textContent = HWCSS; document.head.appendChild(st); } }
+  function hasWay(){ return !!(USER && (USER.hasPasskey || USER.max)); }
+  var FIDOK = function(){ return pkOk && !PKW; };
+  var FIDNM = IOS ? "Face ID" : PKD === "Mac" ? "Touch ID" : PKD === "Windows" ? "Windows Hello" : PKD === "Android" ? "Отпечаток" : "Ключ доступа";
+  var esc1 = function(x){ return String(x == null ? "" : x).replace(/[<>&"]/g, function(c){ return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
+  function wayModal(force){
+    if(typeof tgModal !== "function" || !USER || hasWay()) return;
+    var fid = FIDOK(), mx = MXON; if(!fid && !mx) return;
+    if(!force){ var t0 = 0; try { t0 = +localStorage.getItem("yd-howin-t") || 0; } catch(e) {} if(Date.now() - t0 < 864e5) return; }
+    try { localStorage.setItem("yd-howin-t", String(Date.now())); } catch(e) {}
+    hwCss();
+    var sel = fid ? "pk" : "mx";
+    var opt = function(k, ic, nm, d){ return '<button type="button" class="ydw-o' + (k === "mx" ? " mx" : "") + '" data-ydw-o="' + k + '" aria-pressed="' + (k === sel) + '"><i>' + ic + '</i><span><b>' + nm + '</b><small>' + d + '</small></span></button>'; };
+    var o = tgModal("Как входить дальше?", '<p class="ydw-p">Подключите хотя бы один способ — без него войти снова не получится.</p><div class="ydw-l">' +
+      (fid ? opt("pk", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5H5.5a2 2 0 0 0-2 2V7M17 3.5h1.5a2 2 0 0 1 2 2V7M7 20.5H5.5a2 2 0 0 1-2-2V17M17 20.5h1.5a2 2 0 0 0 2-2V17M9 9v1.2M15 9v1.2M12 9v4h-1M9.2 15.5a4 4 0 0 0 5.6 0"/></svg>', FIDNM, IOS ? "на этом " + PKD + ", в Safari" : "на этом устройстве") : "") +
+      (mx ? opt("mx", MXATOM, "MAX", "с любого устройства") : "") + '</div><div class="ydw-mx"></div><p class="ydw-e" role="alert" hidden></p>',
+      '<button type="button" data-ydw="go">' + (sel === "pk" ? "Подключить " + FIDNM : "Подключить MAX") + '</button><button type="button" class="x" data-ydw="later">Позже</button>');
+    o.classList.add("ydw");
+    if(fid && WK) pkPrepReg(60000);   // iPhone: окно Face ID открывается только прямо из нажатия — параметры берём заранее
+  }
+  window.ydWayModal = wayModal;
+  document.addEventListener("click", function(e){
+    var t = e.target.closest && e.target.closest("[data-ydw-o],[data-ydw],[data-ydw-line]"); if(!t) return;
+    if(t.hasAttribute("data-ydw-line")){ wayModal(true); return; }
+    var o = t.closest(".ydw"); if(!o) return;
+    var er = o.querySelector(".ydw-e"), go = o.querySelector('[data-ydw="go"]'), fail = function(m){ if(er){ er.textContent = m || ""; er.hidden = !m; } };
+    if(t.hasAttribute("data-ydw-o")){ var k = t.getAttribute("data-ydw-o"); o.querySelectorAll("[data-ydw-o]").forEach(function(b){ b.setAttribute("aria-pressed", String(b === t)); }); go.textContent = k === "pk" ? "Подключить " + FIDNM : "Подключить MAX"; go.disabled = false; o.querySelector(".ydw-mx").innerHTML = ""; fail(""); return; }
+    var v = t.getAttribute("data-ydw");
+    if(v === "later"){ tgModalClose(); return; }
+    if(v !== "go") return;
+    var cur = (o.querySelector('[data-ydw-o][aria-pressed="true"]') || {}).getAttribute ? o.querySelector('[data-ydw-o][aria-pressed="true"]').getAttribute("data-ydw-o") : "mx";
+    var fin = function(msg){ tgModalClose(); try { pkPaint(); mxPaint(); } catch(x) {} try { window.ydWayLine(); } catch(x) {} try { tgToast(msg); } catch(x) {} };
+    fail("");
+    if(cur === "pk"){ go.disabled = true; go.textContent = IOS ? "Ждём Face ID…" : "Ждём подтверждения…";
+      pkRegister().then(function(){ USER.hasPasskey = true; fin(FIDNM + " подключён: теперь вход в одно касание"); }, function(x){ go.disabled = false; go.textContent = "Подключить " + FIDNM; fail((x && x.message) || "Не получилось"); }); return; }
+    go.disabled = true; go.hidden = true;
+    maxFlow(o.querySelector(".ydw-mx"), { yes: "Привязать", btn: "acr-b pri",
+      begin: function(){ return call("max_link_begin"); },
+      ok: function(){ USER.max = true; fin("MAX привязан: теперь вход через MAX"); },
+      deny: function(){ go.hidden = false; go.disabled = false; o.querySelector(".ydw-mx").innerHTML = ""; fail("Привязка отменена в MAX"); },
+      expired: function(){ go.hidden = false; go.disabled = false; o.querySelector(".ydw-mx").innerHTML = ""; fail("Время вышло. Нажмите ещё раз"); },
+      fail: function(m){ go.hidden = false; go.disabled = false; o.querySelector(".ydw-mx").innerHTML = ""; fail(m); } });
+  });
+  /* жёлтая строка в профиле — пока нет ни Face ID, ни MAX */
+  window.ydWayLine = function(){
+    var el = document.getElementById("profile"); if(!el) return;
+    var cur = el.querySelector(".ydw-line"), need = USER && !hasWay() && !(typeof VA !== "undefined" && VA && VA.role);
+    if(!need){ if(cur) cur.remove(); return; }
+    if(cur) return; hwCss();
+    var d = document.createElement("div"); d.className = "ydw-line"; d.setAttribute("role", "status");
+    d.innerHTML = '<i>!</i><span><b>Нет способа входа</b>Выйдете — не сможете войти снова</span><button type="button" data-ydw-line>Подключить</button>';
+    var head = el.querySelector(":scope > .view-head"); if(head) head.after(d); else el.prepend(d);
+  };
+  /* выход: со способом входа — «Выйти из аккаунта?», без него — предупреждение (выйти всё равно можно) */
+  function logoutAsk(){
+    if(typeof tgModal !== "function" || !USER){ logout(); return; }
+    hwCss();
+    var o = hasWay() ? tgModal("Выйти из аккаунта?", '<p class="ydw-p">Войти снова: ' + (USER.hasPasskey && USER.max ? FIDNM + " или MAX" : USER.max ? "через MAX" : FIDNM) + '.</p>', '<button type="button" data-ydwo="out">Выйти</button><button type="button" class="x" data-ydwo="no">Отмена</button>')
+      : tgModal("Выход", '<div class="ydw-w"><i>!</i><p style="margin:0 0 6px;font-weight:600;font-size:16px">Вы не сможете войти снова</p><p class="ydw-p">' + esc1(FIDNM === "Face ID" ? "Face ID" : FIDNM) + ' и MAX не подключены. Войти получится только по новой ссылке от школы.</p></div>',
+        '<button type="button" data-ydwo="way">Подключить способ входа</button><button type="button" class="x" data-ydwo="out">Всё равно выйти</button>');
+    o.classList.add("ydw");
+  }
+  window.ydLogoutAsk = logoutAsk;
+  document.addEventListener("click", function(e){
+    var t = e.target.closest && e.target.closest("[data-ydwo]"); if(!t) return;
+    var v = t.getAttribute("data-ydwo");
+    if(v === "out"){ logout(); return; }
+    if(v === "no"){ tgModalClose(); return; }
+    if(v === "way"){ tgModalClose(true); wayModal(true); }
+  });
+  me().then(function(){ maxCfg().then(function(on){ if(on) mxPaint(); setTimeout(function(){ try { wayModal(false); window.ydWayLine(); } catch(x) {} }, 2600); }); }, function(){});
   me().then(function(){ try { if(typeof renderAuth === "function") renderAuth(); } catch(x) {} }, function(x){ window.__yadroErr = (x && x.message) || "нет ответа сервера"; try { if(typeof renderAuth === "function") renderAuth(); } catch(y) {} });
 
   var NS = {
@@ -11991,18 +12086,21 @@ function invRefresh(){
 }
 /* панель «ссылки и коды» во вкладке «Пользователи» (сборка 628, по макету) */
 const LK = { acc: {}, links: [], qr: {} };
-const lkLinkRole = r => r === "student" || r === "parent";
+/* сборка 701 (владелец 05.12): регистрация только по ссылке — и сотрудникам; администратору ссылку выдаёт владелец (сутки), остальным — 7 дней */
+const lkLinkRole = r => !!r;
+const lkTtl = r => r === "admin" ? "сутки" : "7 дней";
 const lkChev = `<svg class="lk-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
 function lkMake(){
   const f = INV.f, picked = Object.keys(CDX.picked); INV.err = "";
   if(f.role === "parent" && !f.child){ INV.err = "Выберите ученика для родителя"; invRefresh(); return; }
   if(f.role === "student" && !picked.length){ INV.err = "Выберите класс"; invRefresh(); return; }
   const child = f.role === "parent" ? INV.users.find(u => u.id === f.child) : null;
-  const base = f.role === "student" ? picked.slice(0, 1).map(c => ({ role: "student", cls: c, child: "" })) : [{ role: "parent", cls: "", child: f.child }];
+  const base = f.role === "student" ? picked.slice(0, 1).map(c => ({ role: "student", cls: c, child: "" })) : f.role === "parent" ? [{ role: "parent", cls: "", child: f.child }]
+    : [Object.assign({ role: f.role, cls: "", child: "" }, INV_CLR.includes(f.role) && picked.length ? { classes: picked } : {})];
   const jobs = base, name = String(LK.who || "").trim().slice(0, 60);
   INV.busy = true; invRefresh();
   jobs.reduce((p, b) => p.then(() => window.yadroApi("reg_link_make", b).then(j => {
-    const l = { url: location.origin + location.pathname + "?reg=" + j.token, exp: j.exp || Date.now() + 864e5, role: b.role, cls: b.cls, name, child: child ? fioShort(child.name) : "", who: b.role === "student" ? "Ученик · " + b.cls : "Родитель" + (child ? " · ребёнок " + fioShort(child.name) + (child.cls ? ", " + child.cls : "") : "") };
+    const l = { url: location.origin + location.pathname + "?reg=" + j.token, exp: j.exp || Date.now() + 864e5, role: b.role, cls: b.cls, name, child: child ? fioShort(child.name) : "", who: b.role === "student" ? "Ученик · " + b.cls : b.role === "parent" ? "Родитель" + (child ? " · ребёнок " + fioShort(child.name) + (child.cls ? ", " + child.cls : "") : "") : (INV_RN[b.role] || b.role) + (b.classes ? " · " + b.classes.join(", ") : "") };
     LK.links.unshift(l); LK.res = 0; LK.qr = {};
     return regQr(l.url).then(sv => { l.svg = sv; });
   })), Promise.resolve())
@@ -12048,7 +12146,7 @@ function cdxForm(f, st){
   return `<div class="lk-f">${cdxDd("role", INV_RN[f.role] || f.role, menu(INV_R, "data-cdx-role", f.role))}
 ${needCls ? cdxDd("cls", cdxSum(CDX.picked, "Класс"), cdxGrid("p", CDX.picked)) : ""}
 ${f.role === "parent" ? cdxDd("child", child ? esc(fioShort(child.name)) : "Ученик", st.length ? menu(st.map(u => [u.id, fioShort(u.name) + (u.cls ? " · " + u.cls : "")]), "data-cdx-child", f.child) : `<div class="dd-m"><button type="button" disabled>Учеников пока нет</button></div>`) : ""}
-${lkLinkRole(f.role) ? cdxDd("ttl", "24 часа", `<div class="dd-m"><button type="button" class="on" disabled>24 часа</button></div>`) : cdxDd("days", dl, menu(CDX_DAYS, "data-cdx-days", CDX.days))}
+${lkLinkRole(f.role) ? cdxDd("ttl", lkTtl(f.role), `<div class="dd-m"><button type="button" class="on" disabled>${lkTtl(f.role)}</button></div>`) : cdxDd("days", dl, menu(CDX_DAYS, "data-cdx-days", CDX.days))}
 <div class="lk-q" title="${lkLinkRole(f.role) ? "Сколько ссылок" : "Сколько кодов"}"><button type="button" data-cdx-mn aria-label="Меньше">−</button><b>${CDX.count}</b><button type="button" data-cdx-pl aria-label="Больше">+</button></div>
 <button type="button" class="zb pr lk-go" data-inv-new${INV.busy ? " disabled" : ""}>${INV.busy ? "Создаю…" : "Создать"}</button></div>`;
 }
@@ -12152,30 +12250,32 @@ document.addEventListener("input", e => { const i = e.target; if(!i || !i.matche
   const q = lkNorm(i.value), box = i.parentElement.querySelector(".lk2-ql") || i.nextElementSibling; if(!box) return; let n = 0;
   box.querySelectorAll("[data-q]").forEach(x => { const ok = !q || x.dataset.q.includes(q); x.hidden = !ok; if(ok) n++; });
   const no = box.querySelector(":scope > .lk-0"); if(no) no.hidden = n > 0; });
-const LK_STAFF = INV_R.filter(r => r[0] !== "student" && r[0] !== "parent");
+const LK_STAFF0 = INV_R.filter(r => r[0] !== "student" && r[0] !== "parent");
+let LK_STAFF = LK_STAFF0;   // сборка 701: «Администратор» — только у владельца
 const lkDate = t => { const d = new Date(t), n = new Date(); return ag3hm(t) + (d.toDateString() === n.toDateString() ? " сегодня" : d.toDateString() === new Date(+n + 864e5).toDateString() ? " завтра" : " " + d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })); };
 /* текст, который уходит вместе со ссылкой: копируется и отправляется через «Поделиться» */
 function lkText(l){
-  const who = l.name ? l.name + (l.role === "parent" ? " (родитель)" : "") : l.role === "parent" ? "родителя" + (l.child ? " — " + l.child : "") : "ученика " + (l.cls || "");
-  return `Ссылка для регистрации в «Ядро» — для ${who}.\n\nОткройте её, заполните анкету и подтвердите почту кодом из письма. Заявку проверит администратор — после одобрения на почту придёт код для входа.\n\nСсылка работает до ${lkDate(l.exp)} и только для одного человека.\n${l.url}`;
+  const rn = (INV_RN[l.role] || "").toLowerCase(), who = l.name ? l.name + (l.role === "student" ? "" : " (" + (rn || "сотрудник") + ")") : l.role === "parent" ? "родителя" + (l.child ? " — " + l.child : "") : l.role === "student" ? "ученика " + (l.cls || "") : rn || "сотрудника";
+  return `Ссылка для регистрации в «Ядро» — для ${who}.\n\nОткройте её, введите ФИО и почту, подтвердите почту кодом из письма. Не закрывайте страницу: когда заявку примут, вход произойдёт сам. Потом подключите Face ID или MAX — по почте войти нельзя.\n\nСсылка работает до ${lkDate(l.exp)} и только для одного человека.\n${l.url}`;
 }
 function lkNewHtml(f, st, err){
+  LK_STAFF = window.__ydUser && window.__ydUser.owner ? LK_STAFF0 : LK_STAFF0.filter(r => r[0] !== "admin");
   const link = lkLinkRole(f.role), multi = INV_CLR.includes(f.role), needCls = f.role === "student" || multi, child = st.find(u => u.id === f.child);
-  const sn = link ? "" : (LK_STAFF.find(r => r[0] === f.role) || [0, ""])[1];
+  const stf = f.role !== "student" && f.role !== "parent", sn = stf ? (LK_STAFF0.find(r => r[0] === f.role) || [0, ""])[1] : "";
   const cls = needCls ? `<div><span class="lk2-lab">${multi ? "Классы · можно несколько" : "Класс"}</span><div class="lk2-cg">${cdxGroups().map(([g, l]) => `<div class="lk2-cr"><span>${g}</span>${l.map(c => `<button type="button" data-lk-cls="${esc(c)}" aria-pressed="${!!CDX.picked[c]}" class="${CDX.picked[c] ? "on" : ""}">${esc(c.replace(/^\d+\s*/, "").replace(/[«»]/g, ""))}</button>`).join("")}</div>`).join("")}</div></div>` : "";
   const par = f.role === "parent" ? `<div><span class="lk2-lab">Ребёнок</span>${cdxDd("child", child ? esc(fioShort(child.name)) + (child.cls ? " · " + esc(child.cls) : "") : "Выберите ученика", st.length ? `<div class="dd-m lk2-ddm"><input class="lk2-q" data-lk-q type="text" placeholder="Фамилия или класс, например 8А" autocomplete="off" aria-label="Найти ученика"><div class="lk2-ql">${st.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ru")).map(u => `<button type="button" class="${f.child === u.id ? "on" : ""}" data-cdx-child="${esc(u.id)}" data-q="${esc(lkNorm(u.name + " " + (u.cls || "")))}">${esc(fioShort(u.name) + (u.cls ? " · " + u.cls : ""))}</button>`).join("")}<p class="lk-0" hidden>Никого не нашли</p></div></div>` : `<div class="dd-m"><button type="button" disabled>Учеников пока нет</button></div>`, "lk2-dd")}</div>` : "";
   const days = link ? "" : `<div><span class="lk2-lab">Код действует</span>${cdxDd("days", (CDX_DAYS.find(d => d[0] === CDX.days) || [0, cdxDays(CDX.days * 864e5)])[1], `<div class="dd-m">${CDX_DAYS.map(d => `<button type="button" class="${CDX.days === d[0] ? "on" : ""}" data-cdx-days="${d[0]}">${d[1]}</button>`).join("")}</div>`, "lk2-dd")}</div>`;
   const nm = `<div><label class="lk2-lab" for="lk2-who">${link ? "Для кого" : "Сотрудник"} <span>· необязательно</span></label><input id="lk2-who" class="lk2-in" ${link ? "data-lk-who" : 'data-inv-f="name"'} maxlength="60" autocomplete="off" placeholder="Фамилия и имя — попадёт в текст ссылки" value="${esc(link ? LK.who : f.name || "")}"></div>`;
   const l = LK.res >= 0 ? LK.links[LK.res] : null;
-  const res = l && link ? `<div class="lk2-res" aria-label="Готовая ссылка"><dl><dt>Для</dt><dd><b>${esc(l.name || (l.role === "parent" ? "родителя" : "ученика"))}</b></dd><dt>Роль</dt><dd>${esc(l.who)}</dd><dt>Работает</dt><dd>24 часа — до ${esc(lkDate(l.exp))} · одна анкета</dd><dt>Ссылка</dt><dd class="lk2-url">${esc(l.url)}</dd></dl><div class="lk2-qr">${l.svg || `<span class="lk-0">QR…</span>`}</div>
+  const res = l && link ? `<div class="lk2-res" aria-label="Готовая ссылка"><dl><dt>Для</dt><dd><b>${esc(l.name || (l.role === "parent" ? "родителя" : "ученика"))}</b></dd><dt>Роль</dt><dd>${esc(l.who)}</dd><dt>Работает</dt><dd>${lkTtl(l.role)} — до ${esc(lkDate(l.exp))} · одна анкета</dd><dt>Ссылка</dt><dd class="lk2-url">${esc(l.url)}</dd></dl><div class="lk2-qr">${l.svg || `<span class="lk-0">QR…</span>`}</div>
 <div class="lk2-acts"><button type="button" class="zb pr" data-lk-share="${LK.res}">${LK_IC.share}Поделиться</button><button type="button" class="zb" data-lk-copy="${LK.res}">${LK_IC.copy}${l.copied ? "Скопировано" : "Копировать с текстом"}</button><button type="button" class="zb" data-lk-card="${LK.res}" data-tip="Картинка QR|Карточка с QR-кодом, названием и сроком — сохранить или переслать">${LK_IC.qr}QR картинкой</button></div>
 <p class="lk2-h">«Копировать» берёт ссылку вместе с текстом-объяснением. «Поделиться» отправит текст, ссылку и картинку с QR в Telegram, WhatsApp или почту; на компьютере картинка сохранится, а текст скопируется.</p></div>` : "";
   return `<h3 class="lk2-t">${link ? "Новая ссылка" : "Код приглашения"}</h3>
-<div><span class="lk2-lab">Кому</span><div class="lk2-seg" role="radiogroup" aria-label="Роль">${[["student", "Ученик"], ["parent", "Родитель"]].map(([id, n]) => `<button type="button" role="radio" aria-checked="${f.role === id}" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${n}</button>`).join("")}<button type="button" class="more${link ? "" : " on wide"}" data-lk-more aria-expanded="${LK.more}" aria-label="Сотрудники" data-tip="Сотрудники|Учителю, завучу и другим — код приглашения на 7 дней">${sn ? esc(sn) : ""}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
-${LK.more ? `<div class="lk2-menu" role="menu">${LK_STAFF.map(([id, n]) => `<button type="button" role="menuitem" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${esc(n)}</button>`).join("")}<small>Сотрудникам — код приглашения на 7 дней, без анкеты.</small></div>` : ""}</div></div>
+<div><span class="lk2-lab">Кому</span><div class="lk2-seg" role="radiogroup" aria-label="Роль">${[["student", "Ученик"], ["parent", "Родитель"]].map(([id, n]) => `<button type="button" role="radio" aria-checked="${f.role === id}" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${n}</button>`).join("")}<button type="button" class="more${stf ? " on wide" : ""}" data-lk-more aria-expanded="${LK.more}" aria-label="Сотрудники" data-tip="Сотрудники|Учителю, завучу и другим — ссылка на 7 дней">${sn ? esc(sn) : ""}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+${LK.more ? `<div class="lk2-menu" role="menu">${LK_STAFF.map(([id, n]) => `<button type="button" role="menuitem" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${esc(n)}</button>`).join("")}<small>Сотрудникам — ссылка с анкетой.${window.__ydUser && window.__ydUser.owner ? " Администратору — на сутки." : ""}</small></div>` : ""}</div></div>
 ${cls}${par}${days}${nm}
 <button type="button" class="zb pr lk2-go" data-inv-new${INV.busy ? " disabled" : ""}>${INV.busy ? "Создаю…" : link ? "Создать ссылку" : "Создать код приглашения"}</button>
-<p class="lk2-h">${link ? "Ссылка на одного человека, работает 24 часа. Анкету проверите здесь же, во вкладке «Заявки»." : "Код на одного сотрудника. Он вводит его на экране входа: «У меня код приглашения»."}</p>
+<p class="lk2-h">${link ? "Ссылка на одного человека, работает " + lkTtl(f.role) + ". " + (f.role === "admin" ? "Заявку подтверждает владелец во вкладке «Заявки»." : "Анкету проверите здесь же, во вкладке «Заявки».") : "Код на одного сотрудника. Он вводит его на экране входа: «У меня код приглашения»."}</p>
 ${err ? `<p class="lk-e">${esc(err)}</p>` : ""}${res}`;
 }
 const LK_IC = {
@@ -12488,7 +12588,9 @@ document.addEventListener("change", e => { const x = e.target.closest && e.targe
 document.addEventListener("click", e => {
   const g = s => e.target.closest(s); let x;
   if((x = g("[data-invu]"))){ INVU.open = INVU.open === x.dataset.invu ? "" : x.dataset.invu; INVU.done = ""; invRefresh(); return; }
-  if((x = g("[data-invu-code]"))){ const id = x.dataset.invuCode; INVU.busy = id; INV.err = ""; invRefresh(); window.yadroApi("invite_create", { uid: id }).then(j => { INVU.code[id] = j.invite.c; }).catch(err => { INV.err = err.message; }).then(() => { INVU.busy = ""; INV.list = null; invLoad(true); }); return; }
+  if((x = g("[data-invu-code]"))){ const id = x.dataset.invuCode;
+    if(!x.dataset.sure){ x.dataset.sure = "1"; x.textContent = "Старые Face ID и MAX отключатся. Выдать?"; setTimeout(() => { if(x.isConnected){ delete x.dataset.sure; invRefresh(); } }, 5000); return; }   // сборка 701: потерял телефон — новый код отключает старые способы входа
+    INVU.busy = id; INV.err = ""; invRefresh(); window.yadroApi("invite_create", { uid: id, reset: true }).then(j => { INVU.code[id] = j.invite.c; }).catch(err => { INV.err = err.message; }).then(() => { INVU.busy = ""; INV.list = null; invLoad(true); }); return; }
   if((x = g("[data-invu-rv]"))){ const id = x.dataset.invuRv; INVU.busy = id; INV.err = ""; invRefresh(); window.yadroApi("user_set", { id, revoke: true }).then(() => { INVU.done = id; }).catch(err => { INV.err = err.message; }).then(() => { INVU.busy = ""; invRefresh(); }); return; }
   if((x = g("[data-reg-new]"))){
     const f = INV.f; INV.err = "";
@@ -13750,7 +13852,7 @@ document.addEventListener("click", e => {
   if(k === "rv"){ AUS.ask = true; auRedraw(); return; }
   if(k === "rv-no"){ AUS.ask = false; auRedraw(); return; }
   if(k === "rv-ok"){ AUS.ask = false; fin(A.revokeAll().then(() => { AUS.msg = "Готово: на других устройствах нужно войти заново"; })); return; }
-  if(k === "out"){ A.logout(); return; }
+  if(k === "out"){ if(window.ydLogoutAsk) window.ydLogoutAsk(); else A.logout(); return; }
 });
 
 /* ===== Уведомления и данные ===== */
@@ -16449,7 +16551,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "700";
+const BUILD = "701";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -19178,74 +19280,44 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
   var sup = el.querySelector("#yd-reg-sup"), supGo = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Регистрация", contact: PREV ? PREV.m : "", name: PREV ? PREV.n : "" }); };
   sup.onclick = supGo; sup.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); supGo(); } };
   function err(m){ var e = body.querySelector(".e"); if(e) e.textContent = m || ""; }
-  function avatarFrom(file){
-    return new Promise(function(res, rej){
-      if(!file) return rej(new Error("Добавьте фото"));
-      if(file.type && !/^image\//.test(file.type)) return rej(new Error("Это не фото. Выберите картинку JPG или PNG"));
-      var img = new Image(), url = URL.createObjectURL(file);
-      img.onload = function(){
-        var max = 512, sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
-        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        var q = 0.9, d = c.toDataURL("image/jpeg", q);
-        while(d.length > 270000 && q > 0.4){ q -= 0.1; d = c.toDataURL("image/jpeg", q); }
-        d.length > 270000 ? rej(new Error("Фото слишком большое. Выберите другое")) : res(d);
-      };
-      img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("Не получилось открыть фото. Попробуйте JPG или PNG")); };
-      img.src = url;
-    });
-  }
   var ROLE = "", PREV = null, INFO = {}, st = el.querySelector("#yd-reg-st"), pollT = null;
   var H = function(x){ return String(x == null ? "" : x).replace(/[<>&"]/g, function(c){ return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
   var mask = function(m){ return String(m || "").replace(/^(.{2})[^@]*/, "$1***"); };
   var hm = function(t){ var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); };
-  /* телефон набирается как удобно, показывается как +7 900 000-00-00 */
-  function fmtTel(v){ var d = String(v).replace(/\D/g, ""); if(!d) return ""; if(d[0] === "8") d = "7" + d.slice(1); if(d[0] !== "7") d = "7" + d; d = d.slice(0, 11);
-    return "+7" + (d.length > 1 ? " " + d.slice(1, 4) : "") + (d.length > 4 ? " " + d.slice(4, 7) : "") + (d.length > 7 ? "-" + d.slice(7, 9) : "") + (d.length > 9 ? "-" + d.slice(9, 11) : ""); }
+  /* сборка 701 (макет «Вход только по ссылке»): ФИО и почта. Почта — только для кода и писем, входить по ней нельзя. Телефон и фото не спрашиваем */
+  var RL = { student: "Ученик", parent: "Родитель", teacher: "Учитель", methodist: "Методист", zavuch: "Завуч", deputy: "Заместитель директора", director: "Директор", controller: "Контролёр", admin: "Администратор" };
   function formStep(role){
     clearTimeout(pollT); ROLE = role; st.textContent = "шаг 1 из 3"; sub.hidden = true;
-    /* ссылка живёт 24 часа с выдачи: «до 15:20 завтра» или «до 15:20, 4 декабря» */
-    var until = INFO.exp ? new Date(INFO.exp) : null, tmr = new Date(Date.now() + 864e5), t = until ? hm(until) + (until.toDateString() === new Date().toDateString() ? " сегодня" : until.toDateString() === tmr.toDateString() ? " завтра" : ", " + until.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })) : "";
-    body.innerHTML = '<div><h1>Вас пригласили</h1><p style="margin-top:6px">' + (role === "parent" ? "Родитель" : "Ученик") + (INFO.cls ? " · " + H(INFO.cls) : "") + " · Лицей НИУ ВШЭ, Пермь" + (t ? ". Ссылка работает до " + t + "." : "") + '</p></div>' +
+    var until = INFO.exp ? new Date(INFO.exp) : null, left = until ? until - Date.now() : 0;
+    var t = !until ? "" : left < 36e5 * 30 ? "ссылка до " + hm(until) + (until.toDateString() === new Date().toDateString() ? " сегодня" : " завтра") : "ссылка до " + until.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+    body.innerHTML = '<div><h1>Вас пригласили</h1><p style="margin-top:6px">' + (RL[role] || "Участник") + (INFO.cls ? " · " + H(INFO.cls) : "") + (t ? " · " + t : "") + '</p></div>' +
       '<label>Фамилия, имя, отчество<input id="yd-reg-n" type="text" autocomplete="name" maxlength="120"></label>' +
-      '<label>Телефон<input id="yd-reg-p" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="18"></label>' +
-      '<label>Почта<input id="yd-reg-e" type="email" inputmode="email" autocomplete="email" maxlength="120"><span class="mut">На неё придёт код, потом по ней можно входить</span></label>' +
-      '<div class="av"><span class="ph" id="yd-reg-ph">?</span><span class="t">Фото для профиля. Большое сожмём сами<br><label class="f">Выбрать фото<input id="yd-reg-f" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></span></div>' +
+      '<label>Почта<input id="yd-reg-e" type="email" inputmode="email" autocomplete="email" maxlength="120"><span class="mut">Придёт код и письма о входе. Входить по почте нельзя</span></label>' +
       '<label class="cb"><input id="yd-reg-c" type="checkbox"><span>Согласен(на) на обработку персональных данных для работы платформы</span></label>' +
-      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-go" type="button">Дальше</button>';
-    var file = null, go = body.querySelector("#yd-reg-go"), T0 = Date.now(), ph = body.querySelector("#yd-reg-ph"), nm = body.querySelector("#yd-reg-n"), tel = body.querySelector("#yd-reg-p"), em = body.querySelector("#yd-reg-e");
-    var ini = function(){ if(file) return; var w = nm.value.trim().split(/\s+/).filter(Boolean); ph.textContent = w.length ? (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase() : "?"; };
-    var showPh = function(d){ ph.innerHTML = '<img alt="" src="' + d + '">'; };
-    nm.addEventListener("input", ini);
-    tel.addEventListener("input", function(){ var caretEnd = tel.selectionStart === tel.value.length; var f = fmtTel(tel.value); if(caretEnd && f !== tel.value) tel.value = f; });
-    tel.addEventListener("blur", function(){ if(tel.value) tel.value = fmtTel(tel.value); });
-    [nm, tel, em].forEach(function(i){ i.addEventListener("input", function(){ i.classList.remove("bad"); }); });
-    if(PREV){ nm.value = PREV.n; tel.value = PREV.p; em.value = PREV.m; body.querySelector("#yd-reg-c").checked = true; file = PREV.file; if(file) showPh(file); em.focus(); }
-    body.querySelector("#yd-reg-f").onchange = function(ev){
-      var f = ev.target.files[0]; if(!f) return;
-      avatarFrom(f).then(function(d){ file = d; showPh(d); err(""); }).catch(function(e){ err(e.message); });
-    };
+      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-go" type="button">Прислать код</button>' +
+      '<p class="mut" style="text-align:center">Ссылка одноразовая</p>';
+    var go = body.querySelector("#yd-reg-go"), T0 = Date.now(), nm = body.querySelector("#yd-reg-n"), em = body.querySelector("#yd-reg-e");
+    [nm, em].forEach(function(i){ i.addEventListener("input", function(){ i.classList.remove("bad"); }); });
+    if(PREV){ nm.value = PREV.n; em.value = PREV.m; body.querySelector("#yd-reg-c").checked = true; em.focus(); } else nm.focus();
     var bad = function(i, m){ i.classList.add("bad"); i.focus(); err(m); };
     function submit(){
-      var n = nm.value.trim().replace(/\s+/g, " "), p = tel.value.trim(), m = em.value.trim().toLowerCase();
+      var n = nm.value.trim().replace(/\s+/g, " "), m = em.value.trim().toLowerCase();
       if(n.split(" ").length < 2) return bad(nm, "Укажите фамилию, имя и отчество");
-      if(String(p).replace(/\D/g, "").length < 10 || !/^\+?[\d\s()\-]{10,20}$/.test(p)) return bad(tel, "Проверьте номер телефона");
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return bad(em, "Проверьте почту: нужен адрес вида name@mail.ru");
-      if(!file) return err("Добавьте фото");
       if(!body.querySelector("#yd-reg-c").checked) return err("Нужно согласие на обработку данных");
       if(go.disabled) return; go.disabled = true; go.textContent = "Отправляю код…"; err("");
-      call("reg_apply", { token: token, name: n, phone: p, email: m, avatar: file, fillMs: Date.now() - T0 })
-        .then(function(j){ PREV = { n: n, p: p, m: m, file: file }; codeStep(j.appId, m); })
-        .catch(function(e){ err(e.message); go.disabled = false; go.textContent = "Дальше"; });
+      call("reg_apply", { token: token, name: n, email: m, fillMs: Date.now() - T0 })
+        .then(function(j){ PREV = { n: n, m: m }; codeStep(j.appId, m); })
+        .catch(function(e){ err(e.message); go.disabled = false; go.textContent = "Прислать код"; });
     }
     go.onclick = submit;
-    [nm, tel, em].forEach(function(i){ i.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); }); });
+    [nm, em].forEach(function(i){ i.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); }); });
   }
   function codeStep(appId, mail){
     st.textContent = "шаг 2 из 3";
     body.innerHTML = '<div><h1>Код из письма</h1><p style="margin-top:6px">Отправили на ' + H(mask(mail) || "почту") + '. Код действует 10 минут.</p></div>' +
       '<div class="cd" role="group" aria-label="Код из письма, 6 цифр"><i></i><i></i><i></i><i></i><i></i><i></i><input id="yd-reg-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Код из письма"></div>' +
-      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-ok" type="button">Подтвердить</button><button id="yd-reg-back" class="x" type="button">Изменить почту</button>' +
+      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-ok" type="button">Отправить заявку</button><button id="yd-reg-back" class="x" type="button">Изменить почту</button>' +
       '<p class="mut" style="text-align:center">Письма нет? Проверьте «Спам». <a id="yd-reg-again" role="button" tabindex="0"></a></p>';
     var b = body.querySelector("#yd-reg-ok"), c = body.querySelector("#yd-reg-code"), cells = body.querySelectorAll(".cd i"), ag = body.querySelector("#yd-reg-again");
     var draw = function(){ var v = c.value.replace(/\D/g, "").slice(0, 6); if(v !== c.value) c.value = v; cells.forEach(function(x, k){ x.textContent = v[k] || ""; x.className = k === Math.min(v.length, 5) && document.activeElement === c ? "on" : ""; }); };
@@ -19262,8 +19334,8 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       if(code.length !== 6){ err("Введите 6 цифр"); c.focus(); return; }
       if(b.disabled) return; b.disabled = true; b.textContent = "Проверяю…"; err("");
       call("reg_confirm", { appId: appId, code: code })
-        .then(function(){ save({ id: appId, m: mail, t: Date.now() }); statusStep({ status: "pending", t: Date.now() }, appId, mail, true); })
-        .catch(function(e){ err(e.message); b.disabled = false; b.textContent = "Подтвердить"; c.value = ""; draw(); c.focus(); });
+        .then(function(j){ save({ id: appId, m: mail, t: Date.now(), ws: j.ws || "", r: ROLE }); statusStep({ status: "pending", t: Date.now() }, appId, mail, true); })
+        .catch(function(e){ err(e.message); b.disabled = false; b.textContent = "Отправить заявку"; c.value = ""; draw(); c.focus(); });
     };
   }
   /* шаг 3: что с заявкой. Страница сама спрашивает сервер раз в полминуты (пока открыта), есть и кнопка */
@@ -19273,10 +19345,13 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
     var when = function(t){ if(!t) return ""; var d = new Date(t), n = new Date(); return (d.toDateString() === n.toDateString() ? "сегодня " : d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + " ") + hm(t); };
     var head = row("ok", "Анкета отправлена", fresh ? "только что" : when(s.t)) + row("ok", "Почта подтверждена", fresh ? "только что" : mail ? H(mask(mail)) : "");
     if(s.status === "approved"){
-      body.innerHTML = '<div><h1>Заявка одобрена</h1><p style="margin-top:6px">' + (s.mail === false ? "Письмо с кодом не дошло — получите код на следующем шаге." : "На " + H(mask(mail) || "вашу почту") + " пришло письмо с кодом входа.") + '</p></div>' +
-        '<div class="tr">' + head + row("ok", "Администратор одобрил", when(s.decided)) + row("now", "Осталось войти", "по коду из письма") + '</div>' +
-        '<button id="yd-reg-in" type="button">Войти в Ядро</button>';
-      body.querySelector("#yd-reg-in").onclick = function(){ try { if(mail){ sessionStorage.setItem("yd-mail", mail); if(s.mail !== false) sessionStorage.setItem("yd-have", "1"); } } catch(e) {} save(null); location.href = location.pathname; };
+      /* сборка 701: страница с ключом ожидания входит сама; не вышло (закрыли больше суток назад или вход уже был) — код из письма */
+      var sv1 = saved();
+      if(sv1 && sv1.ws && !s.tried) return pollIn(appId, sv1.ws, function(){ s.tried = true; statusStep(s, appId, mail); });
+      body.innerHTML = '<div><h1>Заявка одобрена</h1><p style="margin-top:6px">' + (s.mail === false ? "Письмо не дошло. Напишите в поддержку — администратор выдаст код." : "Код для входа — в письме на " + H(mask(mail) || "вашу почту") + ".") + '</p></div>' +
+        '<div class="tr">' + head + row("ok", "Администратор одобрил", when(s.decided)) + row("now", "Осталось войти", "«Ввести код приглашения» и код из письма") + '</div>' +
+        '<button id="yd-reg-in" type="button">Ввести код из письма</button>';
+      body.querySelector("#yd-reg-in").onclick = function(){ save(null); location.href = location.pathname + "?invite=1"; };
       return;
     }
     if(s.status === "rejected"){
@@ -19289,20 +19364,33 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
         re.onclick = function(){ re.disabled = true; call("reg_check", { token: token }).then(function(j){ save(null); INFO = j || {}; formStep(j.role); }).catch(function(e){ err(e.message); re.disabled = false; }); }; }
       return;
     }
-    body.innerHTML = '<div><h1>Заявка на проверке</h1><p style="margin-top:6px">Обычно проверяют в течение дня. Когда одобрят, придёт письмо с кодом входа — и эта страница тоже покажет.</p></div>' +
-      '<div class="tr">' + head + row("now", "Проверяет администратор", "сейчас") + row("", "Письмо с кодом входа", "после одобрения") + '</div>' +
-      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-chk" class="x" type="button">Проверить сейчас</button>' +
-      '<p class="mut" style="text-align:center">Страницу можно закрыть: вернуться к ней можно по той же ссылке с этого устройства.</p>';
-    var chk = body.querySelector("#yd-reg-chk"), n = 0;
-    function ask(manual){
-      if(manual){ chk.disabled = true; chk.textContent = "Проверяю…"; err(""); }
-      call("reg_status", { appId: appId }).then(function(j){ if(j.status !== "pending") return statusStep(j, appId, mail); if(manual && chk.isConnected){ chk.disabled = false; chk.textContent = "Проверить сейчас"; err("Пока на проверке. Ответ придёт письмом."); } })
-        .catch(function(e){ if(manual && chk.isConnected){ chk.disabled = false; chk.textContent = "Проверить сейчас"; err(e.message); } })
-        .then(function(){ if(chk.isConnected && ++n < 60) pollT = setTimeout(tick, 30000); });
+    var sv0 = saved() || {}, own = (sv0.r || ROLE) === "admin";
+    body.innerHTML = '<div style="text-align:center;padding-top:6px"><div style="font-size:30px;line-height:1">⏳</div><h1 style="margin-top:10px">' + (own ? "Ждём владельца" : "Заявка отправлена") + '</h1><p style="margin-top:8px">' + (own ? "Владелец подтвердит заявку в админке." : "Администратор школы проверит данные.") + ' Не закрывайте страницу — войдёте сами, как только заявку примут.</p></div>' +
+      '<p class="e" role="alert" aria-live="polite"></p>' +
+      '<p class="mut" style="text-align:center">Закрыли страницу? Откройте ссылку ещё раз.</p>';
+    var box = body.firstChild, n = 0;
+    function tick(){
+      if(!box.isConnected) return;
+      if(document.hidden){ pollT = setTimeout(tick, 5000); return; }
+      (sv0.ws ? call("reg_poll", { appId: appId, ws: sv0.ws }) : call("reg_status", { appId: appId }).then(function(j){ return { st: j.status === "pending" ? "wait" : j.status === "approved" ? "gone" : "rejected", note: j.note, j: j }; }))
+        .then(function(r){
+          if(!box.isConnected) return;
+          if(r.st === "ok") return signIn(r);
+          if(r.st === "rejected" || r.st === "gone") return call("reg_status", { appId: appId }).then(function(j){ statusStep(Object.assign(j, { tried: true }), appId, mail); });
+          pollT = setTimeout(tick, ++n < 120 ? 5000 : 30000);
+        }, function(){ if(box.isConnected) pollT = setTimeout(tick, 15000); });
     }
-    function tick(){ if(!chk.isConnected) return; if(document.hidden){ pollT = setTimeout(tick, 30000); return; } ask(false); }
-    chk.onclick = function(){ clearTimeout(pollT); ask(true); };
-    pollT = setTimeout(tick, 30000);
+    pollT = setTimeout(tick, 4000);
+  }
+  /* одобрено: забрать вход (один раз) */
+  function pollIn(appId, ws, otherwise){
+    body.innerHTML = '<p>Заявку приняли. Входим…</p>';
+    call("reg_poll", { appId: appId, ws: ws }).then(function(r){ if(r.st === "ok") signIn(r); else otherwise(); }, otherwise);
+  }
+  function signIn(r){
+    save(null);
+    try { localStorage.setItem("yadro-token", r.token); localStorage.removeItem("yd-howin-t"); } catch(e) {}
+    location.href = location.pathname;
   }
   function linkDead(e){ var m = String(e && e.message || ""), sent = /уже подана/.test(m); sub.hidden = false; sub.textContent = sent ? "Заявка уже подана" : "Ссылка не работает"; st.textContent = "";
     body.innerHTML = '<p class="e">' + H(m) + '</p><p>' + (sent ? "Статус заявки виден на устройстве, с которого её подавали. " : "Попросите у администратора школы новую ссылку. ") + 'Уже зарегистрированы? <a href="' + H(location.pathname) + '">Войти</a></p>'; }
@@ -23360,7 +23448,9 @@ document.addEventListener("change", e => { if(e.target && e.target.id === "mt-f"
       ${row("Поддержка", "не получается войти, ошибка", `<button type="button" class="acr-b" data-yd-help="">Написать</button>`)}
       <p class="pfs-more">Остальное — <button type="button" class="link" data-go="settings">все настройки</button></p></section></div>`;
   }
-  function paint(){
+  /* сборка 701: после шестерёнки — жёлтая строка «Способ входа не подключён» (если нужна) */
+  function paint(){ try { paintG(); } finally { try { if(window.ydWayLine) window.ydWayLine(); } catch(e) {} } }
+  function paintG(){
     const el = $id("profile"); if(!el) return;
     if(typeof VA !== "undefined" && VA && VA.role){ ON = false; return; }   // чужой профиль — без шестерёнки
     const hero = el.querySelector(".p2-hero .p2-id, .pp-me, .stf-hero"); if(!hero || hero.querySelector(".pf-gear")) return;

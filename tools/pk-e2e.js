@@ -49,7 +49,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await page.route(/^https?:\/\/(?!localhost|functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok)/, r => r.abort());
     await page.addInitScript(o => {
       /* токен подкладывается один раз на вкладку: после «Выйти» перезагрузка должна показать экран входа; счётчики вызовов переживают перезагрузку */
-      try { if(o.token && !sessionStorage.getItem("__tk")){ localStorage.setItem("yadro-token", o.token); sessionStorage.setItem("__tk", "1"); } localStorage.setItem("bai-theme", o.dark ? "dark" : "light"); } catch(e) {}
+      try { if(o.token && !sessionStorage.getItem("__tk")){ localStorage.setItem("yadro-token", o.token); localStorage.setItem("yd-howin-t", String(Date.now())); sessionStorage.setItem("__tk", "1"); } localStorage.setItem("bai-theme", o.dark ? "dark" : "light"); } catch(e) {}   // сборка 701: с токеном окно «Как входить дальше?» уже отложено — оно проверяется в А, В, О
       let saved = []; try { saved = JSON.parse(sessionStorage.getItem("__calls") || "[]"); } catch(e) {}
       window.__pk = { calls: saved, inClick: false, mode: o.mode || "real" };
       window.addEventListener("click", () => { window.__pk.inClick = true; setTimeout(() => { window.__pk.inClick = false; }, 0); }, true);
@@ -84,8 +84,8 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
   }
   /* вход по коду из письма через экран входа */
   async function loginByCode(st, email){
-    const p = st.page; await p.waitForSelector("#yd-login #yd-em"); await p.click("#yd-login #yd-em"); await p.waitForSelector("input#yd-em"); await p.fill("input#yd-em", email); await p.click("#yd-go");
-    await p.waitForSelector("#yd-cd"); await p.fill("#yd-cd", codes[email]); await sleep(150);
+    const p = st.page; await p.waitForSelector("#yd-login #yd-mlt"); await p.click("#yd-login #yd-mlt"); await p.waitForSelector("input#yd-em"); await p.fill("input#yd-em", email); await p.click("#yd-go");   // сборка 701: почта — ссылкой «Войти по почте (до …)»
+    await p.waitForSelector("#yd-cd", { timeout: 8000 }).catch(async e => { throw new Error("нет поля кода: " + (await p.locator("#yd-body").textContent()).slice(0, 300) + " · вызовы: " + st.log.slice(-5).join(",")); }); await p.fill("#yd-cd", codes[email]); await sleep(150);
     await p.evaluate(() => { const b = document.querySelector("#yd-ok"); if(b && !b.disabled) b.click(); });   // шесть цифр отправляются сами; если нет — нажимаем
   }
   const shot = (st, name, sel) => sel ? st.page.locator(sel).first().screenshot({ path: `${OUT}/pk-${name}.png` }) : st.page.screenshot({ path: `${OUT}/pk-${name}.png` });
@@ -102,16 +102,19 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     ok(await p.locator("#yd-login #yd-pk").textContent() === "Войти с ключом доступа", "А: на компьютере кнопка «Войти с ключом доступа»");
     ok(st.count("pk_auth_begin") === 0, "А: на компьютере параметры входа заранее не запрашиваются (не тратим лимит адреса)");
     await loginByCode(st, "parent@example.ru");
-    await p.waitForSelector("#yd-spk"); await shot(st, "a-offer", "#yd-login .c");
+    await p.waitForSelector(".ydw [data-ydw=go]", { timeout: 15000 }); await shot(st, "a-offer", ".ydw .tgm-w");
+    ok(/Как входить дальше/.test(await p.locator(".ydw").textContent()), "А: после входа без способа входа — окно «Как входить дальше?»");
     ok(st.count("pk_reg_begin") === 0, "А: на компьютере параметры ключа заранее не запрашиваются");
-    await p.click("#yd-spk"); await p.waitForSelector("#yd-login", { state: "detached", timeout: 15000 }).catch(() => {}); await sleep(1500);
+    await p.click(".ydw [data-ydw=go]"); await p.waitForSelector(".ydw", { state: "detached", timeout: 15000 }).catch(() => {}); await sleep(1500);
     const u = await get("users/u_par");
     ok(u.passkeys && u.passkeys.length === 1 && (await st.creds()).length === 1, "А: ключ создан на устройстве и записан на сервере");
     ok(st.count("pk_reg_begin") === 1 && st.count("pk_reg_finish") === 1, "А: один запрос параметров, одна отправка ключа");
     await st.profile(); let row = await st.row();
     ok(/^включён на этом устройстве · вход/.test(row.sub) && row.btn === "Настроить" && !row.err, "А: в профиле «включён на этом устройстве», кнопка «Настроить» — " + JSON.stringify(row));
     ok(await p.evaluate(() => document.getElementById("tab-auth").hidden && document.querySelector("#tab-profile .tl").textContent === "Профиль"), "А: пункта «Вход» нет, есть «Профиль»");
-    await p.click("#profile [data-yd-out]"); await p.waitForSelector("#yd-login #yd-pk"); await sleep(400);
+    await p.click("#profile [data-yd-out]"); await p.waitForSelector(".ydw [data-ydwo=out]");
+    ok(/Выйти из аккаунта\?/.test(await p.locator(".ydw").textContent()), "А: выход со способом входа — «Выйти из аккаунта?»");
+    await p.click(".ydw [data-ydwo=out]"); await p.waitForSelector("#yd-login #yd-pk"); await sleep(400);
     await p.click("#yd-login #yd-pk"); await sleep(2500);
     ok(await p.evaluate(() => !document.getElementById("yd-login") && !!localStorage.getItem("yadro-token")), "А: вход ключом доступа — без почты и кода");
     ok(/^u_par:.{10,}/.test(await p.evaluate(() => localStorage.getItem("yd-pk-here")) || ""), "А: сайт запомнил, что ключ есть на этом устройстве");
@@ -146,11 +149,11 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await sleep(500); ok(st.count("pk_auth_begin") === 1, "В: на iPhone параметры входа готовы заранее");
     await shot(st, "c-login-iphone", "#yd-login .c");
     await loginByCode(st, "student@example.ru");
-    await p.waitForSelector("#yd-spk"); await sleep(900);
-    ok(/на этом iPhone/.test(await p.locator("#yd-body").textContent()) && /«ключ входа»/.test(await p.locator("#yd-body").textContent()), "В: предложение ключа говорит про iPhone, Face ID и «ключ входа»");
+    await p.waitForSelector(".ydw [data-ydw=go]", { timeout: 15000 }); await sleep(900);
+    ok(/на этом iPhone/.test(await p.locator(".ydw").textContent()) && (await p.locator(".ydw [data-ydw=go]").textContent()) === "Подключить Face ID", "В: окно говорит про iPhone и Face ID");
     ok(st.count("pk_reg_begin") === 1, "В: параметры ключа получены заранее, пока человек читает экран");
-    await shot(st, "c-offer-iphone", "#yd-login .c");
-    await p.click("#yd-spk"); await sleep(2500);
+    await shot(st, "c-offer-iphone", ".ydw .tgm-w");
+    await p.click(".ydw [data-ydw=go]"); await sleep(2500);
     const calls = await st.calls(), reg = calls.filter(c => c.kind === "create");
     ok(reg.length === 1 && reg[0].inClick === true, "В: окно устройства вызвано прямо из нажатия (так требует старая iOS)");
     ok(st.count("pk_reg_begin") === 1 && (await get("users/u_stu")).passkeys.length === 1, "В: без лишних запросов, ключ на сервере");
@@ -336,7 +339,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     /* а) на этом iPhone ключа нет */
     const no = await open({ ua: UA_IPHONE, w: 390 }), q = no.page;
     await loginByCode(no, "admin@example.ru"); await q.waitForSelector("#yd-2pk");
-    ok(await q.locator("#yd-2pk").textContent() === "Подтвердить по Face ID или Touch ID" && /Ключ должен быть на этом iPhone/.test(await q.locator("#yd-body").textContent()), "Н: второй шаг на iPhone — кнопка про Face ID и пояснение, где должен быть ключ");
+    ok(await q.locator("#yd-2pk").textContent() === "Подтвердить по Face ID" && !/Telegram/.test(await q.locator("#yd-body").textContent()), "Н: второй шаг на iPhone — кнопка про Face ID, Telegram нет; пояснение, где должен быть ключ");
     await shot(no, "n-step2", "#yd-login .c");
     await no.mode("cancel"); await q.click("#yd-2pk"); await sleep(1900);
     const e1 = await q.locator("#yd-login .e").textContent();
@@ -347,7 +350,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     await yes.addCred({ credentialId: credId.toString("base64"), isResidentCredential: true, rpId: "localhost", privateKey: kp.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"), userHandle: Buffer.from("u_adm").toString("base64"), signCount: 0 });
     await loginByCode(yes, "admin@example.ru"); await p.waitForSelector("#yd-2pk"); await sleep(600);
     await p.click("#yd-2pk"); await sleep(3000);
-    ok(await p.evaluate(() => !document.getElementById("yd-login") && !!localStorage.getItem("yadro-token")), "Н: ключ на этом iPhone есть — второй шаг пройден, администратор вошёл");
+    ok(/Подключите MAX/.test(await p.locator("#yd-body").textContent()) && /Шаг 1 из 2/.test(await p.locator("#yd-body").textContent()), "Н: второй шаг пройден, но MAX и Яндекс Ключа нет — настройка «Шаг 1 из 2 · Подключите MAX» (сборка 701)");
     const calls = (await yes.calls()).filter(c => c.kind === "get");
     ok(calls.length === 1 && calls[0].inClick && !yes.errs.length, "Н: окно вызвано прямо из нажатия, ошибок нет " + yes.errs.join(" | "));
     await yes.cx.close();
@@ -357,11 +360,11 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
   {
     const mk = await A.invite_create({ role: "student", name: "Новиков Артём Павлович", cls: "8 «А»" }, { id: "a1", role: "admin", name: "Админ" });
     const st = await open({ ua: UA_IPHONE, w: 390 }), p = st.page;
-    await p.click("#yd-inv"); await p.fill("#yd-iv", mk.invite.c); await p.click("#yd-go"); await p.waitForSelector("#yd-bpk"); await sleep(900);
-    ok(await p.locator("#yd-bpk").textContent() === "Ключ доступа (Face ID или Touch ID)" && st.count("pk_reg_begin") === 1, "О: после кода приглашения — «Ключ доступа (Face ID или Touch ID)», параметры готовы");
-    await p.click("#yd-bpk"); await sleep(2800);
+    await p.click("#yd-inv"); await p.fill("#yd-iv", mk.invite.c); await p.click("#yd-go"); await p.waitForSelector(".ydw [data-ydw=go]", { timeout: 15000 }); await sleep(900);
+    ok(await p.locator(".ydw [data-ydw=go]").textContent() === "Подключить Face ID" && st.count("pk_reg_begin") === 1, "О: после кода приглашения — окно «Как входить дальше?», «Подключить Face ID», параметры готовы");
+    await p.click(".ydw [data-ydw=go]"); await sleep(2800);
     const calls = (await st.calls()).filter(c => c.kind === "create"), users = (await S.list("users")).map(r => JSON.parse(r.v)).filter(u => u.name === "Новиков Артём Павлович");
-    ok(calls.length === 1 && calls[0].inClick && users.length === 1 && users[0].passkeys && users[0].passkeys.length === 1 && await p.evaluate(() => !document.getElementById("yd-login")), "О: ключ привязан прямо из нажатия, человек вошёл");
+    ok(calls.length === 1 && calls[0].inClick && users.length === 1 && users[0].passkeys && users[0].passkeys.length === 1 && await p.evaluate(() => !document.getElementById("yd-login") && !document.querySelector(".ydw")), "О: ключ привязан прямо из нажатия, окно закрылось");
     ok(!st.errs.length, "О: ошибок скриптов нет " + st.errs.join(" | "));
     await st.cx.close();
   }

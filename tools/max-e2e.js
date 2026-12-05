@@ -23,6 +23,10 @@ function initData(maxId, sp){
   return Object.keys(P).map(k => k + "=" + encodeURIComponent(P[k])).join("&") + "&hash=" + hash;
 }
 
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function totp(sec, shift = 0){ let bits = 0, val = 0; const k = []; for(const ch of sec){ val = (val << 5) | B32.indexOf(ch); bits += 5; if(bits >= 8){ k.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+  const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + shift)); const h = crypto.createHmac("sha1", Buffer.from(k)).update(b).digest(), o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, "0"); }
 (async () => {
   const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript", svg: "image/svg+xml", png: "image/png", ico: "image/x-icon", webp: "image/webp", webmanifest: "application/manifest+json" };
   const srv = http.createServer((q, s) => { let u = decodeURIComponent(q.url.split("?")[0]); if(u.endsWith("/")) u += "index.html"; const f = path.join(ROOT, u); if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); } s.writeHead(200, { "Content-Type": TYPES[f.split(".").pop()] || "application/octet-stream" }); fs.createReadStream(f).pipe(s); });
@@ -85,7 +89,8 @@ function initData(maxId, sp){
   /* 1. вход с компьютера: «Войти через MAX» (сборка 700: без почты) → QR → мини-приложение «Войти» → сайт открывается сам */
   {
     const st = await open(), p = st.page;
-    await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-em0");
+    await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-pk");
+    ok(!(await p.$("#yd-em0")), "сборка 701: поля почты на экране входа нет");
     await p.waitForSelector("#yd-mx", { timeout: 8000 });
     ok(true, "на экране входа есть «Войти через MAX» (сервер включил MAX)");
     await p.hover("#yd-mx"); ok(await p.evaluate(() => getComputedStyle(document.querySelector("#yd-mx")).color) === "rgb(31, 29, 26)", "светлая кнопка под пальцем не бледнеет (текст тёмный)");
@@ -126,14 +131,14 @@ function initData(maxId, sp){
     await p.waitForFunction(() => /MAX не привязан/.test(document.querySelector("#yd-sub").textContent), null, { timeout: 8000 });
     ok(!!(await p.$("#yd-mxo")) && !!(await p.$("#yd-mxh")), "сайт сам показал «MAX не привязан»: «Войти другим способом», «Написать администратору»");
     await p.screenshot({ path: path.join(OUT, "5-site-notlinked.png") });
-    await p.click("#yd-mxo"); await p.waitForSelector("#yd-em0"); ok(true, "«Войти другим способом» — обратно на первый экран");
+    await p.click("#yd-mxo"); await p.waitForSelector("#yd-pk"); ok(true, "«Войти другим способом» — обратно на первый экран");
     await st.cx.close();
   }
   /* 3. телефон: вместо QR — «Открыть MAX» со ссылкой в мини-приложение */
   {
     const st = await open({ ua: UA_IPHONE, w: 390, h: 844 }), p = st.page;
     await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-mx", { timeout: 8000 });
-    await p.fill("#yd-em0", "ivan@yandex.ru"); await p.click("#yd-mx"); await p.waitForSelector("#yd-mxb a.mxo[href]", { timeout: 8000 });
+    await p.click("#yd-mx"); await p.waitForSelector("#yd-mxb a.mxo[href]", { timeout: 8000 });
     const href = await p.getAttribute("#yd-mxb a.mxo", "href");
     ok(/^https:\/\/max\.ru\/se15258304_bot\?startapp=[\w-]+$/.test(href) && !(await p.$("#yd-mxb .mxq")), "на телефоне «Открыть MAX» ведёт в мини-приложение, QR нет");
     await sleep(900); await p.screenshot({ path: path.join(OUT, "6-phone-open.png") });
@@ -166,20 +171,46 @@ function initData(maxId, sp){
     ok(!st.errs.length, "без ошибок скриптов" + (st.errs.length ? ": " + st.errs.join(" | ") : ""));
     await st.cx.close();
   }
-  /* 5. администратор: код из письма → «Подтвердить в MAX» → QR → «Войти» в мини-приложении */
+  /* 5. администратор без Яндекс Ключа (сборка 701): почта (переход) → MAX вторым шагом → настройка «Шаг 2 из 2» → 6 цифр → админка */
+  let SECRET = "";
   {
     const st = await open(), p = st.page;
-    await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-em0");
-    await p.fill("#yd-em0", "boss@yandex.ru"); await p.click("#yd-em");
+    await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-mlt");
+    ok(/Войти по почте \(до /.test(await p.textContent("#yd-mlt")), "до конца перехода — ссылка «Войти по почте (до …)»");
+    await p.click("#yd-mlt"); await p.waitForSelector("#yd-em"); await p.fill("#yd-em", "boss@yandex.ru"); await p.click("#yd-go");
     await p.waitForSelector("#yd-cd", { timeout: 8000 }); await sleep(300); await p.fill("#yd-cd", codes["boss@yandex.ru"]);
     await p.waitForSelector("#yd-2mx", { timeout: 8000 });
-    ok((await p.textContent("#yd-sub")) === "Вход администратора", "после кода — второй шаг, есть «Подтвердить в MAX»");
+    ok((await p.textContent("#yd-sub")) === "Вход администратора" && !/Telegram/.test(await p.textContent("#yd-body")), "второй шаг: «Подтвердить в MAX», Telegram нет");
     await p.click("#yd-2mx"); await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
-    await p.screenshot({ path: path.join(OUT, "10-admin-qr.png") });
     const mini = await miniApp(555, lastRid("l2_max_begin"), "11-mini-admin"); ok(mini.h === "Вход администратора", "мини-приложение: «Вход администратора»");
     await mini.page.click("#y"); await mini.page.waitForFunction(() => /Готово/.test(document.querySelector("#c h1").textContent)); await mini.close();
+    await p.waitForFunction(() => /Подключите Яндекс Ключ/.test((document.querySelector("#yd-body") || {}).textContent || ""), null, { timeout: 10000 });
+    ok(/Шаг 2 из 2/.test(await p.textContent("#yd-body")), "Ключа нет — сразу настройка: «Шаг 2 из 2 · Подключите Яндекс Ключ»");
+    await p.waitForSelector("#yd-body .mxq svg", { timeout: 8000 }); await p.screenshot({ path: path.join(OUT, "10-admin-totp.png") });
+    await p.click("#yd-tpk"); SECRET = (await p.textContent("#yd-tpm b")).replace(/\s/g, "");
+    ok(/^[A-Z2-7]{32}$/.test(SECRET), "ключ можно ввести вручную (на том же телефоне)");
+    await p.fill("#yd-cd", totp(SECRET));   // 6 цифр — отправляется само
     await p.waitForLoadState("load"); await sleep(2500);
-    ok(!(await p.$("#yd-login #yd-mxb")) && !!(await p.evaluate(() => localStorage.getItem("yadro-token"))), "второй шаг пройден — админка открылась");
+    const me = await p.evaluate(() => window.__ydUser && window.__ydUser.role);
+    ok(me === "admin" && !(await p.$("#yd-login")), "оба ключа — админка открылась");
+    ok(!st.errs.length, "без ошибок скриптов" + (st.errs.length ? ": " + st.errs.join(" | ") : ""));
+    await st.cx.close();
+  }
+  /* 5б. вход администратора: «Войти через MAX» → код из Яндекс Ключа */
+  {
+    const st = await open(), p = st.page;
+    await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-mx", { timeout: 8000 });
+    await p.click("#yd-mx"); await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
+    const mini = await miniApp(555, lastRid("max_begin")); await mini.page.click("#y"); await mini.page.waitForFunction(() => /Готово/.test(document.querySelector("#c h1").textContent)); await mini.close();
+    await p.waitForFunction(() => (document.querySelector("#yd-sub") || {}).textContent === "Код из Яндекс Ключа", null, { timeout: 10000 });
+    await p.screenshot({ path: path.join(OUT, "10b-admin-code.png") });
+    ok(true, "после MAX — сразу «Код из Яндекс Ключа»");
+    await p.fill("#yd-cd", "000000" === totp(SECRET, 1) ? "111111" : "000000");
+    await p.waitForFunction(() => /Неверный код/.test((document.querySelector("#yd-body .e") || {}).textContent || ""), null, { timeout: 8000 });
+    ok(true, "неверный код — «Неверный код»");
+    await p.waitForFunction(() => !document.querySelector("#yd-ok").disabled); await p.fill("#yd-cd", totp(SECRET, 1));
+    await p.waitForLoadState("load"); await sleep(2500);
+    ok((await p.evaluate(() => window.__ydUser && window.__ydUser.role)) === "admin", "верный код — вход администратора");
     ok(!st.errs.length, "без ошибок скриптов" + (st.errs.length ? ": " + st.errs.join(" | ") : ""));
     await st.cx.close();
   }
@@ -213,8 +244,8 @@ function initData(maxId, sp){
   /* 7. MAX выключен на сервере — кнопки нет */
   {
     delete process.env.MAX_BOT_TOKEN;
-    const st = await open(), p = st.page; await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-em0"); await sleep(1500);
-    ok(!(await p.$("#yd-mx")), "без токена бота на сервере кнопки MAX нет");
+    const st = await open(), p = st.page; await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-pk"); await sleep(1500);
+    ok(!(await p.$("#yd-mxs:not([hidden]) #yd-mx")), "без токена бота на сервере кнопки MAX нет");
     await st.cx.close(); process.env.MAX_BOT_TOKEN = TOKEN;
   }
   await br.close(); srv.close();
