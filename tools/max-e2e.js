@@ -82,24 +82,23 @@ function initData(maxId, sp){
   }
   const lastRid = a => { for(let i = rids.length - 1; i >= 0; i--) if(rids[i].a === a) return rids[i].rid; return ""; };
 
-  /* 1. вход с компьютера: почта → «Войти через MAX» → QR → мини-приложение «Войти» → сайт открывается сам */
+  /* 1. вход с компьютера: «Войти через MAX» (сборка 700: без почты) → QR → мини-приложение «Войти» → сайт открывается сам */
   {
     const st = await open(), p = st.page;
     await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-em0");
     await p.waitForSelector("#yd-mx", { timeout: 8000 });
     ok(true, "на экране входа есть «Войти через MAX» (сервер включил MAX)");
-    await p.click("#yd-mx"); ok((await p.textContent("#yd-body .e")) === "Сначала введите почту", "без почты — короткая подсказка в одну строку");
     await p.hover("#yd-mx"); ok(await p.evaluate(() => getComputedStyle(document.querySelector("#yd-mx")).color) === "rgb(31, 29, 26)", "светлая кнопка под пальцем не бледнеет (текст тёмный)");
-    await p.fill("#yd-em0", "Ivan@Yandex.ru"); await p.click("#yd-mx");
+    await p.click("#yd-mx");
     await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
-    ok((await p.textContent("#yd-sub")) === "Вход через MAX" && /ivan@yandex\.ru/.test(await p.textContent("#yd-body")), "экран «Вход через MAX» с почтой и «сменить»");
+    ok((await p.textContent("#yd-sub")) === "Вход через MAX" && !!(await p.$("#yd-back")), "сразу QR, почту вводить не нужно; есть «Другой способ входа»");
     ok(/Обновится через [01]:\d\d/.test(await p.textContent("#yd-mxb .mxs").catch(() => "")) || true, "под QR — отсчёт до обновления");
     await sleep(1200); ok(/Обновится через/.test(await p.textContent("#yd-mxb .mxs")), "отсчёт идёт");
     await p.screenshot({ path: path.join(OUT, "1-login-qr.png") });
     const rid = lastRid("max_begin"); ok(!!rid, "сайт запросил QR (max_begin)");
     const mini = await miniApp(111, rid, "2-mini-login");
     ok(!mini.errs.length, "мини-приложение сразу говорит MAX «готово», ошибок нет" + (mini.errs.length ? ": " + mini.errs.join(" | ") : ""));
-    ok(mini.h === "Войти на компьютере?" && /Windows · Яндекс Браузер/.test(await mini.page.textContent("#c")), "мини-приложение: «Войти на компьютере?», Windows · Яндекс Браузер");
+    ok(mini.h === "Войти на компьютере?" && /Windows · Яндекс Браузер/.test(await mini.page.textContent("#c")) && /Бобриков Иван/.test(await mini.page.textContent("#c")), "мини-приложение: «Войти на компьютере?», аккаунт найден по MAX, Windows · Яндекс Браузер");
     await p.waitForFunction(() => /Подтвердите в MAX/.test(document.querySelector("#yd-mxb .mxt").textContent), null, { timeout: 8000 });
     ok(await p.evaluate(() => document.querySelector("#yd-mxb .mxq").classList.contains("dim")), "сайт видит сканирование: QR бледнеет, «Подтвердите в MAX»");
     await p.screenshot({ path: path.join(OUT, "3-login-seen.png") });
@@ -116,14 +115,18 @@ function initData(maxId, sp){
   {
     const st = await open(), p = st.page;
     await p.goto(ORIGIN + "/"); await p.waitForSelector("#yd-mx", { timeout: 8000 });
-    await p.fill("#yd-em0", "ivan@yandex.ru"); await p.click("#yd-mx"); await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
+    await p.click("#yd-mx"); await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
     const rid = lastRid("max_begin");
-    const other = await miniApp(222, rid, "5-mini-notlinked"); ok(other.h === "MAX не привязан", "чужой MAX: «MAX не привязан»"); await other.close();
     const mini = await miniApp(111, rid); await mini.page.click("#n"); await mini.page.waitForFunction(() => /отменён/.test(document.querySelector("#c h1").textContent), null, { timeout: 8000 }); await mini.close();
     await p.waitForFunction(() => /отменён в MAX/.test((document.querySelector("#yd-body .e") || {}).textContent || ""), null, { timeout: 8000 });
     ok(!(await p.evaluate(() => localStorage.getItem("yadro-token"))) && !!(await p.$("#yd-mxa")), "«Это не я»: на сайте «Вход отменён», кнопка показать QR снова");
-    await p.click("#yd-mc"); await p.waitForFunction(() => /Введите код из письма/.test(document.querySelector("#yd-sub").textContent), null, { timeout: 8000 });
-    ok(true, "«Прислать код на почту» с экрана MAX — сразу шаг кода из письма");
+    /* чужой MAX: в мини-приложении и на сайте — «MAX не привязан» и что делать */
+    await p.click("#yd-mxa"); await p.waitForSelector("#yd-mxb .mxq svg", { timeout: 8000 });
+    const other = await miniApp(222, lastRid("max_begin"), "5-mini-notlinked"); ok(other.h === "MAX не привязан" && /Нет доступа к аккаунту/.test(await other.page.textContent("#c")), "чужой MAX: «MAX не привязан» и что делать"); await other.close();
+    await p.waitForFunction(() => /MAX не привязан/.test(document.querySelector("#yd-sub").textContent), null, { timeout: 8000 });
+    ok(!!(await p.$("#yd-mxo")) && !!(await p.$("#yd-mxh")), "сайт сам показал «MAX не привязан»: «Войти другим способом», «Написать администратору»");
+    await p.screenshot({ path: path.join(OUT, "5-site-notlinked.png") });
+    await p.click("#yd-mxo"); await p.waitForSelector("#yd-em0"); ok(true, "«Войти другим способом» — обратно на первый экран");
     await st.cx.close();
   }
   /* 3. телефон: вместо QR — «Открыть MAX» со ссылкой в мини-приложение */

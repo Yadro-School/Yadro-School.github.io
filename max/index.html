@@ -36,6 +36,10 @@ button:disabled{opacity:.6}
 .err{color:var(--bad);margin-top:10px}.err:empty{display:none}
 .list{margin:12px 0 0;padding:0;list-style:none}.list li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.list li span{color:var(--muted)}
 .load{display:flex;justify-content:center;padding:30px 0;color:var(--muted)}
+.pick{margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.pick label{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-size:14.5px;line-height:1.35}
+.pick input{width:20px;height:20px;margin:0;accent-color:var(--pen);flex:none}
+.pick label:has(input:checked){box-shadow:inset 0 0 0 2px var(--pen)}
 </style>
 </head>
 <body>
@@ -76,16 +80,19 @@ button:disabled{opacity:.6}
   function ask(j){
     var k = j.kind, phone = /iPhone|iPad|Android/.test(j.dev || "");
     var title = k === "link" ? "Привязать этот MAX?" : k === "l2" ? "Вход администратора" : "Войти на " + (phone ? "телефоне" : "компьютере") + "?";
+    var many = k === "login" && !j.acc && j.accs && j.accs.length > 1;   // сборка 700: к MAX привязано несколько аккаунтов (родитель и дети) — выбрать свой
     var rows = k === "link" ? [["Аккаунт", who(j.acc)], ["Почта", esc(j.acc.email || "—")]]
-      : [["Аккаунт", esc(j.acc.email || j.acc.name || "")], ["Устройство", esc(j.dev || "браузер")], ["Где", esc([j.where, hm(j.at)].filter(Boolean).join(" · "))]];
+      : (many ? [] : [["Аккаунт", who(j.acc)]]).concat([["Устройство", esc(j.dev || "браузер")], ["Где", esc([j.where, hm(j.at)].filter(Boolean).join(" · "))]]);
+    if(many) title = "Кто входит?";
     var note = k === "link" ? "Потом вход на сайт будет подтверждаться здесь. Пароль и коды Ядро не спрашивает." : k === "l2" ? "Код из письма уже введён. Это второй шаг." : "Если вы сейчас не входите на сайт — нажмите «Это не я».";
     if(k === "link" && j.already){ state("✓", "ok", "MAX уже привязан", "Этот MAX уже привязан к аккаунту " + esc(j.acc.name || "") + ". Можно вернуться на сайт."); return; }
     if(k === "link" && j.full){ state("!", "no", "Слишком много аккаунтов", "К этому MAX уже привязано 6 аккаунтов. Отвяжите лишний в его профиле на сайте."); return; }
-    show('<h1>' + title + '</h1><dl class="g">' + rows.map(function(r){ return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + '</dl><p>' + note + '</p><p class="err" role="alert"></p>' +
+    show('<h1>' + title + '</h1>' + (many ? '<div class="pick" role="radiogroup">' + j.accs.map(function(a, i){ return '<label><input type="radio" name="acc" value="' + esc(a.id) + '"' + (i ? "" : " checked") + '><span>' + who(a) + '</span></label>'; }).join("") + '</div>' : "") + '<dl class="g">' + rows.map(function(r){ return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + '</dl><p>' + note + '</p><p class="err" role="alert"></p>' +
       '<div class="btns"><button id="y">' + (k === "link" ? "Привязать" : "Войти") + '</button><button class="s" id="n">Это не я</button></div>');
     var y = document.getElementById("y"), n = document.getElementById("n"), er = c.querySelector(".err");
     function go(yes){ y.disabled = n.disabled = true; er.textContent = "";
-      call("max_app_ok", { init: init, rid: rid, yes: yes }).then(function(r){
+      var pk = c.querySelector(".pick input:checked");
+      call("max_app_ok", { init: init, rid: rid, yes: yes, pick: pk ? pk.value : undefined }).then(function(r){
         if(r.st === "ok"){ haptic("success");
           if(k === "link") state("✓", "ok", "MAX привязан", "Можно вернуться на сайт: строка «MAX» в профиле обновится сама.");
           else state("✓", "ok", "Готово", "Вход подтверждён. Вернитесь на сайт — он откроется сам."); }
@@ -105,8 +112,8 @@ button:disabled{opacity:.6}
       return;
     }
     if(j.st === "ask") return ask(j);
-    if(j.st === "notlinked") return state("!", "no", "MAX не привязан", "Этот MAX не привязан к аккаунту с этой почтой. Войдите на сайт по коду на почту и привяжите MAX в профиле: шестерёнка → «Аккаунт» → MAX.");
-    if(j.st === "admin") return state("!", "no", "Вход администратора", "Администратор входит по ключу доступа или по коду на почту. MAX — второй шаг после кода.");
+    if(j.st === "notlinked") return state("!", "no", "MAX не привязан", j.free ? "Этот MAX пока не привязан к аккаунту. Войдите на сайт по Face ID или по коду на почту и привяжите MAX в профиле: шестерёнка → «Аккаунт» → MAX. Нет доступа к аккаунту — напишите администратору школы." : "Этот MAX не привязан к аккаунту с этой почтой. Войдите на сайт по коду на почту и привяжите MAX в профиле: шестерёнка → «Аккаунт» → MAX.");
+    if(j.st === "admin") return state("!", "no", "Вход администратора", "Чтобы входить через MAX, администратору нужен второй шаг: ключ доступа (Face ID) или Telegram. Пока их нет — войдите по коду на почту, MAX подтвердит вход вторым шагом.");
     if(j.st === "taken") return state("!", "no", "QR-код уже отсканирован", "Этот код открыли с другого телефона. Обновите страницу на сайте.");
     state("⏱", "", "Время вышло", "QR-код устарел. Обновите страницу на сайте и отсканируйте новый.");
   }, function(e){ state("!", "no", "Не получилось", esc(e.message)); });

@@ -6153,6 +6153,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
         if(!alive() || cur !== j0) return;
         if(r.st === "ok"){ stop(); o.ok(r); return; }
         if(r.st === "deny"){ stop(); o.deny(); return; }
+        if(r.st === "nolink"){ stop(); (o.nolink || o.expired)(); return; }
         if(r.st === "seen" && !seen){ seen = true; clearInterval(cd); if(q) q.classList.add("dim"); say("<b>Подтвердите в MAX</b>", "Нажмите «" + (o.yes || "Войти") + "» в мини-приложении «Ядро»"); }
         if(r.st === "expired"){ if(!seen && ++rot < 5){ start(); return; } stop(); o.expired(); return; }   // QR меняется сам до 5 раз (около 10 минут)
         tm = setTimeout(tick, 2000);
@@ -6182,18 +6183,22 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var FID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5H5.5a2 2 0 0 0-2 2V7M17 3.5h1.5a2 2 0 0 1 2 2V7M7 20.5H5.5a2 2 0 0 1-2-2V17M17 20.5h1.5a2 2 0 0 0 2-2V17M9 9v1.2M15 9v1.2M12 9v4h-1M9.2 15.5a4 4 0 0 0 5.6 0"/></svg>';
     var PKBTN = IOS ? "Войти по Face ID" : PKD === "Android" ? "Войти по отпечатку" : PKD === "Windows" ? "Войти по Windows Hello" : PKD === "Mac" ? "Войти по Touch ID" : "Войти с ключом доступа";
     function stepStart(note){
-      var pkShow = pkOk && !PKW, here = false;   // во встроенном браузере приложения на iPhone ключи не работают: кнопки нет, есть подсказка
+      var pkShow = pkOk && !PKW, here = false;
+      /* сборка 700: один вид входа во всех браузерах (владелец 05.12). Где Face ID не работает (Яндекс Браузер, встроенный браузер приложения) —
+         кнопка та же, а по нажатию под ней короткая подсказка «Открыть в Safari» */
+      var pkNo = PKW && IOS;
       try { here = !!localStorage.getItem("yd-pk-here"); } catch(e) {}
       var main = pkShow && here;
       v1(true, main); h1.textContent = main ? "С возвращением" : "Вход в дневник"; sub.textContent = "";
       var fld = '<div class="fld"><input id="yd-em0" type="email" inputmode="email" autocomplete="username" placeholder="Ваша почта" aria-label="Почта"><button id="yd-em" type="button">Прислать код</button></div>';
       body.innerHTML = (main ? '<button id="yd-pk" class="fb">' + PKBTN + '</button><div class="or">или по коду на почту</div>' + fld
-          : fld + (pkShow ? '<div class="or">или</div><button id="yd-pk" class="g">' + PKBTN + '</button>' : "")) +
+          : fld + (pkShow || pkNo ? '<div class="or">или</div><button id="yd-pk" class="g">' + PKBTN + '</button>' + (pkNo ? '<p class="s yd-pkno" hidden>Face ID работает только в Safari. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") : "")) +
         '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p><div id="yd-mxs"></div>' +
         (hasYa ? '<p class="s" style="margin-top:4px"><a id="yd-ya" role="button" tabindex="0">Войти через Яндекс ID</a></p>' : "") +
-        (PKW ? '<p class="s" style="margin-top:10px">Вход по Face ID работает в Safari, а не ' + PKWHERE + '. <a href="' + PKSAF + '">Открыть в Safari</a> или войдите по коду на почту.</p>' : "") +
+        (PKW && !pkNo ? '<p class="s" style="margin-top:10px">Вход по ключу доступа не работает ' + PKWHERE + '. Войдите по коду на почту или через MAX.</p>' : "") +
         '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
-      var pk = body.querySelector("#yd-pk"); if(pk){ pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
+      var pk = body.querySelector("#yd-pk"); if(pk && pkNo){ pk.onclick = function(){ var n = body.querySelector(".yd-pkno"); if(n) n.hidden = false; }; }
+      else if(pk){ pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
       var em0 = body.querySelector("#yd-em0"); em0.value = email;
       /* «Прислать код»: та же проверка и те же ответы сервера, что на шаге почты — он и отправляет */
       var send0 = function(){ var v = em0.value.trim().toLowerCase(); email = v; stepEmail(); if(v){ var g = body.querySelector("#yd-go"); if(g) g.click(); } };
@@ -6205,25 +6210,33 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       /* сборка 697: «Войти через MAX» — только когда сервер включил MAX */
       maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on || !sl) return;
         sl.innerHTML = '<button class="g" id="yd-mx" type="button" style="margin-top:8px">Войти через MAX</button>';
-        sl.querySelector("#yd-mx").onclick = function(){ var v = em0.value.trim().toLowerCase(); if(!EMAIL_RE.test(v)){ err("Сначала введите почту"); em0.focus(); return; } email = v; stepMax(); }; });
+        sl.querySelector("#yd-mx").onclick = function(){ stepMax(); }; });   // сборка 700: почта не нужна — MAX сам знает, к каким аккаунтам привязан
       if(note) err(note);
     }
     /* сборка 697: вход через MAX — почта уже введена, сайт показывает QR (доска 26). Код на почту — запасной путь */
     function stepMax(){
       v1(false);
       sub.textContent = "Вход через MAX";
-      body.innerHTML = '<p class="s" style="margin:-10px 0 10px">' + email.replace(/[<>&"]/g, "") + ' · <a id="yd-back" role="button" tabindex="0">сменить</a></p><div id="yd-mxb"></div>' + E +
-        '<button class="g" id="yd-mc">Прислать код на почту</button>';
+      body.innerHTML = '<div id="yd-mxb"></div>' + E + '<p class="s"><a id="yd-back" role="button" tabindex="0">Другой способ входа</a></p>';
       var back = body.querySelector("#yd-back"), toStart = function(){ stepStart(); };
       back.onclick = toStart; back.onkeydown = function(e){ if(e.key === "Enter") toStart(); };
-      body.querySelector("#yd-mc").onclick = function(){ stepEmail(); var g = body.querySelector("#yd-go"); if(g) g.click(); };
       var again = function(t){ err(t); var b = document.createElement("button"); b.id = "yd-mxa"; b.textContent = "Показать QR-код снова"; if(MOB) b.textContent = "Попробовать снова"; b.onclick = stepMax; var box = body.querySelector("#yd-mxb"); box.innerHTML = ""; box.appendChild(b); };
       maxFlow(body.querySelector("#yd-mxb"), { yes: "Войти",
-        begin: function(){ return call("max_begin", { email: email }); },
+        begin: function(){ return call("max_begin", {}); },
         ok: function(j){ done(j, "max"); },
+        nolink: function(){ stepMaxNo(); },
         deny: function(){ again("Вход отменён в MAX."); },
         expired: function(){ again("QR-код устарел."); },
         fail: function(m){ again(m); } });
+    }
+    /* сборка 700: MAX не привязан ни к одному аккаунту — что делать дальше */
+    function stepMaxNo(){
+      v1(false);
+      sub.textContent = "MAX не привязан";
+      body.innerHTML = '<p class="s" style="margin:-6px 0 14px;text-align:left">Этот MAX ещё не привязан к аккаунту. Войдите другим способом и привяжите MAX в профиле: шестерёнка → «Аккаунт» → MAX. В следующий раз хватит одной кнопки.</p>' +
+        '<button id="yd-mxo">Войти другим способом</button><button class="g" id="yd-mxh">Написать администратору</button>';
+      body.querySelector("#yd-mxo").onclick = function(){ stepStart(); };
+      body.querySelector("#yd-mxh").onclick = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
     }
     /* второй шаг администратора в MAX (доска 28): вместо кода в Telegram */
     function step2Max(via, name){
@@ -16436,7 +16449,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "699";
+const BUILD = "700";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
