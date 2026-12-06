@@ -16708,7 +16708,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "708";
+const BUILD = "709";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -20947,6 +20947,24 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 
 /* анимации выключены в настройках сайта или в системе — ничего не движется */
 html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,html[data-motion="off"] #yd-land *::after{animation:none!important;transition:none!important}
+/* сборка 709: «Обычно и в Ядре» — значки у строк, текст крупнее, строки занимают всю высоту карточки */
+#yd-land .lp-wa .lp-wh{font-size:16px;margin-bottom:14px}
+#yd-land .lp-dh{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 14px;gap:14px;font-size:13px}
+#yd-land .lp-drs{flex:1;display:flex;flex-direction:column}
+#yd-land .lp-drs .lp-dr{flex:1;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 14px;grid-template-areas:"ic b b go" "ic n y go";gap:3px 14px;padding:12px 10px;font-size:15px}
+#yd-land .lp-drs .lp-dr>.lp-dic{grid-area:ic}
+#yd-land .lp-drs .lp-dr>b{grid-area:b}
+#yd-land .lp-drs .lp-dr>.lp-dn{grid-area:n}
+#yd-land .lp-drs .lp-dr>.lp-dy{grid-area:y}
+#yd-land .lp-drs .lp-dr>svg:last-child{grid-area:go}
+#yd-land .lp-drs .lp-dr>b{font-size:15.5px}
+#yd-land .lp-dr span svg{width:17px;height:17px}
+#yd-land .lp-dic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--pen) 11%,var(--card));color:var(--pen-t);font-style:normal;transition:transform .2s}
+#yd-land .lp-dr:hover .lp-dic{transform:scale(1.06)}
+@media(max-width:560px){
+#yd-land .lp-drs .lp-dr{grid-template-columns:40px minmax(0,1fr) 14px;grid-template-areas:"ic b go" "ic n go" "ic y go";gap:3px 12px;font-size:14.5px}
+#yd-land .lp-drs .lp-dr>.lp-dic{align-self:start}
+}
 @media(prefers-reduced-motion:reduce){#yd-land *,#yd-land *::before,#yd-land *::after{animation:none!important;transition:none!important}}
 </style>
 <script id="landing">
@@ -21590,12 +21608,19 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
   /* ---------- «Чем Ядро отличается»: виджеты про саму платформу, каждый ведёт к нужному месту ---------- */
   /* только то, чего в обычных электронных дневниках правда нет (владелец 04.12: средний и домашка там тоже есть — не врать) */
   const DIFF = [
-    ["Вход", "логин и пароль", "Face ID или код", "to:login"],
-    ["Контрольная", "ищешь, что учить", "план от помощника", "show:test"],
-    ["Слабый предмет", "ищешь в списке", "первым в списке", "show:avg"],
-    ["Хорошая оценка", "просто цифра", "сердечко родителя", "show:par"],
-    ["Регистрация", "логины на бумажках", "ссылка или QR-код", "to:start"]
+    ["Вход", "логин и пароль", "Face ID или код", "to:login", "id"],
+    ["Контрольная", "ищешь, что учить", "план от помощника", "show:test", "ai"],
+    ["Слабый предмет", "ищешь в списке", "первым в списке", "show:avg", "dn"],
+    ["Хорошая оценка", "просто цифра", "сердечко родителя", "show:par", "hr"],
+    ["Регистрация", "логины на бумажках", "ссылка или QR-код", "to:start", "qr"]
   ];
+  /* значки строк «Обычно и в Ядре» (сборка 709, владелец: «много места — иконки, текст крупнее») */
+  const DI_ = {
+    id: '<path d="M7.5 4.5h-2a1 1 0 0 0-1 1v2M16.5 4.5h2a1 1 0 0 1 1 1v2M7.5 19.5h-2a1 1 0 0 1-1-1v-2M16.5 19.5h2a1 1 0 0 0 1-1v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.2 3.6 1.2 5 0"/>',
+    ai: '<path d="M12 3.5l1.6 4.2 4.2 1.6-4.2 1.6L12 15.1l-1.6-4.2-4.2-1.6 4.2-1.6z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
+    dn: '<path d="M4 6.5l5.5 5.5 3.5-3 7 7.5"/><path d="M15.5 16.5H20V12"/>',
+    hr: '<path d="M12 19.5s-7.5-4.4-7.5-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6z"/>',
+    qr: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><path d="M13.5 13.5h2.5v2.5M19.5 13.5v.01M13.5 19.5h.01M17 19.5h2.5V17"/>' };
   /* «Сделано для учёбы»: [значок, заголовок, пояснение, что открыть в примере] */
   const STUDY = [
     ["ai", "Помощник учит, а не решает", "объясняет тему и проверяет ответ, готовых решений не даёт", "show:test"],
@@ -21627,14 +21652,14 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     swap: '<path d="M5 8.5h13l-3.5-3.5M19 15.5H6l3.5 3.5"/>' };
   const NO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>', YES = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.9 2.9L12.5 5"/></svg>';
   function numsHtml(){
-    const rows = DIFF.map((r, i) => `<button type="button" class="lp-dr" data-lp="${r[3]}" style="--i:${i}"><b>${r[0]}</b><span class="lp-dn">${NO}${r[1]}</span><span class="lp-dy">${YES}${r[2]}</span>${ic(I.go, 14)}</button>`).join("");
+    const rows = DIFF.map((r, i) => `<button type="button" class="lp-dr" data-lp="${r[3]}" style="--i:${i}"><i class="lp-dic">${ic(DI_[r[4]], 20)}</i><b>${r[0]}</b><span class="lp-dn">${NO}${r[1]}</span><span class="lp-dy">${YES}${r[2]}</span>${ic(I.go, 14)}</button>`).join("");
     const wg = (act, cls, inner) => `<button type="button" class="lp-wg lp-sp lp-tl lp-rv${cls ? " " + cls : ""}" data-lp="${act}">${inner}${ic(I.go, 15)}</button>`;
     return `<section class="lp-sec lp-w" id="lp-nums"><div class="lp-sh lp-rv"><h2>Чем Ядро отличается</h2><p>Коротко о главном: что здесь устроено иначе, чем в привычных электронных дневниках. Нажмите на любую карточку.</p></div>` +
       `<div class="lp-nb">` +
       `<div class="lp-wg lp-wall lp-rv"><div class="lp-wat"><p class="lp-wh">Главное — всё в одном</p><b class="lp-wbig">Расписание, оценки, домашка, помощник к контрольным и чаты — в одном месте</b><span class="lp-wd">Не нужно держать пять приложений и общий чат в мессенджере. Каждый раздел продуман под учёбу: что задали, к чему готовиться, как идут дела.</span>` +
       `<p class="lp-mdesc" aria-live="polite"><b>Нажмите на раздел справа</b>, чтобы узнать, что в нём есть.</p><button type="button" class="lp-btn yl-sm" data-lp="to:win">Посмотреть пример</button></div>` +
       `<div class="lp-mods">${MODS.map((m, i) => `<button type="button" style="--i:${i}" data-lp="mod:${i}" aria-pressed="false">${ic(MI_[m[1]], 20)}${m[0]}</button>`).join("")}</div></div>` +
-      `<div class="lp-wg lp-wa lp-rv"><p class="lp-wh">Обычно и в Ядре</p><div class="lp-dh"><span></span><span>Обычный дневник</span><span>Ядро</span></div>${rows}</div>` +
+      `<div class="lp-wg lp-wa lp-rv"><p class="lp-wh">Обычно и в Ядре</p><div class="lp-dh"><span></span><span>Обычный дневник</span><span>Ядро</span></div><div class="lp-drs">${rows}</div></div>` +
       wg("to:start", "lp-wq", `<p class="lp-wh">Весь класс — одной ссылкой</p><span class="lp-wqr">${QR}<i></i></span><span class="lp-wd">Ученики открывают ссылку или наводят камеру на QR-код. Анкету проверяет администратор.</span>`) +
       wg("show:test", "lp-wai", `<p class="lp-wh">Помощник к контрольной</p><div class="lp-chat"><p class="lp-cu">Через 5 дней контрольная по физике</p><p class="lp-cb">План на 5 дней: законы Ньютона, сила трения, формулы. В среду — тест из 5 вопросов, я проверю.</p><p class="lp-cb lp-ct"><i></i><i></i><i></i></p></div>`) +
       /* «Одна оценка — сразу у троих»: каждый из троих нажимается и показывает своё уведомление (владелец 04.12) */
