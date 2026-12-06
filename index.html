@@ -16708,7 +16708,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "705";
+const BUILD = "706";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -20941,7 +20941,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 (function(){
   "use strict";
   /* почта, Telegram, телефон для раздела «Контакты»: [подпись, ссылка, текст]. Пока пусто — связь через форму */
-  const CONTACTS = [];
+  const CONTACTS = [["Канал в MAX", "https://max.ru/channel_yadro_ed", "max.ru/channel_yadro_ed"], ["Канал в Telegram", "https://t.me/Yadro_Ed", "t.me/Yadro_Ed"]];
   /* телефон наверху страницы: пока выключен */
   const PHONE = true;
 
@@ -21121,7 +21121,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     const steps = STEPS.map((s, i) => `<li style="--i:${i}"><span class="lp-fn">${ic(SI[i], 26)}<i>${i + 1}</i></span><b>${s[0]}</b><span>${s[1]}</span></li>`).join("");
     const qa = FAQ.map((f, i) => `<div class="lp-q"><button type="button" data-lp="faq:${i}" aria-expanded="false"><span>${f[0]}</span>${CHEV}</button><div class="lp-qw"><div><p>${f[1]}</p>${f[2] ? `<button type="button" class="lp-btn yl-gh yl-sm" data-lp="${f[2][0]}">${f[2][1]}</button>` : ""}</div></div></div>`), half = Math.ceil(qa.length / 2);
     const faq = `<div class="lp-sp lp-rv">${qa.slice(0, half).join("")}</div><div class="lp-sp lp-rv">${qa.slice(half).join("")}</div>`;
-    const cl = CONTACTS.map(c => `<span>${c[0]}: <a href="${c[1]}" rel="noopener">${c[2]}</a></span>`).join("");
+    const cl = CONTACTS.map(c => `<span>${c[0]}: <a href="${c[1]}" target="_blank" rel="noopener">${c[2]}</a></span>`).join("");
     const roles = [["st", "Ученик"], ["pa", "Родитель"], ["te", "Учитель"]].map((r, k) => `<button type="button" data-lp="role:${r[0]}" aria-pressed="${!k}"${k ? "" : ' class="yl-on"'}>${r[1]}</button>`).join("");
     /* «Помощник к контрольной»: ученик нажимает одну кнопку, помощник пишет план и проверяет ответ; шаги включает flow() */
     const how = `<section class="lp-sec lp-w" id="lp-how"><div class="lp-sh lp-rv"><h2>Помощник к контрольной</h2><p>За несколько дней до контрольной ученик нажимает одну кнопку. Помощник составляет план по дням, даёт короткий тест и проверяет ответы.</p></div>` +
