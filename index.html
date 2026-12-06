@@ -16708,7 +16708,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "707";
+const BUILD = "708";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -19714,6 +19714,7 @@ document.addEventListener("click", function(e){ var w = e.target.closest && e.ta
 #yd-land .lp-ic{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;margin-left:4px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
 #yd-land .lp-ic:hover{background:var(--plate);color:var(--ink)}
 #yd-land .lp-hd .lp-btn{margin-left:4px}
+#yd-land .lp-hd .lp-btn.yl-sm{border-radius:999px}
 
 /* кнопки */
 #yd-land .lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--pen);color:#fff;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .2s,background-color .2s}
