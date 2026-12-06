@@ -7256,6 +7256,11 @@ const TEST_SHORT = { "Контрольная работа":"КР", "Провер
 /* ================= Подготовка данных ================= */
 const KIND = { "":{label:"Работа на уроке",w:1}, "к":{label:"Контрольная",w:2}, "п":{label:"Проверочная",w:1}, "д":{label:"Домашняя работа",w:1}, "о":{label:"Устный ответ",w:1} };
 const fin = a => Math.min(TOP(), Math.max(0, Math.floor(a + 0.5 + 1e-9)));   // 7,5 → 8
+/* сборка 710 (владелец 06.12: «по 5-балльному»): в 5-балльной шкале итог — округлённый 5-балльный средний (4,50 → 5).
+   Внутри итог хранится 10-балльным представителем этой пятёрки (2 → 2, 3 → 4, 4 → 6, 5 → 10), чтобы dv() и пороги работали как раньше */
+const R5 = { 2: 2, 3: 4, 4: 6, 5: 10 };
+const fin5 = a5 => R5[Math.min(5, Math.max(2, Math.floor(a5 + 0.5 + 1e-9)))];
+const finS = (a, a5) => a == null ? null : SCALE === "s5" && a5 != null ? fin5(a5) : fin(a);
 function parseGrades(str){
   return (str || "").split(";").map(x => x.trim()).filter(Boolean).map(x => {
     const [head, about] = x.split("|").map(t => t.trim());
@@ -7276,7 +7281,7 @@ function statsFor(per){
     const enough = grades.length >= (DATA.minGrades || 3);   // меньше трёх оценок: не аттестован, как будто оценок нет
     const avg = w ? sum / w : null;
     const official = enough && per.finals && per.finals[id] != null ? per.finals[id] : null;
-    return { id, name: s.name, grades, sum, w, avg, avg5: avg5(grades), att: enough, final: avg == null ? null : fin(avg), official };
+    return { id, name: s.name, grades, sum, w, avg, avg5: avg5(grades), att: enough, final: finS(avg, avg5(grades)), official };
   }).sort((a, b) => a.name.localeCompare(b.name, "ru"));
 }
 const STATS = statsFor(CUR);
@@ -7321,21 +7326,19 @@ function needText(n){
 }
 // Реалистичный план: сколько оценок и каких нужно до следующего порога
 const KW = k => k === 1 ? "одной оценки" : k < 5 ? ["","","две","три","четыре"][k] + " оценки" : k + " оценок";
-/* 5-балльная: с какой 10-балльной начинается каждая 5-балльная; подсказки считаем так, чтобы подошла любая оценка с этой цифрой */
+/* 5-балльная: с какой 10-балльной начинается каждая 5-балльная (для примеров «если получить 5, 4, 3») */
 const LO5 = { 2: 0, 3: 4, 4: 6, 5: 8 };
-const to5 = x => x <= 0 ? 2 : x <= 4 ? 3 : x <= 6 ? 4 : x <= 8 ? 5 : null;
 const fshow = f => SCALE === "s5" ? g5(f) : f;   // итог в подсказках
 function planUp(st){
-  if(SCALE === "s5"){
-    if(st.avg == null) return null;
+  if(SCALE === "s5"){   // итог = округлённый 5-балльный средний, подсказки — в 5-балльных оценках
+    if(st.avg == null || st.avg5 == null) return null;
     const c5 = g5(st.final); if(c5 >= 5) return null;
-    const target = c5 + 1, t = LO5[target] - 0.5;
+    const target = c5 + 1, t = c5 + 0.5, s5 = st.avg5 * st.w;
+    const need = n => Math.max(2, Math.ceil((t*(st.w + n) - s5) / n - 1e-9));
     let k = null, min = null;
-    const need = n => Math.max(0, Math.ceil((t*(st.w + n) - st.sum) / n - 1e-9));
-    for(let n = 1; n <= 5; n++){ const b = to5(need(n)); if(b != null){ k = n; min = b; break; } }
-    if(k == null) for(let n = 1; n <= 5; n++){ if(need(n) <= TOP()){ k = n; min = 5; break; } }   // хватит только высоких пятёрок (9–10)
-    const ctrl = to5(need(2)) || (need(2) <= TOP() ? 5 : null);
-    return { target, t, gap: t - st.avg, k, min, ctrl, tb: LO5[target] };
+    for(let n = 1; n <= 5; n++){ if(need(n) <= 5){ k = n; min = need(n); break; } }
+    const ctrl = need(2) <= 5 ? need(2) : null;
+    return { target, t, gap: (t - st.avg5) / 0.3, k, min, ctrl, tb: R5[target] };
   }
   if(st.avg == null || st.final >= TOP()) return null;
   const t = st.final + 0.5, target = st.final + 1;
@@ -7347,9 +7350,9 @@ function planUp(st){
 }
 function holdMin(st, w){
   if(SCALE === "s5"){
-    if(st.avg == null || g5(st.final) <= 2) return null;
-    const x = Math.ceil(((LO5[g5(st.final)] - 0.5)*(st.w + w) - st.sum) / w - 1e-9);
-    return x <= 0 ? 0 : (to5(x) || 5);
+    if(st.avg == null || st.avg5 == null || g5(st.final) <= 2) return null;
+    const x = Math.ceil(((g5(st.final) - 0.5)*(st.w + w) - st.avg5 * st.w) / w - 1e-9);
+    return x <= 2 ? 0 : Math.min(5, x);
   }
   if(st.avg == null || st.final <= 0) return null;
   const lo = st.final - 0.5;
@@ -7383,7 +7386,7 @@ function planShort(st){
 }
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const isBorder = n => n && n.g1 != null && n.gap <= 0.3;
-const onEdge = st => st.avg != null && (SCALE === "s5" ? g5(st.final) > 2 && st.avg - (LO5[g5(st.final)] - 0.5) < 0.15 : st.final > 1 && st.avg - (st.final - 0.5) < 0.15);
+const onEdge = st => st.avg != null && (SCALE === "s5" ? st.avg5 != null && g5(st.final) > 2 && st.avg5 - (g5(st.final) - 0.5) < 0.05 : st.final > 1 && st.avg - (st.final - 0.5) < 0.15);
 
 /* ================= Отметки «сделано» ================= */
 const LS = "bai-network-hw-v1";
@@ -7699,7 +7702,7 @@ function renderOverview(){
       <section class="panel ovc-p"><div class="panel-head"><h2>Контрольные впереди</h2><button class="link" data-go="tests">Все</button></div>
         ${upcoming.length ? `<ul class="ovl">${upcoming.slice(0, 5).map(t => `<li><button type="button" class="ovl-r" data-cal-test="${isoDate(t.d)}"><u class="cdc k">${TEST_SHORT[t.type] || "КР"}</u><span class="ovl-s">${esc(subjName(t.s))}</span><span class="ovl-t">${esc(t.topic)}</span><em class="${diff(t.d) <= 3 ? "hot" : ""}">${t.d.getDate()} ${MS[t.d.getMonth()]}</em></button></li>`).join("")}</ul>` : `<p class="empty">Контрольных нет.</p>`}</section>
       ${CUR.finals ? `<section class="panel ovc-p ovf-p"><div class="panel-head"><h2>Итоговые оценки</h2><button class="link" data-go="grades">Все</button></div>
-        ${(() => { const grp = new Map(); STATS.forEach(s => { const fv = s.official ?? (s.att ? s.final : null); const k = fv == null ? -1 : fv; if(!grp.has(k)) grp.set(k, []); grp.get(k).push(s); }); return `<ul class="ovfin">${[...grp.entries()].sort((a, b) => b[0] - a[0]).map(([k, L]) => `<li><button type="button" class="ovf-r" data-fin="${k}" aria-label="${k < 0 ? "Без итога" : "Итог " + dv(k)}: ${L.length} — открыть в оценках"><b class="g ${band(k < 0 ? 5 : k)} ${k < 0 ? "na" : ""}">${k < 0 ? "—" : dv(k)}</b><span class="ovf-t"><span class="ovf-c">${k < 0 ? "Итога пока нет" : "Итог " + dv(k)} · ${L.length} ${plural(L.length, ["предмет", "предмета", "предметов"])}</span><span class="ovf-n">${L.sort((a, b) => a.name.localeCompare(b.name, "ru")).map(x => esc(subjShort(x.name))).join(", ")}</span></span><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.500 8 6l-3.500 3.500"/></svg></button></li>`).join("")}</ul><p class="ovf-h">Нажмите на строку — откроются только эти предметы.</p>`; })()}</section>` : ""}
+        ${(() => { const grp = new Map(); STATS.forEach(s => { const fv = s.official ?? (s.att ? s.final : null); const k = fv == null ? -1 : SCALE === "s5" ? R5[g5(fv)] : fv; if(!grp.has(k)) grp.set(k, []); grp.get(k).push(s); }); return `<ul class="ovfin">${[...grp.entries()].sort((a, b) => b[0] - a[0]).map(([k, L]) => `<li><button type="button" class="ovf-r" data-fin="${k}" aria-label="${k < 0 ? "Без итога" : "Итог " + dv(k)}: ${L.length} — открыть в оценках"><b class="g ${band(k < 0 ? 5 : k)} ${k < 0 ? "na" : ""}">${k < 0 ? "—" : dv(k)}</b><span class="ovf-t"><span class="ovf-c">${k < 0 ? "Итога пока нет" : "Итог " + dv(k)} · ${L.length} ${plural(L.length, ["предмет", "предмета", "предметов"])}</span><span class="ovf-n">${L.sort((a, b) => a.name.localeCompare(b.name, "ru")).map(x => esc(subjShort(x.name))).join(", ")}</span></span><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.500 8 6l-3.500 3.500"/></svg></button></li>`).join("")}</ul><p class="ovf-h">Нажмите на строку — откроются только эти предметы.</p>`; })()}</section>` : ""}
     </div>
     ${ovNewsHtml()}`;
   /* сборка 666: компактнее — «Неделя в цифрах» встаёт под напоминание, без пустой колонки */
@@ -7883,7 +7886,7 @@ function testsInner(){
     let impact = "";
     if(live(t) && st && st.avg != null && st.grades.length >= MIN_GRADES){
       const w = t.w || 1;
-      const res = (SCALE === "s5" ? [LO5[5], LO5[4], LO5[3]] : [TOP(), TOP()-2, TOP()-4]).map(v => { const a = (st.sum + v*w) / (st.w + w); return { v, a, a5: avg5(st.grades.concat([{ v, w }])), f: fin(a) }; });
+      const res = (SCALE === "s5" ? [LO5[5], LO5[4], LO5[3]] : [TOP(), TOP()-2, TOP()-4]).map(v => { const a = (st.sum + v*w) / (st.w + w); const a5 = avg5(st.grades.concat([{ v, w }])); return { v, a, a5, f: finS(a, a5) }; });
       impact = `<div class="impact"><span class="lbl">Сейчас ${da(st.avg, st.avg5)} → «${dv(st.final)}». Если получить:</span>${res.map(r => `<span class="imp"><span class="g ${band(r.v)} sm">${dv(r.v)}</span><span>${da(r.a, r.a5)}</span><span class="arrow">→</span><span class="g res ${band(r.f)} sm">${dv(r.f)}</span></span>`).join("")}</div>`;
     }
     const q = `Помоги подготовиться: ${t.type.toLowerCase()} по предмету «${subjName(t.s)}», тема «${t.topic}»${t.prep ? `. Что повторить: ${t.prep}` : ""}. Распиши по пунктам план подготовки, потом дай короткий тест из 5 вопросов без ответов (я отвечу сам, а ты проверишь и объяснишь ошибки) и 3 однотипных задания для тренировки без решений.`;
@@ -8035,8 +8038,8 @@ function subjDetail(s){
     let imp = "";
     if(s.avg != null){
       const w = t.w || 1;
-      const res = [TOP(), TOP()-2, TOP()-4].map(v => { const a = (s.sum + v*w) / (s.w + w); return { v, a, f: fin(a) }; });
-      imp = `<div class="impact">${res.map(r => `<span class="imp"><span class="g ${band(r.v)} sm">${r.v}</span><span>${num(r.a)}</span><span class="arrow">→</span><span class="g res ${band(r.f)} sm">${r.f}</span></span>`).join("")}</div>`;
+      const res = (SCALE === "s5" ? [LO5[5], LO5[4], LO5[3]] : [TOP(), TOP()-2, TOP()-4]).map(v => { const a = (s.sum + v*w) / (s.w + w), a5 = avg5(s.grades.concat([{ v, w }])); return { v, a, a5, f: finS(a, a5) }; });
+      imp = `<div class="impact">${res.map(r => `<span class="imp"><span class="g ${band(r.v)} sm">${dv(r.v)}</span><span>${da(r.a, r.a5)}</span><span class="arrow">→</span><span class="g res ${band(r.f)} sm">${dv(r.f)}</span></span>`).join("")}</div>`;
     }
     testHtml = `<p><b>${esc(t.type)}</b>, ${fmtShort(t.d)} (${countdown(t.d)})</p><p>${esc(t.topic)}</p>${t.prep ? `<p class="muted">Повторить: ${esc(t.prep)}</p>` : ""}${imp}`;
     if(upcoming.length > 1) testHtml += `<p class="muted">Дальше: ${upcoming.slice(1).map(x => `${x.type.toLowerCase()}, ${fmtShort(x.d)}`).join("; ")}</p>`;
@@ -8176,7 +8179,7 @@ function whatIfHtml(rows){
       <div class="seg" role="group" aria-label="Коэффициент"><button data-wi-w="1" aria-pressed="${wi.w === 1}">×1</button><button data-wi-w="2" aria-pressed="${wi.w === 2}">×2</button></div></div>
     <div class="wi-grades">${Array.from({length: TOP()+1}, (_, v) => `<button class="g ${band(v)} wi-btn" data-wi-add="${v}">${v}</button>`).join("")}</div>
     <div class="wi-added">${wi.add.length ? wi.add.map((g,i) => `<button class="g ${band(g.v)} wi-btn" data-wi-rm="${i}" title="Убрать"><span class="gv">${g.v}${g.w > 1 ? `<span class="k">${g.w}</span>` : ""}</span></button>`).join("") + `<button class="link" data-wi-clear>Сбросить</button>` : `<span class="muted">Нажмите на оценку выше, чтобы добавить</span>`}</div>
-    <div class="need wi-res"><span class="need-from">${da(s.avg, s.avg5)}</span><span class="arrow">→</span><span class="need-to">${da(na, avg5(s.grades.concat(wi.add)))}</span><span class="wi-fin">итог <b class="${band(fin(na))}-t">${dv(fin(na))}</b></span></div>`;
+    <div class="need wi-res"><span class="need-from">${da(s.avg, s.avg5)}</span><span class="arrow">→</span><span class="need-to">${da(na, avg5(s.grades.concat(wi.add)))}</span><span class="wi-fin">итог <b class="${band(finS(na, avg5(s.grades.concat(wi.add))))}-t">${dv(finS(na, avg5(s.grades.concat(wi.add))))}</b></span></div>`;
 }
 function summaryHtml(rows){
   const all = rows.flatMap(s => s.grades), w = all.reduce((a,g)=>a+g.w,0);
@@ -8315,7 +8318,7 @@ function renderGradesRaw(){
   const prev = state.prevPeriod || per.id, changed = prev !== per.id;
   const flt = GFLT.some(f => f[0] === state.gradeFlt) ? state.gradeFlt : "all";
   const gcnt = k => rows.filter(s => k === "all" || gClass(s) === k).length;
-  const finOf = s => { const fv = s.official ?? (s.att ? s.final : null); return fv == null ? -1 : fv; };
+  const finOf = s => { const fv = s.official ?? (s.att ? s.final : null); return fv == null ? -1 : SCALE === "s5" ? R5[g5(fv)] : fv; };
   const body = rows.filter(s => (flt === "all" || gClass(s) === flt) && (state.gradeFin == null || finOf(s) === state.gradeFin)).map(s => {
     if(isYear){
       const o = ym[s.id] || { qi: [], y: null }, qc = i => { const h = o.qi[i]; return h ? `<span class="g sm ${band(h.v)} ${h.pre ? "pre" : ""}" ${h.pre ? 'title="Предварительная: четверть ещё идёт"' : ""}>${dv(h.v)}</span>` : `<span class="gy-n">${i > CUR_I ? "" : "–"}</span>`; };
@@ -8397,7 +8400,7 @@ function qDrop(label, curId){
   const items = PERIODS.map((p, i) => `<li><button type="button" role="option" class="${p.id === curId ? "on" : ""}" data-period="${p.id}">${esc(p.name)}${i > CUR_I ? "<em>не началась</em>" : ""}</button></li>`).join("") + `<li><button type="button" role="option" class="${curId === "year" ? "on" : ""}" data-period="year">Годовая оценка</button></li>`;
   return `<div class="jr-dd" data-dd="gq"><button type="button" class="jr-ddb" data-jr-dd="gq" aria-haspopup="listbox"><span>Период</span><b>${esc(label)}</b><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="jr-ddm gl-scroll"><ul class="glist jr-dl" role="listbox">${items}</ul><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>`;
 }
-const yrRound = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length + 1e-9);
+const yrRound = a => SCALE === "s5" ? fin5(a.reduce((x, y) => x + g5(y), 0) / a.length) : Math.round(a.reduce((x, y) => x + y, 0) / a.length + 1e-9);
 const YEAR = { id: "year", name: "Годовая оценка", s: PERIODS[0].s, e: PERIODS[PERIODS.length - 1].e };
 function yrMap(){
   const m = {};
@@ -13637,8 +13640,9 @@ function calcHtml(){
   if(!rows.length) return `<p class="muted">Оценок пока нет.</p>`;
   if(!CALC.sid || !rows.some(x => x.id === CALC.sid)) CALC.sid = rows.slice().sort((a, b) => avK(a) - avK(b))[0].id;
   const r = rows.find(x => x.id === CALC.sid), sum = r.sum + CALC.add.reduce((a, g) => a + g.v * g.w, 0), w = r.w + CALC.add.reduce((a, g) => a + g.w, 0), nAvg = sum / w;
-  const f0 = fin(r.avg), f1 = fin(nAvg), d = nAvg - r.avg, n5 = avg5(r.grades.concat(CALC.add)), d5 = n5 - r.avg5;
-  const need = (() => { if(f0 >= TOP()) return ""; const t = f0 + 0.5 - 1e-9; for(let k = 1; k <= 6; k++){ const s2 = sum + k * TOP() * CALC.w, w2 = w + k * CALC.w; if(s2 / w2 >= t) return `До «${dv(f0 + 1)}»: ${k} ${plural(k, ["оценка", "оценки", "оценок"])} «${dv(TOP())}»${CALC.w > 1 ? " за контрольную" : ""}`; } return ""; })();
+  const n5 = avg5(r.grades.concat(CALC.add)), f0 = finS(r.avg, r.avg5), f1 = finS(nAvg, n5), d = nAvg - r.avg, d5 = n5 - r.avg5;
+  const need = (() => { if(SCALE === "s5"){ const c5 = g5(f0); if(c5 >= 5) return ""; for(let k = 1; k <= 6; k++){ if((n5 * w + k * 5 * CALC.w) / (w + k * CALC.w) >= c5 + 0.5 - 1e-9) return `До «${c5 + 1}»: ${k} ${plural(k, ["оценка", "оценки", "оценок"])} «5»${CALC.w > 1 ? " за контрольную" : ""}`; } return ""; }
+    if(f0 >= TOP()) return ""; const t = f0 + 0.5 - 1e-9; for(let k = 1; k <= 6; k++){ const s2 = sum + k * TOP() * CALC.w, w2 = w + k * CALC.w; if(s2 / w2 >= t) return `До «${dv(f0 + 1)}»: ${k} ${plural(k, ["оценка", "оценки", "оценок"])} «${dv(TOP())}»${CALC.w > 1 ? " за контрольную" : ""}`; } return ""; })();
   const chev = `<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>`;
   return `<div class="jr-dd cc-dd" data-dd="calc"><button type="button" class="jr-ddb" data-jr-dd="calc" aria-haspopup="listbox"><b>${esc(r.name)}</b>${chev}</button><div class="jr-ddm gl-scroll"><ul class="glist jr-dl" role="listbox">${rows.slice().sort((a, b) => a.name.localeCompare(b.name, "ru")).map(x => `<li><button type="button" role="option" class="${x.id === CALC.sid ? "on" : ""}" data-calc-s="${x.id}">${esc(x.name)}<em>${da(x.avg, x.avg5)}</em></button></li>`).join("")}</ul><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>
     <div class="cc-res"><div><span>Сейчас</span><b>${da(r.avg, r.avg5)}</b><i class="g ${band(f0)} sm">${dv(f0)}</i></div><svg class="cc-ar" viewBox="0 0 24 12" width="24" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h19M16 1.5 21 6l-5 4.5"/></svg><div class="${CALC.add.length ? "on" : ""}"><span>Станет</span><b>${da(nAvg, n5)}</b><i class="g ${band(f1)} sm">${dv(f1)}</i>${CALC.add.length && Math.abs(dSgn(d, d5)) >= 0.005 ? `<em class="${dSgn(d, d5) > 0 ? "up" : "dn"}">${dSgn(d, d5) > 0 ? "+" : "−"}${dda(Math.abs(d), Math.abs(d5))}</em>` : ""}</div></div>
@@ -14292,7 +14296,8 @@ function jrStat(st, D){
   let sw = 0, sv = 0, s5 = 0, n = 0;
   D.cols.forEach(c => { const v = (D.marks[st] || {})[c.id]; if(typeof v === "number"){ const w = jrW(c.k); sw += w; sv += v * w; s5 += g5(v) * w; n++; } });
   const avg = sw ? sv / sw : null, ov = (D.finOv || {})[st];
-  return { avg, avg5: sw ? s5 / sw : null, n, auto: avg != null && n >= (DATA.minGrades || 3) ? fin(avg) : null, fin: ov != null ? ov : avg != null && n >= (DATA.minGrades || 3) ? fin(avg) : null, ov: ov != null };
+  const a5 = sw ? s5 / sw : null;
+  return { avg, avg5: a5, n, auto: avg != null && n >= (DATA.minGrades || 3) ? finS(avg, a5) : null, fin: ov != null ? ov : avg != null && n >= (DATA.minGrades || 3) ? finS(avg, a5) : null, ov: ov != null };
 }
 const jrChip = (v, w) => v === "н" ? `<span class="jr-n" title="Не был">н</span>` : !/^\d{1,2}(\.\d+)?$/.test(String(v)) ? "" : `<span class="jn ${band(v)}">${esc(String(dv(v)))}${w > 1 ? `<sub>${w}</sub>` : ""}</span>`;
 function jrAbsList(D){
@@ -14499,7 +14504,7 @@ function jroCls(cls){
   });
   const list = order.map(([id]) => S[id]).filter(Boolean);
   list.forEach(s => { s.avg = s.sw ? s.sv / s.sw : null; s.avg5 = s.sw ? s.s5 / s.sw : null; const old = s.ow ? s.ov / s.ow : null; s.tr = s.avg != null && old != null ? s.avg - old : null; s.tr5 = s.tr == null ? null : s.avg5 - s.o5 / s.ow;
-    s.low = Object.entries(s.subj).filter(([, x]) => x.avg != null && fin(x.avg) < 5).map(([sid, x]) => ({ sid, name: x.name, avg: x.avg, avg5: x.avg5 })).sort((a, b) => avK(a) - avK(b));
+    s.low = Object.entries(s.subj).filter(([, x]) => x.avg != null && finS(x.avg, x.avg5) < 5).map(([sid, x]) => ({ sid, name: x.name, avg: x.avg, avg5: x.avg5 })).sort((a, b) => avK(a) - avK(b));
     s.abs.sort((a, b) => b.d - a.d); s.abs7 = s.abs.filter(a => TODAY - a.d <= 7 * DAY).length; });
   const av = list.filter(s => s.avg != null), avg = av.length ? av.reduce((a, s) => a + s.avg, 0) / av.length : null, avg5c = avgOf(av.map(s => s.avg5));
   const tr = av.filter(s => s.tr != null), trend = tr.length ? tr.reduce((a, s) => a + s.tr, 0) / tr.length : null, trend5 = avgOf(tr.map(s => s.tr5));
@@ -14540,9 +14545,9 @@ function jroClass(){
     const det = !open ? "" : sub
       ? `<div class="jro-ex">${x && x.marks.length ? x.marks.map(m => `<span class="jro-mk" tabindex="0" data-tip="${esc((KIND[m.k] || KIND[""]).label)}${m.topic ? "|" + esc(m.topic) : ""}">${jroDay(m.d)} · ${esc(jrLbl({ k: m.k }))} · <b>${dv(m.v)}</b></span>`).join("") : `<span class="jro-mut">Оценок по предмету пока нет</span>`}
         <div class="jro-acts"><button type="button" class="jro-b" data-jro-stud="${s.id}">Карточка ученика</button><button type="button" class="jro-b p" data-jro-mail="${s.id}">Написать родителям</button></div></div>`
-      : `<div class="jro-ex"><div class="jro-sl">${Object.entries(s.subj).filter(([, y]) => y.avg != null).sort((a, b) => avK(a[1]) - avK(b[1])).map(([k, y]) => `<button type="button" class="jro-kv" data-jro-subj-go="${k}"><span>${esc(y.name)}</span><span><b class="${fin(y.avg) < 5 ? "jro-dn" : ""}">${jroNum(y.avg, y.avg5)}</b></span></button>`).join("")}</div>
+      : `<div class="jro-ex"><div class="jro-sl">${Object.entries(s.subj).filter(([, y]) => y.avg != null).sort((a, b) => avK(a[1]) - avK(b[1])).map(([k, y]) => `<button type="button" class="jro-kv" data-jro-subj-go="${k}"><span>${esc(y.name)}</span><span><b class="${finS(y.avg, y.avg5) < 5 ? "jro-dn" : ""}">${jroNum(y.avg, y.avg5)}</b></span></button>`).join("")}</div>
         <div class="jro-acts"><button type="button" class="jro-b" data-jro-stud="${s.id}">Карточка ученика</button><button type="button" class="jro-b p" data-jro-mail="${s.id}">Написать родителям</button></div></div>`;
-    return `<div class="jro-r ${open ? "open" : ""}"><button type="button" class="jro-rh" data-jro-open="${s.id}" aria-expanded="${open}"><span class="jro-av">${esc(jroIni(s.nm))}</span><span class="jro-n"><b>${esc(jroNm(s.nm))}</b><small>${esc(info)}</small></span>${last}<span class="jro-v ${v != null && fin(v) < 5 ? "jro-dn" : ""}">${jroNum(v, v5)}</span></button>${det}</div>`;
+    return `<div class="jro-r ${open ? "open" : ""}"><button type="button" class="jro-rh" data-jro-open="${s.id}" aria-expanded="${open}"><span class="jro-av">${esc(jroIni(s.nm))}</span><span class="jro-n"><b>${esc(jroNm(s.nm))}</b><small>${esc(info)}</small></span>${last}<span class="jro-v ${v != null && finS(v, v5) < 5 ? "jro-dn" : ""}">${jroNum(v, v5)}</span></button>${det}</div>`;
   };
   const ddList = JRO.dd ? `<div class="jro-ddl" role="listbox">${[["all", { name: "Все предметы", avg: C.avg }], ...subs].map(([k, x]) => `<button type="button" role="option" class="${k === sid ? "on" : ""}" data-jro-subj="${k}"><span>${esc(x.name)}</span><span>${jroNum(x.avg, x.avg5)}</span></button>`).join("")}</div>` : "";
   return `<div class="view-head"><div class="hello"><p class="eyebrow">Журнал</p><h1 class="headline jro-h1"><button type="button" class="jro-back" data-jro-home aria-label="Все классы" data-tip="Все классы">‹</button>${esc(JRO.cls)}</h1></div></div>
@@ -14562,7 +14567,7 @@ function jroSheet(k){
   const C = jroCls(JRO.cls); let title = "", body = "";
   if(k === "avg"){
     title = "Средний · " + jroNum(C.avg, C.avg5);
-    body = `<p class="jro-mut">Изменение за две недели: ${C.trend == null ? "нет данных" : (dSgn(C.trend, C.trend5) >= 0 ? "↑" : "↓") + dda(Math.abs(C.trend), C.trend5 == null ? null : Math.abs(C.trend5))}</p><div>${Object.entries(C.subj).filter(([, x]) => x.avg != null).sort((a, b) => avK(b[1]) - avK(a[1])).map(([sid, x]) => jroKv(esc(x.name), `<b class="${fin(x.avg) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b>`, `data-jro-subj-go="${sid}"`)).join("")}</div>`;
+    body = `<p class="jro-mut">Изменение за две недели: ${C.trend == null ? "нет данных" : (dSgn(C.trend, C.trend5) >= 0 ? "↑" : "↓") + dda(Math.abs(C.trend), C.trend5 == null ? null : Math.abs(C.trend5))}</p><div>${Object.entries(C.subj).filter(([, x]) => x.avg != null).sort((a, b) => avK(b[1]) - avK(a[1])).map(([sid, x]) => jroKv(esc(x.name), `<b class="${finS(x.avg, x.avg5) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b>`, `data-jro-subj-go="${sid}"`)).join("")}</div>`;
   } else if(k === "att"){
     const lim = JRO.per === "week" ? 7 : JRO.per === "month" ? 31 : 999, P0 = PERIODS[CUR_I].s, inP = d => JRO.per === "q" ? d >= P0 : TODAY - d <= lim * DAY;
     const studs = C.list.map(s => ({ s, a: s.abs.filter(a => inP(a.d)) })).filter(x => x.a.length).sort((a, b) => b.a.length - a.a.length), tot = studs.reduce((a, x) => a + x.a.length, 0);
@@ -14590,9 +14595,9 @@ function jroStudSheet(id){
   const pars = (ADM.users || []).filter(u => u.role === "parent" && String((u.v || {}).kids || "").toLowerCase().includes(first));
   const prof = `<div class="jro-prof"><span class="jro-av">${esc(jroIni(s.nm))}</span><span class="jro-pn"><b>${esc(jroNm(s.nm))}</b><small>${esc(JRO.cls)}</small></span></div>
     <p class="jro-mut jro-pars">${pars.length ? pars.map(p => esc(((p.v && p.v.rel) || "Родитель") + " · " + p.name)).join("<br>") : "Родители пока не зарегистрированы"}</p>`;
-  return { title: "Карточка ученика", body: prof + `<div class="jro-kps sm"><div class="jro-kp jro-st"><b class="${s.avg != null && fin(s.avg) < 5 ? "jro-dn" : ""}">${jroNum(s.avg, s.avg5)}</b><span>средний</span></div><div class="jro-kp jro-st"><b>${s.abs.length}</b><span>пропусков</span></div><div class="jro-kp jro-st"><b class="${s.low.length ? "jro-dn" : ""}">${s.low.length}</b><span>ниже 5</span></div></div>
+  return { title: "Карточка ученика", body: prof + `<div class="jro-kps sm"><div class="jro-kp jro-st"><b class="${s.avg != null && finS(s.avg, s.avg5) < 5 ? "jro-dn" : ""}">${jroNum(s.avg, s.avg5)}</b><span>средний</span></div><div class="jro-kp jro-st"><b>${s.abs.length}</b><span>пропусков</span></div><div class="jro-kp jro-st"><b class="${s.low.length ? "jro-dn" : ""}">${s.low.length}</b><span>ниже 5</span></div></div>
     <div class="jro-acts"><button type="button" class="jro-b p" data-jro-mail="${s.id}">Написать родителям</button></div>
-    <p class="jro-lab">Предметы · средний по каждому</p><div class="jro-sl">${subs.map(([sid, x]) => `<details class="jro-det"><summary class="jro-kv"><span>${esc(x.name)}</span><span><b class="${fin(x.avg) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></summary><div class="jro-ex">${x.marks.map(m => `<div class="jro-kv jro-st"><span>${jroDay(m.d)} · ${esc(jrLbl({ k: m.k }))}${m.topic ? " · " + esc(m.topic) : ""}</span><b>${dv(m.v)}</b></div>`).join("")}</div></details>`).join("")}</div>
+    <p class="jro-lab">Предметы · средний по каждому</p><div class="jro-sl">${subs.map(([sid, x]) => `<details class="jro-det"><summary class="jro-kv"><span>${esc(x.name)}</span><span><b class="${finS(x.avg, x.avg5) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></summary><div class="jro-ex">${x.marks.map(m => `<div class="jro-kv jro-st"><span>${jroDay(m.d)} · ${esc(jrLbl({ k: m.k }))}${m.topic ? " · " + esc(m.topic) : ""}</span><b>${dv(m.v)}</b></div>`).join("")}</div></details>`).join("")}</div>
     ${s.abs.length ? `<p class="jro-lab">Пропуски</p><div class="jro-sl">${s.abs.slice(0, 12).map(a => `<div class="jro-kv jro-st"><span>${JRO_WD[a.d.getDay()]} ${jroDay(a.d)}</span><span>${esc(a.name)}</span></div>`).join("")}</div>` : ""}` };
 }
 /* ---------- шаблоны писем: метки показываются цветными словами, в тексте хранятся как {ключ} ---------- */
@@ -14694,7 +14699,7 @@ function stfScope(){
     const sAvg = s => { if(!useS) return s.avg; const L = useS.map(k => s.subj[k]).filter(x => x && x.avg != null); return L.length ? L.reduce((a, x) => a + x.avg, 0) / L.length : null; };
     const sAvg5 = s => { if(!useS) return s.avg5; return avgOf(useS.map(k => s.subj[k]).filter(x => x && x.avg != null).map(x => x.avg5)); };
     const av = C.list.map(sAvg).filter(x => x != null), avg = av.length ? av.reduce((a, b) => a + b, 0) / av.length : null, avg5s = avgOf(C.list.filter(s => sAvg(s) != null).map(sAvg5));
-    const attn = useS ? C.list.map(s => { const low = useS.map(k => ({ k, x: s.subj[k] })).filter(o => o.x && o.x.avg != null && fin(o.x.avg) < 5); return low.length ? { s, t: low.map(o => o.x.name + " " + da(o.x.avg, o.x.avg5)).join(", "), w: 6 - Math.min(...low.map(o => o.x.avg)), low: 1 } : s.abs7 >= 3 ? { s, t: jroPl(s.abs7, ["пропуск", "пропуска", "пропусков"]) + " за неделю", w: 1 } : null; }).filter(Boolean).sort((a, b) => b.w - a.w) : C.attn;
+    const attn = useS ? C.list.map(s => { const low = useS.map(k => ({ k, x: s.subj[k] })).filter(o => o.x && o.x.avg != null && finS(o.x.avg, o.x.avg5) < 5); return low.length ? { s, t: low.map(o => o.x.name + " " + da(o.x.avg, o.x.avg5)).join(", "), w: 6 - Math.min(...low.map(o => o.x.avg)), low: 1 } : s.abs7 >= 3 ? { s, t: jroPl(s.abs7, ["пропуск", "пропуска", "пропусков"]) + " за неделю", w: 1 } : null; }).filter(Boolean).sort((a, b) => b.w - a.w) : C.attn;
     return { cls: c, C, avg, avg5: avg5s, attn, n: C.list.length, low: useS ? attn.filter(a => a.low).length : C.low.length };
   });
   const all = cls.flatMap(x => x.attn.map(a => ({ ...a, cls: x.cls }))).sort((a, b) => b.w - a.w);
@@ -14719,7 +14724,7 @@ function stfHomeHtml(){
   const tests = me.classes.includes("8 «А»") ? TESTS.filter(t => diff(t.d) >= 0 && diff(t.d) <= 14 && (!S.useS || S.useS.includes(t.s))) : [];
   const hwNext = S.hw.filter(h => diff(h.dueD) >= 0).slice(0, 5);
   const clsSorted = S.cls.filter(x => x.avg != null).slice().sort((a, b) => avK(a) - avK(b));
-  const clsRow = x => `<button type="button" class="jro-kv" data-stf-cls="${esc(x.cls)}"><span>${esc(x.cls)}</span><span><small>${x.n} уч.</small><b class="${x.avg != null && fin(x.avg) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></button>`;
+  const clsRow = x => `<button type="button" class="jro-kv" data-stf-cls="${esc(x.cls)}"><span>${esc(x.cls)}</span><span><small>${x.n} уч.</small><b class="${x.avg != null && finS(x.avg, x.avg5) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></button>`;
   const acts = me.lead
     ? `<button type="button" class="jro-b p" data-go="journal">Открыть журнал</button>${me.R === "controller" ? "" : `<button type="button" class="jro-b" data-jro-tpl-open>Шаблоны писем</button>`}<button type="button" class="jro-b" data-go="calendar">Календарь</button>`
     : `<button type="button" class="jro-b p" data-stf-cls="${esc(me.classes[0])}">Поставить оценку</button><button type="button" class="jro-b" data-stf-hw>Задать ДЗ</button><button type="button" class="jro-b" data-go="chats">Чаты</button>`;
@@ -14738,7 +14743,7 @@ function stfHomeHtml(){
       <section class="panel stf-p stf-wk"><div class="panel-head"><h2>Моя неделя</h2><button class="link" data-go="schedule">Расписание</button></div>
         <div class="stf-days">${Array.from({length: 7}, (_, k) => { const d = addDays(mondayOf(TODAY), k), n = me.lead ? TESTS.filter(t => key(t.d) === key(d)).length : (holidayOf(d) ? 0 : lessonsFor(d).filter(l => l.sub && l.sid && mine(l)).length), t = TESTS.filter(x => key(x.d) === key(d) && (me.lead || (me.subj.length ? me.subj.includes(x.s) : true))).length; return `<button type="button" class="stf-day ${key(d) === key(TODAY) ? "td" : ""}" data-go="schedule"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><span>${me.lead ? (t ? t + " " + plural(t, ["работа","работы","работ"]) : "—") : (n ? n + " " + plural(n, ["урок","урока","уроков"]) : "нет")}</span>${t && !me.lead ? `<em>${t}</em>` : ""}</button>`; }).join("")}</div></section>
       <section class="panel stf-p"><div class="panel-head"><h2>${me.lead ? "Классы: слабее всего" : "Мои классы"}</h2><button class="link" data-go="journal">Журнал</button></div>
-        ${(me.lead ? clsSorted.slice(0, 5) : S.cls).length ? `<table class="stf-t"><thead><tr><th>Класс</th><th>Учеников</th><th>Средний</th></tr></thead><tbody>${(me.lead ? clsSorted.slice(0, 5) : S.cls).map(x => `<tr data-stf-cls="${esc(x.cls)}" tabindex="0"><td><b>${esc(x.cls)}</b></td><td>${x.n}</td><td class="${x.avg != null && fin(x.avg) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</td></tr>`).join("")}</tbody></table>` : `<p class="jro-mut">Классов нет.</p>`}</section>
+        ${(me.lead ? clsSorted.slice(0, 5) : S.cls).length ? `<table class="stf-t"><thead><tr><th>Класс</th><th>Учеников</th><th>Средний</th></tr></thead><tbody>${(me.lead ? clsSorted.slice(0, 5) : S.cls).map(x => `<tr data-stf-cls="${esc(x.cls)}" tabindex="0"><td><b>${esc(x.cls)}</b></td><td>${x.n}</td><td class="${x.avg != null && finS(x.avg, x.avg5) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</td></tr>`).join("")}</tbody></table>` : `<p class="jro-mut">Классов нет.</p>`}</section>
       <section class="panel stf-p"><div class="panel-head"><h2>${me.lead ? "Домашка в школе" : "Мои задания"}</h2><button class="link" data-go="homework">Все</button></div>
         ${hwNext.length ? hwNext.map(h => jroKv(esc(subjName(h.s)) + ` <small>${esc(h.cl)}</small>`, esc(rel(h.dueD)), `data-stf-hwi="${esc(h.id)}|${esc(h.cl)}"`)).join("") : `<p class="jro-mut">Ближайших сроков нет.${me.lead ? "" : " Задайте домашку кнопкой выше."}</p>`}</section>
     </div>
@@ -14777,9 +14782,9 @@ function stfGradesHtml(){
     <div class="jro-kps">${stfKp(jroNum(S.avg, S.avg5), "средний")}${stfKp(Math.round(S.att * 100) + "%", "посещаемость")}${stfKp(S.cls.reduce((a, x) => a + x.low, 0), "ниже 5", "", "jro-dn")}${stfKp(S.attn.length, "нужно внимание")}</div>
     <section class="panel stf-p"><div class="panel-head"><h2>Классы</h2><span class="aside">от слабых к сильным</span></div>
       <div class="jro-th"><span>Класс</span><span>Ниже 5 · внимание · средний</span></div>
-      ${rows.map(x => `<button type="button" class="jro-kv" data-stf-cls="${esc(x.cls)}"><span>${esc(x.cls)} <small>${x.n} уч.</small></span><span><small>${x.low} · ${x.attn.length}</small><b class="${x.avg != null && fin(x.avg) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></button>`).join("")}</section>
+      ${rows.map(x => `<button type="button" class="jro-kv" data-stf-cls="${esc(x.cls)}"><span>${esc(x.cls)} <small>${x.n} уч.</small></span><span><small>${x.low} · ${x.attn.length}</small><b class="${x.avg != null && finS(x.avg, x.avg5) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></button>`).join("")}</section>
     <div class="stf-g">
-      <section class="panel stf-p"><div class="panel-head"><h2>Предметы</h2></div>${S.subs.slice().sort((a, b) => avK(a) - avK(b)).map(x => `<button type="button" class="jro-kv" data-stf-subj="${esc(x.k)}"><span>${esc(x.name)}</span><span><b class="${fin(x.avg) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></button>`).join("") || `<p class="jro-mut">Оценок пока нет.</p>`}</section>
+      <section class="panel stf-p"><div class="panel-head"><h2>Предметы</h2></div>${S.subs.slice().sort((a, b) => avK(a) - avK(b)).map(x => `<button type="button" class="jro-kv" data-stf-subj="${esc(x.k)}"><span>${esc(x.name)}</span><span><b class="${finS(x.avg, x.avg5) < 5 ? "jro-dn" : ""}">${jroNum(x.avg, x.avg5)}</b></span></button>`).join("") || `<p class="jro-mut">Оценок пока нет.</p>`}</section>
       <section class="panel stf-p"><div class="panel-head"><h2>Требуют внимания</h2><span class="aside">${S.attn.length}</span></div>${S.attn.slice(0, JRO.attAll ? 999 : 10).map(a => jroKv(esc(jroNm(a.s.nm)) + ` <small>${esc(a.cls)}</small>`, esc(a.t), `data-stf-cls="${esc(a.cls)}"`)).join("") || `<p class="jro-mut">Никто не отстаёт.</p>`}${S.attn.length > 10 ? `<button type="button" class="jro-more" data-stf-attall>${JRO.attAll ? "Свернуть" : "Показать всех · " + S.attn.length}</button>` : ""}</section>
     </div>
   </div>`;
@@ -14806,7 +14811,7 @@ document.addEventListener("click", e => {
   if(g("[data-jro-tpl-open]")){ jroTplOpen(); return; }
   if(g("[data-stf-attall]")){ JRO.attAll = !JRO.attAll; renderGrades(); const st = document.querySelector("#grades .stf"); if(st) st.classList.add("noanim"); return; }
   if((x = g("[data-stf-hwi]"))){ const [id, cl] = x.dataset.stfHwi.split("|"); const h = stfScope().hw.find(y => String(y.id) === id && y.cl === cl); if(h) tgModal(subjName(h.s) + " · " + h.cl, `${jroKv("Задание", esc(String(h.text || "")))}${h.type ? jroKv("Вид", esc(h.type)) : ""}${jroKv("Задано", h.givenD ? WD[h.givenD.getDay()] + ", " + jroDay(h.givenD) : "—")}${jroKv("Срок", esc(rel(h.dueD)) + " · " + jroDay(h.dueD))}${h.mins ? jroKv("Время на выполнение", h.mins + " мин") : ""}<p class="jro-mut">Отметки «сдано» появятся, когда ученики начнут отмечать задания у себя.</p>`); return; }
-  if((x = g("[data-stf-subj]"))){ const S = stfScope(), k = x.dataset.stfSubj, nm = DATA.subjects[k] ? DATA.subjects[k].name : k; tgModal(nm + " по классам", S.cls.map(c => ({ c, v: c.C.subj[k] && c.C.subj[k].avg, v5: c.C.subj[k] && c.C.subj[k].avg5 })).filter(o => o.v != null).sort((a, b) => a.v - b.v).map(o => jroKv(esc(o.c.cls), `<b class="${fin(o.v) < 5 ? "jro-dn" : ""}">${jroNum(o.v, o.v5)}</b>`, `data-stf-cls-s="${esc(o.c.cls)}|${esc(k)}"`)).join("") || `<p class="jro-mut">Оценок пока нет.</p>`); return; }
+  if((x = g("[data-stf-subj]"))){ const S = stfScope(), k = x.dataset.stfSubj, nm = DATA.subjects[k] ? DATA.subjects[k].name : k; tgModal(nm + " по классам", S.cls.map(c => ({ c, v: c.C.subj[k] && c.C.subj[k].avg, v5: c.C.subj[k] && c.C.subj[k].avg5 })).filter(o => o.v != null).sort((a, b) => a.v - b.v).map(o => jroKv(esc(o.c.cls), `<b class="${finS(o.v, o.v5) < 5 ? "jro-dn" : ""}">${jroNum(o.v, o.v5)}</b>`, `data-stf-cls-s="${esc(o.c.cls)}|${esc(k)}"`)).join("") || `<p class="jro-mut">Оценок пока нет.</p>`); return; }
   if((x = g("[data-stf-cls-s]"))){ const [c, k] = x.dataset.stfClsS.split("|"); tgModalClose(true); stfGoCls(c); if(jroOn()){ JRO.subj = k; renderJournal(); } else { JR.subj = k; renderJournal(); } return; }
 });
 
