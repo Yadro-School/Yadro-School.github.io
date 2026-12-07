@@ -16810,7 +16810,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "712";
+const BUILD = "713";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -24237,6 +24237,7 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
 #homework .hwr .check .box{border-radius:99px;width:22px;height:22px}
 #homework .hwr-row>.check{grid-column:1}#homework .hwr-s{grid-column:2}#homework .hwr-t{grid-column:3}#homework .hwr-row>.hwr-mk,#homework .hwr-row>span:empty{grid-column:4}#homework .hwr-ai{grid-column:5}#homework .hwr-c{grid-column:6}
 #homework .hwr-row>span:empty{display:block}
+@media(max-width:350px){#homework .hw-wknav .wk-lbl{font-size:13px}#homework .hw-wknav .iconbtn{width:28px!important;height:28px!important}#homework .view-head .headline{font-size:20px}}
 #homework[data-par="1"] .hwr-row>.check{display:none}#homework[data-par="1"] .hwr-row{grid-template-columns:0 140px minmax(0,1fr) auto auto 14px;column-gap:0}#homework[data-par="1"] .hwr-row>*+*{margin-left:12px}
 #homework .hwr .check input:checked+.box{background:var(--pen);border-color:var(--pen)}
 .hwr-ai{align-self:center;width:32px;height:32px;margin:-6px 0;border-radius:99px;display:flex;align-items:center;justify-content:center;color:var(--pen);cursor:pointer;transition:background-color .2s}
@@ -24251,15 +24252,15 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
 @media(min-width:601px){.hw-undo{bottom:24px}}
 @media(max-width:600px){
   #homework .view-head .eyebrow{display:none}
-  #homework .view-head{margin-bottom:6px}
   #homework .view-head .headline{font-size:22px}
-  #homework .hw-wknav{position:absolute;top:0;right:0;margin:0;gap:2px}
+  #homework .view-head{min-height:40px;display:flex;align-items:center;margin:0 0 10px!important}
+  #homework .hw-wknav{position:absolute;top:0;right:0;height:40px;margin:0;gap:2px;align-items:center}
   #homework .hw-wknav .wk-lbl{font-size:14px}
   #homework .hw-wknav .wk-now{display:none}
   #homework .hwv{margin:0 0 10px;padding:2px}
   #homework .hwv button{padding:6px 14px;font-size:13.5px}
   #homework .hwv-pill{top:2px;bottom:2px;left:2px;width:calc(50% - 2px)}
-  #homework .hw-wknav .iconbtn{width:32px;height:32px}
+  #homework .hw-wknav .iconbtn{width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;flex:none}
   #homework .hwr-row{grid-template-columns:28px minmax(0,1fr) auto 14px}
   #homework .hwr-row>span:empty{display:none}
   #homework[data-par="1"] .hwr-row{grid-template-columns:0 minmax(0,1fr) auto 14px}
