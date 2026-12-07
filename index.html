@@ -13808,6 +13808,24 @@ function nowRender(){
 }
 setInterval(() => { if(!document.hidden) nowRender(); }, 30000);
 { const _ra = renderAll; renderAll = function(){ _ra.apply(this, arguments); try { nowRender(); } catch(e) {} }; }
+/* сборка 714: «Профиль» в боковом меню ПК — строка «я»: аватар, имя, класс (макет владельца 07.12, смесь вариантов 1 и 3).
+   Подпись .tl остаётся «Профиль» (её читают поиск и меню «Ещё»), на ПК она только скрыта визуально. */
+function navMe(){
+  const b = document.getElementById("tab-profile"); if(!b) return;
+  let nm = "", cl = "";
+  try { const m = ME_INFO || {}; nm = String(m.name || "").trim(); if(m.role === "student") cl = m.cls || ""; } catch(e) {}
+  if(!nm) try { nm = String(DATA.studentName || "").trim(); } catch(e) {}
+  const t0 = b.querySelector(".tme");
+  if(!nm){ b.classList.remove("tab-me"); if(t0) t0.remove(); return; }
+  const w = nm.split(/\s+/).slice(0, 2), show = w.join(" "), ini = w.map(x => x[0] || "").join("").toUpperCase();
+  cl = String(cl).replace(/[\s«»"]/g, "");
+  const h = `<i class="tme-a">${esc(ini)}</i><b class="tme-n">${esc(show)}</b>${cl ? `<em class="tme-c">${esc(cl)}</em>` : ""}`;
+  let t = t0; if(!t){ t = document.createElement("span"); t.className = "tme"; t.setAttribute("aria-hidden", "true"); b.appendChild(t); }
+  if(t.innerHTML !== h) t.innerHTML = h;
+  b.classList.add("tab-me"); b.title = "Профиль: " + show + (cl ? ", " + cl : "");
+}
+{ const _ra = renderAll; renderAll = function(){ _ra.apply(this, arguments); try { navMe(); } catch(e) {} }; }
+try { navMe(); } catch(e) {}
 { const _st = showTab; showTab = function(){ const r = _st.apply(this, arguments); try { nowRender(); } catch(e) {} return r; }; }
 
 const CK = { q: "", i: 0, list: [] };
@@ -16810,7 +16828,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "713";
+const BUILD = "714";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -24278,4 +24296,24 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
 }
 
 @media(max-width:600px){.ovm-w>.ovm{flex:1 1 0;min-width:0;padding:8px 10px}.ovm-w>.ovm b{font-size:20px}.ovm-x{display:none}.ovnx.ovnx-one,.panel.ovnow .ovnx.ovnx-one{gap:6px;padding:0 10px!important}.nb-one .nb-arw{min-width:20px}}
-</style></body></html>
+</style><style id="v714">
+/* сборка 714: «Профиль» в меню ПК — последний пункт той же карточки после черты, строкой «я»; кнопка-человечек сверху убрана; подсветка пункта скруглена по углам карточки */
+@media(min-width:901px){
+  :root:not([data-menu]) .tabs-in{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:2px}
+  :root:not([data-menu]) .tabs-in+.tabs-extra{margin-top:-8px;border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:8px}
+  :root:not([data-menu]) .tabs-in+.tabs-extra::before{content:"";position:absolute;left:12px;right:12px;top:3px;height:1px;background:var(--line)}
+  .tabs .tab,.tabs .tab-pill{border-radius:calc(var(--r-lg) - 5px)!important}
+  .tab-me .ti{display:none!important}
+  .tab-me .tl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0!important}
+  .tme{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  .tme-a{width:24px;height:24px;margin-left:-3px;border-radius:99px;background:var(--pen);color:#fff;font:600 10px/24px var(--f-body);text-align:center;font-style:normal;flex:none;letter-spacing:.02em}
+  .tme-n{flex:1;min-width:0;font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tme-c{flex:none;font:600 12px/1 var(--f-display);font-style:normal;color:var(--ink);letter-spacing:.02em}
+  .top .brand .hd-prof-l{display:none}
+  .top .brand{justify-content:flex-start!important}
+  .tab-me{justify-content:flex-start!important;text-align:left}
+  .tme-n{text-align:left}
+}
+@media(max-width:900px){.tme{display:none}}
+</style>
+</body></html>
