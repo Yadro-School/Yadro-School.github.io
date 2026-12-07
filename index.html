@@ -321,7 +321,7 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 
 
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500;700&family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Onest:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500;600;700&family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Onest:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: школьная тетрадь — шапка «в клетку» с красными полями, вкладки-закладки, сводка сверху, детали ниже */
 :root{
@@ -8221,9 +8221,11 @@ function gLegScale(){
 function sparkSvg(grades){   // динамика среднего: как менялся средний балл после каждой оценки
   const g = grades.slice().sort((a, b) => a.date - b.date); if(g.length < 2) return "";
   let sw = 0, sv = 0; const pts = g.map(x => { sw += x.w; sv += x.v * x.w; return sv / sw; }).slice(-8);
-  const mn = Math.min(...pts) - 0.25, mx = Math.max(...pts) + 0.25, W = 50, H = 18, up = pts[pts.length - 1] >= pts[0];
+  const mn = Math.min(...pts) - 0.25, mx = Math.max(...pts) + 0.25, W = 50, H = 18;
+  const a5 = avg5(g), last = pts[pts.length - 1];   // цвет — по уровню среднего, не по направлению (владелец 07.12)
+  const lv = SCALE === "s5" ? (a5 >= 3.5 ? "lv-ok" : a5 >= 2.5 ? "lv-mid" : "lv-low") : (last >= 6 ? "lv-ok" : last >= 4 ? "lv-mid" : "lv-low");
   const xy = pts.map((v, i) => [(i / (pts.length - 1) * (W - 4) + 2), H - 2 - (v - mn) / (mx - mn) * (H - 4)]);
-  return `<svg class="spark ${up ? "up" : "dn"}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.2"/></svg>`;
+  return `<svg class="spark ${lv}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.2"/></svg>`;
 }
 const GFLT = [["all", "Все"], ["top", "Отлично"], ["ok", "Норма"], ["warn", "Внимание"], ["none", "Без оценок"]];
 const gClass = s => s.avg == null ? "none" : s.avg >= 8.5 ? "top" : s.avg < 5 ? "warn" : "ok";
@@ -16749,7 +16751,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "710";
+const BUILD = "711";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -24070,4 +24072,36 @@ html[data-motion="off"] .yd-hi{transition:opacity .2s;transform:translate(-50%,0
 .tch-i>div:last-child:nth-child(odd){grid-column:1/-1}
 .tch-i small{display:block;font-size:12px;color:var(--muted);white-space:nowrap}.tch-i b{font-weight:500}
 .tch-go{width:100%;height:44px;border-radius:99px!important}
+</style>
+<style id="v711">
+/* сборка 711: «Ядро 2.0», вариант 1 (спокойный) — владелец 07.12. Откат: удалить этот блок. */
+:root{--paper:#F6F5F1;--ink:#1F1D1A;--muted:#736F67;--line:#E9E6DF;--pick:#F2EFE9;--v-sh:0 1px 2px rgba(31,29,26,.04),0 4px 16px rgba(31,29,26,.04)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121211;--surface:#1B1B19;--muted:#9A958B;--line:#2C2B28;--v-sh:none}}
+:root[data-theme="dark"]{--paper:#121211;--surface:#1B1B19;--muted:#9A958B;--line:#2C2B28;--v-sh:none}
+/* карточки: радиус 16, мягкая тень в светлой теме */
+.layout .panel{border-radius:16px;box-shadow:var(--v-sh)}
+/* логотип: Unbounded 600 */
+header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important}
+/* главная: если «Сначала сделать» и «Контрольные впереди» пустые — они стоят друг под другом справа, без высоких пустых карточек */
+@media(min-width:1180px){
+  .ovc.c3:has(>.panel:nth-child(2)>p.empty:last-child):has(>.panel:nth-child(3)>p.empty:last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ovc.c3:has(>.panel:nth-child(2)>p.empty:last-child):has(>.panel:nth-child(3)>p.empty:last-child)>.panel:first-child{grid-row:span 2}
+}
+/* оценки: без цветного текста и цветных полосок (правило владельца) */
+#grades .rank b,#grades .rank b.t-good,#grades .rank b.t-bad{color:var(--ink)!important}
+#grades .meter i,#grades .meter.bt i,#grades .meter.bl i,#grades .meter.bn i{background:color-mix(in srgb,var(--ink) 42%,transparent)!important}
+#grades .gt-short.bad{color:var(--muted)!important}
+/* график среднего: цвет по уровню среднего (владелец 07.12) */
+.spark.lv-ok{stroke:var(--good);fill:var(--good)}.spark.lv-mid{stroke:var(--warn);fill:var(--warn)}.spark.lv-low{stroke:var(--bad);fill:var(--bad)}
+/* без чёрных кнопок */
+.dr-prep{background:var(--pen)!important;color:#fff!important}
+/* телефон: предмет и учитель в расписании целиком, без «…» */
+@media(max-width:600px){
+  .dl>.dr .dr-sn{white-space:normal;overflow:visible;text-overflow:clip}
+  .dl>.dr .dr-s .dr-x{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left!important}
+  .dl>.dr .dr-tch{white-space:nowrap;text-align:left}
+  .dl>.dr>.dr-row,.ovs .dl>.dr>.dr-row{grid-template-columns:18px 46px minmax(0,1fr) 0 24px auto 14px!important}
+  .dl>.dr>.dr-row>.dr-t{line-height:1.2}
+  .dl>.dr>.dr-row>.dr-t i{display:block;font-size:12.5px}
+}
 </style></body></html>
