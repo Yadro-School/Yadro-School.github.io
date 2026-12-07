@@ -16020,9 +16020,9 @@ function ovNewsHtml(){
     const has = new Set(NEWS.items.map(x => x.cat)); if(NEWS_F !== "all" && !has.has(NEWS_F)) NEWS_F = "all";
     const fl = NEWS.items.filter(x => NEWS_F === "all" || x.cat === NEWS_F).sort(byD);
     const hse = fl.filter(x => x.cat === "hse").sort((a, b) => newsHseRank(a) - newsHseRank(b) || byD(a, b));
-    const it = NEWS_F === "all" ? hse.slice(0, 2).concat(fl.filter(x => x.cat !== "hse")).concat(hse.slice(2)).slice(0, 8) : fl.slice(0, 8);
-    /* сборка 690: ряды всегда полные — 8 (4×2), 6 (3×2), 4 или 3 карточки; без пустого места справа */
-    const nN = it.length >= 8 ? 8 : it.length >= 6 ? 6 : it.length >= 4 ? 4 : it.length, nC = nN === 6 || nN === 3 ? 3 : nN >= 4 ? 4 : Math.max(1, nN); it.length = nN;
+    const it = NEWS_F === "all" ? hse.slice(0, 2).concat(fl.filter(x => x.cat !== "hse")).concat(hse.slice(2)).slice(0, 3) : fl.slice(0, 3);
+    /* сборка 715: у всех ролей 3 карточки новостей вместо 8 (владелец 07.12), один ряд */
+    const nN = Math.min(3, it.length), nC = Math.max(1, nN); it.length = nN;
     const tabs = Object.entries(NEWS_CAT).filter(([k]) => k === "all" || has.has(k));
     return `<section class="panel ovn"><div class="panel-head"><h2>Интересное</h2><span class="ovn-ag on" data-tip="Агент новостей|Обновляет новости раз в час"><i></i>Агент новостей · ${newsAgo(new Date(NEWS.upd || NEWS.at).toISOString())}</span></div>
     <div class="ovn-f">${tabs.map(([k, l]) => `<button type="button" class="${NEWS_F === k ? "on" : ""}" data-news-f="${k}">${l}</button>`).join("")}</div>
@@ -16828,7 +16828,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "714";
+const BUILD = "715";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -24316,4 +24316,427 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
 }
 @media(max-width:900px){.tme{display:none}}
 </style>
+<style id="v715">
+/* сборка 715: учитель — «Главное», «Моё расписание», окна урока и окна (макет 07.12) */
+.t5-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.t5-head .hello{flex:1;min-width:0}
+.t5-sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.t5-hb,.t5-wk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.t5 .jro-b,.t5m .jro-b,.t5-head .jro-b{display:inline-flex;align-items:center;gap:6px}
+.jro-b.t5-pri{background:var(--pen);border-color:transparent;color:#fff}.jro-b.t5-pri:hover{background:color-mix(in srgb,var(--pen) 86%,#000)}
+.jro-b.t5-dark{background:var(--ink);border-color:transparent;color:var(--surface)}.jro-b.t5-dark:hover{background:color-mix(in srgb,var(--ink) 86%,var(--surface))}
+.t5-wk .jro-b.on{background:var(--pen-soft);color:var(--pen);border-color:transparent}
+.t5{display:flex;flex-direction:column;gap:14px}
+.t5-now{padding:12px 16px!important}
+.t5-nl{display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
+.t5-dot{width:8px;height:8px;border-radius:50%;background:#1C8A5A;flex:none}
+.t5-c{font-weight:600}
+.t5-nx{white-space:nowrap}
+.t5-mu{color:var(--muted)}
+.t5-bar{flex:1 1 80px;min-width:60px;height:4px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.t5-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--pen);border-radius:2px}
+.t5-qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:700px){.t5-qa{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.t5-qa::-webkit-scrollbar{display:none}.t5-qa .jro-b{flex:none}.t5-nl .t5-bar{order:9;flex-basis:100%}}
+.t5-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1180px){.t5-g{grid-template-columns:1fr 1fr}.t5-g>:first-child{grid-row:span 2}}
+@media(max-width:700px){.t5-g{grid-template-columns:1fr}.t5-g>:first-child{grid-row:auto}.t5-hb{width:100%}.t5-hb .jro-b{flex:1;justify-content:center}}
+.t5-list{display:flex;flex-direction:column}
+.t5-r{appearance:none;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:16px 44px auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:38px;padding:0 8px;margin:0 -8px;border-radius:10px;font-size:14px;width:calc(100% + 16px)}
+.t5-r:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.t5-r.on{background:var(--pen-soft)}.t5-r.on .t5-n{color:var(--pen);font-weight:600}
+.t5-r.past{opacity:.55}
+.t5-n,.t5-t,.t5-rm{color:var(--muted)}
+.t5-s{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t5-r.t5-w{grid-template-columns:16px 44px minmax(0,1fr) auto;color:var(--muted)}
+.t5-wl{font-style:italic}
+.t5-hint{font-size:12px;color:var(--pen);background:var(--pen-soft);border-radius:7px;padding:2px 8px}
+.t5-ct{width:100%;border-collapse:collapse;font-size:14px}
+.t5-ct th{font-weight:400;font-size:12px;color:var(--muted);text-align:left;padding:0 0 6px}
+.t5-ct th:nth-child(n+3),.t5-ct td:nth-child(n+3){text-align:right}
+.t5-ct td{padding:10px 0;border-top:1px solid var(--line)}
+.t5-ct tr[data-stf-cls]{cursor:pointer}.t5-ct tbody tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.t5-foot{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.t5-nr{appearance:none;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font-size:14px;padding:4px 0}
+.t5-nr:last-child{border-bottom:0}.t5-nr b{font-weight:600}
+.t5-wd{min-width:58px;font-size:12px;color:var(--muted)}
+.t5-ah{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 10px;flex-wrap:wrap}
+.t5-ah h2{margin:0;font-size:15px;font-weight:600}.t5-ah .t5-mu{font-size:13px}
+.t5-ag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:800px){.t5-ag{grid-template-columns:1fr}}
+.t5-at{display:flex;flex-direction:column;gap:6px;padding:14px 16px!important;align-items:flex-start}
+.t5-at .t5-mu{font-size:13px}
+.t5-big{font-size:18px;font-weight:700}
+.t5-who{font-size:13px;line-height:1.4}.t5-who b{font-weight:600}
+.tgm.t5m .tgm-w{width:min(480px,100%);max-height:min(92dvh,780px)}
+.tgm.t5m .tgm-h b{visibility:hidden}
+.t5m-topic input::placeholder{color:var(--muted);font-weight:500;opacity:.8}
+.t5m .tgm-b{overflow:auto}
+.t5m-h{display:flex;gap:12px;align-items:flex-start}
+.t5m-cl{width:46px;height:46px;border-radius:14px;background:var(--ink);color:var(--surface);display:grid;place-items:center;font:700 16px var(--f-body);flex:none}
+.t5m-cl.t5m-w{background:color-mix(in srgb,var(--ink) 7%,var(--surface));color:var(--ink)}
+.t5m-h b{display:block;font-size:19px;font-weight:700}
+.t5m-h div>span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.t5m-h .t5-chip{display:inline-flex;align-items:center;margin-top:6px;height:22px;padding:0 9px;border-radius:11px;background:color-mix(in srgb,#1C8A5A 12%,var(--surface));color:#1C7A50;font-size:12px;font-weight:600}
+.t5m-h .t5-chip.off{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted)}
+.t5m-topic{display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 12px;border:1px dashed color-mix(in srgb,var(--ink) 18%,var(--line));border-radius:12px;color:var(--muted);cursor:text}
+.t5m-topic>span{flex:1;min-width:0}
+.t5m-topic small{display:block;font-size:12px}
+.t5m-topic input{width:100%;border:0;background:none;padding:2px 0 0;font:600 15px var(--f-body);color:var(--ink);outline:none}
+.t5m-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.t5-tl{background:color-mix(in srgb,var(--ink) 4%,var(--surface));border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.t5-tlh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.t5-ic{width:28px;height:28px;border-radius:8px;background:var(--surface);color:var(--pen);display:grid;place-items:center;flex:none}
+.t5-tlv{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.t5-tlv b{font-size:22px;font-weight:700;white-space:nowrap}
+.t5-tls{font-size:12px;color:var(--muted);line-height:1.35}
+.t5m-note{display:block;margin-top:12px;font-size:12px;color:var(--muted)}
+.t5m-note textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:14px var(--f-body);color:var(--ink);background:var(--surface);resize:vertical}
+.t5m-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.t5w-l{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.t5w-list{display:flex;flex-direction:column;gap:8px}
+.t5w-t{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px}
+.t5w-t.pri{background:var(--pen-soft);border-color:transparent}
+.t5w-t>span:nth-child(2){flex:1;min-width:0}
+.t5w-t b{display:block;font-size:14px;font-weight:600}
+.t5w-t small{display:block;font-size:12px;color:var(--muted)}
+.t5w-t .t5-ic{background:color-mix(in srgb,var(--ink) 5%,var(--surface))}.t5w-t.pri .t5-ic{background:var(--surface)}
+.t5s{padding:12px!important;overflow-x:auto}
+.t5s-g{display:grid;grid-template-columns:84px repeat(var(--n),minmax(96px,1fr));gap:6px;min-width:620px}
+.t5s-h{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;border-radius:12px;font-size:14px}
+.t5s-h small{font-size:11px;color:var(--muted)}
+.t5s-h.td{background:var(--pen-soft);color:var(--pen)}.t5s-h.td small{color:var(--pen)}
+.t5s-n{display:flex;flex-direction:column;justify-content:center;min-height:60px;font-size:13px}
+.t5s-n small{font-size:11px;color:var(--muted)}
+.t5s-cc{display:flex;flex-direction:column;gap:4px;justify-content:flex-start}
+.t5s-e{flex:1;min-height:60px;border-radius:12px;background:color-mix(in srgb,var(--ink) 2%,transparent)}
+.t5s-e.td{background:color-mix(in srgb,var(--pen) 5%,transparent)}
+.t5s-c{appearance:none;flex:none;min-height:60px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;font:inherit;color:var(--ink);min-width:0}
+.t5s-c:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
+.t5s-c span{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.t5s-c b{font-size:15px;font-weight:600}
+.t5s-c em{font-style:normal;font-size:10px;font-weight:600;color:#1C7A50}
+.t5s-c small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t5s-c.on{border:2px solid var(--pen);padding:7px 9px}
+.t5s-c.past{opacity:.55}
+.t5s-c.win{border:1px dashed color-mix(in srgb,var(--ink) 15%,var(--line));background:transparent;color:var(--muted);font-style:italic;justify-content:center;align-items:center;font-size:13px}
+.t5s-ph{display:none}
+@media(max-width:700px){.t5s{display:none}.t5s-ph{display:block}}
+.t5s-days{display:flex;gap:6px;margin-bottom:10px}
+.t5s-days button{flex:1;min-width:0;appearance:none;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--f-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0}
+.t5s-days button small{font-size:11px;font-weight:500;color:var(--muted)}
+.t5s-days button.on{background:var(--ink);color:var(--surface);border-color:transparent}.t5s-days button.on small{color:inherit;opacity:.75}
+.t5s-dl{padding:6px 16px!important}
+</style>
+<script>
+/* ============================================================
+   сборка 715: учитель — «Главное» (3 виджета, «Нужно внимание», кнопки урока, окна),
+   «Моё расписание» по своим урокам во всех классах, окно урока и окно «Окно» посередине экрана.
+   Макет владельца 07.12 (холст «Ядро — учитель: Главное и расписание»). Замены не трогаем (решение владельца).
+   ============================================================ */
+(function(){
+  const T5 = { srv: {}, busy: false, day: null };
+  const nz = t => String(t || "").toLowerCase().replace(/ё/g, "е").trim();
+  const sur = () => { try { return nz(String(stfMe().name || "").split(/\s+/)[0]); } catch(e) { return ""; } };
+  const clsS = c => String(c || "").replace(/[\s«»"]/g, "");
+  const sidOf = name => { const e = Object.entries(DATA.subjects || {}).find(([, x]) => x && x.name === name); return e ? e[0] : null; };
+  const tmin = t => { const m = String(t || "").match(/(\d{1,2})[:.](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+  const T5_KEY = "yd-t5-v1", store5 = (() => { try { return JSON.parse(localStorage.getItem(T5_KEY) || "{}"); } catch(e) { return {}; } })();
+  const save5 = () => { try { localStorage.setItem(T5_KEY, JSON.stringify(store5)); } catch(e) {} };
+  /* расписание всех классов: один раз с сервера (schedule/<класс> читают все вошедшие) */
+  function t5Load(){
+    if(T5.busy || typeof DB === "undefined" || !DB) return;
+    const need = JR_CLS.filter(c => T5.srv[c] === undefined); if(!need.length) return;
+    T5.busy = true; need.forEach(c => { T5.srv[c] = null; });
+    Promise.all(need.map(c => DB.doc(schKey(c)).get().then(s => { T5.srv[c] = s && s.exists ? s.data() : false; }).catch(() => { T5.srv[c] = false; })))
+      .then(() => { T5.busy = false; try { if(state.tab === "overview") renderOverview(); else if(state.tab === "schedule") renderSchedule(); } catch(e) {} });
+  }
+  const t5Loading = () => JR_CLS.some(c => T5.srv[c] === null || T5.srv[c] === undefined);
+  /* уроки учителя на дату: все классы, где в строке учителя его фамилия */
+  function t5Lessons(d){
+    const s0 = sur(); if(!s0 || holidayOf(d)) return [];
+    const wd = (d.getDay() + 6) % 7 + 1, out = [];
+    JR_CLS.forEach(c => {
+      const src = (T5.srv[c] && T5.srv[c].timetable) || null;
+      const L = src && (src[wd] || src[String(wd)]) || [];
+      L.forEach(x => { if(!x || !x.n) return;
+        const ts = String(x.teacher || "").split("/").map(t => t.trim()), rs = String(x.room || "").split("/").map(t => t.trim());
+        const k = ts.findIndex(t => nz(t.split(/\s+/)[0]) === s0); if(k < 0) return;
+        const sub = DATA.subjects[x.s] || { name: String(x.s || "") };
+        out.push({ cls: c, num: +x.n, t: String(x.t || ""), sid: DATA.subjects[x.s] ? x.s : sidOf(sub.name), name: sub.name, room: roomShort(rs[k] || rs[0] || ""), date: d });
+      });
+    });
+    out.sort((a, b) => a.num - b.num);
+    return out.filter((x, i) => !i || x.num !== out[i - 1].num || x.cls !== out[i - 1].cls);
+  }
+  /* день: уроки + окна между первым и последним уроком */
+  function t5Day(d){
+    const L = t5Lessons(d); if(!L.length) return [];
+    const by = {}; L.forEach(x => { (by[x.num] = by[x.num] || []).push(x); });
+    const nums = L.map(x => x.num), a = Math.min(...nums), b = Math.max(...nums), out = [];
+    const bell = t5Bell(d);
+    for(let n = a; n <= b; n++){ if(by[n]) by[n].forEach(x => out.push(x)); else out.push({ win: true, num: n, t: bell[n] || "", date: d }); }
+    return out;
+  }
+  /* звонки: время урока по номеру из расписаний всех классов */
+  function t5Bell(d){
+    const wd = (d.getDay() + 6) % 7 + 1, m = {};
+    JR_CLS.forEach(c => { const src = (T5.srv[c] && T5.srv[c].timetable); const L = src && (src[wd] || src[String(wd)]) || []; L.forEach(x => { if(x && x.n && x.t && !m[x.n]) m[x.n] = String(x.t); }); });
+    return m;
+  }
+  const tRange = t => { const p = String(t || "").split("-"); return [hhmm(p[0] || ""), hhmm(p[1] || "")]; };
+  const t5Now = (x, m) => { const r = tRange(x.t), a = tmin(r[0]), b = tmin(r[1]) || (a != null ? a + 40 : null); return a != null && a <= m && m < b; };
+  const lKey = x => [x.cls, x.sid || x.name, isoDate(x.date), x.num].join("|");
+  /* «Нужно внимание»: без оценок 2 недели, пропуски, средний снизился — по своим классам и предметам */
+  function t5Attn(S){
+    const cut = TODAY.getTime() - 14 * DAY, useS = S.useS, none = [], abs = [], drop = [];
+    S.cls.forEach(x => x.C.list.forEach(s => {
+      const ks = useS || Object.keys(s.subj), have = ks.some(k => s.subj[k] && s.subj[k].marks.some(mk => mk.d.getTime() >= cut));
+      if(!have) none.push({ s, cls: x.cls });
+      if(s.abs7 >= 3) abs.push({ s, cls: x.cls, t: s.abs7 });
+      if(s.tr != null && s.tr <= -0.6) drop.push({ s, cls: x.cls });
+    }));
+    return { none, abs, drop };
+  }
+  const names = (L, f) => { const by = {}; L.forEach(o => { (by[o.cls] = by[o.cls] || []).push(jroNm(o.s.nm).split(" ")[0] + (f ? f(o) : "")); }); return Object.entries(by).map(([c, n]) => `<b>${esc(clsS(c))}:</b> ${esc(n.slice(0, 4).join(", "))}${n.length > 4 ? " и ещё " + (n.length - 4) : ""}`).join(" · "); };
+  const nUch = n => n + " " + plural(n, ["ученик", "ученика", "учеников"]);
+  function t5Home(){
+    t5Load();
+    const S = stfScope(), me = S.me, hol = holidayOf(TODAY), now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+    const D = hol ? [] : t5Day(TODAY), L = D.filter(x => !x.win), W = D.filter(x => x.win);
+    const day = `${WDL[TODAY.getDay()]}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}`;
+    const sub = hol ? (hol.name || "Каникулы") : L.length ? `${L.length} ${plural(L.length, ["урок", "урока", "уроков"])}${W.length ? ", " + W.length + " " + plural(W.length, ["окно", "окна", "окон"]) : ""}` : t5Loading() ? "загружаю расписание…" : "уроков нет";
+    T5.home = D;
+    const cur = L.find(x => t5Now(x, m)), nx = L.find(x => tmin(tRange(x.t)[0]) > m);
+    let strip = "";
+    if(cur || nx){
+      const r = cur ? tRange(cur.t) : null, a = r ? tmin(r[0]) : 0, b = r ? (tmin(r[1]) || a + 40) : 1, pc = cur ? Math.max(2, Math.min(100, Math.round((m - a) / Math.max(1, b - a) * 100))) : 0;
+      const ci = cur ? D.indexOf(cur) : -1;
+      strip = `<section class="panel t5-now">
+        <div class="t5-nl">${cur ? `<i class="t5-dot" aria-hidden="true"></i><b class="t5-c">${esc(clsS(cur.cls))}</b><span>${esc(cur.name)}</span><span class="t5-mu">${cur.room ? "каб. " + esc(cur.room) + " · " : ""}до ${esc(r[1] || "")}</span><span class="t5-bar" aria-hidden="true"><i style="width:${pc}%"></i></span>` : `<span class="t5-mu">Скоро</span>`}
+        ${nx ? `<span class="t5-nx"><span class="t5-mu">дальше</span> <b class="t5-c">${esc(clsS(nx.cls))}</b> <span>${esc(SUBJ_SHORT[nx.name] || nx.name)} ${esc(tRange(nx.t)[0])}</span></span>` : `<span class="t5-mu">последний урок</span>`}</div>
+        ${cur ? `<div class="t5-qa"><button type="button" class="jro-b sm p" data-t5-act="att|${ci}">Присутствие</button><button type="button" class="jro-b sm" data-t5-act="mark|${ci}">Оценки за урок</button><button type="button" class="jro-b sm" data-t5-l="${ci}">${store5["t|" + lKey(cur)] ? "Тема: " + esc(String(store5["t|" + lKey(cur)]).slice(0, 28)) : "Тема урока"}</button><button type="button" class="jro-b sm" data-t5-act="hw|${ci}">Задать ДЗ</button><button type="button" class="jro-b sm" data-t5-act="jr|${ci}">Журнал урока</button><button type="button" class="jro-b sm" data-go="chats">Чат класса</button></div>` : ""}
+      </section>`;
+    }
+    const row = (x, i) => {
+      const r = tRange(x.t), past = !x.win && tmin(r[1]) != null && tmin(r[1]) <= m, on = !x.win && t5Now(x, m);
+      if(x.win) return `<button type="button" class="t5-r t5-w" data-t5-l="${i}"><span class="t5-n">${x.num}</span><span class="t5-t">${esc(r[0])}</span><span class="t5-wl">окно</span><span class="t5-hint">что успеть</span></button>`;
+      return `<button type="button" class="t5-r ${on ? "on" : ""} ${past ? "past" : ""}" data-t5-l="${i}"><span class="t5-n">${x.num}</span><span class="t5-t">${esc(r[0])}</span><b class="t5-c">${esc(clsS(x.cls))}</b><span class="t5-s">${esc(SUBJ_SHORT[x.name] || x.name)}</span><span class="t5-rm">${esc(x.room)}</span></button>`;
+    };
+    const today = `<section class="panel stf-p t5-p"><div class="panel-head"><h2>Сегодня</h2><button class="link" data-go="schedule">Неделя</button></div>
+      ${D.length ? `<div class="t5-list">${D.map(row).join("")}</div>` : `<p class="jro-mut">${hol ? esc(hol.name || "Каникулы") + ". " : ""}${t5Loading() ? "Загружаю расписание классов…" : "Уроков сегодня нет."}</p>`}</section>`;
+    const clsT = `<section class="panel stf-p t5-p"><div class="panel-head"><h2>Мои классы</h2><button class="link" data-go="journal">Журнал</button></div>
+      ${S.cls.length ? `<table class="t5-ct"><thead><tr><th>Класс</th><th>Учеников</th><th>Средний</th><th>Внимание</th></tr></thead><tbody>${S.cls.map(x => `<tr data-stf-cls="${esc(x.cls)}" tabindex="0"><td><b>${esc(clsS(x.cls))}</b></td><td>${x.n}</td><td><b>${jroNum(x.avg, x.avg5)}</b></td><td>${x.attn.length || "—"}</td></tr>`).join("")}</tbody></table>
+      <p class="t5-foot">${nUch(S.n)}${me.subjNames.length ? " · " + esc(me.subjNames.join(", ").toLowerCase()) : ""}</p>` : `<p class="jro-mut">Классы в вашей карточке не указаны.</p>`}</section>`;
+    const tests = me.classes.includes("8 «А»") ? TESTS.filter(t => diff(t.d) >= 0 && diff(t.d) <= 14 && (!S.useS || S.useS.includes(t.s))) : [];
+    const near = [...S.hw.filter(h => diff(h.dueD) >= 0).map(h => ({ d: h.dueD, h: `Срок ДЗ · <b>${esc(clsS(h.cl))}</b> ${esc(subjName(h.s))}`, a: `data-stf-hwi="${esc(h.id)}|${esc(h.cl)}"` })),
+      ...tests.map(t => ({ d: t.d, h: `${esc(t.type)} · <b>8А</b> ${esc(subjName(t.s))}`, a: `data-go="calendar"` }))].sort((a, b) => a.d - b.d).slice(0, 4);
+    const nearT = `<section class="panel stf-p t5-p"><div class="panel-head"><h2>Ближайшее</h2><button class="link" data-go="homework">Задания</button></div>
+      ${near.length ? near.map(o => `<button type="button" class="t5-nr" ${o.a}><span class="t5-wd">${esc(diff(o.d) === 0 ? "сегодня" : diff(o.d) === 1 ? "завтра" : WD[o.d.getDay()].toLowerCase())}</span><span>${o.h}</span></button>`).join("") : `<p class="jro-mut">Ближайших сроков нет. Задайте домашку кнопкой «Задать ДЗ».</p>`}</section>`;
+    const A = t5Attn(S), card = (t, L, txt, btn, attr) => `<div class="panel t5-at"><span class="t5-mu">${t}</span><b class="t5-big">${L.length ? nUch(L.length) : "Никого"}</b><span class="t5-who">${L.length ? txt : "Всё в порядке"}</span>${L.length ? `<button type="button" class="link" ${attr(L)}>${btn}</button>` : ""}</div>`;
+    const att = `<section class="t5-ats"><div class="t5-ah"><h2>Нужно внимание</h2><span class="t5-mu">по вашим классам за 2 недели</span></div><div class="t5-ag">
+      ${card("Без оценок 2 недели", A.none, names(A.none), "Поставить оценки", L => `data-stf-cls="${esc(L[0].cls)}"`)}
+      ${card("Пропустили 3+ урока за неделю", A.abs, names(A.abs, o => " " + o.t), "Открыть журнал", L => `data-stf-cls="${esc(L[0].cls)}"`)}
+      ${card("Средний снизился", A.drop, names(A.drop), "Открыть журнал", L => `data-stf-cls="${esc(L[0].cls)}"`)}</div></section>`;
+    return `<div class="view-head t5-head"><div class="hello"><h1 class="headline">${stfGreet()}${me.call ? ", " + esc(me.call) : ""}</h1><p class="t5-sub">${esc(day)} · ${esc(sub)}</p></div>
+      <div class="t5-hb"><button type="button" class="jro-b" data-stf-hw>Задать ДЗ</button><button type="button" class="jro-b t5-pri" data-stf-cls="${esc(me.classes[0])}">Поставить оценку</button></div></div>
+    <div class="stf t5">${strip}<div class="t5-g">${today}${clsT}${nearT}</div>${att}</div>`;
+  }
+  /* ---------- окно урока ---------- */
+  const ic5 = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I5 = { users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M21 20c0-2-1-4-3-4.5"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>', plus: '<path d="M12 5v14M5 12h14"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', book: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>', chat: '<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+  function t5Col(x){
+    if(!x.sid) return null;
+    try { const { D, studs } = jroPeek(x.cls, x.sid), d = `${x.date.getDate()}.${x.date.getMonth() + 1}`, cols = D.cols.filter(c => c.d === d);
+      const vals = []; cols.forEach(c => studs.forEach(([id, nm]) => { const v = (D.marks[id] || {})[c.id]; if(v != null) vals.push({ id, nm, v }); }));
+      return { n: studs.length, abs: vals.filter(o => o.v === "н"), mk: vals.filter(o => typeof o.v === "number" || /^\d+$/.test(String(o.v))), has: cols.length > 0 };
+    } catch(e) { return null; }
+  }
+  function t5Next(x){
+    for(let k = 1; k <= 14; k++){ const d = addDays(x.date, k); const L = t5Lessons(d).find(y => y.cls === x.cls && y.name === x.name); if(L) return L; }
+    return null;
+  }
+  const tile = (ic, lab, big, sub, btn, attr, pri) => `<div class="t5-tl"><div class="t5-tlh"><span class="t5-ic">${ic5(I5[ic])}</span><span>${lab}</span></div><div class="t5-tlv"><b>${big}</b><button type="button" class="jro-b sm ${pri ? "t5-pri" : ""}" ${attr}>${btn}</button></div><span class="t5-tls">${sub}</span></div>`;
+  function t5Lesson(x){
+    const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), r = tRange(x.t), isT = key(x.date) === key(TODAY);
+    const st = isT && t5Now(x, m) ? `<span class="t5-chip">идёт, осталось ${Math.max(1, (tmin(r[1]) || tmin(r[0]) + 40) - m)} мин</span>` : isT && tmin(r[1]) <= m ? `<span class="t5-chip off">прошёл</span>` : "";
+    const C = t5Col(x), k = lKey(x), S = stfScope();
+    const hwT = S.hw.filter(h => h.cl === x.cls && (!x.sid || h.s === x.sid) && key(h.dueD) === key(x.date));
+    const nL = t5Next(x), hwN = nL ? S.hw.filter(h => h.cl === x.cls && (!x.sid || h.s === x.sid) && key(h.dueD) === key(nL.date)) : [];
+    const wdn = d => WD[d.getDay()].toLowerCase() + ", " + d.getDate() + " " + MG[d.getMonth()];
+    const ix = T5.reg.push(x) - 1;
+    const body = `<div class="t5m-h"><span class="t5m-cl">${esc(clsS(x.cls))}</span><div><b>${esc(x.name)}</b><span>${x.num} урок · ${esc(r[0])}–${esc(r[1])}${x.room ? " · каб. " + esc(x.room) : ""} · ${esc(wdn(x.date))}</span>${st}</div></div>
+      <label class="t5m-topic">${ic5(I5.pen)}<span><small>Тема урока</small><input type="text" maxlength="120" placeholder="Например: Теорема Виета" value="${esc(store5["t|" + k] || "")}" data-t5-topic="${esc(k)}"></span></label>
+      <div class="t5m-g">
+        ${tile("users", "Присутствие", C && C.has ? (C.n - C.abs.length) + " / " + C.n : "—", C && C.abs.length ? "Нет: " + esc(C.abs.slice(0, 3).map(o => jroNm(o.nm).split(" ")[0]).join(", ")) + (C.abs.length > 3 ? " и ещё " + (C.abs.length - 3) : "") : C && C.has ? "Все на месте" : "Ещё не отмечали", "Отметить", `data-t5-act="att|r${ix}"`, true)}
+        ${tile("star", "Оценки", C ? String(C.mk.length) : "—", C && C.mk.length ? esc(C.mk.slice(0, 3).map(o => jroNm(o.nm).split(" ")[0] + " " + dv(+o.v)).join(" · ")) : "Пока не ставили", "Поставить", `data-t5-act="mark|r${ix}"`)}
+        ${tile("check", "ДЗ к уроку", hwT.length ? String(hwT.length) : "—", hwT.length ? esc(String(hwT[0].text || "").slice(0, 48)) : "Не задавали", hwT.length ? "Открыть" : "Задания", hwT.length ? `data-stf-hwi="${esc(hwT[0].id)}|${esc(hwT[0].cl)}"` : `data-go="homework"`)}
+        ${tile("plus", nL ? "ДЗ к " + ["воскресенью", "понедельнику", "вторнику", "среде", "четвергу", "пятнице", "субботе"][nL.date.getDay()] : "ДЗ к следующему", hwN.length ? "задано" : "—", hwN.length ? esc(String(hwN[0].text || "").slice(0, 48)) : nL ? "Следующий урок " + esc(wdn(nL.date)) : "Следующий урок не найден", "Задать", `data-t5-act="hw|r${ix}"`)}
+      </div>
+      <label class="t5m-note"><span>Заметка к уроку</span><textarea rows="2" maxlength="300" placeholder="Например: не успели № 247, начать с него" data-t5-note="${esc(k)}">${esc(store5["n|" + k] || "")}</textarea></label>
+      <div class="t5m-f"><button type="button" class="jro-b t5-dark" data-t5-act="jr|r${ix}">${ic5(I5.book)}Журнал урока</button><button type="button" class="jro-b" data-go="chats">${ic5(I5.chat)}Чат класса</button></div>`;
+    const o = tgModal(clsS(x.cls) + " · " + x.name, body); if(o) o.classList.add("t5m");
+  }
+  function t5Win(x){
+    const r = tRange(x.t), D = t5Day(x.date), nx = D.find(y => !y.win && y.num > x.num), S = stfScope(), A = t5Attn(S);
+    const len = (tmin(r[1]) || 0) - (tmin(r[0]) || 0), ix = nx ? T5.reg.push(nx) - 1 : -1;
+    const task = (ic, t, s, btn, attr, pri) => `<div class="t5w-t ${pri ? "pri" : ""}"><span class="t5-ic">${ic5(I5[ic])}</span><span><b>${t}</b><small>${s}</small></span><button type="button" class="jro-b sm ${pri ? "t5-pri" : ""}" ${attr}>${btn}</button></div>`;
+    const tasks = [];
+    if(nx) tasks.push(task("pen", "Подготовить следующий урок", `${esc(clsS(nx.cls))} · ${esc(nx.name)}, ${esc(tRange(nx.t)[0])}${store5["t|" + lKey(nx)] ? "" : " · тема не указана"}`, "Открыть", `data-t5-l="r${ix}"`, true));
+    tasks.push(task("check", "Проверить задания", "Домашка ваших классов", "Задания", `data-go="homework"`));
+    if(A.none.length) tasks.push(task("star", "Поставить оценки", nUch(A.none.length) + " без оценок 2 недели", "Журнал", `data-stf-cls="${esc(A.none[0].cls)}"`));
+    if(A.abs.length) tasks.push(task("users", "Пропуски", nUch(A.abs.length) + " пропустили 3+ урока", "Журнал", `data-stf-cls="${esc(A.abs[0].cls)}"`));
+    tasks.push(task("plus", "Задать ДЗ", "Классу на следующий урок", "Задать", `data-stf-hw`));
+    const body = `<div class="t5m-h"><span class="t5m-cl t5m-w">${ic5(I5.clock)}</span><div><b>Окно${len > 0 ? " · " + len + " мин" : ""}</b><span>${x.num} урок${r[0] ? " · " + esc(r[0]) + "–" + esc(r[1]) : ""}${nx ? " · дальше " + esc(clsS(nx.cls)) + " в " + esc(tRange(nx.t)[0]) : ""}</span></div></div>
+      <p class="t5w-l">Что успеть</p><div class="t5w-list">${tasks.join("")}</div>`;
+    const o = tgModal("Окно", body); if(o) o.classList.add("t5m");
+  }
+  T5.reg = [];
+  const pick = v => v[0] === "r" ? T5.reg[+v.slice(1)] : (T5.list || T5.home || [])[+v];
+  function t5Go(x, subjOnly){ JR.cls = x.cls; jrSetCls(x.cls); if(x.sid) JR.subj = x.sid; JR.pi = CUR_I; tgModalClose(true); showTab("journal", true); }
+  document.addEventListener("click", e => {
+    if(!stfOn() || stfLead()) return;
+    const l = e.target.closest("[data-t5-l]");
+    if(l){ const v = l.dataset.t5L, x = v[0] === "r" ? T5.reg[+v.slice(1)] : (l.closest("#schedule") ? T5.list : T5.home || [])[+v]; if(x){ if(x.win) t5Win(x); else t5Lesson(x); } return; }
+    const a = e.target.closest("[data-t5-act]"); if(!a) return;
+    const [act, v] = a.dataset.t5Act.split("|"), x = v[0] === "r" ? T5.reg[+v.slice(1)] : (T5.home || [])[+v]; if(!x) return;
+    if(act === "jr" || act === "att"){ t5Go(x); if(act === "att") setTimeout(() => { try { if(typeof jrBulk === "function") jrBulk("н"); } catch(_) {} }, 120); return; }
+    if(act === "mark"){ JR.cls = x.cls; jrSetCls(x.cls); if(x.sid) JR.subj = x.sid; JR.pi = CUR_I; tgModalClose(true); try { jrQuick(); } catch(_) { showTab("journal", true); } return; }
+    if(act === "hw"){ JR.cls = x.cls; jrSetCls(x.cls); if(x.sid) JR.subj = x.sid; tgModalClose(true); try { jrHw(); } catch(_) {} return; }
+  });
+  document.addEventListener("input", e => {
+    const t = e.target; if(!t || !t.dataset) return;
+    if(t.dataset.t5Topic){ store5["t|" + t.dataset.t5Topic] = t.value.trim(); if(!store5["t|" + t.dataset.t5Topic]) delete store5["t|" + t.dataset.t5Topic]; save5(); }
+    else if(t.dataset.t5Note){ store5["n|" + t.dataset.t5Note] = t.value; if(!t.value.trim()) delete store5["n|" + t.dataset.t5Note]; save5(); }
+  });
+  /* «Главное»: учителю — новое, руководителям — как было */
+  const _sh = stfHomeHtml;
+  stfHomeHtml = function(){ try { if(!stfLead()) return t5Home(); } catch(e) { try { console.warn("t5Home", e); } catch(_) {} } return _sh.apply(this, arguments); };
+  /* ---------- «Моё расписание» учителя ---------- */
+  function t5Sched(){
+    t5Load();
+    const mon = addDays(mondayOf(TODAY), state.weekOffset * 7), days = Array.from({ length: 6 }, (_, i) => addDays(mon, i));
+    const per = days.map(d => t5Day(d)); T5.list = []; const idx = x => T5.list.push(x) - 1;
+    const total = per.reduce((a, L) => a + L.filter(x => !x.win).length, 0);
+    if(!total && !t5Loading()) return null;
+    const shown = per[5].length ? days : days.slice(0, 5), nDays = shown.length;
+    const maxN = Math.max(0, ...per.flat().map(x => x.num)), minN = Math.min(...per.flat().map(x => x.num).concat([1]));
+    const bell = Object.assign({}, ...days.map(t5Bell).reverse());
+    const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+    const byCls = {}; per.flat().filter(x => !x.win).forEach(x => { byCls[x.cls] = (byCls[x.cls] || 0) + 1; });
+    const fri = shown[nDays - 1], label = mon.getMonth() === fri.getMonth() ? `${mon.getDate()}–${fri.getDate()} ${MG[fri.getMonth()]}` : `${mon.getDate()} ${MS[mon.getMonth()]} – ${fri.getDate()} ${MS[fri.getMonth()]}`;
+    const cell = (d, i, n) => {
+      const L = per[i].filter(x => x.num === n), td = key(d) === key(TODAY);
+      if(!L.length){ const any = per[i].some(x => !x.win); return `<span class="t5s-e ${td ? "td" : ""}"></span>`; }
+      return L.map(x => { const k = idx(x);
+        if(x.win) return `<button type="button" class="t5s-c win ${td ? "td" : ""}" data-t5-l="${k}">окно</button>`;
+        const on = td && t5Now(x, m), past = td && tmin(tRange(x.t)[1]) <= m || diff(d) < 0;
+        return `<button type="button" class="t5s-c ${td ? "td" : ""} ${on ? "on" : ""} ${past ? "past" : ""}" data-t5-l="${k}"><span><b>${esc(clsS(x.cls))}</b>${on ? `<em>идёт</em>` : ""}</span><small>${esc(SUBJ_SHORT[x.name] || x.name)}${x.room ? " · " + esc(x.room) : ""}</small></button>`; }).join("");
+    };
+    if(T5.day == null || T5.day >= nDays) T5.day = Math.max(0, Math.min(nDays - 1, state.weekOffset === 0 ? (TODAY.getDay() + 6) % 7 : 0));
+    const grid = `<div class="t5s-g" style="--n:${nDays}"><span></span>${shown.map((d, i) => { const c = per[i].filter(x => !x.win).length; return `<span class="t5s-h ${key(d) === key(TODAY) ? "td" : ""}"><b>${esc(WD[d.getDay()])}, ${d.getDate()}</b><small>${c ? c + " ур." : "нет уроков"}</small></span>`; }).join("")}
+      ${Array.from({ length: Math.max(0, maxN - minN + 1) }, (_, r) => { const n = minN + r; return `<span class="t5s-n"><b>${n} урок</b><small>${esc(tRange(bell[n] || "").join("–").replace(/^–$/, ""))}</small></span>` + shown.map((d, i) => `<div class="t5s-cc">${cell(d, i, n)}</div>`).join(""); }).join("")}</div>`;
+    const dsel = T5.day, dL = per[dsel] || [];
+    const phone = `<div class="t5s-days">${shown.map((d, i) => `<button type="button" class="${i === dsel ? "on" : ""}" aria-pressed="${i === dsel}" data-t5-day="${i}"><b>${esc(WD[d.getDay()])} ${d.getDate()}</b><small>${per[i].filter(x => !x.win).length} ур.</small></button>`).join("")}</div>
+      <section class="panel t5s-dl">${dL.length ? dL.map(x => { const k = T5.list.indexOf(x) >= 0 ? T5.list.indexOf(x) : idx(x), r = tRange(x.t), td = key(x.date) === key(TODAY), on = !x.win && td && t5Now(x, m);
+        return x.win ? `<button type="button" class="t5-r t5-w" data-t5-l="${k}"><span class="t5-n">${x.num}</span><span class="t5-t">${esc(r[0])}</span><span class="t5-wl">окно</span><span class="t5-hint">что успеть</span></button>`
+          : `<button type="button" class="t5-r ${on ? "on" : ""}" data-t5-l="${k}"><span class="t5-n">${x.num}</span><span class="t5-t">${esc(r[0])}</span><b class="t5-c">${esc(clsS(x.cls))}</b><span class="t5-s">${esc(SUBJ_SHORT[x.name] || x.name)}</span><span class="t5-rm">${esc(x.room)}</span></button>`; }).join("") : `<p class="jro-mut">Уроков нет.</p>`}</section>`;
+    return `<div class="view-head t5-head"><div class="hello"><h1 class="headline">Расписание</h1><p class="t5-sub">${total ? `${total} ${plural(total, ["урок", "урока", "уроков"])} за неделю · ${Object.entries(byCls).map(([c, n]) => esc(clsS(c)) + " " + n).join(" · ")}` : "Загружаю расписание классов…"}</p></div>
+      <div class="t5-wk"><button type="button" class="jro-b sm" data-t5-wk="-1" aria-label="Прошлая неделя">‹</button><button type="button" class="jro-b sm ${state.weekOffset === 0 ? "on" : ""}" data-t5-wk="0">${esc(label)}</button><button type="button" class="jro-b sm" data-t5-wk="1" aria-label="Следующая неделя">›</button></div></div>
+      <section class="panel t5s">${grid}</section><div class="t5s-ph">${phone}</div>
+      <p class="jro-note">Нажмите на урок — откроются присутствие, оценки, ДЗ и заметка. На окно — что можно успеть.</p>`;
+  }
+  const _rs = renderSchedule;
+  renderSchedule = function(){
+    let h = null; try { if(stfOn() && !stfLead()) h = t5Sched(); } catch(e) { try { console.warn("t5Sched", e); } catch(_) {} h = null; }
+    if(h == null) return _rs.apply(this, arguments);
+    const el = document.getElementById("schedule"); if(!el) return;
+    el.innerHTML = h;
+    try { if(vcLv("subs") !== "n" && vcStaffed()) el.insertAdjacentHTML("afterbegin", `<div class="sch-sw" role="tablist" aria-label="Расписание"><button type="button" role="tab" aria-selected="true" data-sch-sw="schedule">Моё расписание</button><button type="button" role="tab" aria-selected="false" data-sch-sw="mtd">Школа и замены</button></div>`); } catch(e) {}
+  };
+  document.addEventListener("click", e => {
+    const w = e.target.closest("[data-t5-wk]"); if(w){ const v = +w.dataset.t5Wk; state.weekOffset = v === 0 ? 0 : state.weekOffset + v; T5.day = null; renderSchedule(); return; }
+    const d = e.target.closest("[data-t5-day]"); if(d){ T5.day = +d.dataset.t5Day; renderSchedule(); }
+  });
+})();
+</script>
+<style id="v715b">
+/* сборка 715: журнал — «Отметить несколько» */
+.jr-bulk-b{display:inline-flex;align-items:center;gap:6px;height:34px}
+.tgm.jbm .tgm-w{width:min(520px,100%);max-height:min(92dvh,760px)}
+.jbm .tgm-b{overflow:auto}
+.jb-sub{margin:0 0 10px}
+.jb-v{display:flex;flex-wrap:wrap;gap:6px}
+.jb-vb{appearance:none;min-width:40px;height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--f-body);cursor:pointer}
+.jb-vb.on{background:var(--ink);color:var(--surface);border-color:transparent}
+.jb-vb.n{font-style:italic}
+.jb-col{width:100%;box-sizing:border-box}
+.jb-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.jb-h span{display:flex;gap:6px}
+.jb-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(max-width:420px){.jb-l{grid-template-columns:1fr}}
+.jb-s{appearance:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:14px var(--f-body);text-align:left;cursor:pointer;min-width:0}
+.jb-s span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb-s i{width:18px;height:18px;border-radius:6px;border:1.5px solid color-mix(in srgb,var(--ink) 30%,var(--line));flex:none;position:relative}
+.jb-s.on{background:var(--pen-soft);border-color:transparent}
+.jb-s.on i{background:var(--pen);border-color:var(--pen)}
+.jb-s.on i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.jb-s em{font-style:normal;font-weight:600;color:var(--muted);font-size:13px}
+</style>
+<script>
+/* ============================================================
+   сборка 715: журнал — «Отметить несколько»: выбрал «н» или оценку, отметил учеников, «Поставить» — и всем сразу.
+   Просьба владельца 07.12: «чтобы н-ки можно было сразу ставить, а не выделять».
+   ============================================================ */
+(function(){
+  const vals = () => SCALE === "s5" ? [2, 3, 4, 5].map(v => [String(R5[v]), String(v)]) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => [String(v), String(dv(v))]);
+  function jrBulk(v0){
+    if(typeof jrCan === "function" && !jrCan()) return;
+    if(!JR.subj || !DATA.subjects[JR.subj]) return;
+    const D = jrData(), P = jrP(), td = jrTDate(), dkey = `${td.getDate()}.${td.getMonth() + 1}`;
+    const cols = D.cols.slice().sort((a, b) => jrDt(b) - jrDt(a)).slice(0, 10), todayC = cols.find(c => c.d === dkey);
+    const st = { v: v0 || "н", col: todayC ? todayC.id : "new", sel: new Set() };
+    const MN = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+    const colLbl = c => { const d = jrDt(c); return `${d.getDate()} ${MN[d.getMonth()]} · ${jrLbl(c)}${c.topic ? " · " + c.topic : ""}`; };
+    const body = `<p class="muted jb-sub">${esc(DATA.subjects[JR.subj].name)} · ${esc(JR.cls || "8 «А»")} · ${esc(P.name)}</p>
+      <p class="cf-l">1. Что ставим</p><div class="jb-v">${[["н", "н"]].concat(vals()).map(([v, l]) => `<button type="button" class="jb-vb ${v === "н" ? "n" : ""} ${st.v === v ? "on" : ""}" data-jb-v="${v}" aria-pressed="${st.v === v}">${l}</button>`).join("")}</div>
+      <p class="cf-l">2. Куда</p><select class="tgm-in jb-col" id="jb-col">${!todayC ? `<option value="new" selected>Сегодня, ${td.getDate()} ${MN[td.getMonth()]} · новая колонка «Работа на уроке»</option>` : ""}${cols.map(c => `<option value="${esc(c.id)}" ${c.id === st.col ? "selected" : ""}>${esc(colLbl(c))}</option>`).join("")}${todayC ? `<option value="new">Сегодня · новая колонка «Работа на уроке»</option>` : ""}</select>
+      <div class="jb-h"><p class="cf-l">3. Кому</p><span><button type="button" class="link" data-jb-all>Все</button><button type="button" class="link" data-jb-none>Никого</button></span></div>
+      <div class="jb-l">${JR_STUD.map(([id, nm], i) => { const cur = st.col !== "new" ? (D.marks[id] || {})[st.col] : null; return `<button type="button" class="jb-s" data-jb-s="${esc(id)}" aria-pressed="false"><i aria-hidden="true"></i><span>${i + 1}. ${esc(jrShort(nm))}</span><em data-jb-cur="${esc(id)}">${cur == null ? "" : cur === "н" ? "н" : esc(String(dv(+cur)))}</em></button>`; }).join("")}</div>`;
+    const o = tgModal("Отметить несколько", body, `<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-jb-ok disabled>Поставить</button>`);
+    if(!o) return; o.classList.add("jbm");
+    const ok = o.querySelector("[data-jb-ok]");
+    const sync = () => { const n = st.sel.size, l = st.v === "н" ? "«н»" : String(o.querySelector(`[data-jb-v="${st.v}"]`).textContent);
+      ok.disabled = !n; ok.textContent = n ? `Поставить ${l} · ${n} ${plural(n, ["ученику", "ученикам", "ученикам"])}` : "Поставить";
+      const D2 = jrData(); o.querySelectorAll("[data-jb-cur]").forEach(e => { const cur = st.col !== "new" ? (D2.marks[e.dataset.jbCur] || {})[st.col] : null; e.textContent = cur == null ? "" : cur === "н" ? "н" : String(dv(+cur)); }); };
+    o.addEventListener("change", e => { if(e.target.id === "jb-col"){ st.col = e.target.value; sync(); } });
+    o.addEventListener("click", e => {
+      const g = s => e.target.closest(s); let x;
+      if(g("[data-cf-no]")){ tgModalClose(); return; }
+      if((x = g("[data-jb-v]"))){ st.v = x.dataset.jbV; o.querySelectorAll("[data-jb-v]").forEach(b => { b.classList.toggle("on", b === x); b.setAttribute("aria-pressed", String(b === x)); }); sync(); return; }
+      if((x = g("[data-jb-s]"))){ const id = x.dataset.jbS, on = !st.sel.has(id); if(on) st.sel.add(id); else st.sel.delete(id); x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); sync(); return; }
+      if(g("[data-jb-all]")){ JR_STUD.forEach(([id]) => st.sel.add(id)); o.querySelectorAll("[data-jb-s]").forEach(b => { b.classList.add("on"); b.setAttribute("aria-pressed", "true"); }); sync(); return; }
+      if(g("[data-jb-none]")){ st.sel.clear(); o.querySelectorAll("[data-jb-s]").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); sync(); return; }
+      if(g("[data-jb-ok]")){
+        if(!st.sel.size) return;
+        const D3 = jrData(); let c = st.col !== "new" ? D3.cols.find(y => y.id === st.col) : null;
+        if(!c){ c = D3.cols.find(y => y.d === dkey && jrLbl(y) === "Работа на уроке") || null; if(!c){ c = { id: "c" + Date.now().toString(36), d: dkey, k: "", t: "Работа на уроке", topic: "" }; D3.cols.push(c); } }
+        st.sel.forEach(id => { D3.marks[id] = D3.marks[id] || {}; D3.marks[id][c.id] = st.v === "н" ? "н" : +st.v; });
+        const n = st.sel.size, l = st.v === "н" ? "«н»" : String(dv(+st.v));
+        jrSave(); tgModalClose(); renderJournal(); tgToast(`Поставлено ${l}: ${n} ${plural(n, ["ученику", "ученикам", "ученикам"])}`);
+      }
+    });
+    sync();
+  }
+  window.jrBulk = jrBulk;
+  /* кнопка в панели журнала, рядом с «Добавить оценку» */
+  const _rj = renderJournal;
+  renderJournal = function(){
+    const r = _rj.apply(this, arguments);
+    try { const tb = document.querySelector("#journal .jr-tb"), add = tb && tb.querySelector("[data-jr-add]");
+      if(add && !tb.querySelector("[data-jr-bulk]")) add.insertAdjacentHTML("beforebegin", `<button type="button" class="jro-b sm jr-bulk-b" data-jr-bulk title="Поставить «н» или оценку сразу нескольким ученикам"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Отметить несколько</button>`); } catch(e) {}
+    return r;
+  };
+  document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-jr-bulk]")) jrBulk(); });
+})();
+</script>
 </body></html>
