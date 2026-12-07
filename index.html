@@ -7735,6 +7735,17 @@ const PFD = new Set(), PFT = {};   // задачи, отмеченные в пр
 function hvStagger(nodes){   // красивое «выплывание» блоков по очереди
   [...nodes].forEach((n, i) => { n.classList.remove("hv-st"); n.style.setProperty("--i", Math.min(i, 8)); void n.offsetWidth; n.classList.add("hv-st"); });
 }
+/* сборка 712: после отметки «сделано» — строка внизу «Алгебра — в истории · Отменить» (4 с) */
+function hwUndoToast(id){
+  const h = HW.find(x => String(x.id) === String(id)); if(!h) return;
+  let t = document.getElementById("hw-undo"); if(t) t.remove();
+  t = document.createElement("div"); t.id = "hw-undo"; t.className = "hw-undo"; t.setAttribute("role", "status");
+  t.innerHTML = `<i aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></i><span><b>${esc(subjName(h.s))}</b> — в истории</span><button type="button">Отменить</button>`;
+  document.body.appendChild(t); requestAnimationFrame(() => t.classList.add("on"));
+  const bye = () => { t.classList.remove("on"); setTimeout(() => t.remove(), 260); };
+  const tm = setTimeout(bye, 4000);
+  t.querySelector("button").onclick = () => { clearTimeout(tm); setDone(id, false); bye(); renderAll(); };
+}
 function hwJump(id){
   const h = HW.find(x => String(x.id) === String(id)); if(!h) { showTab("homework", true); return; }
   state.hwView = isDone(h) ? "hist" : "open";
@@ -7791,6 +7802,7 @@ function renderHomework(partial){
         <span class="hwr-s">${esc(subjName(h.s))}</span>
         <span class="hwr-t">${esc(h.text)}</span>
         ${(test || prepM) && !done ? `<span class="dr-m m-test hwr-mk" title="${esc(kind)}">${esc(mkS)}</span>` : `<span></span>`}
+        ${AI_PROXY && !done ? `<span class="hwr-ai" role="button" tabindex="0" title="Помощник объяснит тему" aria-label="${esc(subjName(h.s))}: помощник объяснит тему" data-ai="${esc(subjName(h.s))}" data-ai-t="${esc(h.text)}" data-ai-q="${esc("Объясни тему этого задания по предмету «" + subjName(h.s) + "» простыми словами, с коротким примером. Задание: " + h.text + ". Решение за меня не пиши.")}"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>` : ""}
         <svg class="dr-c hwr-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div class="hwr-d"><div class="hwr-di">${info.join("")}</div></div>
@@ -7812,7 +7824,7 @@ function renderHomework(partial){
     return `<section class="hwg">
       <header class="hwg-h">
         <span class="hwg-cal"><i>${MS[d.getMonth()]}</i><b>${d.getDate()}</b></span>
-        <span class="hwg-n"><b>${WDL[d.getDay()]}</b><span>${list.length} ${plural(list.length,["задание","задания","заданий"])}</span></span>
+        <span class="hwg-n"><b>${WDL[d.getDay()]}<i class="hwg-dt">, ${d.getDate()} ${MS[d.getMonth()]}${diff(d) === 0 ? " · сегодня" : diff(d) === 1 ? " · завтра" : ""}</i></b><span>${list.length} ${plural(list.length,["задание","задания","заданий"])}</span></span>
         <button class="hwg-fold" data-hwfold aria-label="Свернуть все задания дня" title="Свернуть все"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 9.5 8 5.5l4 4M4 13l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -1.5)"/></svg></button>
       </header>
       <ul class="hw-list">${list.map(h => row(h, false)).join("")}</ul>
@@ -7853,6 +7865,7 @@ function renderHomework(partial){
     ${segHtml}
     <div class="hwbody">${hv === "hist" ? `<div class="hwhist hv-in">${histHtml}</div>` : weekHtml}</div>`;
   const root = document.getElementById("homework"), oldList = root.querySelector(".hwlist");
+  try { root.dataset.par = (VA.role ? VA.role === "parent" : ME_ROLE === "parent") ? "1" : ""; } catch(e) {}   // сборка 712: родитель кружок «сделано» не видит
   if(partial === "view" && root.querySelector(".hwbody")){
     const t = document.createElement("div"); t.innerHTML = html;
     root.querySelector(".hello").innerHTML = t.querySelector(".hello").innerHTML;
@@ -8247,6 +8260,20 @@ function yearSide(rows, ym){
       <p class="muted dist-note">Предметов с годовой: ${ys.length} из ${rows.length}. Годовая пока предварительная: считается по закрытым четвертям.</p></div>
   </section></aside>`;
 }
+/* сборка 712: «Средний балл» и «Оценок» — первой строкой таблицы «Все предметы», в тех же колонках, что и предметы (владелец 06.12: «закинуть в табличку») */
+function gAllRow(rows, closed){
+  const gr = rows.filter(x => x.avg != null); if(!gr.length) return "";
+  const all = rows.flatMap(x => x.grades), avg = gr.reduce((a, x) => a + x.avg, 0) / gr.length, a5 = avgOf(gr.map(x => x.avg5));
+  const n = all.length, k = gr.length;
+  const item = `<div class="gt-item gt-all"><div class="gt-row" aria-disabled="true">
+      <span class="gt-name"><span class="subj">Все предметы</span><span class="gt-all-s">${n} ${plural(n, ["оценка","оценки","оценок"])} · ${k} ${plural(k, ["предмет","предмета","предметов"])}</span></span>
+      <span class="chips"></span>
+      <span class="avg"><span class="avg-line"><span class="avg-num" data-tip="Средний балл|Среднее по предметам, у которых есть оценки">${da(avg, a5)}</span></span>${sparkSvg(all)}</span>
+      ${closed ? "" : `<span class="gt-fin"></span>`}
+      <span class="chev" aria-hidden="true" style="visibility:hidden"></span>
+    </div></div>`;
+  return closed ? `<div class="gt-line">${item}<div class="off-cell"></div></div>` : item;
+}
 function gStatsHtml(rows, future){
   const gr = rows.filter(x => x.avg != null); if(future || !gr.length) return "";
   const all = rows.flatMap(x => x.grades), avg = gr.reduce((a, x) => a + x.avg, 0) / gr.length, a5 = avgOf(gr.map(x => x.avg5));
@@ -8369,9 +8396,6 @@ function renderGradesRaw(){
     <div class="view-head">
       <div class="hello"><p class="eyebrow">${isYear ? "Учебный год" : future ? "Четверть ещё не началась" : closed ? "Четверть закрыта" : "Текущая четверть"}</p><h1 class="headline">Оценки</h1></div>
     </div>
-    <div class="gbar">
-    ${gStatsHtml(rows, future)}
-    </div>
     <div class="gcols g-uni ${isYear ? "gy-uni" : ""}"><div class="gwrap">
     <div class="gfl ${future ? "is-future" : ""}">${qDrop(per.name, per.id)}${(() => { const fl = GFLT.filter(f => f[0] === "all" || gcnt(f[0])), cu = fl.find(f => f[0] === flt) || fl[0]; return `<div class="jr-dd gfd" data-dd="gf"><button type="button" class="jr-ddb" data-jr-dd="gf" aria-haspopup="listbox"><span>Показать</span><b>${cu[1]} <i>${gcnt(cu[0])}</i></b><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="jr-ddm gl-scroll"><ul class="glist jr-dl" role="listbox">${fl.map(([k, t]) => `<li><button type="button" role="option" class="${flt === k ? "on" : ""}" data-gflt="${k}">${t}<em>${gcnt(k)}</em></button></li>`).join("")}</ul><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>`; })()}
       ${state.gradeFin != null ? `<button type="button" class="chip fin-x" data-fin-x>${state.gradeFin < 0 ? "Без итога" : "Итог " + dv(state.gradeFin)} <span aria-hidden="true">×</span></button>` : ""}
@@ -8381,6 +8405,7 @@ function renderGradesRaw(){
       ${isYear ? `<div class="gy-r gy-h"><span>Предмет</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>Средний</span><span>Оценок</span><span>Год</span></div>` : closed
         ? `<div class="gt-line gt-line-head"><div class="gt-head"><span>Предмет</span><span>Оценки</span><span>Средний</span><span></span></div><div class="off-head"><span class="oh-long">${isYear ? "Годовая" : "Итоговая"}</span><span class="oh-short">Итог</span></div></div>`
         : `<div class="gt-head"><span>Предмет</span><span>Оценки</span><span>Средний</span><span style="text-align:right">Итог</span><span></span></div>`}
+      ${isYear || future ? "" : gAllRow(rows, closed)}
       ${body}
       ${flt === "all" && !isYear ? soonRows : ""}
       ${!isYear && !future ? monRow(per, closed) : ""}
@@ -13757,6 +13782,19 @@ function renderAll(){
 }
 /* ---- сборка 667: строка «Сейчас» и быстрый поиск Ctrl+K (из макета «Идеи модернизации») ---- */
 const nbMin = t => { const m = String(t || "").match(/(\d{1,2})[:.](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+const NB_ARR = `<svg class="nb-ar" width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h17M14.5 1.8 18 5l-3.5 3.2"/></svg>`;
+/* сборка 712: строка урока — текущий урок, кабинет, короткая стрелка, следующий урок и время; снизу полоска хода урока */
+function nbLine(L, m){
+  const cur = L.find(x => nbMin(x.time[0]) <= m && m < (nbMin(x.time[1]) || nbMin(x.time[0]) + 40)), nx = L.find(x => nbMin(x.time[0]) > m);
+  if(!cur && !nx) return "";
+  const sh = n => { try { return SUBJ_SHORT[n] || n; } catch(e) { return n; } };
+  let h = cur ? `<i class="nb-d on" aria-hidden="true"></i><span class="nb-sr">Сейчас </span><b class="nb-sn" title="${esc(cur.sub.name)}">${esc(sh(cur.sub.name))}</b>${cur.room ? `<span class="nb-m nb-rm">${esc(cur.room)}</span>` : ""}`
+              : `<span class="nb-k"><i class="nb-d"></i>${nx === L[0] ? "Скоро" : "Перемена"}</span>`;
+  if(nx) h += `<span class="nb-arw">${NB_ARR}</span><span class="nb-nx" title="${esc(nx.sub.name)}"><span class="nb-sr">дальше </span><b>${esc(sh(nx.sub.name))}</b></span><span class="nb-t">${esc(hhmm(nx.time[0]))}</span>`;
+  else h += `<span class="nb-m nb-last">последний урок</span>`;
+  if(cur){ const a = nbMin(cur.time[0]), b = nbMin(cur.time[1]) || a + 40; h += `<i class="nb-pg" aria-hidden="true" style="width:${Math.max(2, Math.min(100, Math.round((m - a) / Math.max(1, b - a) * 100)))}%"></i>`; }
+  return h;
+}
 function nowRender(){
   const el = document.getElementById("nowbar"); if(!el) return;
   let L = []; try { if(!stfOn()) L = lessonsFor(TODAY).filter(x => !x.off && nbMin(x.time[0]) != null); } catch(e) {}
@@ -13764,13 +13802,8 @@ function nowRender(){
   if(state.tab === "overview" || !L.length || key(d) !== key(TODAY) || m >= nbMin(L[L.length - 1].time[1] || L[L.length - 1].time[0]) + 1){ el.hidden = true; return; }
   const cur = L.find(x => nbMin(x.time[0]) <= m && m < (nbMin(x.time[1]) || nbMin(x.time[0]) + 40)), nx = L.find(x => nbMin(x.time[0]) > m);
   let due = 0; try { due = HW.filter(h => key(h.dueD) === key(TODAY) && !isDone(h)).length; } catch(e) {}
-  const pl = x => [x.room].filter(Boolean).join("");
-  let main;
-  /* сборка 685: без «до конца N мин» и полоски — отсчёт до звонка на уроке не нужен (владелец 03.12) */
-  if(cur){ main = `<span class="nb-k"><i class="nb-d on"></i>Сейчас</span><b>${esc(cur.sub.name)}</b>${pl(cur) ? `<span class="nb-m">${esc(pl(cur))}</span>` : ""}`; }
-  else { main = `<span class="nb-k"><i class="nb-d"></i>${nx && nx === L[0] ? "Скоро" : "Перемена"}</span>`; }
-  const next = nx ? `<span class="nb-m">${cur ? "Дальше" : nx === L[0] ? "Первый урок" : "Следующий"}: <b>${esc(nx.sub.name)}</b>, ${esc(hhmm(nx.time[0]))}${pl(nx) ? ", " + esc(pl(nx)) : ""}</span>` : "";
-  el.innerHTML = `<div class="nb-in">${main}${next}${due ? `<button type="button" class="nb-due" data-go="homework">Сдать сегодня: ${due}</button>` : ""}<button type="button" class="nb-kb" data-cmdk aria-label="Быстрый поиск, Ctrl+K"><kbd>Ctrl</kbd><kbd>K</kbd></button></div>`;
+  /* сборка 712: одна строка «● Алгебра каб. 214 → Английский 11:35» + тонкая полоска, сколько урока прошло (макет компактных экранов, владелец 07.12: «макеты норм») */
+  el.innerHTML = `<div class="nb-in nb-one">${nbLine(L, m)}${due ? `<button type="button" class="nb-due" data-go="homework">Сдать сегодня: ${due}</button>` : ""}<button type="button" class="nb-kb" data-cmdk aria-label="Быстрый поиск, Ctrl+K"><kbd>Ctrl</kbd><kbd>K</kbd></button></div>`;
   el.hidden = false;
 }
 setInterval(() => { if(!document.hidden) nowRender(); }, 30000);
@@ -15453,7 +15486,7 @@ document.addEventListener("click", e => {
   const fold = e.target.closest("[data-hwfold]"); if(fold){ const g = fold.closest(".hwg"); g.querySelectorAll(".hwr.open").forEach(x => { x.classList.remove("open"); x.querySelector(".hwr-row").setAttribute("aria-expanded", "false"); }); g.classList.remove("has-open"); return; }
   const pwr = e.target.closest("[data-par-wr]"); if(pwr){ const nmP = pwr.dataset.parWr; try { tgMakeChat("one", nmP, [nmP], "родитель"); } catch(_) {} showTab("chats", true); return; }
   const hd = e.target.closest("[data-hwdone]"); if(hd){ const hid = hd.dataset.hwdone, was = !!doneMap[hid]; const hdT = (window.__hwdT = window.__hwdT || {}); clearTimeout(hdT[hid]); setDone(hid, !was); hd.classList.toggle("is-on", !was); hd.firstElementChild.outerHTML = hwdIco(!was); hd.lastChild.textContent = !was ? "Выполнено ✓" : "Не выполнено"; if(!was){ hdT[hid] = setTimeout(() => { try { renderAll(); } catch(_) {} }, 2000); tgToast("Готово — через 2 секунды уйдёт в историю"); } else { try { renderAll(); } catch(_) {} tgToast("Возвращено в работу"); } return; }
-  const hr = e.target.closest(".hwr-row"); if(hr && !e.target.closest(".check")){ const li = hr.parentElement, on = !li.classList.contains("open"); li.classList.toggle("open", on); hr.setAttribute("aria-expanded", on); const g = li.closest(".hwg"); if(g) g.classList.toggle("has-open", !!g.querySelector(".hwr.open")); return; }
+  const hr = e.target.closest(".hwr-row"); if(hr && !e.target.closest(".check,.hwr-ai")){ const li = hr.parentElement, on = !li.classList.contains("open"); li.classList.toggle("open", on); hr.setAttribute("aria-expanded", on); const g = li.closest(".hwg"); if(g) g.classList.toggle("has-open", !!g.querySelector(".hwr.open")); return; }
   const lr = e.target.closest(".dr-row"); if(lr && lr.closest(".dr-flat")) return; if(lr){ const li = lr.parentElement, on = !li.classList.contains("open"); li.classList.toggle("open", on); lr.setAttribute("aria-expanded", on); return; }
   const sdb = e.target.closest("[data-sday]"); if(sdb){ pickSchedDay(+sdb.dataset.sday); return; }
   const w = e.target.closest("[data-week]"); if(w){ const v = +w.dataset.week; if(v === 0) state.schedIdx = null; state.schedDir = v === 0 ? (state.weekOffset > 0 ? -1 : 1) : v; state.weekOffset = v === 0 ? 0 : state.weekOffset + v; renderSchedule(); { const nb = document.querySelector(`#schedule [data-week="${v}"]`); if(nb){ nb.dataset.d = v; nb.classList.add("hw-tap"); setTimeout(() => nb.classList.remove("hw-tap"), 520); } } return; }
@@ -15576,6 +15609,7 @@ document.addEventListener("change", e => {
     return;
   }
   const li = el.closest(".hwr");
+  if(li && el.checked && el.closest("#homework")) hwUndoToast(el.dataset.hw);
   if(li && el.checked && !(document.documentElement.dataset.motion === "off")){
     const grp = li.closest(".hwg"), left = grp ? grp.querySelectorAll(".hwr:not(.is-leaving)").length : 2;
     const target = left <= 1 && grp ? grp : li;
@@ -15666,14 +15700,32 @@ const TCAL = { y: TODAY.getFullYear(), m: TODAY.getMonth(), sel: null };
 const MNAME = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const isoD = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
 function calChips(mk, scope){
-  const t = mk.t.length ? `<u class="cdc k">${TEST_SHORT[mk.t[0].type] || "КР"}${mk.t.length > 1 ? "·" + mk.t.length : ""}</u>` : "";
+  const T = scope === "tests" ? mk.t : mk.t.concat(mk.x || []);
+  const t = T.length ? `<u class="cdc k">${TEST_SHORT[T[0].type] || "КР"}${T.length > 1 ? "·" + T.length : ""}</u>` : "";
   if(scope === "tests") return t;
   const ho = mk.h.filter(h => !isDone(h)).length;
-  return t + (mk.h.length ? `<u class="cdc h ${ho ? "" : "dn"}">ДЗ</u>` : "") + (mk.n ? `<u class="cdc n">✎</u>` : "");
+  return t + ((mk.p || []).length ? `<u class="cdc k own" title="Ваша проверочная: её видите только вы">ПР</u>` : "") + (mk.h.length ? `<u class="cdc h ${ho ? "" : "dn"}">ДЗ</u>` : "") + (mk.n ? `<u class="cdc n">✎</u>` : "");
+}
+/* сборка 712: контрольные ставит учитель (в расписании или заданием «подготовиться к контрольной»);
+   проверочную ученик может поставить только себе — это его заметка «Проверочная: …», видна только ему */
+const CAL_MYPR = "Проверочная: ";
+function calTestKind(h){
+  const tx = String(h.text || "");
+  if(!/(подготов|повтор)[^.;]*?(контрольн|проверочн|тест|диктант|пересдач|самостоятельн)|к\s+(контрольной|проверочной|тесту|диктанту|пересдаче|самостоятельной)/i.test(tx)) return "";
+  const k = (/контрольн|проверочн|тест|диктант|пересдач|самостоятельн/i.exec(tx) || [""])[0].toLowerCase();
+  return { контрольн: "Контрольная работа", проверочн: "Проверочная работа", тест: "Тест", диктант: "Диктант", пересдач: "Контрольная работа", самостоятельн: "Самостоятельная работа" }[k] || "Контрольная работа";
 }
 function calMarks(d){
-  const k = key(d), iso = isoDate(d);
-  return { t: TESTS.filter(t => key(t.d) === k), h: HW.filter(h => key(h.dueD) === k), n: (CNOTES[iso] || []).length, l: holidayOf(d) ? 0 : ttFor(d).length };
+  const k = key(d), iso = isoDate(d), t = TESTS.filter(t => key(t.d) === k), h = HW.filter(h => key(h.dueD) === k), N = CNOTES[iso] || [];
+  const x = []; h.forEach(w => { const kd = calTestKind(w); if(kd && !t.some(y => y.s === w.s) && !x.some(y => y.s === w.s)) x.push({ type: kd, s: w.s, topic: w.text, d, hw: w.id }); });
+  const p = N.filter(z => String(nT(z)).startsWith(CAL_MYPR)).map(z => ({ type: "Проверочная работа", own: 1, s: nS(z), topic: String(nT(z)).slice(CAL_MYPR.length), d }));
+  return { t, x, p, h, n: N.length - p.length, l: holidayOf(d) ? 0 : ttFor(d).length };
+}
+function calUpHtml(){
+  const out = []; for(let i = 0; i < 45 && out.length < 5; i++){ const d = addDays(TODAY, i), mk = calMarks(d); mk.t.concat(mk.x, mk.p).forEach(t => out.push(t)); }
+  const rows = out.slice(0, 5).map(t => { const n = diff(t.d), when = n === 0 ? "сегодня" : n === 1 ? "завтра" : "через " + n + " " + plural(n, ["день","дня","дней"]);
+    return `<li><button type="button" class="calu-r" data-cal-test="${isoDate(t.d)}"><u class="cdc k ${t.own ? "own" : ""}">${t.own ? "ПР" : TEST_SHORT[t.type] || "КР"}</u><span class="calu-s">${t.own && !t.s ? "Моя проверочная" : esc(subjName(t.s))}</span><span class="calu-t">${esc(t.hw ? t.type.split(" ")[0].toLowerCase() : t.topic || "")}</span><em>${when}</em></button></li>`; }).join("");
+  return `<div class="calu"><b class="calu-h">Контрольные и проверочные</b>${rows ? `<ul class="calu-l">${rows}</ul>` : `<p class="calu-0">В ближайший месяц контрольных нет.</p>`}</div>`;
 }
 /* сетка месяца: mode "tests" — подсвечиваются только дни с контрольными */
 function calGridHtml(st, scope){
@@ -15683,8 +15735,8 @@ function calGridHtml(st, scope){
     const dt = new Date(st.y, st.m, d), iso = isoDate(dt), mk = calMarks(dt), wk = dt.getDay() === 0 || dt.getDay() === 6;
     const dots = calChips(mk, scope);
     const has = scope === "tests" ? mk.t.length > 0 : true;
-    const tip = [mk.t.length && `Контрольных: ${mk.t.length}`, mk.h.length && `Срок ДЗ: ${mk.h.length}`, mk.n && `Заметок: ${mk.n}`].filter(Boolean).join(" · ");
-    cells += `<button type="button" class="${has ? "has" : "no"} ${wk ? "wk" : ""} ${iso === isoDate(TODAY) ? "td" : ""} ${iso === st.sel ? "on" : ""} ${mk.t.length ? "kr" : ""}" data-cal-d="${iso}" data-cal-s="${scope}" ${tip ? `title="${tip}"` : ""}><b>${d}</b><span class="cd-dots">${dots}</span></button>`;
+    const tip = [(mk.t.length + mk.x.length) && `Контрольных: ${mk.t.length + mk.x.length}`, mk.p.length && "Ваша проверочная", mk.h.length && `Срок ДЗ: ${mk.h.length}`, mk.n && `Заметок: ${mk.n}`].filter(Boolean).join(" · ");
+    cells += `<button type="button" class="${has ? "has" : "no"} ${wk ? "wk" : ""} ${iso === isoDate(TODAY) ? "td" : ""} ${iso === st.sel ? "on" : ""} ${mk.t.length || (scope !== "tests" && mk.x.length) ? "kr" : ""}" data-cal-d="${iso}" data-cal-s="${scope}" ${tip ? `title="${tip}"` : ""}><b>${d}</b><span class="cd-dots">${dots}</span></button>`;
   }
   return `<div class="calx" data-calx="${scope}">
     <div class="calx-h"><button type="button" data-cal-n="-1" data-cal-s="${scope}" aria-label="Предыдущий месяц">‹</button><b>${MNAME[st.m]} ${st.y}</b><button type="button" data-cal-n="1" data-cal-s="${scope}" aria-label="Следующий месяц">›</button><button type="button" class="calx-td" data-cal-today data-cal-s="${scope}">Сегодня</button></div>
@@ -15705,7 +15757,7 @@ function calDayHtml(iso){
   const hw = mk.h.slice().sort((a, b) => isDone(a) - isDone(b));
   return `<div class="cday-h"><div><p class="eyebrow">${WDL[d.getDay()]}${rel ? " · " + rel : ""}</p><h2>${d.getDate()} ${MG[d.getMonth()]}</h2></div><span class="cday-hr"><span class="aside">${hol ? "каникулы" : L.length ? `${L.length} ${plural(L.length, ["урок","урока","уроков"])}` : "уроков нет"}</span>${L.length ? `<button type="button" class="cday-ab" data-cal-ask="${iso}" data-tip="Написать учителю|Вопрос по урокам этого дня" aria-label="Написать учителю"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></button>` : ""}</span></div>
     ${hol ? emptyDay("rest", "Каникулы", hol.name || "") : ""}
-    ${mk.t.length ? `<div class="cday-b cdk"><b>Контрольные</b>${mk.t.map(t => `<button type="button" class="cday-r" data-cal-test="${isoDate(t.d)}"><u class="cdc k">${TEST_SHORT[t.type] || "КР"}</u><span>${esc(subjName(t.s))}</span><em>${esc(t.topic)}</em><i>›</i></button>`).join("")}</div>` : ""}
+    ${mk.t.length + mk.x.length + mk.p.length ? `<div class="cday-b cdk"><b>Контрольные и проверочные</b>${mk.t.map(t => `<button type="button" class="cday-r" data-cal-test="${isoDate(t.d)}"><u class="cdc k">${TEST_SHORT[t.type] || "КР"}</u><span>${esc(subjName(t.s))}</span><em>${esc(t.topic)}</em><i>›</i></button>`).join("")}${mk.x.map(t => `<button type="button" class="cday-r" data-hwgo="${t.hw}"><u class="cdc k">${TEST_SHORT[t.type] || "КР"}</u><span>${esc(subjName(t.s))}</span><em>${esc(t.topic)}</em><i>›</i></button>`).join("")}${mk.p.map(t => `<div class="cday-r cday-own"><u class="cdc k own">ПР</u><span>${t.s ? esc(subjName(t.s)) : "Моя проверочная"}</span><em>${esc(t.topic)} · видите только вы</em><i></i></div>`).join("")}</div>` : ""}
     ${hw.length ? `<div class="cday-b cdh"><b>Домашнее задание к этому дню</b>${hw.map(h => `<button type="button" class="cday-r ${isDone(h) ? "dn" : "op"}" data-hwgo="${h.id}" ${isDone(h) ? 'title="Сделано"' : ""}><span>${esc(subjName(h.s))}</span><em>${esc(h.text)}</em><i>${isDone(h) ? "✓" : "›"}</i></button>`).join("")}</div>` : ""}
     ${L.length ? `<div class="cday-b"><b>Уроки</b><ul class="dl">${L.map(x => dayRow(x, true)).join("")}</ul></div>` : ""}
     <div class="cday-b cdn" data-dnotes="${iso}">${dayNotesHtml(iso)}</div>`;
@@ -15713,9 +15765,11 @@ function calDayHtml(iso){
 /* ===== календарь: «Добавить событие» ===== */
 const CAL_EV = ["Событие", "Контрольная", "Диктант", "Проверочная", "Напоминание"];
 function calAddEvent(){
-  const st = { t: 0 }, iso = CAL.sel || isoDate(TODAY);
+  const st = { t: 0 }, iso = CAL.sel || isoDate(TODAY), stf = typeof stfOn === "function" && stfOn();
+  const EV = stf ? CAL_EV : ["Проверочная", "Напоминание"];   // сборка 712: контрольные ставит учитель, ученик — только свою проверочную или заметку
   const o = tgModal("Новое событие", `<div class="cf-2"><div><label class="cf-l">Дата</label>${dpHtml("ev-date", iso).replace(/data-min="[^"]*" data-max="[^"]*"/, 'data-min="2026-09-01" data-max="2027-06-30"')}</div><div><label class="cf-l">Название</label><input class="tgm-in" id="ev-title" maxlength="80" placeholder="Что запланировано" autocomplete="off"></div></div>
-    <label class="cf-l">Тип</label><div class="adm-filter cf-base">${CAL_EV.map((t, i) => `<button type="button" class="chip" data-ev-t="${i}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
+    <label class="cf-l">Тип</label><div class="adm-filter cf-base">${EV.map((t, i) => `<button type="button" class="chip" data-ev-t="${i}" aria-pressed="${i === 0}">${t === "Проверочная" && !stf ? "Проверочная — только для меня" : t === "Напоминание" && !stf ? "Заметка" : t}</button>`).join("")}</div>
+    ${stf ? "" : `<p class="muted cal-ev-n">Контрольные в календарь ставит учитель. Ваша проверочная видна только вам.</p>`}
     <p class="cf-e" id="ev-err" hidden></p>`, `<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-cf-ok>Добавить</button>`);
   if(!o) return;
   o.addEventListener("click", e => {
@@ -15725,7 +15779,7 @@ function calAddEvent(){
     const v = o.querySelector("#ev-date").value, ti = o.querySelector("#ev-title").value.trim(), er = o.querySelector("#ev-err");
     if(!v){ er.textContent = "Выберите дату"; er.hidden = false; return; }
     if(!ti){ er.textContent = "Напишите название"; er.hidden = false; return; }
-    (CNOTES[v] = CNOTES[v] || []).push(CAL_EV[st.t] + ": " + ti); cnoteSave();
+    (CNOTES[v] = CNOTES[v] || []).push(!stf && EV[st.t] === "Напоминание" ? ti : EV[st.t] + ": " + ti); cnoteSave();
     const d = isoD(v); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = v;
     tgModalClose(); renderCalendar(); tgToast("Событие добавлено: " + d.getDate() + " " + MG[d.getMonth()]);
   });
@@ -15734,10 +15788,9 @@ function renderCalendar(){
   const el = document.getElementById("calendar"); if(!el) return;
   const CF = [["all", "Все"], ["k", "Контрольные"], ["h", "Домашка"], ["n", "Заметки"]];
   el.dataset.cf = CAL.f || "all";
-  el.innerHTML = `<div class="view-head"><div class="hello"><p class="eyebrow">${typeof stfOn === "function" && stfOn() ? "Календарь · 8 «А»" : "Календарь"}</p><h1 class="headline">Весь месяц на одном экране</h1>
-    <p class="lede">Нажмите на день: покажу уроки, контрольные, сроки домашки и ваши заметки.</p></div></div>
-    <div class="cal-bar"><div class="cal-fl" role="group" aria-label="Фильтр календаря">${CF.map(([k, t]) => `<button type="button" class="chip" data-calf="${k}" aria-pressed="${(CAL.f || "all") === k}">${t}</button>`).join("")}</div><button type="button" class="plus cal-add" data-cal-add><span aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><g class="plus-g"><path d="M6.2 11h9.6M11 6.2v9.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></g></svg></span> Добавить событие</button></div>
-    <div class="cal-wrap"><section class="panel cal-main">${calGridHtml(CAL, "calendar")}</section><section class="panel cal-day" id="cal-day">${calDayHtml(CAL.sel)}</section></div>`;
+  el.innerHTML = `<div class="view-head cal-vh"><div class="hello">${typeof stfOn === "function" && stfOn() ? `<p class="eyebrow">8 «А»</p>` : ""}<h1 class="headline">Календарь</h1></div></div>
+    <div class="cal-bar"><div class="cal-fl" role="group" aria-label="Фильтр календаря">${CF.map(([k, t]) => `<button type="button" class="chip" data-calf="${k}" aria-pressed="${(CAL.f || "all") === k}">${t}</button>`).join("")}</div><button type="button" class="plus cal-add" data-cal-add><span aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><g class="plus-g"><path d="M6.2 11h9.6M11 6.2v9.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></g></svg></span> <i class="cal-add-t">Добавить событие</i></button></div>
+    <div class="cal-wrap"><section class="panel cal-main">${calGridHtml(CAL, "calendar")}${calUpHtml()}</section><section class="panel cal-day" id="cal-day">${calDayHtml(CAL.sel)}</section></div>`;
 }
 function testsCalHtml(){
   if(!TCAL.sel){
@@ -15848,9 +15901,9 @@ function ovNextLesson(){
   const nx = L.find(o => o.st >= mins) || null;
   return nx ? nx.x : { none: true };
 }
+const now0 = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 function ovNextHtml(){
   const hol = holidayOf(TODAY), nx = ovNextLesson();
-  const btns = `<span class="ovnx-b"><button type="button" class="ovnx-btn" data-go="schedule">Расписание</button><button type="button" class="ovnx-btn" data-go="homework">Домашка</button><button type="button" class="ovnx-btn" data-go="grades">Оценки</button></span>`;
   let head, sub;
   /* сборка 673: когда уроков больше нет — какой первый урок в следующий учебный день и во сколько */
   let ND = null; if(hol || !nx || nx.none){ for(let i = 1; i < 40 && !ND; i++){ const d = addDays(TODAY, i); if(!holidayOf(d) && lessonsFor(d).length) ND = d; } }
@@ -15858,16 +15911,22 @@ function ovNextHtml(){
   const nxt = NL ? `${dn === 1 ? "завтра" : dn === 2 ? "послезавтра" : WDL[ND.getDay()].toLowerCase() + ", " + ND.getDate() + " " + MG[ND.getMonth()]} первый урок — ${esc(NL.sub ? NL.sub.name : "")} в ${hhmm(NL.time[0])}` : "";
   if(hol || !nx){ head = hol ? "Каникулы" : "Сегодня уроков нет"; sub = nxt ? nxt.charAt(0).toUpperCase() + nxt.slice(1) : hol ? "отдыхайте" : "можно отдохнуть"; }
   else if(nx.none){ head = "Уроки на сегодня закончились"; sub = nxt ? nxt.charAt(0).toUpperCase() + nxt.slice(1) : "следующий — завтра"; }
-  else { head = "Следующий урок · " + esc(nx.t.split("-")[0]); sub = `${esc(subjName(nx.s))}${nx.room ? " · " + esc(nx.room) : ""}${nx.teacher ? " · " + esc(nx.teacher) : ""}`; }
-  return `<div class="ovnx" data-go="schedule" role="button" tabindex="0"><span class="ovnx-h">${head}</span><span class="ovnx-s">${sub}</span>${btns}</div>`;
+  else {
+    /* сборка 712: вместо карточки «Следующий урок» с тремя кнопками — та же строка, что на других вкладках */
+    let L = []; try { L = lessonsFor(TODAY).filter(x => !x.off && nbMin(x.time[0]) != null); } catch(e) {}
+    const line = L.length ? nbLine(L, now0()) : "";
+    if(line) return `<div class="ovnx ovnx-one nb-one" data-go="schedule" role="button" tabindex="0">${line}</div>`;
+    head = "Следующий урок · " + esc(nx.t.split("-")[0]); sub = `${esc(subjName(nx.s))}${nx.room ? " · " + esc(nx.room) : ""}${nx.teacher ? " · " + esc(nx.teacher) : ""}`;
+  }
+  return `<div class="ovnx ovnx-sm" data-go="schedule" role="button" tabindex="0"><span class="ovnx-h">${head}</span><span class="ovnx-s">${sub}</span></div>`;
 }
 function ovMini(){
   const tm = addDays(TODAY, 1), hol = holidayOf(TODAY);
   const L = hol ? 0 : ttFor(TODAY).length, hwT = HW.filter(h => diff(h.dueD) === 1 && !isDone(h)).length;
-  const kr = TESTS.filter(t => diff(t.d) >= 0 && diff(t.d) <= 7).length;
+  let kr = 0; try { for(let i = 0; i <= 7; i++){ const mk = calMarks(addDays(TODAY, i)); kr += mk.t.length + mk.x.length + mk.p.length; } } catch(e) { kr = TESTS.filter(t => diff(t.d) >= 0 && diff(t.d) <= 7).length; }
   const nx = TESTS.find(t => diff(t.d) >= 0);
   const it = (v, l, go, c) => `<button type="button" class="ovm ${c || ""}" data-go="${go}"><b>${v}</b><span>${l}</span></button>`;
-  return `<div class="ovm-w">${it(L, plural(L, ["урок сегодня","урока сегодня","уроков сегодня"]), "schedule")}${it(hwT, "ДЗ на завтра", "homework", hwT ? "hot" : "")}${it(kr, "контрольных за 7 дней", "tests", kr ? "hot" : "")}${nx ? it(diff(nx.d), `${plural(diff(nx.d), ["день","дня","дней"])} до ${TEST_SHORT[nx.type] || "КР"}`, "tests") : ""}${ovNextHtml()}</div>`;
+  return `<div class="ovm-w">${it(L, plural(L, ["урок","урока","уроков"]) + '<i class="ovm-x"> сегодня</i>', "schedule")}${it(hwT, "ДЗ на завтра", "homework", hwT ? "hot" : "")}${it(kr, plural(kr, ["контрольная","контрольные","контрольных"]) + '<i class="ovm-x"> за 7 дней</i>', "tests", kr ? "hot" : "")}${nx ? it(diff(nx.d), `${plural(diff(nx.d), ["день","дня","дней"])} до ${TEST_SHORT[nx.type] || "КР"}`, "tests") : ""}${ovNextHtml()}</div>`;
 }
 const NEWS_SRC = [
   ["hse", "НИУ ВШЭ", "Новости университета", "https://www.hse.ru/news/"],
@@ -16751,7 +16810,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "711";
+const BUILD = "712";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -24104,4 +24163,118 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   .dl>.dr>.dr-row>.dr-t{line-height:1.2}
   .dl>.dr>.dr-row>.dr-t i{display:block;font-size:12.5px}
 }
+</style>
+<style id="v712">
+/* сборка 712: компактные экраны (макет https://claude.ai/artifact/5cS3CbCRQmwidW87JNLgG8, владелец 07.12). Откат оформления: удалить блок; разметка — откат коммита */
+.nb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* строка урока одной строкой */
+.nb-one{position:relative;overflow:hidden;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
+.nb-in.nb-one{min-height:40px;padding:0 12px;border-radius:14px}
+.nb-one .nb-d{flex:none}.nb-one .nb-d.on{box-shadow:none}
+.nb-one .nb-sn{flex:0 .2 auto;font-size:14px;font-weight:600;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nb-one .nb-rm,.nb-one .nb-k,.nb-one .nb-last{flex:none;color:var(--muted)}
+.nb-one .nb-arw{flex:1 1 0;max-width:56px;min-width:22px;display:flex;justify-content:center;color:var(--muted)}
+.nb-one>*{line-height:1.25}.ovm-x{font-style:normal}
+.nb-one .nb-ar{flex:none}
+.nb-one .nb-nx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}.nb-one .nb-t{flex:none;color:var(--muted);margin-left:-2px}
+.nb-one .nb-nx b{color:var(--ink);font-weight:500}
+.nb-one .nb-pg{position:absolute;left:0;bottom:0;height:2px;background:var(--pen);border-radius:0 2px 2px 0}
+.nb-one .nb-due{flex:none}.nb-one .nb-kb{flex:none}
+@media(max-width:600px){.nb-one .nb-due{display:none}}
+/* главная: вместо карточки «Следующий урок» — та же строка; плитки в один ряд */
+.ovnx.ovnx-one{display:flex!important;flex:1 1 100%;height:44px;min-height:44px;padding:0 12px;border-radius:14px;background:var(--pen-soft);color:var(--ink)}
+.panel.ovnow .ovnx.ovnx-one{height:48px!important;padding:0 16px!important;align-self:center}
+.ovnx.ovnx-sm{gap:2px}
+/* оценки: строка «Все предметы» */
+.gt-all{border-bottom:2px solid var(--line)}
+.gt-all .gt-row{cursor:default}.gt-all .gt-row:hover{background:none}
+#grades .gt-all .subj{font-weight:600}
+.gt-all .gt-name{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.gt-all .gt-all-s{font-size:12.5px;color:var(--muted);font-weight:400}
+#grades .gt-all .avg-num{font-weight:700;color:var(--ink)}
+@media(max-width:600px){#grades .view-head .eyebrow{display:none}}
+/* календарь: шапка в одну строку, фильтры тонкой полосой, контрольные видно сразу */
+#calendar .cal-vh{margin-bottom:10px}
+.cal-add-t{font-style:normal}
+.cdc.k.own{background:none!important;box-shadow:inset 0 0 0 1px currentColor;outline:1px dashed var(--bad);outline-offset:-1px;box-shadow:none}
+.calx-g button.on .cdc.k.own{outline-color:var(--pen)}
+.cal-ev-n{margin:10px 0 0;font-size:13px}
+.calu{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.calu-h{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.calu-l{list-style:none;margin:0;padding:0}
+.calu-r{appearance:none;border:0;background:none;font:inherit;color:var(--ink);width:100%;display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 6px;margin:0 -6px;border-radius:10px;cursor:pointer;text-align:left;font-size:14px}
+.calu-r:hover{background:var(--paper)}
+.calu-s{font-weight:500;white-space:nowrap}
+.calu-t{flex:1;min-width:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calu-r em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.calu-0{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.cday-own{cursor:default}
+#calendar .cal-bar{flex-wrap:nowrap}
+#calendar .cal-fl{flex-wrap:nowrap;gap:0;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+#calendar .cal-fl .chip{border:0!important;background:none;box-shadow:none;height:30px;padding:0 14px;font-size:13.5px}
+#calendar .cal-fl .chip[aria-pressed="true"]{background:var(--pen-soft);color:var(--pen);box-shadow:inset 0 0 0 1.5px var(--pen)}
+@media(max-width:600px){
+  #calendar .cal-vh{display:none}
+  #calendar .cal-bar{margin:0 0 10px;gap:8px}
+  #calendar .cal-fl{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+  #calendar .cal-fl .chip{padding:0 10px;font-size:13px;flex:1 0 auto}
+  #calendar .cal-add{width:38px;height:38px;padding:0;justify-content:center;flex:none;border-radius:99px}
+  #calendar .cal-add .cal-add-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #calendar .calx-h{margin-bottom:6px}
+  #calendar .calx-h button{width:32px;height:32px;flex:none}
+  #calendar .calx-h b{min-width:0;font-size:15px}
+  #calendar .calx-h .calx-td{width:auto;padding:0 10px;font-size:12.5px}
+  #calendar .calx-g button{min-height:44px!important;padding-top:5px!important;gap:3px}
+  #calendar .calx-g button b{font-size:15px}
+  #calendar .calx-lg{display:none}
+  .calu-r{font-size:13.5px}
+}
+
+/* домашка: шапка компактнее, кружок «сделано», задание улетает, кнопка помощника */
+#homework{position:relative}
+#homework .hwr-row>.check{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 0 0 -4px}
+#homework .hwr-row{grid-template-columns:28px 140px minmax(0,1fr) auto auto 14px}
+#homework .hwr .check .box{border-radius:99px;width:22px;height:22px}
+#homework .hwr-row>.check{grid-column:1}#homework .hwr-s{grid-column:2}#homework .hwr-t{grid-column:3}#homework .hwr-row>.hwr-mk,#homework .hwr-row>span:empty{grid-column:4}#homework .hwr-ai{grid-column:5}#homework .hwr-c{grid-column:6}
+#homework .hwr-row>span:empty{display:block}
+#homework[data-par="1"] .hwr-row>.check{display:none}#homework[data-par="1"] .hwr-row{grid-template-columns:0 140px minmax(0,1fr) auto auto 14px;column-gap:0}#homework[data-par="1"] .hwr-row>*+*{margin-left:12px}
+#homework .hwr .check input:checked+.box{background:var(--pen);border-color:var(--pen)}
+.hwr-ai{align-self:center;width:32px;height:32px;margin:-6px 0;border-radius:99px;display:flex;align-items:center;justify-content:center;color:var(--pen);cursor:pointer;transition:background-color .2s}
+.hwr-ai:hover,.hwr-ai:focus-visible{background:var(--pen-soft)}
+#homework .hwr.is-leaving{transform:translate(55%,-14px) rotate(-3deg) scale(.94);opacity:0;transition:transform .36s cubic-bezier(.55,0,.8,.2),opacity .36s ease,height .3s ease .1s,margin .3s ease .1s,padding .3s ease .1s}
+.hwg-dt{font-style:normal;display:none}
+.hw-undo{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:950;transform:translate(-50%,12px);opacity:0;transition:opacity .22s,transform .22s;display:flex;align-items:center;gap:10px;width:min(360px,calc(100% - 32px));height:48px;padding:0 6px 0 14px;border-radius:14px;background:var(--surface);box-shadow:0 10px 28px rgba(31,29,26,.16),inset 0 0 0 1px var(--line);font-size:14px;color:var(--ink)}
+.hw-undo.on{opacity:1;transform:translate(-50%,0)}
+.hw-undo i{width:20px;height:20px;border-radius:99px;background:var(--pen);display:flex;align-items:center;justify-content:center;flex:none}
+.hw-undo span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hw-undo b{font-weight:600}
+.hw-undo button{border:0;background:none;color:var(--pen);font:600 14px var(--f-body);height:40px;padding:0 10px;cursor:pointer}
+@media(min-width:601px){.hw-undo{bottom:24px}}
+@media(max-width:600px){
+  #homework .view-head .eyebrow{display:none}
+  #homework .view-head{margin-bottom:6px}
+  #homework .view-head .headline{font-size:22px}
+  #homework .hw-wknav{position:absolute;top:0;right:0;margin:0;gap:2px}
+  #homework .hw-wknav .wk-lbl{font-size:14px}
+  #homework .hw-wknav .wk-now{display:none}
+  #homework .hwv{margin:0 0 10px;padding:2px}
+  #homework .hwv button{padding:6px 14px;font-size:13.5px}
+  #homework .hwv-pill{top:2px;bottom:2px;left:2px;width:calc(50% - 2px)}
+  #homework .hw-wknav .iconbtn{width:32px;height:32px}
+  #homework .hwr-row{grid-template-columns:28px minmax(0,1fr) auto 14px}
+  #homework .hwr-row>span:empty{display:none}
+  #homework[data-par="1"] .hwr-row{grid-template-columns:0 minmax(0,1fr) auto 14px}
+  #homework .hwr-row>.check{grid-column:1;grid-row:1/3}
+  #homework .hwr-s,#homework .hwr-t{grid-column:2}
+  #homework .hwr-mk{grid-column:2;justify-self:start}
+  #homework .hwr-ai{grid-column:3;grid-row:1/3}
+  #homework .hwr-c{grid-column:4;grid-row:1}
+  #homework .hwg-cal{display:none}
+  #homework .hwg-dt{display:inline}
+  #homework .hwg-h{padding:4px 0 6px!important}
+  #homework .hwg-n{flex-direction:row;align-items:baseline;gap:8px}
+  #homework .hwg-n b{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  #homework .hwg-n span{font-size:12px}
+}
+
+@media(max-width:600px){.ovm-w>.ovm{flex:1 1 0;min-width:0;padding:8px 10px}.ovm-w>.ovm b{font-size:20px}.ovm-x{display:none}.ovnx.ovnx-one,.panel.ovnow .ovnx.ovnx-one{gap:6px;padding:0 10px!important}.nb-one .nb-arw{min-width:20px}}
 </style></body></html>
