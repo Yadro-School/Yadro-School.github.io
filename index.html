@@ -16828,7 +16828,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "715";
+const BUILD = "716";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -24309,8 +24309,6 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   .tme-a{width:24px;height:24px;margin-left:-3px;border-radius:99px;background:var(--pen);color:#fff;font:600 10px/24px var(--f-body);text-align:center;font-style:normal;flex:none;letter-spacing:.02em}
   .tme-n{flex:1;min-width:0;font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tme-c{flex:none;font:600 12px/1 var(--f-display);font-style:normal;color:var(--ink);letter-spacing:.02em}
-  .top .brand .hd-prof-l{display:none}
-  .top .brand{justify-content:flex-start!important}
   .tab-me{justify-content:flex-start!important;text-align:left}
   .tme-n{text-align:left}
 }
@@ -24337,8 +24335,14 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
 .t5-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--pen);border-radius:2px}
 .t5-qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:700px){.t5-qa{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.t5-qa::-webkit-scrollbar{display:none}.t5-qa .jro-b{flex:none}.t5-nl .t5-bar{order:9;flex-basis:100%}}
-.t5-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.t5-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.t5-g>.panel{min-height:188px;margin:0;display:flex;flex-direction:column;justify-content:flex-start!important}
+.t5-g>.panel>.panel-head{margin-bottom:6px}
+.t5>.t5-head{margin:0 0 2px}
+.t5-head .t5-hb{align-self:center}
+.t5-head .jro-b{height:38px;padding:0 14px}
 @media(max-width:1180px){.t5-g{grid-template-columns:1fr 1fr}.t5-g>:first-child{grid-row:span 2}}
+@media(max-width:700px){.t5-g>.panel{min-height:0}}
 @media(max-width:700px){.t5-g{grid-template-columns:1fr}.t5-g>:first-child{grid-row:auto}.t5-hb{width:100%}.t5-hb .jro-b{flex:1;justify-content:center}}
 .t5-list{display:flex;flex-direction:column}
 .t5-r{appearance:none;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:16px 44px auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:38px;padding:0 8px;margin:0 -8px;border-radius:10px;font-size:14px;width:calc(100% + 16px)}
@@ -24452,15 +24456,25 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   }
   const t5Loading = () => JR_CLS.some(c => T5.srv[c] === null || T5.srv[c] === undefined);
   /* уроки учителя на дату: все классы, где в строке учителя его фамилия */
+  /* сборка 716: если фамилии учителя нет ни в одном расписании — его уроки = его предметы в его классах */
+  function t5Mode(){
+    const s0 = sur(); if(T5.modeFor === s0 + "|" + T5.busy && T5.mode) return T5.mode;
+    let hit = false;
+    if(s0) JR_CLS.forEach(c => { const src = T5.srv[c] && T5.srv[c].timetable; if(!src || hit) return; Object.values(src).forEach(L => (L || []).forEach(x => { if(x && String(x.teacher || "").split("/").some(t => nz(t.trim().split(/\s+/)[0]) === s0)) hit = true; })); });
+    T5.modeFor = s0 + "|" + T5.busy; T5.mode = hit ? "sur" : "cls"; return T5.mode;
+  }
   function t5Lessons(d){
-    const s0 = sur(); if(!s0 || holidayOf(d)) return [];
+    const s0 = sur(); if(holidayOf(d)) return [];
+    const mode = t5Mode(), me = stfMe(), mySub = new Set(me.subj || []);
+    if(mode === "sur" && !s0) return [];
+    if(mode === "cls" && !mySub.size) return [];
     const wd = (d.getDay() + 6) % 7 + 1, out = [];
-    JR_CLS.forEach(c => {
+    (mode === "cls" ? me.classes : JR_CLS).forEach(c => {
       const src = (T5.srv[c] && T5.srv[c].timetable) || null;
       const L = src && (src[wd] || src[String(wd)]) || [];
       L.forEach(x => { if(!x || !x.n) return;
         const ts = String(x.teacher || "").split("/").map(t => t.trim()), rs = String(x.room || "").split("/").map(t => t.trim());
-        const k = ts.findIndex(t => nz(t.split(/\s+/)[0]) === s0); if(k < 0) return;
+        const k = mode === "cls" ? (mySub.has(x.s) ? 0 : -1) : ts.findIndex(t => nz(t.split(/\s+/)[0]) === s0); if(k < 0) return;
         const sub = DATA.subjects[x.s] || { name: String(x.s || "") };
         out.push({ cls: c, num: +x.n, t: String(x.t || ""), sid: DATA.subjects[x.s] ? x.s : sidOf(sub.name), name: sub.name, room: roomShort(rs[k] || rs[0] || ""), date: d });
       });
@@ -24489,12 +24503,13 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   /* «Нужно внимание»: без оценок 2 недели, пропуски, средний снизился — по своим классам и предметам */
   function t5Attn(S){
     const cut = TODAY.getTime() - 14 * DAY, useS = S.useS, none = [], abs = [], drop = [];
-    S.cls.forEach(x => x.C.list.forEach(s => {
-      const ks = useS || Object.keys(s.subj), have = ks.some(k => s.subj[k] && s.subj[k].marks.some(mk => mk.d.getTime() >= cut));
-      if(!have) none.push({ s, cls: x.cls });
+    /* сборка 716: «без оценок» — только если у остальных класса оценки есть (в начале четверти оценок нет почти ни у кого — не пишем) */
+    const hasRecent = s => (useS || Object.keys(s.subj)).some(k => s.subj[k] && s.subj[k].marks.some(mk => mk.d.getTime() >= cut));
+    S.cls.forEach(x => { const L = x.C.list, nOk = L.filter(hasRecent).length, quiet = !L.length || nOk < L.length * 0.6; x.C.list.forEach(s => {
+      if(!quiet && !hasRecent(s)) none.push({ s, cls: x.cls });
       if(s.abs7 >= 3) abs.push({ s, cls: x.cls, t: s.abs7 });
       if(s.tr != null && s.tr <= -0.6) drop.push({ s, cls: x.cls });
-    }));
+    }); });
     return { none, abs, drop };
   }
   const names = (L, f) => { const by = {}; L.forEach(o => { (by[o.cls] = by[o.cls] || []).push(jroNm(o.s.nm).split(" ")[0] + (f ? f(o) : "")); }); return Object.entries(by).map(([c, n]) => `<b>${esc(clsS(c))}:</b> ${esc(n.slice(0, 4).join(", "))}${n.length > 4 ? " и ещё " + (n.length - 4) : ""}`).join(" · "); };
@@ -24537,9 +24552,9 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
       ${card("Без оценок 2 недели", A.none, names(A.none), "Поставить оценки", L => `data-stf-cls="${esc(L[0].cls)}"`)}
       ${card("Пропустили 3+ урока за неделю", A.abs, names(A.abs, o => " " + o.t), "Открыть журнал", L => `data-stf-cls="${esc(L[0].cls)}"`)}
       ${card("Средний снизился", A.drop, names(A.drop), "Открыть журнал", L => `data-stf-cls="${esc(L[0].cls)}"`)}</div></section>`;
-    return `<div class="view-head t5-head"><div class="hello"><h1 class="headline">${stfGreet()}${me.call ? ", " + esc(me.call) : ""}</h1><p class="t5-sub">${esc(day)} · ${esc(sub)}</p></div>
+    return `<div class="stf t5"><div class="view-head t5-head"><div class="hello"><h1 class="headline">${stfGreet()}${me.call ? ", " + esc(me.call) : ""}</h1><p class="t5-sub">${esc(day)} · ${esc(sub)}</p></div>
       <div class="t5-hb"><button type="button" class="jro-b" data-stf-hw>Задать ДЗ</button><button type="button" class="jro-b t5-pri" data-stf-cls="${esc(me.classes[0])}">Поставить оценку</button></div></div>
-    <div class="stf t5">${strip}<div class="t5-g">${today}${clsT}${nearT}</div>${att}</div>`;
+    ${strip}<div class="t5-g">${today}${clsT}${nearT}</div>${att}</div>`;
   }
   /* ---------- окно урока ---------- */
   const ic5 = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -24643,7 +24658,7 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
     return `<div class="view-head t5-head"><div class="hello"><h1 class="headline">Расписание</h1><p class="t5-sub">${total ? `${total} ${plural(total, ["урок", "урока", "уроков"])} за неделю · ${Object.entries(byCls).map(([c, n]) => esc(clsS(c)) + " " + n).join(" · ")}` : "Загружаю расписание классов…"}</p></div>
       <div class="t5-wk"><button type="button" class="jro-b sm" data-t5-wk="-1" aria-label="Прошлая неделя">‹</button><button type="button" class="jro-b sm ${state.weekOffset === 0 ? "on" : ""}" data-t5-wk="0">${esc(label)}</button><button type="button" class="jro-b sm" data-t5-wk="1" aria-label="Следующая неделя">›</button></div></div>
       <section class="panel t5s">${grid}</section><div class="t5s-ph">${phone}</div>
-      <p class="jro-note">Нажмите на урок — откроются присутствие, оценки, ДЗ и заметка. На окно — что можно успеть.</p>`;
+      <p class="jro-note">${t5Mode() === "cls" ? "Вашей фамилии нет в расписании школы, поэтому здесь уроки ваших предметов в ваших классах. " : ""}Нажмите на урок — откроются присутствие, оценки, ДЗ и заметка. На окно — что можно успеть.</p>`;
   }
   const _rs = renderSchedule;
   renderSchedule = function(){
@@ -24739,4 +24754,8 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-jr-bulk]")) jrBulk(); });
 })();
 </script>
+<style id="v716">
+/* сборка 716: кнопка профиля справа от «Ядро» снова видна на ПК (владелец 07.12: «кнопочка профиля справа пропала») */
+@media(min-width:901px){.top .brand .hd-prof-l{display:grid}}
+</style>
 </body></html>
