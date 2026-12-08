@@ -11420,6 +11420,7 @@ const CN = { list: [], loaded: false, open: null, form: false, edit: null, err: 
   try { if(CN.isAdmin) renderSettings(); } catch(e) {}
   if(CN.isAdmin && typeof rsBuild === "function") rsBuild();
   if(CN.isAdmin && user && typeof window.yadroTg === "function"){ remindStart(user); jrSyncStart(); }
+  else if(user && ROLE_STAFF.includes(ME_ROLE)) jrSyncStart();   // сборка 718: журнал учителя и руководства тоже идёт на сервер (раньше — только у администратора, и оценки учителя оставались в его браузере)
   try { vaApply(); setTimeout(vaApply, 300); setTimeout(vaApply, 1200); const restoreH = () => { const h = (location.hash || "").slice(1), b = h && document.getElementById("tab-" + h); if(h && b && !b.hidden && state.tab !== h){ try { showTab(h, false); } catch(e) {} } }; [0, 400, 1000, 2000, 3500].forEach(t => setTimeout(restoreH, t)); let __vn = 0, __vu = false; addEventListener("pointerdown", () => { __vu = true; }, { once: true, capture: true }); const __vt = setInterval(() => { try { vaApply(); if(!__vu) restoreH(); } catch(e) {} if(++__vn > 60) clearInterval(__vt); }, 250); } catch(e) {}   // вкладки, зависящие от прав (журнал), появляются после проверки доступа
   /* после обновления страницы остаёмся в выбранном режиме просмотра («от лица…») и на той же вкладке */
   if(CN.isAdmin){ try { const sv = JSON.parse(localStorage.getItem("bai-va") || "null"); if(sv && sv.role && ADM.perm[sv.role]){ vaStart(sv.role, sv.uid); const h = (location.hash || "").slice(1); if(h) showTab(h, false); } } catch(e) {} }
@@ -14268,6 +14269,8 @@ const jrNmHtml = f => `<span class="jr-nw"><span class="nf">${esc(jrNm3(f))}</sp
 const JD = (() => { try { const j = JSON.parse(localStorage.getItem("bai-journal-v3")); return j && typeof j === "object" ? j : {}; } catch(e) { return {}; } })();
 /* ---- синхронизация журнала через сервер: каждый ключ журнала (предмет|четверть|класс) — документ jr/<код>; при расхождении побеждает более новый ---- */
 const JDT = (() => { try { const j = JSON.parse(localStorage.getItem("bai-journal-t") || "{}"); return j && typeof j === "object" ? j : {}; } catch(e) { return {}; } })();
+/* сборка 718: ключи без времени правки (JDT) никто не правил и с сервера они не приходили — это примерные оценки, сгенерированные раньше; не держим их в кэше, чтобы они не ушли на сервер после правки */
+Object.keys(JD).forEach(k => { if(!JDT[k]) delete JD[k]; });
 const JDH = {}; Object.keys(JD).forEach(k => { try { JDH[k] = JSON.stringify(JD[k]); } catch(e) {} });
 const JRS = { on: false, dirty: new Set(), t: 0, busy: false, at: 0, err: "" };
 const jrB64 = k => btoa(unescape(encodeURIComponent(k))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -14276,10 +14279,15 @@ function jrTrack(){
   Object.keys(JD).forEach(k => { let h = ""; try { h = JSON.stringify(JD[k]); } catch(e) {} if(JDH[k] !== h){ JDH[k] = h; JDT[k] = now; JRS.dirty.add(k); ch = true; } });
   if(ch){ try { localStorage.setItem("bai-journal-t", JSON.stringify(JDT)); } catch(e) {} if(JRS.on){ clearTimeout(JRS.t); JRS.t = setTimeout(jrPush, 1200); } }
 }
+/* сборка 718: на сервер — без примерных колонок (id c0…c99 и x0…x99 даёт только генератор jrData; настоящие колонки — "c" + время) */
+const JR_GEN = /^[cx]\d{1,2}$/;
+function jrReal(D){ if(!D || !Array.isArray(D.cols) || !D.cols.some(c => c && JR_GEN.test(c.id))) return D;
+  const marks = {}; Object.entries(D.marks || {}).forEach(([sid, m]) => { const o = {}; Object.entries(m || {}).forEach(([cid, v]) => { if(!JR_GEN.test(cid)) o[cid] = v; }); marks[sid] = o; });
+  return Object.assign({}, D, { cols: D.cols.filter(c => c && !JR_GEN.test(c.id)), marks }); }
 async function jrPush(){
   if(!JRS.on || !DB || JRS.busy || !JRS.dirty.size) return; JRS.busy = true; const ks = [...JRS.dirty]; JRS.dirty.clear();
   if(!ROSTER.at){ ks.forEach(k => JRS.dirty.add(k)); JRS.busy = false; clearTimeout(JRS.t); JRS.t = setTimeout(jrPush, 3000); rosterLoad(); return; }   // без списка класса имена в журнале не отправляем
-  try { for(const k of ks){ if(JD[k]) await DB.doc("jr/" + jrB64(k)).set({ key: k, t: JDT[k] || Date.now(), D: Object.assign({}, JD[k], { names: Object.fromEntries(JR_STUD.map(([id, nm]) => [id, nm])) }) }); } JRS.at = Date.now(); JRS.err = ""; }
+  try { for(const k of ks){ if(JD[k]) await DB.doc("jr/" + jrB64(k)).set({ key: k, t: JDT[k] || Date.now(), D: Object.assign({}, jrReal(JD[k]), { names: Object.fromEntries(JR_STUD.map(([id, nm]) => [id, nm])) }) }); } JRS.at = Date.now(); JRS.err = ""; }
   catch(e) { ks.forEach(k => JRS.dirty.add(k)); JRS.err = String(e && e.message || e); clearTimeout(JRS.t); JRS.t = setTimeout(jrPush, 30000); }
   finally { JRS.busy = false; if(JRS.dirty.size && !JRS.err){ clearTimeout(JRS.t); JRS.t = setTimeout(jrPush, 1500); } }
 }
@@ -14325,6 +14333,13 @@ const jrDt = c => dd(c.d);
 function jrData(){
   if(!JR.subj || !DATA.subjects[JR.subj]) JR.subj = (jrSubjects()[0] || [])[0];
   const P = jrP(), key = JR.subj + "|" + P.id + (JR.cls && JR.cls !== "8 «А»" ? "|" + JR.cls : "");
+  let real = false; try { real = !!(ME_ROLE || ROSTER.at); } catch(_) {}
+  if(!JD[key] && real){
+    /* сборка 718: вошёл настоящий сотрудник — пустой журнал начинается пустым. Раньше сюда подставлялись примерные оценки класса,
+       и после первой правки учителя они уходили на сервер, а оттуда (syncGrades) — настоящим ученикам и родителям */
+    JD[key] = { cols: [], marks: {} };
+    try { JDH[key] = JSON.stringify(JD[key]); } catch(e) {}
+  }
   if(!JD[key]){
     const gs = (ALLG[JR.subj] || []).filter(g => g.date >= P.s && g.date <= P.e).sort((a, b) => a.date - b.date);
     const marks = { u1: {} };
