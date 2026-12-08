@@ -11698,6 +11698,8 @@ function realMode(m){
     if(!none) hwFeedStart();   // лента домашки есть только у ученика и родителя; без роли сервер её не выдаёт
   } catch(e) {}
 }
+/* сборка 718: документ оценок grades/<id>/<ключ> бывает двух видов — { key, D:{cols,marks} } и { key, cols, marks } (так писал сервер до исправления syncGrades); читаем оба */
+function gDoc(x){ if(!x || !x.key) return null; const D = x.D && typeof x.D === "object" ? x.D : (Array.isArray(x.cols) ? x : null); return D && Array.isArray(D.cols) ? D : null; }
 async function gradesForMe(uid){
   if(!DB || !uid) return;
   gnStart(uid);
@@ -11706,9 +11708,9 @@ async function gradesForMe(uid){
     const sig = JSON.stringify(snap.docs.map(d => [d.id, d.data()])); GN.at = Date.now();
     if(sig === GN.sig) return;                       // ничего не изменилось: не перерисовываем страницу
     GN.sig = sig;
-    snap.docs.forEach(d => { const x = d.data(); if(!x || !x.key || !x.D) return; const subj = String(x.key).split("|")[0];
+    snap.docs.forEach(d => { const x = d.data(), G = gDoc(x); if(!G) return; const subj = String(x.key).split("|")[0];
       (out[subj] = out[subj] || []);
-      (x.D.cols || []).forEach(c => { const v = (x.D.marks || {})[c.id]; if(v == null) return; const [dd0, mm0] = String(c.d || "").split("."); const kind = KIND[c.k] || KIND[""];
+      (G.cols || []).forEach(c => { const v = (G.marks || {})[c.id]; if(v == null) return; const [dd0, mm0] = String(c.d || "").split("."); const kind = KIND[c.k] || KIND[""];
         const val = v === "н" ? null : +v; if(val === null || !(val >= 1 && val <= 10)) return;
         out[subj].push({ date: new Date(+mm0 >= 8 ? DATA.yearStart : DATA.yearStart + 1, +mm0 - 1, +dd0), v: val, k: c.k || "", label: kind.label, w: kind.w, about: c.topic || "" }); }); });
     Object.keys(DATA.subjects).forEach(id => { ALLG[id] = (out[id] || []).sort((a, b) => a.date - b.date); });
@@ -11745,8 +11747,8 @@ async function parGrades(uid){
   const c = PARD[uid]; if(c && Date.now() - c.t < 120000) return c;
   const o = { t: Date.now(), L: [], N: [] }; PARD[uid] = o;
   try { const snap = await DB.collection("grades/" + uid).get();
-    snap.docs.forEach(d => { const x = d.data(); if(!x || !x.key || !x.D) return; const sid = String(x.key).split("|")[0];
-      (x.D.cols || []).forEach(c => { const v = (x.D.marks || {})[c.id]; if(v == null) return; const [dd0, mm0] = String(c.d || "").split("."); const date = new Date(+mm0 >= 8 ? DATA.yearStart : DATA.yearStart + 1, +mm0 - 1, +dd0);
+    snap.docs.forEach(d => { const x = d.data(), G = gDoc(x); if(!G) return; const sid = String(x.key).split("|")[0];
+      (G.cols || []).forEach(c => { const v = (G.marks || {})[c.id]; if(v == null) return; const [dd0, mm0] = String(c.d || "").split("."); const date = new Date(+mm0 >= 8 ? DATA.yearStart : DATA.yearStart + 1, +mm0 - 1, +dd0);
         if(v === "н"){ o.N.push({ sid, date }); return; } const val = +v; if(!(val >= 1 && val <= 10)) return; const kind = KIND[c.k] || KIND[""];
         o.L.push({ sid, date, v: val, k: c.k || "", w: kind.w || 1, label: kind.label }); }); });
   } catch(e) { o.err = 1; }
@@ -16828,7 +16830,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "717";
+const BUILD = "718";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
