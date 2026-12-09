@@ -6031,7 +6031,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
-  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -12387,10 +12387,10 @@ function regaApps(){
     return `<span class="rg-cs">${out.join("")}</span>`; };
   const who = a => `${INV_RN[a.role] || a.role}${a.cls ? " · " + esc(a.cls) : ""}`;
   const row = a => { const ph = REGA.photo[a.id], mine = REGA.busy === "d:" + a.id, dis = REGA.busy ? " disabled" : "", tel = String(a.phone || "").replace(/[^\d+]/g, "");
-    return `<li class="rg2-i"><button type="button" class="rg2-av" data-rega-ph="${esc(a.id)}"${ph || !a.hasAvatar ? " disabled" : dis} ${ph || !a.hasAvatar ? "" : `data-tip="Показать фото|Фото из анкеты откроется здесь"`} aria-label="Показать фото">${ph ? `<img alt="" src="${ph}">` : REGA.busy === "p:" + a.id ? "…" : esc(initials(a.name))}</button>
-<div class="rg2-m"><b>${esc(a.name)}</b><small>${who(a)} · ${esc(regaWhen(a.t))}</small><small>${tel ? `<a href="tel:${esc(tel)}">${esc(typeof fmtPhone === "function" ? fmtPhone(a.phone) : a.phone)}</a>` : ""}${tel && a.email ? " · " : ""}${a.email ? (REGA_MAIL.test(a.email) ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : esc(a.email)) : ""}</small>${regaChecks(a)}</div>
+    return `<li class="rg2-i"><button type="button" class="rg2-av" data-uc-app="${esc(a.id)}" data-tip="Открыть заявку|Фото, ФИО, телефон, почта" aria-label="Открыть заявку">${ph ? `<img alt="" src="${ph}">` : esc(initials(a.name))}</button>
+<div class="rg2-m"><b><button type="button" class="rg2-nm" data-uc-app="${esc(a.id)}">${esc(a.name)}</button></b><small>${who(a)} · ${esc(regaWhen(a.t))}</small><small>${tel ? `<a href="tel:${esc(tel)}">${esc(typeof fmtPhone === "function" ? fmtPhone(a.phone) : a.phone)}</a>` : ""}${tel && a.email ? " · " : ""}${a.email ? (REGA_MAIL.test(a.email) ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : esc(a.email)) : ""}</small>${regaChecks(a)}</div>
 <div class="rg2-b"><button type="button" class="rg2-go" data-rega-ok="${esc(a.id)}"${dis}>${mine ? "Одобряю…" : "Принять"}</button><button type="button" class="rg2-x" data-rega-no="${esc(a.id)}"${dis}>Отклонить</button></div></li>`; };
-  const old = a => `<li class="rg2-i sm"><div class="rg2-m"><b>${esc(fioShort(a.name))}</b><small>${who(a)} · ${esc(regaWhen(a.decided || a.t))}${a.status === "rejected" && a.note ? " · " + esc(a.note) : ""}${a.mail === false ? " · письмо не ушло" : ""}</small></div><span class="rg-c ${a.status === "approved" ? "ok" : "w"}">${a.status === "approved" ? "одобрена" : "отклонена"}</span></li>`;
+  const old = a => `<li class="rg2-i sm"><div class="rg2-m"><b><button type="button" class="rg2-nm" data-uc-app="${esc(a.id)}" title="Открыть заявку">${esc(fioShort(a.name))}</button></b><small>${who(a)} · ${esc(regaWhen(a.decided || a.t))}${a.status === "rejected" && a.note ? " · " + esc(a.note) : ""}${a.mail === false ? " · письмо не ушло" : ""}</small></div><span class="rg-c ${a.status === "approved" ? "ok" : "w"}">${a.status === "approved" ? "одобрена" : "отклонена"}</span></li>`;
   const rj = REGA.rej && pend.find(a => a.id === REGA.rej.id); if(REGA.rej && !rj) REGA.rej = null;
   return `${pend.length ? `<ul class="rg2-l">${pend.map(row).join("")}</ul>` : `<p class="lk-0">Новых заявок нет</p>`}
 <div class="rg2-f">${done.length ? `<button type="button" class="rg2-t" data-rega-hist aria-expanded="${REGA.hist}">${REGA.hist ? "Скрыть рассмотренные" : "Рассмотренные · " + done.length}</button>` : ""}<button type="button" class="rg2-t" data-rega-re data-tip="Обновить|Перечитать заявки и обращения с сервера">Обновить</button></div>
@@ -12426,9 +12426,80 @@ function cdxList(){
 ${sel.length ? `<div class="lk-f" style="margin-top:8px"><span style="color:var(--mut)">Выбрано: ${sel.length}</span><button type="button" class="zb pr lk-go" data-cdx-bulk>${CDX.flt === "act" ? "Отключить выбранные" : "Удалить выбранные"}</button></div>` : ""}
 ${CDX.ext ? `<div class="zmod" data-cdx-ovx><div class="zmod-c" role="dialog" aria-label="Продлить код"><b>Продлить код</b><p>${esc((INV.list.find(i => i.id === CDX.ext) || {}).c || "")}</p><div class="lk-t" style="margin-bottom:10px">${[1, 3, 7, 14, 30].map(n => `<button type="button" data-cdx-pd="${n}" class="${CDX.extD === n ? "on" : ""}">+${n} дн.</button>`).join("")}</div><span class="lk-find" style="display:block;margin-bottom:12px"><input data-cdx-xd inputmode="numeric" maxlength="3" placeholder="Своё число дней" value="${CDX.extD || ""}"></span><div class="zmod-b"><button type="button" class="zb" data-cdx-ovx>Отмена</button><button type="button" class="zb pr" data-cdx-xok${CDX.busy ? " disabled" : ""}>Продлить</button></div></div></div>` : ""}`;
 }
+/* владелец 09.12: карточка человека — открыть заявку и увидеть, кто это: фото, ФИО, телефон, почта, когда подана и кто одобрил.
+   Только администратору: сервер отдаёт её по одному человеку (user_card, v35), в общем списке телефонов и фото нет */
+const UC = { d: null, ph: "", load: false, err: "", big: false, cp: false };
+const ucWhen = t => { if(!t) return ""; const d = new Date(t); return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "") + (d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : "") + " " + ag3hm(d.getTime()); };
+const UC_IC = { tel: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>', mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>', cp: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>' };
+/* src: { app } — заявка из списка; { uid } — зарегистрированный человек */
+function ucOpen(src){
+  const a = src.app;
+  if(a && a.status === "approved" && a.uid) return ucOpen({ uid: a.uid, a });
+  UC.big = false; UC.cp = false; UC.err = ""; UC.ph = ""; UC.load = false;
+  if(a && !src.uid){
+    UC.d = { kind: "app", app: a, name: a.name, role: a.role, cls: a.cls, phone: a.phone, email: a.email };
+    UC.ph = REGA.photo[a.id] || "";
+    if(!UC.ph && a.hasAvatar){ UC.load = true; window.yadroApi("reg_avatar", { id: a.id }).then(j => { REGA.photo[a.id] = j.avatar; if(UC.d && UC.d.app === a){ UC.ph = j.avatar; } }).catch(e => { UC.err = "Фото не открылось. " + (e.message || ""); }).then(() => { UC.load = false; ucDraw(); }); }
+  } else {
+    const u = (INV.users || []).find(x => x.id === src.uid) || {};
+    UC.d = { kind: "user", uid: src.uid, name: u.name || (src.a && src.a.name) || "", role: u.role || (src.a && src.a.role), cls: u.cls || "", wait: true };
+    UC.load = true;
+    window.yadroApi("user_card", { id: src.uid }).then(j => { if(!UC.d || UC.d.uid !== src.uid) return; const c = j.card || {}; UC.d = Object.assign({ kind: "user", uid: src.uid }, c, { app: c.app }); UC.ph = j.avatar || ""; })
+      .catch(e => { if(UC.d) UC.d.wait = false; UC.err = /неизвест|unknown/i.test(e.message || "") ? "Карточку пока не отдаёт сервер: нужно обновить сервер до v35" : "Карточка не загрузилась. " + (e.message || "Нет ответа сервера"); })
+      .then(() => { UC.load = false; ucDraw(); });
+  }
+  ucDraw();
+}
+function ucClose(){ UC.d = null; const w = document.querySelector("#mk-layer .mk-uc"); if(w) w.innerHTML = ""; }
+function ucHtml(){
+  const d = UC.d; if(!d) return "";
+  const a = d.app, tel = String(d.phone || "").replace(/[^\d+]/g, ""), pend = d.kind === "app" && a.status === "pending", rej = d.kind === "app" && a.status === "rejected";
+  const who = (INV_RN[d.role] || d.role || "") + (d.cls ? " · " + d.cls : (d.classes && d.classes.length ? " · " + d.classes.join(", ") : ""));
+  const row = (k, v) => v ? `<div class="uc-r"><span>${k}</span><div>${v}</div></div>` : "";
+  const ph = UC.ph ? `<button type="button" class="uc-ph" data-uc-big aria-label="${UC.big ? "Уменьшить фото" : "Увеличить фото"}"><img alt="Фото: ${esc(d.name)}" src="${UC.ph}"></button>` : `<span class="uc-ph">${UC.load ? "…" : esc(initials(d.name || "?"))}</span>`;
+  const phNote = !UC.ph && !UC.load ? (rej ? "фото удалено после отказа" : d.kind === "user" && !d.wait ? "фото нет" : "") : "";
+  let app = "";
+  if(a){
+    const st = d.kind === "user" ? `подана ${esc(ucWhen(a.t))}<br>одобрена ${esc(ucWhen(a.decided))}${a.by ? " · " + esc(fioShort(a.by)) : ""}`
+      : pend ? `подана ${esc(ucWhen(a.t))} · ждёт решения` : `подана ${esc(ucWhen(a.t))}<br>отклонена ${esc(ucWhen(a.decided))}${a.note ? " · " + esc(a.note) : ""}`;
+    const c = a.checks, chips = [];
+    if(c){ chips.push(["почта подтверждена", "ok"]); if(c.dup) chips.push(["почта уже у другого аккаунта", "w"]);
+      if(c.inList === true) chips.push(["есть в списке класса", "ok"]); else if(c.inList === false) chips.push(["нет в списке класса", "w"]);
+      if(c.child) chips.push(["ребёнок: " + c.child, "ok"]); if(c.ua === "script") chips.push(["не из браузера", "w"]);
+      if(c.cc && c.cc !== "RU") chips.push(["страна: " + c.cc, "w"]); if(c.fill != null) chips.push(["анкета за " + (c.fill < 60000 ? Math.round(c.fill / 1000) + " с" : Math.round(c.fill / 60000) + " мин"), c.fill < 20000 ? "w" : ""]); }
+    const diff = d.kind === "user" && ((a.phone && a.phone !== d.phone) || (a.email && a.email !== d.email)) ? `<br><small>в заявке: ${esc([a.phone !== d.phone && a.phone ? fmtPhone(a.phone) : "", a.email !== d.email ? a.email : ""].filter(Boolean).join(", "))}</small>` : "";
+    app = row("Заявка", st + diff) + (chips.length ? `<div class="uc-cs">${chips.map(([t, k]) => `<span class="rg-c ${k}">${esc(t)}</span>`).join("")}</div>` : "");
+  } else if(d.kind === "user" && !d.wait) app = row("Заявка", `<small>нет: аккаунт создан по коду${d.created ? " " + esc(ucWhen(Date.parse(d.created))) : ""}</small>`);
+  const b = REGA.busy ? " disabled" : "";
+  const foot = pend ? `<button type="button" class="zb" data-uc-no="${esc(a.id)}"${b}>Отклонить</button><button type="button" class="zb pr" data-uc-ok="${esc(a.id)}"${b}>${REGA.busy === "d:" + a.id ? "Одобряю…" : "Принять"}</button>`
+    : `<button type="button" class="zb" data-uc-cp${d.wait ? " disabled" : ""}>${UC.cp ? "Скопировано" : "Скопировать"}</button><button type="button" class="zb pr" data-uc-x>Закрыть</button>`;
+  return `<div class="zmod" data-uc-bg><div class="zmod-c uc${UC.big ? " big" : ""}" role="dialog" aria-modal="true" aria-label="Карточка: ${esc(d.name)}">
+<button type="button" class="uc-x" data-uc-x aria-label="Закрыть" title="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="uc-h">${ph}<div><b>${esc(d.name || "Без имени")}</b><small>${esc(who)}</small>${phNote ? `<small>${phNote}</small>` : ""}</div></div>
+${UC.err ? `<p class="uc-e" role="alert">${esc(UC.err)}</p>` : ""}
+<div class="uc-l">${d.wait ? `<div class="uc-r"><span>Данные</span><div><small>загружаю…</small></div></div>` : row("Телефон", tel ? `<a href="tel:${esc(tel)}">${UC_IC.tel}${esc(fmtPhone(d.phone))}</a>` : `<small>не указан</small>`) + row("Почта", d.email ? `<a href="mailto:${esc(d.email)}">${UC_IC.mail}${esc(d.email)}</a>` : `<small>нет</small>`) + (d.kind === "user" ? row("Вход", esc(uzWhen(d.last))) : "") + app}</div>
+<div class="zmod-b">${foot}</div></div></div>`;
+}
+function ucDraw(){
+  let L = document.getElementById("mk-layer"); if(!L){ L = document.createElement("div"); L.id = "mk-layer"; document.body.appendChild(L); }
+  let w = L.querySelector(".mk-uc"); if(!w){ w = document.createElement("div"); w.className = "mk mk-uc"; L.appendChild(w);
+    w.addEventListener("click", e => { const g = s => e.target.closest(s); let x;
+      if(e.target.matches("[data-uc-bg]") || g("[data-uc-x]")){ ucClose(); return; }
+      if(g("[data-uc-big]")){ UC.big = !UC.big; ucDraw(); return; }
+      if(g("[data-uc-cp]") && UC.d){ const d = UC.d, t = [d.name, d.phone ? fmtPhone(d.phone) : "", d.email].filter(Boolean).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { UC.cp = true; ucDraw(); }).catch(() => {}); return; }
+      if((x = g("[data-uc-ok]"))){ const id = x.dataset.ucOk; ucClose(); regaDecide(id, true); return; }
+      if((x = g("[data-uc-no]"))){ const id = x.dataset.ucNo; ucClose(); REGA.rej = { id, note: "" }; REGA.err = ""; invRefresh(); const i = document.querySelector("[data-rega-note]"); if(i) i.focus(); return; }
+    }); }
+  w.innerHTML = ucHtml();
+  const x = w.querySelector(".uc-x"); if(x && !w.contains(document.activeElement)) x.focus({ preventScroll: true });
+}
+document.addEventListener("keydown", e => { if(e.key === "Escape" && UC.d){ if(UC.big){ UC.big = false; ucDraw(); } else ucClose(); } });
+document.addEventListener("click", e => { const x = e.target.closest && e.target.closest("[data-uc-app],[data-uc-uid]"); if(!x || !window.yadroApi) return;
+  if(x.dataset.ucUid){ ucOpen({ uid: x.dataset.ucUid }); return; }
+  const a = (REGA.list || []).find(q => q.id === x.dataset.ucApp); if(a) ucOpen({ app: a }); });
 function invUser(u){
   const op = INVU.open === u.id, c = INVU.code[u.id], ways = [u.hasPasskey ? "ключ" : "", u.email ? "почта" : "", u.ya ? "Яндекс" : ""].filter(Boolean).join(", ");
-  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
+  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `<button type="button" data-uc-uid="${esc(u.id)}">Заявка</button>${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
 }
 /* сборка 675: привязка родителя к детям (макет 9) — список детей, «Отвязать», поиск «Привязать ещё ребёнка» */
 const pklKids = u => (Array.isArray(u.children) && u.children.length ? u.children : u.child ? [u.child] : []);
@@ -12661,8 +12732,8 @@ function uzRows(){
       const delT = isMe ? "Себя удалить нельзя" : own ? "Аккаунт владельца удалить нельзя" : "Удалить аккаунт и освободить почту";
       const roles = UZ.role === u.id ? `<div class="uz-menu" role="menu" aria-label="Роль">${UZ_ROLES.map(([id, n]) => `<button type="button" role="menuitemradio" aria-checked="${uzG(u) === id}" class="${uzG(u) === id ? "on" : ""}" data-uz-setrole="${esc(u.id)}|${id}">${n}${uzG(u) === id ? icon('<path d="M5 12l5 5 9-10"/>') : ""}</button>`).join("")}<small>Сразу закрывает его сессии — войдёт заново с новыми правами.</small></div>` : "";
       return `<div class="uz-li">
-<span class="uz-av" aria-hidden="true">${esc(initials(u.name))}</span>
-<div class="uz-who"><div class="uz-nm"><b title="${esc(u.name)}">${esc(u.name)}</b>${isMe ? `<span class="uz-st">это вы</span>` : ""}</div>
+<button type="button" class="uz-av" data-uc-uid="${esc(u.id)}" aria-label="Открыть карточку: ${esc(u.name)}" title="Карточка: фото, телефон, почта">${esc(initials(u.name))}</button>
+<div class="uz-who"><div class="uz-nm"><b title="${esc(u.name)}"><button type="button" class="uz-nmb" data-uc-uid="${esc(u.id)}">${esc(u.name)}</button></b>${isMe ? `<span class="uz-st">это вы</span>` : ""}</div>
 <button type="button" class="uz-rb${canRole ? "" : " off"}" ${canRole ? `data-uz-role="${esc(u.id)}" aria-haspopup="menu" aria-expanded="${UZ.role === u.id}"` : `aria-disabled="true"`} title="${canRole ? "Сменить роль" : isMe ? "Свою роль менять нельзя" : "Роль владельца не меняется"} · вход: ${esc(via)}">${esc(uzSub(u, all))}${canRole ? icon('<path d="M6 9l6 6 6-6"/>') : ""}</button>${roles}</div>
 <span class="uz-last">${esc(uzWhen(u.last))}</span>
 <div class="uz-qa${UZ.open === u.id ? " open" : ""}">
@@ -19572,6 +19643,14 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
     '@media(max-width:520px){#yd-reg{padding:0;background:#fff}#yd-reg .c{border-radius:0;min-height:100%;padding:24px 20px}}' +
     '#yd-reg.dk,#yd-reg.dk .c{background:#141412;color:#EDEBE6}#yd-reg.dk{background:#0E0E0D}#yd-reg.dk p,#yd-reg.dk label,#yd-reg.dk .av .t{color:#C9C4BA}#yd-reg.dk .mut,#yd-reg.dk .hd span,#yd-reg.dk .ft,#yd-reg.dk a[aria-disabled=true]{color:#9C978D}#yd-reg.dk input[type=text],#yd-reg.dk input[type=email],#yd-reg.dk input[type=tel]{background:#1C1B19;color:#EDEBE6;border-color:#34322D}#yd-reg.dk button.x{background:#2A2925;color:#EDEBE6}#yd-reg.dk .cd i,#yd-reg.dk .tr{background:#1C1B19}#yd-reg.dk .av .ph{background:#3A2C25;color:#F2B08F}#yd-reg.dk .av label.f,#yd-reg.dk .e,#yd-reg.dk a{color:#F2B08F}#yd-reg.dk .ft{border-color:#2A2925}#yd-reg.dk .tr s{background:#45423C}#yd-reg.dk .tr s.ok{background:#4FA873}#yd-reg.dk .tr s.now{background:#E0764F}#yd-reg.dk .tr s.no{background:#F2B08F}' +
     '@media(max-width:520px){#yd-reg.dk{background:#141412}}' +
+    '#yd-reg .av .ph.on{cursor:pointer}#yd-reg .av .t{display:flex;flex-direction:column;gap:2px}#yd-reg .av .fb{display:flex;gap:6px;align-items:center;margin-left:-8px}#yd-reg .av .fb label.f{margin:0}#yd-reg .av .fb a{font-size:14px;font-weight:500;margin:0}#yd-reg .av .fb a[hidden]{display:none}' +
+    '#yd-reg .cr{position:fixed;inset:0;z-index:5;background:rgba(20,19,17,.55);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '#yd-reg .cw{width:min(360px,100%);box-sizing:border-box;background:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}#yd-reg .cw>b{font-size:18px;font-weight:600}' +
+    '#yd-reg .cs{position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#1D1C1A;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#yd-reg .cs.dr{cursor:grabbing}#yd-reg .cs:focus{outline:0}#yd-reg .cs:focus-visible i{outline-color:#E0764F}' +
+    '#yd-reg .cs img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}#yd-reg .cs i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(20,19,17,.55);outline:2px solid rgba(255,255,255,.75);outline-offset:-2px;pointer-events:none}' +
+    '#yd-reg .cz{display:flex;align-items:center;gap:10px}#yd-reg .cz input{flex:1;min-width:0;accent-color:#C8643C;margin:0}#yd-reg .cz button{width:32px;height:32px;flex:none;border-radius:50%;background:#F1EFEA;color:#1D1C1A;font-size:20px;line-height:1}' +
+    '#yd-reg .cb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#yd-reg .cb2 button{height:42px;font-size:15px}' +
+    '#yd-reg.dk .cw{background:#141412}#yd-reg.dk .cz button{background:#2A2925;color:#EDEBE6}' +
     '@media(prefers-reduced-motion:reduce){#yd-reg button,#yd-reg a{transition:none}}html[data-motion="off"] #yd-reg button,html[data-motion="off"] #yd-reg a,html[data-motion="off"] #yd-reg label.f{transition:none}' +
     '</style><div class="c"><div class="hd"><svg width="26" height="26" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#C8643C" stroke-width="6"><ellipse rx="42" ry="15.5"/><ellipse rx="42" ry="15.5" transform="rotate(60)"/><ellipse rx="42" ry="15.5" transform="rotate(120)"/></g><circle r="8" fill="#C8643C"/></svg><b>Ядро</b><span id="yd-reg-st"></span></div><p id="yd-reg-sub" class="mut">Проверяем ссылку…</p><div id="yd-reg-body" style="display:flex;flex-direction:column;gap:14px"></div><p class="ft">Что-то не получается? <a id="yd-reg-sup" role="button" tabindex="0">Написать в поддержку</a></p></div>';
   document.body.appendChild(el);
@@ -19579,21 +19658,72 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
   var sup = el.querySelector("#yd-reg-sup"), supGo = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Регистрация", contact: PREV ? PREV.m : "", name: PREV ? PREV.n : "" }); };
   sup.onclick = supGo; sup.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); supGo(); } };
   function err(m){ var e = body.querySelector(".e"); if(e) e.textContent = m || ""; }
-  function avatarFrom(file){
+  /* владелец 09.12: фото перед отправкой можно подвинуть и приблизить — в круге видно, что получится. Уходит квадрат до 512 px */
+  var CROP = null;   // выбранное фото и положение в круге: чтобы «Поправить» открывало то же самое
+  function photoOpen(file){
     return new Promise(function(res, rej){
       if(!file) return rej(new Error("Добавьте фото"));
       if(file.type && !/^image\//.test(file.type)) return rej(new Error("Это не фото. Выберите картинку JPG или PNG"));
       var img = new Image(), url = URL.createObjectURL(file);
-      img.onload = function(){
-        var max = 512, sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
-        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        var q = 0.9, d = c.toDataURL("image/jpeg", q);
-        while(d.length > 270000 && q > 0.4){ q -= 0.1; d = c.toDataURL("image/jpeg", q); }
-        d.length > 270000 ? rej(new Error("Фото слишком большое. Выберите другое")) : res(d);
-      };
+      img.onload = function(){ if(CROP && CROP.url !== url) URL.revokeObjectURL(CROP.url); res({ img: img, url: url, st: null }); };
       img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("Не получилось открыть фото. Попробуйте JPG или PNG")); };
       img.src = url;
+    });
+  }
+  function cropper(src){
+    return new Promise(function(res){
+      var img = src.img, W = img.naturalWidth || img.width, Hh = img.naturalHeight || img.height, prevFocus = document.activeElement;
+      var ov = document.createElement("div"); ov.className = "cr";
+      ov.innerHTML = '<div class="cw" role="dialog" aria-modal="true" aria-labelledby="yd-cr-h"><b id="yd-cr-h">Фото</b><p class="mut">Подвиньте и приблизьте. Останется то, что в круге</p>' +
+        '<div class="cs" tabindex="0" aria-label="Фото: двигайте стрелками, приближайте плюсом и минусом"><img alt="" draggable="false" src="' + src.url + '"><i></i></div>' +
+        '<div class="cz"><button type="button" data-z="-1" aria-label="Отдалить">−</button><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Масштаб"><button type="button" data-z="1" aria-label="Приблизить">+</button></div>' +
+        '<div class="cb2"><button type="button" class="x" data-c="0">Отмена</button><button type="button" data-c="1">Готово</button></div></div>';
+      el.appendChild(ov);
+      var cs = ov.querySelector(".cs"), im = cs.querySelector("img"), rng = ov.querySelector("input[type=range]");
+      var st = src.st ? { z: src.st.z, x: src.st.x, y: src.st.y } : { z: 1, x: W / 2, y: Hh / 2 };   // масштаб и точка фото в центре круга
+      var S = 1, base = 1;
+      function fit(){ S = cs.clientWidth || 300; base = S / Math.min(W, Hh); }
+      function draw(){
+        st.z = Math.min(4, Math.max(1, st.z)); var s = base * st.z, h = S / 2 / s;
+        st.x = Math.min(W - h, Math.max(h, st.x)); st.y = Math.min(Hh - h, Math.max(h, st.y));
+        im.style.width = W + "px"; im.style.height = Hh + "px";
+        im.style.transform = "translate(" + (S / 2 - st.x * s) + "px," + (S / 2 - st.y * s) + "px) scale(" + s + ")";
+        rng.value = st.z;
+      }
+      fit(); draw();
+      var ro = window.ResizeObserver ? new ResizeObserver(function(){ fit(); draw(); }) : null; if(ro) ro.observe(cs);
+      /* палец или мышь — двигать; два пальца — приблизить; колесо — тоже */
+      var P = {}, pinch = 0;
+      var dist = function(){ var k = Object.keys(P); return k.length < 2 ? 0 : Math.hypot(P[k[0]].x - P[k[1]].x, P[k[0]].y - P[k[1]].y); };
+      cs.addEventListener("pointerdown", function(e){ cs.setPointerCapture(e.pointerId); P[e.pointerId] = { x: e.clientX, y: e.clientY }; pinch = dist(); cs.classList.add("dr"); });
+      cs.addEventListener("pointermove", function(e){ var p = P[e.pointerId]; if(!p) return; var n = Object.keys(P).length, s = base * st.z;
+        if(n === 1){ st.x -= (e.clientX - p.x) / s; st.y -= (e.clientY - p.y) / s; }
+        p.x = e.clientX; p.y = e.clientY;
+        if(n === 2){ var d = dist(); if(pinch && d) st.z *= d / pinch; pinch = d; }
+        draw(); });
+      var up = function(e){ delete P[e.pointerId]; pinch = dist(); if(!Object.keys(P).length) cs.classList.remove("dr"); };
+      cs.addEventListener("pointerup", up); cs.addEventListener("pointercancel", up);
+      cs.addEventListener("wheel", function(e){ e.preventDefault(); st.z *= Math.exp(-e.deltaY * 0.0015); draw(); }, { passive: false });
+      rng.addEventListener("input", function(){ st.z = +rng.value; draw(); });
+      ov.querySelectorAll("[data-z]").forEach(function(b){ b.onclick = function(){ st.z *= b.dataset.z > 0 ? 1.15 : 1 / 1.15; draw(); }; });
+      cs.addEventListener("keydown", function(e){ var s = base * st.z, k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if(k){ e.preventDefault(); st.x += k[0] * 12 / s; st.y += k[1] * 12 / s; draw(); } else if(e.key === "+" || e.key === "="){ st.z *= 1.15; draw(); } else if(e.key === "-"){ st.z /= 1.15; draw(); } });
+      function done(ok){
+        if(ro) ro.disconnect(); document.removeEventListener("keydown", esc, true); ov.remove(); if(prevFocus && prevFocus.focus) prevFocus.focus();
+        if(!ok) return res(null);
+        var s = base * st.z, side = S / s, n = Math.max(64, Math.min(512, Math.round(side))), c = document.createElement("canvas"); c.width = c.height = n;
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, n, n); g.imageSmoothingQuality = "high";
+        g.drawImage(img, st.x - side / 2, st.y - side / 2, side, side, 0, 0, n, n);
+        var q = 0.9, d = c.toDataURL("image/jpeg", q);
+        while(d.length > 270000 && q > 0.4){ q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+        res({ d: d, st: { z: st.z, x: st.x, y: st.y }, big: d.length > 270000 });
+      }
+      function esc(e){ if(e.key === "Escape"){ e.stopPropagation(); done(false); } }
+      document.addEventListener("keydown", esc, true);
+      ov.querySelector("[data-c='0']").onclick = function(){ done(false); };
+      ov.querySelector("[data-c='1']").onclick = function(){ done(true); };
+      ov.addEventListener("click", function(e){ if(e.target === ov) done(false); });
+      cs.focus({ preventScroll: true });
     });
   }
   var ROLE = "", PREV = null, INFO = {}, st = el.querySelector("#yd-reg-st"), pollT = null;
@@ -19613,19 +19743,24 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       '<label>Фамилия, имя, отчество<input id="yd-reg-n" type="text" autocomplete="name" maxlength="120"></label>' +
       '<label>Телефон<input id="yd-reg-p" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="18"></label>' +
       '<label>Почта<input id="yd-reg-e" type="email" inputmode="email" autocomplete="email" maxlength="120"><span class="mut">Придёт код и письма о входе. Входить по почте нельзя</span></label>' +
-      '<div class="av"><span class="ph" id="yd-reg-ph">?</span><span class="t">Фото, чтобы школа узнала вас<br><label class="f">Выбрать фото<input id="yd-reg-f" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></span></div>' +
+      '<div class="av"><span class="ph" id="yd-reg-ph">?</span><span class="t">Фото, чтобы школа узнала вас<span class="fb"><label class="f"><span id="yd-reg-fl">Выбрать фото</span><input id="yd-reg-f" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label><a id="yd-reg-fix" role="button" tabindex="0" hidden>Поправить</a></span></span></div>' +
       '<label class="cb"><input id="yd-reg-c" type="checkbox"><span>Согласен(на) на обработку персональных данных для работы платформы</span></label>' +
       '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-go" type="button">Прислать код</button>' +
       '<p class="mut" style="text-align:center">Ссылка одноразовая</p>';
     var file = null, go = body.querySelector("#yd-reg-go"), T0 = Date.now(), ph = body.querySelector("#yd-reg-ph"), nm = body.querySelector("#yd-reg-n"), tel = body.querySelector("#yd-reg-p"), em = body.querySelector("#yd-reg-e");
     var ini = function(){ if(file) return; var w = nm.value.trim().split(/\s+/).filter(Boolean); ph.textContent = w.length ? (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase() : "?"; };
-    var showPh = function(d){ ph.innerHTML = '<img alt="" src="' + d + '">'; };
+    var fix = body.querySelector("#yd-reg-fix"), fl = body.querySelector("#yd-reg-fl");
+    var showPh = function(d){ ph.innerHTML = '<img alt="" src="' + d + '">'; ph.classList.add("on"); ph.title = "Поправить фото"; fix.hidden = !CROP; fl.textContent = "Другое фото"; };
+    /* обрезка: «Готово» — фото в анкете, «Отмена» — остаётся прежнее */
+    var crop = function(src){ return cropper(src).then(function(r){ if(!r) return; if(r.big) return err("Фото слишком большое. Выберите другое"); src.st = r.st; CROP = src; file = r.d; showPh(r.d); err(""); }); };
+    var refix = function(){ if(CROP) crop(CROP); };
+    fix.onclick = refix; fix.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); refix(); } }; ph.onclick = function(){ if(file) refix(); };
     nm.addEventListener("input", ini);
     tel.addEventListener("input", function(){ var caretEnd = tel.selectionStart === tel.value.length; var f = fmtTel(tel.value); if(caretEnd && f !== tel.value) tel.value = f; });
     tel.addEventListener("blur", function(){ if(tel.value) tel.value = fmtTel(tel.value); });
     [nm, tel, em].forEach(function(i){ i.addEventListener("input", function(){ i.classList.remove("bad"); }); });
     if(PREV){ nm.value = PREV.n; tel.value = PREV.p; em.value = PREV.m; body.querySelector("#yd-reg-c").checked = true; file = PREV.file; if(file) showPh(file); em.focus(); } else nm.focus();
-    body.querySelector("#yd-reg-f").onchange = function(ev){ var f = ev.target.files[0]; if(!f) return; avatarFrom(f).then(function(d){ file = d; showPh(d); err(""); }).catch(function(e){ err(e.message); }); };
+    body.querySelector("#yd-reg-f").onchange = function(ev){ var f = ev.target.files[0]; ev.target.value = ""; if(!f) return; photoOpen(f).then(crop).catch(function(e){ err(e.message); }); };
     var bad = function(i, m){ i.classList.add("bad"); i.focus(); err(m); };
     function submit(){
       var n = nm.value.trim().replace(/\s+/g, " "), p = tel.value.trim(), m = em.value.trim().toLowerCase();
@@ -22687,6 +22822,38 @@ span.gn-like{width:24px;height:24px;cursor:default}
 html[data-theme="dark"] .rg-c.ok{color:#7CC79A}html[data-theme="dark"] .rg-c.w{color:#F2B08F}
 @media(max-width:640px){#inv-p#inv-p#inv-p .rg2-i{grid-template-columns:auto minmax(0,1fr)}#inv-p#inv-p#inv-p .rg2-i.col,#inv-p#inv-p#inv-p .rg2-i.sm{grid-template-columns:minmax(0,1fr)}#inv-p#inv-p#inv-p .rg2-b{grid-column:1/-1;justify-content:stretch}#inv-p#inv-p#inv-p .rg2-b button{flex:1}#inv-p#inv-p#inv-p .rg2-i.sm>.rg-c{justify-self:start}}
 
+/* 09.12: карточка человека (заявка): фото, ФИО, телефон, почта */
+#mk-layer .mk-uc .zmod-c.uc{position:relative;width:min(440px,100%);padding:20px 20px 16px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box}
+#mk-layer .mk-uc .uc.big .uc-x{z-index:1;top:28px;right:28px;background:rgba(255,255,255,.9);color:#23211E}
+#mk-layer .mk-uc .uc-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--mut);transition:background-color .15s}
+#mk-layer .mk-uc .uc-x:hover{background:var(--pl);color:var(--ink)}
+#mk-layer .mk-uc .uc-x svg,#mk-layer .mk-uc .uc-r a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mk-layer .mk-uc .uc-h{display:flex;gap:14px;align-items:center;padding-right:30px}
+#mk-layer .mk-uc .uc-ph{width:72px;height:72px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--acc2);color:var(--acc);font:500 24px/1 inherit;padding:0;cursor:default;transition:width .2s,height .2s,border-radius .2s}
+#mk-layer .mk-uc button.uc-ph{cursor:zoom-in}
+#mk-layer .mk-uc .uc-ph img{width:100%;height:100%;object-fit:cover;display:block}
+#mk-layer .mk-uc .uc.big .uc-h{flex-direction:column;align-items:flex-start;padding-right:0}
+#mk-layer .mk-uc .uc.big .uc-ph{width:100%;height:auto;aspect-ratio:1;border-radius:16px;cursor:zoom-out}
+#mk-layer .mk-uc .uc-h>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+#mk-layer .mk-uc .uc-h b{font:600 17px/1.25 inherit;overflow-wrap:anywhere}
+#mk-layer .mk-uc .uc-h small,#mk-layer .mk-uc .uc-r small{font-size:12.5px;color:var(--mut)}
+#mk-layer .mk-uc .uc-e{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:var(--acc2);font-size:13px}
+#mk-layer .mk-uc .uc-l{margin:14px 0 4px;border-top:1px solid var(--line)}
+#mk-layer .mk-uc .uc-r{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.4}
+#mk-layer .mk-uc .uc-r>span{color:var(--mut);font-size:12.5px;padding-top:1px}
+#mk-layer .mk-uc .uc-r>div{min-width:0;overflow-wrap:anywhere}
+#mk-layer .mk-uc .uc-r a{display:inline-flex;gap:7px;align-items:center;color:var(--ink);text-decoration:none;border-radius:8px;padding:2px 6px;margin:-2px -6px;transition:background-color .15s}
+#mk-layer .mk-uc .uc-r a svg{color:var(--acc)}
+#mk-layer .mk-uc .uc-r a:hover{background:var(--pl)}
+#mk-layer .mk-uc .uc-cs{display:flex;flex-wrap:wrap;gap:4px;padding:9px 0 0 82px}
+#mk-layer .mk-uc .zmod-b{margin-top:14px}
+#mk-layer .mk-uc .zmod-b .zb{height:34px;padding:0 16px}
+#inv-p#inv-p#inv-p .rg2-nm{appearance:none;border:0;background:none;padding:1px 4px;margin:-1px -4px;border-radius:6px;font:inherit;color:inherit;cursor:pointer;text-align:left;transition:background-color .15s}
+#inv-p#inv-p#inv-p .rg2-nm:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mk-usr2 .uz-nmb{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;transition:color .15s}
+.mk-usr2 .uz-nmb:hover{color:var(--acc)}
+.mk-usr2 button.uz-av{cursor:pointer;border:0;padding:0;font:inherit}
+@media(max-width:520px){#mk-layer .mk-uc .uc-r{grid-template-columns:64px minmax(0,1fr)}#mk-layer .mk-uc .uc-cs{padding-left:0}#mk-layer .mk-uc .uc-ph{width:60px;height:60px;font-size:20px}#mk-layer .mk-uc .uc-h{gap:12px}}
 /* сборка 668: автопроверки заявок */
 .rg-cs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;clear:both}
 .rg-c{font-size:11.5px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted)}
