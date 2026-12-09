@@ -7,9 +7,9 @@
 #   ASC_KEY_P8      — всё содержимое файла AuthKey_XXXX.p8
 #   APPLE_TEAM_ID   — Team ID (10 знаков) из developer.apple.com → Membership
 #
-# Без секретов workflow только собирает приложение (проверка, что код компилируется).
-# Запуск: любой пуш в ветку ios-app с изменениями в ios-app/ или в этом файле,
-# либо кнопка «Re-run all jobs» у последнего запуска во вкладке Actions.
+# Пуш в ветку ios-app только собирает приложение (проверка, что код компилируется).
+# В TestFlight сборка уходит ТОЛЬКО при ручном запуске (Actions → iOS TestFlight →
+# Run workflow, ветка ios-app) — по команде владельца. Правки копятся в ios-app/CHANGES.md.
 name: iOS TestFlight
 
 on:
@@ -19,6 +19,11 @@ on:
       - "ios-app/**"
       - ".github/workflows/ios-testflight.yml"
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Отправить сборку в TestFlight"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -53,6 +58,10 @@ jobs:
               echo "Не заданы секреты:$missing. Приложение собрано только для проверки."
               echo "Добавьте их в **Settings → Secrets and variables → Actions** и нажмите **Re-run all jobs**."
             } >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.upload }}" != "true" ]; then
+            echo "Проверочная сборка: в TestFlight не отправляется (только ручной запуск по команде владельца)."
+            echo "### Проверочная сборка, в TestFlight не отправлялась" >> "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
