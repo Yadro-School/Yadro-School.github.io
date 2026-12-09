@@ -253,8 +253,12 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     const st = await open({ ua: UA_IPHONE }), p = st.page;
     await sleep(500);
     await st.mode("cancel"); await p.click("#yd-login #yd-pk"); await sleep(1900);
-    let e = await p.locator("#yd-login .e").textContent();
-    ok(/^Вход не подтверждён\. Нажмите ещё раз\. Если на этом iPhone ещё нет ключа/.test(e) && await p.evaluate(() => !document.querySelector("#yd-pk").disabled), "З: окно входа закрыли — понятный текст, кнопка жива — " + e);
+    /* сборка 720: ключа на этом iPhone не было и окно закрыли — экран «Face ID ещё не включён» (MAX, код приглашения, «Face ID ещё раз») */
+    const nk = await p.locator("#yd-login #yd-h").textContent();
+    ok(/ещё не включён/.test(nk) && await p.locator("#yd-login #yd-nkr").count() === 1 && await p.locator("#yd-login #yd-nkc").count() === 1, "З: окно входа закрыли, ключа здесь нет — экран «Face ID ещё не включён» — " + nk);
+    await p.click("#yd-login #yd-nkr"); await sleep(1900);
+    let e = await p.locator("#yd-login").textContent();
+    ok(/ещё не включён/.test(e) && await p.locator("#yd-login #yd-pk").count() === 0, "З: «Face ID ещё раз» — снова окно Face ID, после отказа тот же экран");
     ok(st.count("pk_auth_begin") === 1, "З: отказ не тратит запрос входа");
     await st.cx.close();
     /* ключ есть на устройстве, но сервер его больше не знает (ключ отключили на сайте) */

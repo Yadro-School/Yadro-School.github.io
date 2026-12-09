@@ -6200,7 +6200,13 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var err = function(t){ var e = body.querySelector(".e"); if(e) e.textContent = t || ""; };
     var hasYa = false;   // сборка 689: вход через Яндекс ID убран (владелец 04.12: «Яндекс ID уберём вообще»)
     var E = '<p class="e" role="alert" aria-live="polite"></p>';
-    var pkGo = function(btn, second){ err(""); if(btn) btn.disabled = true; pkLogin(second).catch(function(e){ if(btn && btn.isConnected) btn.disabled = false; err(e.message || "Не получилось войти по ключу"); }); };
+    var pkGo = function(btn, second){ err(""); if(btn) btn.disabled = true; pkLogin(second).catch(function(e){ if(btn && btn.isConnected) btn.disabled = false;
+      /* сборка 720: ключа на этом устройстве нет (или окно закрыли) — понятный экран «Face ID ещё не включён» вместо строки ошибки */
+      var hereK = false; try { hereK = !!localStorage.getItem("yd-pk-here"); } catch(x) {}
+      if(!second && !hereK && !(PK.quick > 0) && e && (e.name === "NotAllowedError" || e.name === "AbortError") && btn && btn.id === "yd-pk"){ stepNoKey(); return; }   // мгновенный отказ браузера (PK.quick) — прежний честный текст про браузер
+      err(e.message || "Не получилось войти по ключу"); }); };
+    var PHL = false; try { PHL = matchMedia("(max-width: 640px)").matches; } catch(e) {}
+    var autoFid = false;
     /* сборка 668: первый экран — три способа входа; код приглашения (сотрудникам) — ссылкой ниже */
     /* сборка 688: первый экран — вариант 1 «Face ID главный». Ключ уже есть на этом устройстве — главная кнопка Face ID (по устройству);
        ключа нет — главное поле почты и «Прислать код», а кнопка ключа ниже (ключ мог прийти с другого устройства через iCloud) */
@@ -6218,9 +6224,10 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       try { here = !!localStorage.getItem("yd-pk-here"); } catch(e) {}
       /* сборка 701 (владелец 05.12): входа по почте нет — Face ID и MAX. Почта — только при регистрации.
          До даты перехода — маленькая ссылка «Войти по почте» для тех, кто ещё не подключил способ входа; владелец входит по ?mail=1 */
-      v1(true, false); h1.textContent = "Вход в дневник"; sub.textContent = "";
+      card.classList.remove("nk"); v1(true, PHL && pkShow && !pkNo); h1.textContent = "Вход в дневник"; sub.textContent = "";
       var mailT = MAIL_UNTIL - Date.now() > 0, mailD = new Date(MAIL_UNTIL - 1).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Asia/Yekaterinburg" });
-      body.innerHTML = '<button id="yd-pk" class="fb">' + PKBTN + '</button>' + (pkNo ? '<p class="s yd-pkno" hidden>Face ID работает только в Safari. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
+      body.innerHTML = (pkShow && !pkNo ? '<p class="yd-lsub">' + (IOS ? "Посмотрите на экран — и вы внутри." : "Подтвердите вход — и вы внутри.") + ' Без паролей и кодов.</p>' : "") +
+        '<button id="yd-pk" class="fb">' + PKBTN + '</button>' + (pkNo ? '<p class="s yd-pkno" hidden>Face ID работает только в Safari. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
         '<div id="yd-mxs"><button class="g" id="yd-mx" type="button">Войти через MAX</button></div>' +
         '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p>' +
         (PKW && !pkNo ? '<p class="s" style="margin-top:6px">Face ID не работает ' + PKWHERE + '. Войдите через MAX.</p>' : "") +
@@ -6228,7 +6235,11 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
         '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа — откройте ссылку-приглашение.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
       var pk = body.querySelector("#yd-pk");
       if(pkNo || !pkShow){ pk.onclick = function(){ var n = body.querySelector(".yd-pkno"); if(n){ n.hidden = false; return; } err("Face ID здесь не работает. Войдите через MAX"); }; }
-      else { pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
+      else { pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000);
+        var fidEl = card.querySelector(":scope > .fid"); if(fidEl){ fidEl.setAttribute("role", "button"); fidEl.tabIndex = 0; fidEl.setAttribute("aria-label", PKBTN); fidEl.onclick = function(){ pk.click(); }; fidEl.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pk.click(); } }; }
+        /* сборка 720: в приложении «Ядро» на iPhone Face ID спрашивается сам, если на этом iPhone уже входили (один раз за открытие) */
+        var auto0 = false; try { auto0 = !!sessionStorage.getItem("yd-fid-auto"); } catch(e) {}
+        if(window.yadroAppPasskey && here && !autoFid && !auto0){ autoFid = true; try { sessionStorage.setItem("yd-fid-auto", "1"); } catch(e) {} setTimeout(function(){ if(pk.isConnected && !pk.disabled) pk.click(); }, 450); } }
       var ml = body.querySelector("#yd-mlt"); if(ml){ ml.onclick = stepEmail; ml.onkeydown = function(e){ if(e.key === "Enter") stepEmail(); }; }
       var iv = body.querySelector("#yd-inv"); iv.onclick = stepCode; iv.onkeydown = function(e){ if(e.key === "Enter") stepCode(); };
       var h2 = body.querySelector("#yd-hp2"), hlp = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
@@ -6236,6 +6247,24 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       body.querySelector("#yd-mx").onclick = function(){ stepMax(); };
       maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on && sl) sl.hidden = true; });   // MAX выключен на сервере — кнопки нет
       if(note) err(note);
+    }
+    /* сборка 720: «Face ID ещё не включён» — ключа на этом устройстве нет: войти через MAX или по коду, после входа предложим включить Face ID */
+    function stepNoKey(){
+      var FN = IOS ? "Face ID" : PKD === "Mac" ? "Touch ID" : PKD === "Windows" ? "Windows Hello" : PKD === "Android" ? "Вход по отпечатку" : "Вход по ключу";
+      v1(true, true); card.classList.add("nk"); h1.textContent = FN + " ещё не включён"; sub.textContent = "";
+      body.innerHTML = '<p class="yd-lsub" id="yd-nkt">Войдите один раз через MAX — сразу после входа включим ' + (IOS ? "Face ID" : "вход по ключу") + ', и дальше будет вход ' + (IOS ? "по лицу" : "в одно касание") + '.</p>' +
+        '<div id="yd-mxs"><button class="fb" id="yd-mx" type="button">Войти через MAX</button></div><button class="g" id="yd-nkc" type="button">У меня код приглашения</button>' +
+        '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p>' +
+        '<div class="v1f"><div><a id="yd-nkr" role="button" tabindex="0">' + (IOS ? "Face ID" : "Ключ") + ' ещё раз</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
+      body.querySelector("#yd-mx").onclick = function(){ stepMax(); };
+      body.querySelector("#yd-nkc").onclick = function(){ stepCode(); };
+      var r = body.querySelector("#yd-nkr"), again = function(){ stepStart(); var b = body.querySelector("#yd-pk"); if(b) b.click(); };
+      r.onclick = again; r.onkeydown = function(e){ if(e.key === "Enter") again(); };
+      var h2 = body.querySelector("#yd-hp2"), hlp = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
+      h2.onclick = hlp; h2.onkeydown = function(e){ if(e.key === "Enter") hlp(); };
+      var fidEl = card.querySelector(":scope > .fid"); if(fidEl) fidEl.removeAttribute("role");
+      maxCfg().then(function(on){ if(on) return; var sl = body.querySelector("#yd-mxs"); if(sl) sl.hidden = true; var c = body.querySelector("#yd-nkc"); if(c){ c.className = "fb"; c.textContent = "Ввести код приглашения"; }
+        var t = body.querySelector("#yd-nkt"); if(t) t.textContent = "Войдите по коду приглашения от школы — после входа включим " + (IOS ? "Face ID" : "вход по ключу") + "."; });
     }
     /* сборка 697: вход через MAX — почта уже введена, сайт показывает QR (доска 26). Код на почту — запасной путь */
     function stepMax(){
@@ -6315,7 +6344,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     }
     /* после входа: второй шаг (админ) или предложение привязать способ входа (после кода доступа) */
     function done(j, how){
-      tok = j.token; try { localStorage.setItem(TK, tok); sessionStorage.removeItem("yd-mail"); } catch(e) {}
+      tok = j.token; try { localStorage.setItem(TK, tok); sessionStorage.removeItem("yd-mail"); if(how) sessionStorage.setItem("yd-fid-offer", "1"); } catch(e) {}
       if(j.setup){ stepSetup(j.setup, j.user && j.user.name); return; }
       if(j.need2){ if(j.need2.totp && !(j.need2.pk && pkOk && !PKW)) step2Totp(j.need2, j.user && j.user.name); else step2(j.need2, j.user && j.user.name); return; }
       try { localStorage.removeItem("yd-howin-t"); } catch(e) {}   // сборка 701: после входа без способа входа окно «Как входить дальше?» покажется сразу
@@ -6764,6 +6793,25 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     if(fid && WK) pkPrepReg(60000);   // iPhone: окно Face ID открывается только прямо из нажатия — параметры берём заранее
   }
   window.ydWayModal = wayModal;
+  /* сборка 720 (макет 09.12): вошли через MAX, по коду или почте, а на этом устройстве Face ID нет — окно посередине «Входить по Face ID?» (раз после входа) */
+  function fidOffer(){
+    var f = null; try { f = sessionStorage.getItem("yd-fid-offer"); sessionStorage.removeItem("yd-fid-offer"); } catch(e) {}
+    if(!f || typeof tgModal !== "function" || !USER || !hasWay() || !FIDOK() || pkHere() || document.getElementById("tgm")) return;
+    hwCss();
+    var o = tgModal("Вход по " + FIDNM, '<div class="ydf"><i>' + YDFID.replace(/width="20" height="20"/, 'width="40" height="40"') + '</i><h3>Входить по ' + FIDNM + '?</h3><p class="ydw-p">В следующий раз — без MAX и кодов.' + (IOS ? " Работает и в Safari, и в приложении «Ядро»." : "") + '</p><p class="ydw-e" role="alert" hidden></p></div>',
+      '<button type="button" data-ydf="go">Включить ' + FIDNM + '</button><button type="button" class="x" data-ydf="later">Не сейчас</button>');
+    o.classList.add("ydw", "ydf-m");
+    if(WK) pkPrepReg(60000);   // iPhone: окно Face ID открывается только прямо из нажатия — параметры берём заранее
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest && e.target.closest("[data-ydf]"); if(!t) return;
+    var o = t.closest(".ydf-m"); if(!o) return;
+    if(t.getAttribute("data-ydf") === "later"){ tgModalClose(); return; }
+    var er = o.querySelector(".ydw-e"); if(er){ er.hidden = true; er.textContent = ""; }
+    t.disabled = true; t.textContent = IOS ? "Ждём Face ID…" : "Ждём подтверждения…";
+    pkRegister().then(function(){ USER.hasPasskey = true; tgModalClose(); try { pkPaint(); window.ydWayLine(); } catch(x) {} try { tgToast(FIDNM + " включён: теперь вход в одно касание"); } catch(x) {} },
+      function(x){ t.disabled = false; t.textContent = "Включить " + FIDNM; if(er){ er.textContent = (x && x.message) || "Не получилось"; er.hidden = false; } });
+  });
   document.addEventListener("click", function(e){
     var t = e.target.closest && e.target.closest("[data-ydw-o],[data-ydw],[data-ydw-line]"); if(!t) return;
     if(t.hasAttribute("data-ydw-line")){ wayModal(true); return; }
@@ -6871,7 +6919,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     if(v === "no"){ tgModalClose(); return; }
     if(v === "way"){ tgModalClose(true); wayModal(true); }
   });
-  me().then(function(){ maxCfg().then(function(on){ if(on) mxPaint(); setTimeout(function(){ try { wayModal(false); window.ydWayLine(); } catch(x) {} }, 2600); }); }, function(){});
+  me().then(function(){ maxCfg().then(function(on){ if(on) mxPaint(); setTimeout(function(){ try { wayModal(false); window.ydWayLine(); } catch(x) {} try { fidOffer(); } catch(x) {} }, 2600); }); }, function(){});
   me().then(function(){ try { if(typeof renderAuth === "function") renderAuth(); } catch(x) {} }, function(x){ window.__yadroErr = (x && x.message) || "нет ответа сервера"; try { if(typeof renderAuth === "function") renderAuth(); } catch(y) {} });
 
   var NS = {
@@ -25073,4 +25121,275 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   .t7-p .panel-head .aside{display:none}
 }
 </style>
+<style id="v720l">
+/* сборка 720: окно входа на телефоне — на весь экран, Face ID главный, кнопки внизу под пальцем (макет 09.12) */
+html #yd-login .yd-lsub{margin:0 auto 16px;max-width:300px;font-size:15px;line-height:1.45;color:#736f67;text-align:center}
+html #yd-login.dk .yd-lsub{color:#a49d8f}
+@media (min-width:641px){html #yd-login .c.v1 .yd-lsub:not(#yd-nkt){display:none}}
+html #yd-login .c.nk .fid{background:#f1efea;color:#736f67}html #yd-login.dk .c.nk .fid{background:#262522;color:#a49d8f}
+@media (max-width:640px){
+  html #yd-login:has(.c.v1){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:max(52px,calc(env(safe-area-inset-top) + 16px)) 20px max(26px,calc(env(safe-area-inset-bottom) + 12px));background:#f6f5f1}
+  html #yd-login.dk:has(.c.v1){background:#141311}
+  html #yd-login:has(.c.v1) .br{font-size:22px;gap:8px}html #yd-login:has(.c.v1) .br svg{width:30px;height:30px}
+  html #yd-login:has(.c.v1) a.wh{align-self:center;flex:none;margin:14px auto 0;height:40px;font-size:14px;padding:0 16px 0 8px;box-shadow:inset 0 0 0 1px #e9e6df;background:transparent}html #yd-login.dk:has(.c.v1) a.wh{box-shadow:inset 0 0 0 1px #2e2c28;color:#edebe6}
+  html #yd-login .c.v1{flex:1;display:flex;flex-direction:column;width:100%;max-width:440px;margin:0 auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0;text-align:center}
+  html #yd-login .c.v1 .fid{width:124px;height:124px;border-radius:36px;margin:auto auto 22px;background:#fff;box-shadow:0 0 0 1px #e9e6df,0 10px 30px rgba(31,29,26,.07);color:#c25e3a;cursor:pointer}
+  html #yd-login.dk .c.v1 .fid{background:#1e1d1a;box-shadow:0 0 0 1px #2e2c28;color:#e8865f}
+  html #yd-login .c.v1 .fid svg{width:64px;height:64px}
+  html #yd-login .c.v1.nk .fid{width:96px;height:96px;border-radius:30px;box-shadow:none;cursor:default;background:#f1efea;color:#736f67}html #yd-login.dk .c.v1.nk .fid{background:#262522;color:#a49d8f}
+  html #yd-login .c.v1.nk .fid svg{width:50px;height:50px}
+  html #yd-login .c.v1 #yd-h{margin:0 0 8px;font:700 28px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+  html #yd-login .c.v1:not(:has(.fid)) #yd-h{margin-top:auto}
+  html #yd-login .c.v1 #yd-body{display:contents}
+  html #yd-login .c.v1 .yd-lsub{display:block;order:0;font-size:16px;margin:0 auto}
+  html #yd-login .c.v1 #yd-pk,html #yd-login .c.v1 #yd-mxs,html #yd-login .c.v1 #yd-nkc{order:1}
+  html #yd-login .c.v1 #yd-pk{margin-top:auto}
+  html #yd-login .c.v1 .yd-pkno{order:2}html #yd-login .c.v1 .e{order:3}html #yd-login .c.v1 #yd-mxs+.e~p.s{order:4}
+  html #yd-login .c.v1 .v1f{order:5;margin:4px 0 0;padding:0;border:0}html #yd-login .c.v1 .v1f p{display:none}
+  html #yd-login .c.v1 .v1f div{gap:0 4px;font-size:14px;flex-wrap:nowrap;white-space:nowrap}html #yd-login .c.v1 .v1f a{padding:12px 6px}
+  html #yd-login .c.v1 #yd-body p.s:has(#yd-mlt){order:6;margin:0;font-size:12.5px}html #yd-login .c.v1 #yd-mlt{color:#736f67;text-decoration:underline;padding:6px}
+  html #yd-login .c.v1 button.fb{height:56px;border-radius:16px;margin-bottom:10px;background:#b4532f;font:600 17px Inter,system-ui,sans-serif}
+  html #yd-login.dk .c.v1 button.fb{background:#d97757;color:#1f1d1a}
+  html #yd-login .c.v1 button.g{height:52px;border-radius:16px;margin-bottom:6px;background:#fff;border:1px solid #e9e6df;color:#1f1d1a;font:600 16px Inter,system-ui,sans-serif}
+  html #yd-login.dk .c.v1 button.g{background:#1e1d1a;border-color:#3a3833;color:#f2efe8}
+  html #yd-login .c.v1 #yd-mxs button.fb{margin-bottom:10px}
+  html #yd-login .c.v1.nk #yd-mxs{margin-top:auto}
+  html #yd-login .c.v1.nk #yd-mxs[hidden]+#yd-nkc{margin-top:auto}
+}
+.ydf{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 2px}
+.ydf>i{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--pen-soft,#f8ece6);color:var(--pen,#c25e3a)}
+.ydf h3{margin:6px 0 0;font:700 21px/1.2 var(--f-body,Inter,sans-serif);letter-spacing:-.01em}
+.ydf .ydw-p{font-size:15px;max-width:300px}
+.tgm.ydf-m .tgm-h b{visibility:hidden}
+.tgm.ydf-m .tgm-f button{height:52px}
+</style>
+<style id="v720">
+/* сборка 720: компактное расписание на телефоне (ученик и родитель) и «Школа сейчас» у администратора и руководителей (макет 09.12 https://claude.ai/artifact/C4Cr5ffuTffUJs2kC7ZkMe) */
+#schedule .v7{display:flex;flex-direction:column;gap:12px;max-width:760px}
+#schedule .v7-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#schedule .v7-hd .headline{flex:1;margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+#schedule .v7-hd .v7-dt{font-size:14px;color:var(--muted)}
+#schedule .v7-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#schedule .v7-seg.wide{display:grid;width:100%}
+#schedule .v7-seg button{appearance:none;border:0;background:none;min-height:38px;padding:0 14px;border-radius:9px;font:500 14px var(--f-body,Inter,system-ui,sans-serif);color:var(--muted);cursor:pointer}
+#schedule .v7-seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#schedule .v7-wk{display:flex;align-items:center;gap:4px}
+#schedule .v7-ar{appearance:none;flex:none;width:32px;height:48px;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0;border-radius:10px}
+#schedule .v7-wk .sdtabs{flex:1;margin:0;gap:4px}
+#schedule .v7-wk .sdt{height:48px;padding:0;align-content:center;gap:1px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface)}
+#schedule .v7-wk .sdt .sdt-w{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#schedule .v7-wk .sdt .sdt-n{font-size:16px;font-weight:600;line-height:1.1}
+#schedule .v7-wk .sdt.is-off{background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:none}
+#schedule .v7-wk .sdt.is-off .sdt-n{color:var(--muted)}
+#schedule .v7-wk .sdt.is-on{background:none;box-shadow:none}
+#schedule .v7-wk .sdt.is-on .sdt-w,#schedule .v7-wk .sdt.is-on .sdt-n{color:var(--pen)}
+#schedule .v7-wk .sd-pill{border-radius:12px}
+#schedule .v7-lbl{flex:1;text-align:center;font-weight:600;font-size:16px}
+#schedule .v7-back{align-self:flex-start;appearance:none;border:0;background:var(--pen-soft);color:var(--pen);font:500 13.5px var(--f-body,Inter,sans-serif);padding:8px 12px;border-radius:10px;cursor:pointer}
+#schedule .v7 .sd-panel{border-radius:18px;padding:12px 10px 6px}
+#schedule .v7-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 6px 8px}
+#schedule .v7-dh h2{margin:0;font-size:17px;font-weight:600}
+#schedule .v7-dh span{font-size:13.5px;color:var(--muted);white-space:nowrap}
+#schedule .v7 .dl{margin:0;padding:0}
+#schedule .v7 .dr-row{grid-template-columns:22px 46px minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:7px 6px;border-radius:12px;font-size:15px}
+#schedule .v7 .dr-n{font-size:13px;font-weight:600;color:var(--muted)}
+#schedule .v7 .dr-t{font-size:15px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+#schedule .v7 .dr-t i{display:block;font-style:normal;font-size:12px;font-weight:400;color:var(--muted)}
+#schedule .v7 .dr-s{min-width:0;line-height:1.3}
+#schedule .v7 .dr-s{line-height:1.3}
+#schedule .v7 .dr-sn{display:block;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#schedule .v7 .dr-x{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#schedule .v7 .dr-x .dr-tch{font-size:13px}
+#schedule .v7 .dr-rm,#schedule .v7 .dr-c{display:none}
+#schedule .v7 .dr-gc{font-size:17px;font-weight:700;text-align:center;min-width:20px}
+#schedule .v7 .dr-row>:nth-child(5),#schedule .v7 .dr-row>:nth-child(6){grid-column:4;grid-row:1}
+#schedule .v7 .dr-row>.dr-tg:not(:empty){grid-row:1;align-self:end}
+#schedule .v7 .dr.is-now .dr-row{background:var(--pen-soft)}
+#schedule .v7 .dr.is-now .dr-n,#schedule .v7 .v7-nw{color:var(--pen);font-weight:600}
+#schedule .v7 .dr.is-now .dr-x .dr-tch{display:none}
+#schedule .v7-nx{appearance:none;display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#schedule .v7-nx span{flex:1;line-height:1.35}#schedule .v7-nx b{font-size:15px;font-weight:600}#schedule .v7-nx small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#schedule .v7-nx span{min-width:0}
+#schedule .v7-nx i{font-style:normal;color:var(--muted);font-size:20px}
+#schedule .v7-g{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px 8px 10px;overflow-x:auto}
+#schedule .v7-gr{display:grid;grid-template-columns:30px repeat(var(--n,5),minmax(52px,1fr));gap:3px;margin-bottom:3px}
+#schedule .v7-gh{height:36px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;color:var(--muted)}
+#schedule .v7-gh b{font-size:12px;font-weight:700;text-transform:uppercase}#schedule .v7-gh small{font-size:11px}
+#schedule .v7-gh.td{background:var(--pen);color:#fff}
+#schedule .v7-gn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+#schedule .v7-gn b{font-size:13px;font-weight:600}#schedule .v7-gn small{font-size:9.5px;color:var(--muted)}
+#schedule .v7-c{appearance:none;border:0;height:46px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;padding:0 2px;min-width:0}
+#schedule .v7-c b{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#schedule .v7-c small{font-size:10.5px;color:var(--muted)}
+#schedule .v7-c.td{background:color-mix(in srgb,var(--pen) 6%,var(--surface))}
+#schedule .v7-c.cur{background:var(--pen-soft);box-shadow:inset 0 0 0 1.5px var(--pen)}#schedule .v7-c.cur small{color:var(--pen)}
+#schedule .v7-c.off{opacity:.45;text-decoration:line-through}
+#schedule .v7-e{height:46px}
+#schedule .v7-note{margin:0;padding:0 6px;font-size:13px;line-height:1.4;color:var(--muted)}
+#schedule .v7-l{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 10px 6px}
+#schedule .v7-lh{display:flex;align-items:center;gap:8px;padding:0 6px 8px}
+#schedule .v7-lh h2{margin:0;flex:1;font-size:16px;font-weight:600}
+#schedule .v7-lh .v7-tm{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+#schedule .v7-dot{width:8px;height:8px;border-radius:4px;background:#2E7A4C;flex:none}#schedule .v7-dot.off{background:color-mix(in srgb,var(--ink) 25%,transparent)}
+#schedule .v7-nb{appearance:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0}
+#schedule .v7-nb:disabled{opacity:.35;cursor:default}
+#schedule .v7-r{appearance:none;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;width:100%;padding:7px 6px;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 6%,transparent);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:0}
+#schedule .v7-r>b{font-size:15px;font-weight:600}
+#schedule .v7-r span{min-width:0;line-height:1.25}#schedule .v7-r span b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#schedule .v7-r span small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#schedule .v7-r>i{font-style:normal;font-size:13px;color:var(--muted);text-align:right}
+#schedule .v7-r.no span b{font-weight:400;color:var(--muted)}
+#schedule .v7-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+#schedule .v7-chips::-webkit-scrollbar{display:none}
+#schedule .v7-chips button{appearance:none;flex:none;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body,Inter,sans-serif);cursor:pointer;white-space:nowrap}
+#schedule .v7-chips button[aria-pressed=true]{background:var(--pen-soft);border-color:var(--pen);color:var(--pen)}
+#schedule .v7-ld{margin:0;padding:16px 6px;color:var(--muted);font-size:14px}
+</style>
+<script>
+/* сборка 720: расписание — телефон ученика и родителя («День» и «Неделя»), администратор и руководители — «Школа сейчас» и «Класс по неделе».
+   Учитель — как в сборке 715 (t5Sched). Компьютер ученика и родителя — без изменений. */
+(function(){
+  const Q = "(max-width: 640px)", PH = () => { try { return matchMedia(Q).matches; } catch(e) { return false; } };
+  const V7 = { view: null, lead: "now", ln: null, cls: null, srv: {}, busy: false };
+  const role = () => { try { return stfRole(); } catch(e) { return ""; } };
+  const mode = () => { const r = role(); if(r === "teacher") return null; if(STF_R.includes(r) || (r === "" && CN && CN.isAdmin)) return "lead"; return "stu"; };
+  const toM = s => { const x = hhmm(s).split(":"); return x.length === 2 && x[0] !== "" ? +x[0] * 60 + +x[1] : null; };
+  const nowM = () => { const t = new Date(); return t.getHours() * 60 + t.getMinutes(); };
+  const AB = { "русский язык": "Рус", "литература": "Лит", "алгебра": "Алг", "геометрия": "Геом", "математика": "Мат", "физика": "Физ", "химия": "Хим", "биология": "Био",
+    "история": "Ист", "обществознание": "Общ", "география": "Геогр", "английский язык": "Англ", "английский": "Англ", "немецкий язык": "Нем", "французский язык": "Франц", "информатика": "Инф",
+    "физическая культура": "Физ-ра", "физкультура": "Физ-ра", "экономика": "Экон", "право": "Право", "вероятность и статистика": "Вер", "музыка": "Муз", "изобразительное искусство": "ИЗО",
+    "технология": "Техн", "основы безопасности и защиты родины": "ОБЗР", "обж": "ОБЖ", "обзр": "ОБЗР", "астрономия": "Астр", "индивидуальный проект": "Проект", "разговоры о важном": "Разг.", "родной язык": "Родн", "окружающий мир": "Окр. мир", "чтение": "Чтение" };
+  const ab = n => { const s = String(n || "").trim(), k = s.toLowerCase(); if(AB[k]) return AB[k]; if(s.length <= 6) return s; const w = s.split(/\s+/)[0]; return w.length <= 6 ? w : w.slice(0, 5) + "."; };
+  const wkLabel = (a, b) => a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MG[b.getMonth()]}` : `${a.getDate()} ${MS[a.getMonth()]} – ${b.getDate()} ${MS[b.getMonth()]}`;
+  const cnt = n => `${n} ${plural(n, ["урок", "урока", "уроков"])}`;
+  const segHtml = (attr, cur, opts, wide) => `<div class="v7-seg${wide ? " wide" : ""}" role="group" aria-label="Вид">${opts.map(([k, t]) => `<button type="button" ${attr}="${k}" aria-pressed="${k === cur}">${t}</button>`).join("")}</div>`;
+  /* сетка недели: дни × номера уроков, коротко */
+  function gridHtml(days, todayNow){
+    const nums = days.flatMap(x => x.L.map(l => +l.num).filter(n => n > 0));
+    if(!nums.length) return `<section class="v7-g"><p class="v7-ld">На этой неделе уроков нет.</p></section>`;
+    const a = Math.min(...nums), b = Math.max(...nums), bell = {};
+    days.forEach(x => x.L.forEach(l => { if(l.num && l.t0 && !bell[l.num]) bell[l.num] = l.t0; }));
+    const head = `<div class="v7-gr" style="--n:${days.length}"><span></span>${days.map(x => `<span class="v7-gh ${x.td ? "td" : ""}"><b>${WD[x.d.getDay()]}</b><small>${x.d.getDate()}</small></span>`).join("")}</div>`;
+    let rows = "";
+    for(let n = a; n <= b; n++){
+      rows += `<div class="v7-gr" style="--n:${days.length}"><span class="v7-gn"><b>${n}</b><small>${esc(bell[n] || "")}</small></span>` + days.map(x => {
+        const l = x.L.find(y => +y.num === n); if(!l) return `<span class="v7-e"></span>`;
+        const cur = x.td && todayNow === n;
+        return `<button type="button" class="v7-c ${x.td ? "td" : ""} ${cur ? "cur" : ""} ${l.off ? "off" : ""}" ${x.go != null ? `data-v7d="${x.go}"` : ""} title="${esc(l.name)}${l.room ? ", каб. " + esc(l.room) : ""}"><b>${esc(ab(l.name))}</b><small>${esc(l.room || "")}</small></button>`;
+      }).join("") + `</div>`;
+    }
+    return `<section class="v7-g" aria-label="Неделя">${head}${rows}</section>`;
+  }
+  /* ---------- ученик и родитель, телефон ---------- */
+  function stuHtml(){
+    const mon = addDays(SCHED_MONDAY, state.weekOffset * 7), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+    const wkDiff = Math.round((mon - mondayOf(TODAY)) / (7 * DAY)), m = nowM();
+    const view = V7.view || (SCHED_VIEW === "week" ? "week" : "day");
+    let curN = null;
+    const cols = days.map(d => {
+      const hol = holidayOf(d), n = diff(d), L = hol ? [] : lessonsFor(d);
+      if(n === 0) L.forEach(x => { const s = toM(x.time[0]), e = toM(x.time[1]); if(s != null && e != null && m >= s && m < e){ x.now = true; x.left = e - m; curN = +x.num; } });
+      return { d, n, hol, L, off: !!hol || !L.length };
+    });
+    if(state.schedIdx == null || state.schedIdx >= cols.length){ const ti = cols.findIndex(c => c.n === 0); state.schedIdx = ti >= 0 ? ti : Math.max(0, cols.findIndex(c => !c.off)); }
+    const show = cols.map((c, i) => i).filter(i => i < 6 || cols[i].L.length || i === state.schedIdx);
+    /* строка урока — та же, что на компьютере (раскрывается с учителем, ДЗ, заметкой); под предметом: учитель · кабинет, у идущего урока — «идёт · ещё N мин · кабинет» */
+    const row = L => { const h = dayRow(L, true).replace(/(<b class="dr-sn">)([\s\S]*?)(<\/b>)/, (_, a, b, c) => a + (SUBJ_SHORT[L.sub.name] ? esc(SUBJ_SHORT[L.sub.name]) : b) + c), rm = String(L.room || "").split("/").map(x => roomShort(x)).filter(Boolean).join(" / "), tch = /<small class="dr-x">/.test(h);
+      const rmT = rm ? (/^\d/.test(rm) ? "каб. " : "") + esc(rm) : "", nw = L.now ? `<span class="v7-nw">идёт · ещё ${L.left} мин</span>` : "";
+      const add = nw + (rmT ? ((L.now || tch) ? " · " : "") + rmT : "");
+      if(!add) return h;
+      if(tch) return h.replace(/(<small class="dr-x">[\s\S]*?)(<\/small>)/, (_, a, b) => a + add + b);
+      return h.replace(/(<b class="dr-sn">[\s\S]*?<\/b>)/, (_, a) => a + `<small class="dr-x">${add}</small>`);
+    };
+    SCHED_PANELS = cols.map((c, i) => {
+      const L = c.L, f = L[0], z = L[L.length - 1], span = f && z && hhmm(f.time[0]) && hhmm(z.time[1]) ? `${hhmm(f.time[0])}–${hhmm(z.time[1])}` : "";
+      const title = `${c.n === 0 ? "Сегодня" : c.n === 1 ? "Завтра" : cap(WD[c.d.getDay()])}, ${c.d.getDate()} ${MG[c.d.getMonth()]}`;
+      const wend = c.d.getDay() === 0 || c.d.getDay() === 6;
+      const body = c.hol ? emptyDay("rest", "Каникулы", c.hol.name) : L.length ? `<ul class="dl">${L.map(row).join("")}</ul>` : wend ? emptyDay("rest", "Выходной", "Уроков нет") : emptyDay("none", "Уроков нет", "В этот день занятий не запланировано");
+      const j = cols.findIndex((x, k) => k > i && x.L.length), nx = j >= 0 ? cols[j] : null;
+      const nxT = nx ? `${nx.n === 1 ? "Завтра, " + WDL[nx.d.getDay()].toLowerCase() : WDL[nx.d.getDay()] + ", " + nx.d.getDate() + " " + MG[nx.d.getMonth()]}` : "";
+      const nf = nx && nx.L[0], nrm = nf ? roomShort(String(nf.room || "").split("/")[0]) : "";
+      const nxH = nx ? `<button type="button" class="v7-nx" data-v7go="${j}"><span><b>${nxT}</b><small>${cnt(nx.L.length)}${hhmm(nf.time[0]) ? " с " + hhmm(nf.time[0]) : ""} · первым ${esc(SUBJ_SHORT[nf.sub.name] || nf.sub.name)}${nrm ? ", " + (/^\d/.test(nrm) ? "каб. " : "") + esc(nrm) : ""}</small></span><i aria-hidden="true">›</i></button>` : "";
+      return `<div class="v7-dh"><h2>${title}</h2>${L.length ? `<span>${cnt(L.length)}${span ? " · " + span : ""}</span>` : ""}</div>${body}${nxH}`;
+    });
+    const tabs = show.map(i => { const c = cols[i]; return `<button class="sdt ${c.n === 0 ? "is-today" : ""} ${c.off ? "is-off" : ""} ${i === state.schedIdx ? "is-on" : ""}" data-sday="${i}" aria-pressed="${i === state.schedIdx}" aria-label="${WDL[c.d.getDay()]}, ${c.d.getDate()} ${MG[c.d.getMonth()]}"><span class="sdt-w">${WD[c.d.getDay()]}</span><span class="sdt-n">${c.d.getDate()}</span></button>`; }).join("");
+    const back = wkDiff !== 0 ? `<button type="button" class="v7-back" data-week="0">К текущей неделе</button>` : "";
+    const head = `<div class="v7-hd"><h1 class="headline">Расписание</h1>${segHtml("data-v7v", view, [["day", "День"], ["week", "Неделя"]])}</div>`;
+    if(view === "week"){
+      const gd = cols.map((c, i) => ({ d: c.d, td: c.n === 0, go: i, L: c.L.map(l => ({ num: l.num, name: l.sub.name, room: roomShort(String(l.room || "").split("/")[0]), t0: hhmm(l.time[0]), off: l.off })) }))
+        .filter((x, i) => i < 5 || x.L.length);
+      return `<div class="v7">${head}<div class="v7-wk"><button type="button" class="v7-ar" data-week="-1" aria-label="Предыдущая неделя">‹</button><span class="v7-lbl">${wkLabel(gd[0].d, gd[gd.length - 1].d)}</span><button type="button" class="v7-ar" data-week="1" aria-label="Следующая неделя">›</button></div>${back}${gridHtml(gd, wkDiff === 0 ? curN : null)}<p class="v7-note">Нажмите на урок — откроется день с учителем, кабинетом и домашним заданием.</p></div>`;
+    }
+    return `<div class="v7">${head}<div class="v7-wk"><button type="button" class="v7-ar" data-week="-1" aria-label="Предыдущая неделя">‹</button><div class="sdtabs" style="--days:${show.length}" role="group" aria-label="День недели"><span class="seg-pill sd-pill" aria-hidden="true"></span>${tabs}</div><button type="button" class="v7-ar" data-week="1" aria-label="Следующая неделя">›</button></div>${back}<section class="sd-panel">${SCHED_PANELS[state.schedIdx]}</section></div>`;
+  }
+  /* ---------- администратор и руководители ---------- */
+  function load(){
+    if(V7.busy || typeof DB === "undefined" || !DB) return;
+    const need = JR_CLS.filter(c => V7.srv[c] === undefined); if(!need.length) return;
+    V7.busy = true; need.forEach(c => { V7.srv[c] = null; });
+    Promise.all(need.map(c => DB.doc(schKey(c)).get().then(s => { V7.srv[c] = s && s.exists ? s.data() : false; }).catch(() => { V7.srv[c] = false; })))
+      .then(() => { V7.busy = false; try { if(state.tab === "schedule") renderSchedule(); } catch(e) {} });
+  }
+  const loading = () => JR_CLS.some(c => V7.srv[c] === null || V7.srv[c] === undefined);
+  function clsDay(c, d){
+    const doc = V7.srv[c]; if(!doc || holidayOf(d)) return [];
+    const tt = doc.timetable || {}, wd = d.getDay(), L = tt[wd] || tt[String(wd)] || [], subs = doc.subjects || {};
+    return L.filter(x => x && x.n).map(x => { const tm = String(x.t || "").split("-"), sb = subs[x.s] || DATA.subjects[x.s] || {};
+      return { num: +x.n, name: sb.name || String(x.s || ""), teacher: String(x.teacher || ""), room: roomShort(String(x.room || "")), t0: hhmm(tm[0] || ""), t1: hhmm(tm[1] || "") }; });
+  }
+  function leadHtml(){
+    load();
+    const m = nowM(), view = V7.lead, D = TODAY;
+    const head = `<div class="v7-hd"><h1 class="headline">Расписание</h1><span class="v7-dt">${WD[D.getDay()]}, ${D.getDate()} ${MG[D.getMonth()]}</span></div>` +
+      segHtml("data-v7l", view, [["now", "Школа сейчас"], ["cls", "Класс по неделе"]], true);
+    if(loading()) return `<div class="v7">${head}<p class="v7-ld">Загружаю расписание классов…</p></div>`;
+    if(!JR_CLS.some(c => V7.srv[c])) return `<div class="v7">${head}<p class="v7-ld">Расписание классов ещё не загружено. Его добавляют в «Админке» → «Расписание».</p></div>`;
+    if(view === "cls"){
+      if(!V7.cls || !JR_CLS.includes(V7.cls)) V7.cls = JR_CLS.find(c => V7.srv[c]) || JR_CLS[0];
+      const mon = addDays(mondayOf(TODAY), state.weekOffset * 7), wkDiff = state.weekOffset;
+      let curN = null; const today = clsDay(V7.cls, D); today.forEach(x => { const s = toM(x.t0), e = toM(x.t1); if(s != null && e != null && m >= s && m < e) curN = x.num; });
+      const gd = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map(d => ({ d, td: key(d) === key(TODAY), L: clsDay(V7.cls, d) })).filter((x, i) => i < 5 || x.L.length);
+      const chips = `<div class="v7-chips" role="group" aria-label="Класс">${JR_CLS.map(c => `<button type="button" data-v7c="${esc(c)}" aria-pressed="${c === V7.cls}">${esc(c)}</button>`).join("")}</div>`;
+      return `<div class="v7">${head}${chips}<div class="v7-wk"><button type="button" class="v7-ar" data-week="-1" aria-label="Предыдущая неделя">‹</button><span class="v7-lbl">${wkLabel(gd[0].d, gd[gd.length - 1].d)}</span><button type="button" class="v7-ar" data-week="1" aria-label="Следующая неделя">›</button></div>${wkDiff ? `<button type="button" class="v7-back" data-week="0">К текущей неделе</button>` : ""}${gridHtml(gd, wkDiff === 0 ? curN : null)}</div>`;
+    }
+    const per = JR_CLS.map(c => ({ c, L: clsDay(c, D) })), bell = {};
+    per.forEach(x => x.L.forEach(l => { if(!bell[l.num] && l.t0) bell[l.num] = [l.t0, l.t1]; }));
+    const nums = Object.keys(bell).map(Number).sort((a, b) => a - b);
+    if(!nums.length) return `<div class="v7">${head}<section class="v7-l"><p class="v7-ld">${holidayOf(D) ? "Каникулы: " + esc(holidayOf(D).name) : "Сегодня уроков нет."}</p></section></div>`;
+    let n = nums.find(k => { const s = toM(bell[k][0]), e = toM(bell[k][1]); return s != null && e != null && m >= s && m < e; }), st = "идёт";
+    if(n == null){ n = nums.find(k => toM(bell[k][0]) > m); st = n == null ? "уроки закончились" : n === nums[0] ? "до начала уроков" : "перемена, дальше"; if(n == null) n = nums[nums.length - 1]; }
+    if(V7.ln != null && nums.includes(V7.ln)){ if(V7.ln !== n) st = ""; n = V7.ln; }
+    const i = nums.indexOf(n); V7.shown = n; V7.nums = nums;
+    const rows = per.map(x => { const l = x.L.find(y => y.num === n);
+      return l ? `<button type="button" class="v7-r" data-v7open="${esc(x.c)}"><b>${esc(x.c)}</b><span><b>${esc(SUBJ_SHORT[l.name] || l.name)}</b>${l.teacher ? `<small>${esc(l.teacher)}</small>` : ""}</span><i>${esc(l.room || "")}</i></button>`
+        : `<button type="button" class="v7-r no" data-v7open="${esc(x.c)}"><b>${esc(x.c)}</b><span><b>${x.L.length ? "нет урока" : "нет расписания"}</b></span><i></i></button>`; }).join("");
+    return `<div class="v7">${head}<section class="v7-l" aria-label="Уроки по классам"><div class="v7-lh"><span class="v7-dot ${st === "идёт" ? "" : "off"}" aria-hidden="true"></span><h2>${n} урок${st ? " · " + st : ""}</h2><span class="v7-tm">${esc(bell[n][0])}–${esc(bell[n][1])}</span>
+      <button type="button" class="v7-nb" data-v7n="-1" aria-label="Предыдущий урок" ${i <= 0 ? "disabled" : ""}>‹</button><button type="button" class="v7-nb" data-v7n="1" aria-label="Следующий урок" ${i >= nums.length - 1 ? "disabled" : ""}>›</button></div>${rows}</section>
+      <p class="v7-note">Нажмите на класс — откроется его неделя.</p></div>`;
+  }
+  function sw(el, lead){
+    try { if(!(vcLv("subs") !== "n" && vcStaffed())) return; } catch(e) { return; }
+    const o = el.querySelector(":scope > .sch-sw"); if(o) o.remove();
+    el.insertAdjacentHTML("afterbegin", `<div class="sch-sw" role="tablist" aria-label="Расписание"><button type="button" role="tab" aria-selected="true" data-sch-sw="schedule">${lead ? "Расписание" : "Моё расписание"}</button><button type="button" role="tab" aria-selected="false" data-sch-sw="mtd">Школа и замены</button></div>`);
+  }
+  const _rs = renderSchedule;
+  renderSchedule = function(){
+    const md = mode(), el = document.getElementById("schedule");
+    if(!el || !md || (md === "stu" && !PH())) return _rs.apply(this, arguments);
+    let h; try { h = md === "lead" ? leadHtml() : stuHtml(); } catch(e) { try { console.warn("v720", e); } catch(_) {} return _rs.apply(this, arguments); }
+    el.innerHTML = h; sw(el, md === "lead");
+    if(md === "stu"){ placeSPill(true); const box = el.querySelector(".sdtabs"); if(box && window.ResizeObserver){ if(SPILL_RO) SPILL_RO.disconnect(); SPILL_RO = new ResizeObserver(() => placeSPill(true)); SPILL_RO.observe(box); } }
+  };
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest("[data-v7v],[data-v7d],[data-v7go],[data-v7l],[data-v7c],[data-v7n],[data-v7open]"); if(!t || !t.closest("#schedule")) return;
+    if(t.dataset.v7v){ V7.view = t.dataset.v7v; try { SCHED_VIEW = V7.view === "week" ? "week" : "compact"; localStorage.setItem("bai-sched", SCHED_VIEW); } catch(_) {} renderSchedule(); return; }
+    if(t.dataset.v7d != null){ V7.view = "day"; state.schedIdx = +t.dataset.v7d; renderSchedule(); return; }
+    if(t.dataset.v7go != null){ pickSchedDay(+t.dataset.v7go); return; }
+    if(t.dataset.v7l){ V7.lead = t.dataset.v7l; V7.ln = null; renderSchedule(); return; }
+    if(t.dataset.v7c){ V7.cls = t.dataset.v7c; renderSchedule(); return; }
+    if(t.dataset.v7open){ V7.cls = t.dataset.v7open; V7.lead = "cls"; state.weekOffset = 0; renderSchedule(); try { document.getElementById("schedule").scrollIntoView({ block: "start" }); } catch(_) {} return; }
+    if(t.dataset.v7n){ const nums = V7.nums || [], i = nums.indexOf(V7.shown); if(i < 0) return; V7.ln = nums[Math.max(0, Math.min(nums.length - 1, i + +t.dataset.v7n))]; renderSchedule(); }
+  });
+  try { matchMedia(Q).addEventListener("change", () => { if(state.tab === "schedule" && mode() === "stu") renderSchedule(); }); } catch(e) {}
+  try { if(state.tab === "schedule") renderSchedule(); } catch(e) {}
+})();
+</script>
 </body></html>
