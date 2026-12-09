@@ -186,6 +186,15 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
                  decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
         let scheme = navigationAction.request.url?.scheme?.lowercased() ?? ""
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+        // Приложение показывает закреплённую копию сайта (yadro-ed.ru/app/), а не живой сайт:
+        // правки сайта попадают в приложение только когда копию обновляют по команде владельца.
+        // Переходы на главную живого сайта (возврат после входа через Яндекс, Макс, Telegram,
+        // ссылки «на главную») ведём в копию, сохраняя параметры (?code=, #token=…).
+        if isMainFrame, let url = navigationAction.request.url, let pinned = NavigationProxy.pinnedURL(for: url) {
+            decisionHandler(.cancel, preferences)
+            webView.load(URLRequest(url: pinned))
+            return
+        }
         if navigationAction.shouldPerformDownload || (isMainFrame && (scheme == "blob" || scheme == "data")) {
             decisionHandler(.download, preferences)
             return
@@ -197,6 +206,18 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
         } else {
             decisionHandler(.allow, preferences)
         }
+    }
+
+    static let pinnedPath = "/app/"
+
+    static func pinnedURL(for url: URL) -> URL? {
+        guard url.scheme?.lowercased() == "https",
+              let host = url.host?.lowercased(), host == "yadro-ed.ru" || host == "www.yadro-ed.ru",
+              ["", "/", "/index.html"].contains(url.path),
+              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        parts.host = "yadro-ed.ru"
+        parts.path = pinnedPath
+        return parts.url
     }
 
     // Ответ сервера, который WebView не умеет показать (или отдан «вложением»), — скачивание.

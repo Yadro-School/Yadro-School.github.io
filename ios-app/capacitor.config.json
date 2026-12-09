@@ -5,7 +5,7 @@
   "backgroundColor": "#FAF9F5",
   "appendUserAgent": "YadroApp/1.0 (iOS)",
   "server": {
-    "url": "https://yadro-ed.ru",
+    "url": "https://yadro-ed.ru/app/",
     "errorPath": "offline.html",
     "allowNavigation": [
       "yadro-ed.ru",
