@@ -33,6 +33,9 @@ class MainViewController: CAPBridgeViewController {
         controller.addUserScript(WKUserScript(source: MainViewController.themeScript,
                                               injectionTime: .atDocumentStart,
                                               forMainFrameOnly: true))
+
+        // Вход по Face ID (ключ доступа): окно Face ID открывает сама iOS, см. PasskeyBridge.swift.
+        PasskeyBridge.install(in: webView)
     }
 
     // MARK: - Тема и строка состояния
