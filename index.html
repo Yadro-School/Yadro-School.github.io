@@ -6429,12 +6429,15 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var UA = navigator.userAgent || "";
   var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   var WK = IOS || (/Macintosh/.test(UA) && /AppleWebKit/.test(UA) && !/Chrome|Chromium|Edg\//.test(UA));   // движок Safari: любой браузер на iPhone и iPad, Safari на Mac
-  var SAF = IOS && /Version\//.test(UA) && /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|YaBrowser|YaApp|YaSearch|Yandex|OPiOS|OPT\//.test(UA);   // сам Safari, а не другой браузер на iPhone
+  /* вход по Face ID в приложении «Ядро» для iPhone: окно Face ID открывает сама iOS (мостик yadroPasskey в приложении, ветка ios-app).
+     Там ключи доступа работают как в Safari, поэтому приложение не считается встроенным браузером. Старая сборка без мостика — как раньше: «Откройте в Safari» */
+  var APP = IOS && !!window.yadroAppPasskey;
+  var SAF = APP || IOS && /Version\//.test(UA) && /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|YaBrowser|YaApp|YaSearch|Yandex|OPiOS|OPT\//.test(UA);   // сам Safari, а не другой браузер на iPhone
   /* сборка 680: Яндекс Браузер и приложение «Яндекс» на iPhone не открывают окно Face ID для сайтов — отказ приходит сразу (проверено владельцем 03.12).
      Такие браузеры считаем как встроенный браузер приложения: кнопки ключа нет, есть подсказка. Другой браузер, который дважды отказал так же, запоминается. */
   var YA = IOS && /YaBrowser|YaApp|YaSearch|Yandex/i.test(UA);
   var PKNO = false; try { PKNO = IOS && !SAF && localStorage.getItem("yd-pk-no") === UA; } catch(e) {}
-  var PKW = (IOS && !/Safari\//.test(UA) && !navigator.standalone) || YA || PKNO;   // встроенный браузер приложения; значок сайта на экране «Домой» к нему не относится
+  var PKW = !APP && ((IOS && !/Safari\//.test(UA) && !navigator.standalone) || YA || PKNO);   // встроенный браузер приложения; значок сайта на экране «Домой» к нему не относится
   var PKWHERE = YA ? "в Яндекс Браузере" : PKNO ? "в этом браузере" : "внутри приложения";
   var PKD = IOS ? (/iPhone|iPod/.test(UA) ? "iPhone" : "iPad") : /Android/.test(UA) ? "Android" : /Windows/.test(UA) ? "Windows" : /Macintosh|Mac OS X/.test(UA) ? "Mac" : "";
   var PKWAY = IOS ? "по Face ID или Touch ID" : PKD === "Android" ? "по отпечатку или блокировке экрана" : PKD === "Windows" ? "через Windows Hello" : PKD === "Mac" ? "по Touch ID" : "по лицу, отпечатку или PIN-коду";
@@ -6479,6 +6482,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   /* понятный текст отказа: что случилось и что сделать на этом устройстве */
   function pkErr(e, kind, waited){
     var n = e && e.name, reg = kind === "reg", m = (e && e.message) || "", here = IOS ? PKD : "устройстве";
+    if(n === "YadroAppError" && m) return m;   // приложение для iPhone само объясняет, почему Face ID не сработал
     if(e && (e.api || e.net)){
       if(/^Этот ключ/.test(m)) return "Этот ключ больше не действует: его отключили или аккаунт создали заново. " + (IOS ? "Удалите его в «Паролях» на " + PKD + " (запись " + location.host + "), войдите" : "Войдите") + " по коду на почту и включите ключ заново в профиле.";
       return m || (reg ? "Ключ не сохранён. Попробуйте ещё раз" : "Не получилось войти по ключу");
