@@ -114,6 +114,36 @@ jobs:
           echo "Entitlements в архиве:"
           codesign -d --entitlements - "$APP" || true
 
+      - name: Проверить App Store Connect
+        if: steps.check.outputs.ready == 'true'
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography
+          python3 - <<'PYEOF'
+          import os, time, json, urllib.request, urllib.error, jwt
+          key = open(os.environ["ASC_KEY_PATH"]).read()
+          tok = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
+                           key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+          def get(path):
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, headers={"Authorization": "Bearer " + tok})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.load(r)
+              except urllib.error.HTTPError as e:
+                  body = e.read().decode(errors="replace")
+                  return e.code, body[:400]
+          st, d = get("/v1/apps?limit=50&fields[apps]=bundleId,name")
+          print("Ключ API: ответ", st)
+          if st == 200:
+              apps = [(a["attributes"]["bundleId"], a["attributes"]["name"]) for a in d["data"]]
+              print("Приложения в App Store Connect, видимые ключу:", apps or "нет ни одного")
+              print("ru.yadroed.app найдено:", any(b == "ru.yadroed.app" for b, _ in apps))
+          else:
+              print(d)
+          st, d = get("/v1/bundleIds?filter[identifier]=ru.yadroed.app&fields[bundleIds]=identifier,name,platform")
+          print("App ID ru.yadroed.app: ответ", st, "найдено:", len(d["data"]) if st == 200 else d)
+          PYEOF
+
       - name: Подписать и загрузить в TestFlight
         if: steps.check.outputs.ready == 'true'
         run: |
@@ -140,7 +170,12 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            | tee "$RUNNER_TEMP/export.log"
+            | tee "$RUNNER_TEMP/export.log" || {
+              echo "::error::Выгрузка не прошла. Подробности из журнала Xcode:"
+              find "${TMPDIR:-/tmp}" /var/folders -name 'IDEDistribution*.log' -path '*xcdistributionlogs*' 2>/dev/null | while read -r f; do
+                echo "== $f"; grep -iE 'error|status|code|reason|message|not found|denied|forbidden' "$f" | tail -60
+              done
+              exit 1; }
           {
             echo "### Сборка $BUILD_NUMBER отправлена в App Store Connect"
             echo "Через 10–30 минут она появится в App Store Connect → Ядро → TestFlight."
