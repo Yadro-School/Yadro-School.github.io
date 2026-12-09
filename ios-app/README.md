@@ -18,15 +18,33 @@ iOS-приложение «Ядро» — нативная оболочка са
 | Вход по Face ID (ключ доступа) на домене yadro-ed.ru | `ios/App/App/App.entitlements` |
 | Иконка и заставка (светлая и тёмная) | `ios/App/App/Assets.xcassets` |
 
-Параметры: название **«Ядро»**, Bundle ID **`ru.yadroed.app`**, версия **1.0 (1)**, только iPhone, только вертикально, iOS 15+.
+Capacitor 8.6.3. Параметры: название **«Ядро»**, Bundle ID **`ru.yadroed.app`**, версия **1.0 (1)**, только iPhone, только вертикально, iOS 15+.
 
-## Что нужно на Mac
+## Без Мака: сборка в облаке GitHub
+
+Workflow `.github/workflows/ios-testflight.yml` собирает приложение на macOS-машине GitHub
+и сам загружает его в TestFlight. Сертификат не нужен: при экспорте Apple подписывает
+сборку облачным сертификатом по ключу App Store Connect API (роль Admin).
+
+1. developer.apple.com → Identifiers → «+» → App ID `ru.yadroed.app`, галочка Associated Domains.
+2. App Store Connect → новое приложение с этим Bundle ID.
+3. App Store Connect → Пользователи и доступ → Интеграции → ключ API, доступ Admin.
+4. Секреты репозитория (Settings → Secrets and variables → Actions):
+   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (весь текст файла .p8), `APPLE_TEAM_ID`.
+5. Actions → iOS TestFlight → Re-run all jobs (или любой пуш в ветку `ios-app`).
+
+Номер сборки ставится сам (`номер запуска.попытка`). Без секретов workflow только проверяет,
+что приложение собирается.
+
+## С Маком
+
+### Что нужно на Mac
 
 - Xcode 26 или новее (App Store). С апреля 2026 Apple принимает сборки только из Xcode 26+.
 - Node.js 22 или новее (https://nodejs.org, кнопка LTS).
 - Платный Apple Developer Program.
 
-## Сборка за 5 шагов
+### Сборка за 5 шагов
 
 1. Скачать эту ветку: на GitHub → ветка `ios-app` → **Code → Download ZIP**, распаковать.
 2. Открыть «Терминал», перейти в папку `ios-app` (написать `cd `, перетащить папку в окно, Enter) и выполнить:
@@ -42,7 +60,7 @@ iOS-приложение «Ядро» — нативная оболочка са
 
 Подробная инструкция с App Store Connect и тестировщиками — в документе, который прислал Claude.
 
-## Следующая сборка
+### Следующая сборка
 
 Перед каждой новой загрузкой увеличить **Build** (Xcode → App → General → Identity: 1 → 2 → 3 …).
 Если менялся `capacitor.config.json` или `www/`, снова выполнить `npx cap sync ios`.
