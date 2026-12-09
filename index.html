@@ -15099,7 +15099,7 @@ function jrQuick(sid){
     if(!c){ c = { id: "c" + Date.now().toString(36), d, k: ty[1], t: ty[0], topic }; D.cols.push(c); }
     D.marks[sid] = D.marks[sid] || {}; D.marks[sid][c.id] = st.v === "н" ? "н" : +st.v;
     if(note){ D.notes = D.notes || {}; D.notes[sid + "|" + c.id] = note; }
-    jrSave(); tgModalClose(); renderJournal(); tgToast(st.v === "н" ? "Отмечено: не был" : "Оценка " + st.v + " поставлена");
+    jrSave(); tgModalClose(); renderJournal(); tgToast(st.v === "н" ? "Отмечено: не был" : "Оценка " + dv(+st.v) + " поставлена");   /* сборка 719: оценка в шкале показа, как в таблице журнала (было 10-балльное значение) */
   });
 }
 function jrStu(sid){
@@ -15183,7 +15183,7 @@ function jrSet(val){
   jrSave(); jrPopClose();
   const sc = (document.getElementById("jr-scroll") || {}).scrollLeft || 0;
   renderJournal(); const ns = document.getElementById("jr-scroll"); if(ns) ns.scrollLeft = sc;
-  tgToast(val === "" ? "Оценка убрана" : val === "н" ? "Отмечено: не был" : "Оценка " + val + " поставлена", () => { if(gone) D.cols.push(gone); if(prev == null) delete D.marks[sid][cid]; else D.marks[sid][cid] = prev; jrSave(); renderJournal(); });
+  tgToast(val === "" ? "Оценка убрана" : val === "н" ? "Отмечено: не был" : "Оценка " + dv(+val) + " поставлена", () => { if(gone) D.cols.push(gone); if(prev == null) delete D.marks[sid][cid]; else D.marks[sid][cid] = prev; jrSave(); renderJournal(); });
 }
 
 /* ===== Журнал: добавить домашнее задание ===== */
@@ -16845,7 +16845,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "718";
+const BUILD = "719";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
