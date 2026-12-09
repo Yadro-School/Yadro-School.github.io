@@ -3163,6 +3163,7 @@ button.di-l.di-go{color:var(--muted);text-decoration:none!important;cursor:defau
 .jr-pop{position:absolute;z-index:300}
 .jr-nt{font-style:italic}
 .jr-qp{grid-template-columns:repeat(5,1fr)}
+.jr-pg.jr-pg4{grid-template-columns:repeat(4,1fr)}   /* сборка 719: пятибалльная шкала — кнопки 2, 3, 4, 5 в ряд, 0 и Н ниже */
 .jr-qp .g{height:38px;font-size:17px}.jr-qp .g.on{box-shadow:0 0 0 2px var(--ink)}
 .jr-qn{grid-column:1/-1;appearance:none;border:0;border-radius:10px;height:34px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
 .jr-qn.on{box-shadow:0 0 0 2px var(--ink)}
@@ -7259,6 +7260,10 @@ const fin = a => Math.min(TOP(), Math.max(0, Math.floor(a + 0.5 + 1e-9)));   // 
 /* сборка 710 (владелец 06.12: «по 5-балльному»): в 5-балльной шкале итог — округлённый 5-балльный средний (4,50 → 5).
    Внутри итог хранится 10-балльным представителем этой пятёрки (2 → 2, 3 → 4, 4 → 6, 5 → 10), чтобы dv() и пороги работали как раньше */
 const R5 = { 2: 2, 3: 4, 4: 6, 5: 10 };
+/* сборка 719: кнопки оценок в журнале — в шкале показа: при пятибалльной по одной кнопке 2, 3, 4, 5 (сохраняются как R5), иначе 1…10 */
+const jrVals = () => SCALE === "s5" ? [2, 3, 4, 5].map(v => R5[v]) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const jrSame = (a, v) => typeof a === "number" && (SCALE === "s5" ? a !== 0 && g5(a) === g5(v) : a === v);
+const jrPg4 = () => SCALE === "s5" ? " jr-pg4" : "";
 const fin5 = a5 => R5[Math.min(5, Math.max(2, Math.floor(a5 + 0.5 + 1e-9)))];
 const finS = (a, a5) => a == null ? null : SCALE === "s5" && a5 != null ? fin5(a5) : fin(a);
 function parseGrades(str){
@@ -13677,7 +13682,7 @@ function calcHtml(){
   return `<div class="jr-dd cc-dd" data-dd="calc"><button type="button" class="jr-ddb" data-jr-dd="calc" aria-haspopup="listbox"><b>${esc(r.name)}</b>${chev}</button><div class="jr-ddm gl-scroll"><ul class="glist jr-dl" role="listbox">${rows.slice().sort((a, b) => a.name.localeCompare(b.name, "ru")).map(x => `<li><button type="button" role="option" class="${x.id === CALC.sid ? "on" : ""}" data-calc-s="${x.id}">${esc(x.name)}<em>${da(x.avg, x.avg5)}</em></button></li>`).join("")}</ul><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>
     <div class="cc-res"><div><span>Сейчас</span><b>${da(r.avg, r.avg5)}</b><i class="g ${band(f0)} sm">${dv(f0)}</i></div><svg class="cc-ar" viewBox="0 0 24 12" width="24" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h19M16 1.5 21 6l-5 4.5"/></svg><div class="${CALC.add.length ? "on" : ""}"><span>Станет</span><b>${da(nAvg, n5)}</b><i class="g ${band(f1)} sm">${dv(f1)}</i>${CALC.add.length && Math.abs(dSgn(d, d5)) >= 0.005 ? `<em class="${dSgn(d, d5) > 0 ? "up" : "dn"}">${dSgn(d, d5) > 0 ? "+" : "−"}${dda(Math.abs(d), Math.abs(d5))}</em>` : ""}</div></div>
     <div class="cc-row"><div class="seg cc-w" role="group" aria-label="Вес"><button type="button" data-calc-w="1" aria-pressed="${CALC.w === 1}">Обычная</button><button type="button" data-calc-w="2" aria-pressed="${CALC.w === 2}">Контрольная ×2</button></div></div>
-    <div class="cc-pad"><button type="button" class="cc-z" data-calc-v="0">0</button>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button type="button" data-calc-v="${v}">${dv(v)}</button>`).join("")}</div>
+    <div class="cc-pad"><button type="button" class="cc-z" data-calc-v="0">0</button>${jrVals().map(v => `<button type="button" data-calc-v="${v}">${dv(v)}</button>`).join("")}</div>
     <div class="cc-add">${CALC.add.length ? CALC.add.map((g, i) => `<button type="button" class="g ${band(g.v)} sm ${g.w > 1 ? "heavy" : ""}" data-calc-rm="${i}" title="Убрать"><span class="gv">${dv(g.v)}${g.w > 1 ? `<span class="k">2</span>` : ""}</span></button>`).join("") : `<span class="muted">Нажмите оценку, чтобы добавить</span>`}</div>
     ${need ? `<p class="cc-need">${need}</p>` : ""}`;
 }
@@ -14986,7 +14991,7 @@ function jrPop(cell){
   pop.innerHTML = `<div class="jr-pi jr-pi2"><span class="pi-nm">${esc(stu[1])}</span>
     <div class="pi-w">${dt ? `<span class="pi-day"><b>${dt.getDate()}</b><i>${MN[dt.getMonth()].slice(0, 3)}</i></span>` : ""}<span class="pi-k"><b>${esc(jrLbl(col))}${jrW(col.k) > 1 ? `<em class="pi-x">×${jrW(col.k)}</em>` : ""}</b><span>${col.topic ? esc(col.topic) : "Тема не указана"}</span></span></div>
     ${(D2.notes || {})[sid + "|" + cid] ? `<span class="jr-nt">«${esc(D2.notes[sid + "|" + cid])}»</span>` : ""}</div>
-    <div class="jr-pg jr-pgn">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button type="button" class="g ${cur === v ? "on" : ""}" data-jr-set="${v}">${dv(v)}</button>`).join("")}<button type="button" class="g pz ${cur === 0 ? "on" : ""}" data-jr-set="0">0</button><button type="button" class="g pn ${cur === "н" ? "on" : ""}" data-jr-set="н" title="Не был" aria-label="Не был">Н</button><button type="button" class="pr" data-jr-set="" ${cur == null ? "disabled" : ""}>Убрать</button></div>`;
+    <div class="jr-pg jr-pgn${jrPg4()}">${jrVals().map(v => `<button type="button" class="g ${jrSame(cur, v) ? "on" : ""}" data-jr-set="${v}">${dv(v)}</button>`).join("")}<button type="button" class="g pz ${cur === 0 ? "on" : ""}" data-jr-set="0">0</button><button type="button" class="g pn ${cur === "н" ? "on" : ""}" data-jr-set="н" title="Не был" aria-label="Не был">Н</button><button type="button" class="pr" data-jr-set="" ${cur == null ? "disabled" : ""}>Убрать</button></div>`;
   document.body.appendChild(pop);
   const r = cell.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   const x = Math.max(8, Math.min(r.left + scrollX + r.width / 2 - pw / 2, document.documentElement.clientWidth - pw - 8 + scrollX));
@@ -15065,7 +15070,7 @@ function jrQuick(sid){
   const chev = `<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>`;
   const pick = stu ? "" : `<label class="cf-l">Ученик</label><div class="jr-dd jq-dd" data-dd="jqs"><button type="button" class="jr-ddb" data-jr-dd="jqs" aria-haspopup="listbox"><b id="jq-sn">Выберите ученика</b>${chev}</button><div class="jr-ddm gl-scroll"><label class="jq-sr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="jq-find" type="text" placeholder="Найти ученика" autocomplete="off"></label><ul class="glist jr-dl" role="listbox">${JR_STUD.map(([id, nm], i) => `<li data-nm="${esc(nm.toLowerCase())}"><button type="button" role="option" data-q-s="${id}"><span>${i + 1}. ${esc(jrShort(nm))}</span></button></li>`).join("")}</ul><p class="jq-no" hidden>Никого не найдено</p><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>`;
   const o = tgModal(stu ? stu[1] : "Новая оценка", `<p class="muted jq-sub">${esc(DATA.subjects[JR.subj].name)} · ${esc(JR.cls || "8 «А»")} · ${esc(jrP().name)}</p>${pick}
-    <label class="cf-l">Оценка</label><div class="jr-pg jr-qp">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button type="button" class="g ${band(v)}" data-q-v="${v}">${dv(v)}</button>`).join("")}<button type="button" class="jr-q0 g bz" data-q-v="0">0</button><button type="button" class="jr-qn g pn" data-q-v="н" title="Не был" aria-label="Не был">Н</button></div>
+    <label class="cf-l">Оценка</label><div class="jr-pg jr-qp${jrPg4()}">${jrVals().map(v => `<button type="button" class="g ${band(v)}" data-q-v="${v}">${dv(v)}</button>`).join("")}<button type="button" class="jr-q0 g bz" data-q-v="0">0</button><button type="button" class="jr-qn g pn" data-q-v="н" title="Не был" aria-label="Не был">Н</button></div>
     <label class="cf-l">За что</label>${jtpHtml(JR_TYPES[0][0])}
     <div class="cf-2"><div><label class="cf-l">Дата</label>${dpHtml("jq-date", isoDate(jrTDate()))}</div><div><label class="cf-l">Тема работы</label><input class="tgm-in" id="jq-topic" maxlength="80" placeholder="Необязательно" autocomplete="off"></div></div>
     <label class="cf-l">Комментарий ученику (необязательно)</label><input class="tgm-in" id="jq-note" maxlength="120" placeholder="Например, отличный ответ у доски" autocomplete="off">
@@ -15143,7 +15148,7 @@ function jrFinPop(btn){
   const sid = btn.dataset.jrFin, D = jrData(), st = jrStat(sid, D), stu = JR_STUD.find(x => x[0] === sid) || ["", ""];
   const pop = document.createElement("div"); pop.className = "jr-pop jr-finp"; pop.id = "jr-pop";
   pop.innerHTML = `<div class="jr-pi jr-pi2"><span class="pi-nm">${esc(stu[1])}</span><div class="pi-w"><span class="pi-k"><b>Итог за ${esc(jrP().name)}</b><span>По среднему: ${st.auto == null ? "не аттестован" : dv(st.auto) + (st.avg != null ? " (средний " + da(st.avg, st.avg5) + ")" : "")}</span></span></div></div>
-    <div class="jr-pg jr-pgn">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button type="button" class="g ${st.ov && st.fin === v ? "on" : ""}" data-jr-fset="${sid}|${v}">${dv(v)}</button>`).join("")}<button type="button" class="g pz ${st.ov && st.fin === 0 ? "on" : ""}" data-jr-fset="${sid}|0">0</button><button type="button" class="pr pr-auto ${st.ov ? "" : "on"}" data-jr-fset="${sid}|">По среднему</button></div>`;
+    <div class="jr-pg jr-pgn${jrPg4()}">${jrVals().map(v => `<button type="button" class="g ${st.ov && jrSame(st.fin, v) ? "on" : ""}" data-jr-fset="${sid}|${v}">${dv(v)}</button>`).join("")}<button type="button" class="g pz ${st.ov && st.fin === 0 ? "on" : ""}" data-jr-fset="${sid}|0">0</button><button type="button" class="pr pr-auto ${st.ov ? "" : "on"}" data-jr-fset="${sid}|">По среднему</button></div>`;
   document.body.appendChild(pop);
   const r = btn.getBoundingClientRect(), pw = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.min(r.left + scrollX + r.width / 2 - pw / 2, document.documentElement.clientWidth - pw - 8 + scrollX)) + "px";
