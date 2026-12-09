@@ -3163,7 +3163,7 @@ button.di-l.di-go{color:var(--muted);text-decoration:none!important;cursor:defau
 .jr-pop{position:absolute;z-index:300}
 .jr-nt{font-style:italic}
 .jr-qp{grid-template-columns:repeat(5,1fr)}
-.jr-pg.jr-pg4{grid-template-columns:repeat(4,1fr)}   /* сборка 719: пятибалльная шкала — кнопки 2, 3, 4, 5 в ряд, 0 и Н ниже */
+.jr-pg.jr-pg4{grid-template-columns:repeat(4,1fr)}   /* сборка 720: пятибалльная шкала — кнопки 2, 3, 4, 5 в ряд, 0 и Н ниже */
 .jr-qp .g{height:38px;font-size:17px}.jr-qp .g.on{box-shadow:0 0 0 2px var(--ink)}
 .jr-qn{grid-column:1/-1;appearance:none;border:0;border-radius:10px;height:34px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
 .jr-qn.on{box-shadow:0 0 0 2px var(--ink)}
@@ -7260,7 +7260,7 @@ const fin = a => Math.min(TOP(), Math.max(0, Math.floor(a + 0.5 + 1e-9)));   // 
 /* сборка 710 (владелец 06.12: «по 5-балльному»): в 5-балльной шкале итог — округлённый 5-балльный средний (4,50 → 5).
    Внутри итог хранится 10-балльным представителем этой пятёрки (2 → 2, 3 → 4, 4 → 6, 5 → 10), чтобы dv() и пороги работали как раньше */
 const R5 = { 2: 2, 3: 4, 4: 6, 5: 10 };
-/* сборка 719: кнопки оценок в журнале — в шкале показа: при пятибалльной по одной кнопке 2, 3, 4, 5 (сохраняются как R5), иначе 1…10 */
+/* сборка 720: кнопки оценок в журнале — в шкале показа: при пятибалльной по одной кнопке 2, 3, 4, 5 (сохраняются как R5), иначе 1…10 */
 const jrVals = () => SCALE === "s5" ? [2, 3, 4, 5].map(v => R5[v]) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const jrSame = (a, v) => typeof a === "number" && (SCALE === "s5" ? a !== 0 && g5(a) === g5(v) : a === v);
 const jrPg4 = () => SCALE === "s5" ? " jr-pg4" : "";
@@ -15175,7 +15175,7 @@ function jrQuick(sid){
     if(!c){ c = { id: "c" + Date.now().toString(36), d, k: ty[1], t: ty[0], topic }; D.cols.push(c); }
     D.marks[sid] = D.marks[sid] || {}; D.marks[sid][c.id] = st.v === "н" ? "н" : +st.v;
     if(note){ D.notes = D.notes || {}; D.notes[sid + "|" + c.id] = note; }
-    jrSave(); tgModalClose(); renderJournal(); tgToast(st.v === "н" ? "Отмечено: не был" : "Оценка " + dv(+st.v) + " поставлена");   /* сборка 719: оценка в шкале показа, как в таблице журнала (было 10-балльное значение) */
+    jrSave(); tgModalClose(); renderJournal(); tgToast(st.v === "н" ? "Отмечено: не был" : "Оценка " + dv(+st.v) + " поставлена");   /* сборка 720: оценка в шкале показа, как в таблице журнала (было 10-балльное значение) */
   });
 }
 function jrStu(sid){
@@ -16921,7 +16921,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "719";
+const BUILD = "720";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
