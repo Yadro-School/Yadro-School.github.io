@@ -1,0 +1,23 @@
+{
+  "name": "yadro-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ядро — iOS-приложение (обёртка сайта yadro-ed.ru на Capacitor)",
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.3.8",
+    "@capacitor/ios": "8.3.8",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.8"
+  }
+}
