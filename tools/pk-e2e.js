@@ -253,7 +253,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     const st = await open({ ua: UA_IPHONE }), p = st.page;
     await sleep(500);
     await st.mode("cancel"); await p.click("#yd-login #yd-pk"); await sleep(1900);
-    /* сборка 720: ключа на этом iPhone не было и окно закрыли — экран «Face ID ещё не включён» (MAX, код приглашения, «Face ID ещё раз») */
+    /* сборка 721: ключа на этом iPhone не было и окно закрыли — экран «Face ID ещё не включён» (MAX, код приглашения, «Face ID ещё раз») */
     const nk = await p.locator("#yd-login #yd-h").textContent();
     ok(/ещё не включён/.test(nk) && await p.locator("#yd-login #yd-nkr").count() === 1 && await p.locator("#yd-login #yd-nkc").count() === 1, "З: окно входа закрыли, ключа здесь нет — экран «Face ID ещё не включён» — " + nk);
     await p.click("#yd-login #yd-nkr"); await sleep(1900);

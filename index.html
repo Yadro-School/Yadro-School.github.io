@@ -6201,7 +6201,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var hasYa = false;   // сборка 689: вход через Яндекс ID убран (владелец 04.12: «Яндекс ID уберём вообще»)
     var E = '<p class="e" role="alert" aria-live="polite"></p>';
     var pkGo = function(btn, second){ err(""); if(btn) btn.disabled = true; pkLogin(second).catch(function(e){ if(btn && btn.isConnected) btn.disabled = false;
-      /* сборка 720: ключа на этом устройстве нет (или окно закрыли) — понятный экран «Face ID ещё не включён» вместо строки ошибки */
+      /* сборка 721: ключа на этом устройстве нет (или окно закрыли) — понятный экран «Face ID ещё не включён» вместо строки ошибки */
       var hereK = false; try { hereK = !!localStorage.getItem("yd-pk-here"); } catch(x) {}
       if(!second && !hereK && !(PK.quick > 0) && e && (e.name === "NotAllowedError" || e.name === "AbortError") && btn && btn.id === "yd-pk"){ stepNoKey(); return; }   // мгновенный отказ браузера (PK.quick) — прежний честный текст про браузер
       err(e.message || "Не получилось войти по ключу"); }); };
@@ -6237,7 +6237,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       if(pkNo || !pkShow){ pk.onclick = function(){ var n = body.querySelector(".yd-pkno"); if(n){ n.hidden = false; return; } err("Face ID здесь не работает. Войдите через MAX"); }; }
       else { pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000);
         var fidEl = card.querySelector(":scope > .fid"); if(fidEl){ fidEl.setAttribute("role", "button"); fidEl.tabIndex = 0; fidEl.setAttribute("aria-label", PKBTN); fidEl.onclick = function(){ pk.click(); }; fidEl.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pk.click(); } }; }
-        /* сборка 720: в приложении «Ядро» на iPhone Face ID спрашивается сам, если на этом iPhone уже входили (один раз за открытие) */
+        /* сборка 721: в приложении «Ядро» на iPhone Face ID спрашивается сам, если на этом iPhone уже входили (один раз за открытие) */
         var auto0 = false; try { auto0 = !!sessionStorage.getItem("yd-fid-auto"); } catch(e) {}
         if(window.yadroAppPasskey && here && !autoFid && !auto0){ autoFid = true; try { sessionStorage.setItem("yd-fid-auto", "1"); } catch(e) {} setTimeout(function(){ if(pk.isConnected && !pk.disabled) pk.click(); }, 450); } }
       var ml = body.querySelector("#yd-mlt"); if(ml){ ml.onclick = stepEmail; ml.onkeydown = function(e){ if(e.key === "Enter") stepEmail(); }; }
@@ -6248,7 +6248,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on && sl) sl.hidden = true; });   // MAX выключен на сервере — кнопки нет
       if(note) err(note);
     }
-    /* сборка 720: «Face ID ещё не включён» — ключа на этом устройстве нет: войти через MAX или по коду, после входа предложим включить Face ID */
+    /* сборка 721: «Face ID ещё не включён» — ключа на этом устройстве нет: войти через MAX или по коду, после входа предложим включить Face ID */
     function stepNoKey(){
       var FN = IOS ? "Face ID" : PKD === "Mac" ? "Touch ID" : PKD === "Windows" ? "Windows Hello" : PKD === "Android" ? "Вход по отпечатку" : "Вход по ключу";
       v1(true, true); card.classList.add("nk"); h1.textContent = FN + " ещё не включён"; sub.textContent = "";
@@ -6793,7 +6793,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     if(fid && WK) pkPrepReg(60000);   // iPhone: окно Face ID открывается только прямо из нажатия — параметры берём заранее
   }
   window.ydWayModal = wayModal;
-  /* сборка 720 (макет 09.12): вошли через MAX, по коду или почте, а на этом устройстве Face ID нет — окно посередине «Входить по Face ID?» (раз после входа) */
+  /* сборка 721 (макет 09.12): вошли через MAX, по коду или почте, а на этом устройстве Face ID нет — окно посередине «Входить по Face ID?» (раз после входа) */
   function fidOffer(){
     var f = null; try { f = sessionStorage.getItem("yd-fid-offer"); sessionStorage.removeItem("yd-fid-offer"); } catch(e) {}
     if(!f || typeof tgModal !== "function" || !USER || !hasWay() || !FIDOK() || pkHere() || document.getElementById("tgm")) return;
@@ -16969,7 +16969,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "720";
+const BUILD = "721";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -25121,8 +25121,8 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   .t7-p .panel-head .aside{display:none}
 }
 </style>
-<style id="v720l">
-/* сборка 720: окно входа на телефоне — на весь экран, Face ID главный, кнопки внизу под пальцем (макет 09.12) */
+<style id="v721l">
+/* сборка 721: окно входа на телефоне — на весь экран, Face ID главный, кнопки внизу под пальцем (макет 09.12) */
 html #yd-login .yd-lsub{margin:0 auto 16px;max-width:300px;font-size:15px;line-height:1.45;color:#736f67;text-align:center}
 html #yd-login.dk .yd-lsub{color:#a49d8f}
 @media (min-width:641px){html #yd-login .c.v1 .yd-lsub:not(#yd-nkt){display:none}}
@@ -25163,8 +25163,8 @@ html #yd-login .c.nk .fid{background:#f1efea;color:#736f67}html #yd-login.dk .c.
 .tgm.ydf-m .tgm-h b{visibility:hidden}
 .tgm.ydf-m .tgm-f button{height:52px}
 </style>
-<style id="v720">
-/* сборка 720: компактное расписание на телефоне (ученик и родитель) и «Школа сейчас» у администратора и руководителей (макет 09.12 https://claude.ai/artifact/C4Cr5ffuTffUJs2kC7ZkMe) */
+<style id="v721">
+/* сборка 721: компактное расписание на телефоне (ученик и родитель) и «Школа сейчас» у администратора и руководителей (макет 09.12 https://claude.ai/artifact/C4Cr5ffuTffUJs2kC7ZkMe) */
 #schedule .v7{display:flex;flex-direction:column;gap:12px;max-width:760px}
 #schedule .v7-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #schedule .v7-hd .headline{flex:1;margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
@@ -25244,7 +25244,7 @@ html #yd-login .c.nk .fid{background:#f1efea;color:#736f67}html #yd-login.dk .c.
 #schedule .v7-ld{margin:0;padding:16px 6px;color:var(--muted);font-size:14px}
 </style>
 <script>
-/* сборка 720: расписание — телефон ученика и родителя («День» и «Неделя»), администратор и руководители — «Школа сейчас» и «Класс по неделе».
+/* сборка 721: расписание — телефон ученика и родителя («День» и «Неделя»), администратор и руководители — «Школа сейчас» и «Класс по неделе».
    Учитель — как в сборке 715 (t5Sched). Компьютер ученика и родителя — без изменений. */
 (function(){
   const Q = "(max-width: 640px)", PH = () => { try { return matchMedia(Q).matches; } catch(e) { return false; } };
@@ -25374,7 +25374,7 @@ html #yd-login .c.nk .fid{background:#f1efea;color:#736f67}html #yd-login.dk .c.
   renderSchedule = function(){
     const md = mode(), el = document.getElementById("schedule");
     if(!el || !md || (md === "stu" && !PH())) return _rs.apply(this, arguments);
-    let h; try { h = md === "lead" ? leadHtml() : stuHtml(); } catch(e) { try { console.warn("v720", e); } catch(_) {} return _rs.apply(this, arguments); }
+    let h; try { h = md === "lead" ? leadHtml() : stuHtml(); } catch(e) { try { console.warn("v721", e); } catch(_) {} return _rs.apply(this, arguments); }
     el.innerHTML = h; sw(el, md === "lead");
     if(md === "stu"){ placeSPill(true); const box = el.querySelector(".sdtabs"); if(box && window.ResizeObserver){ if(SPILL_RO) SPILL_RO.disconnect(); SPILL_RO = new ResizeObserver(() => placeSPill(true)); SPILL_RO.observe(box); } }
   };
