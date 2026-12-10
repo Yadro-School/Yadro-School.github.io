@@ -1,0 +1,5 @@
+# GitHub Pages (Jekyll) по умолчанию не публикует папки, начинающиеся с точки.
+# .well-known/apple-app-site-association нужен iPhone, чтобы приложение «Ядро» могло входить по Face ID
+# теми же ключами доступа, что и сайт yadro-ed.ru.
+include:
+  - .well-known
