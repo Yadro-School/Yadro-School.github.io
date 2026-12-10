@@ -1,0 +1,36 @@
+{
+  "appId": "ru.yadroed.app",
+  "appName": "Ядро",
+  "webDir": "www",
+  "backgroundColor": "#FAF9F5",
+  "appendUserAgent": "YadroApp/1.0 (iOS)",
+  "server": {
+    "url": "https://yadro-ed.ru/app/",
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "yadro-ed.ru",
+      "*.yadro-ed.ru",
+      "oauth.yandex.ru",
+      "*.yandex.ru",
+      "*.ya.ru"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "preferredContentMode": "mobile",
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#FAF9F5",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true
+    }
+  }
+}

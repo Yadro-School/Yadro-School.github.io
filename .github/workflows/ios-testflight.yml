@@ -1,0 +1,195 @@
+# Сборка iOS-приложения «Ядро» в облаке GitHub (macOS) и загрузка в TestFlight.
+# Мак не нужен: подпись делает Apple (облачный сертификат) по ключу App Store Connect API.
+#
+# Секреты репозитория (Settings → Secrets and variables → Actions):
+#   ASC_KEY_ID      — Key ID ключа App Store Connect API (роль Admin)
+#   ASC_ISSUER_ID   — Issuer ID со страницы ключей
+#   ASC_KEY_P8      — всё содержимое файла AuthKey_XXXX.p8
+#   APPLE_TEAM_ID   — Team ID (10 знаков) из developer.apple.com → Membership
+#
+# Пуш в ветку ios-app только собирает приложение (проверка, что код компилируется).
+# В TestFlight сборка уходит ТОЛЬКО при ручном запуске (Actions → iOS TestFlight →
+# Run workflow, ветка ios-app) — по команде владельца. Правки копятся в ios-app/CHANGES.md.
+name: iOS TestFlight
+
+on:
+  push:
+    branches: [ios-app]
+    paths:
+      - "ios-app/**"
+      - ".github/workflows/ios-testflight.yml"
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Отправить сборку в TestFlight"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      PROJECT: ios-app/ios/App/App.xcodeproj
+      ENTITLEMENTS: ios-app/ios/App/App/App.entitlements
+    steps:
+      - name: Проверить секреты
+        id: check
+        run: |
+          missing=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning title=Загрузка пропущена::Не заданы секреты:$missing. Приложение только собирается для проверки. Добавьте секреты в Settings → Secrets and variables → Actions и нажмите Re-run."
+            {
+              echo "### Загрузка в TestFlight пропущена"
+              echo "Не заданы секреты:$missing. Приложение собрано только для проверки."
+              echo "Добавьте их в **Settings → Secrets and variables → Actions** и нажмите **Re-run all jobs**."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.upload }}" != "true" ]; then
+            echo "Проверочная сборка: в TestFlight не отправляется (только ручной запуск по команде владельца)."
+            echo "### Проверочная сборка, в TestFlight не отправлялась" >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "BUILD_NUMBER=${{ github.run_number }}.${{ github.run_attempt }}" >> "$GITHUB_ENV"
+
+      - name: Скачать код
+        uses: actions/checkout@v5
+
+      - name: Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Подготовить проект (npm, Capacitor)
+        working-directory: ios-app
+        run: |
+          npm ci
+          npx cap sync ios
+          xcodebuild -version
+
+      - name: Ключ App Store Connect API
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          chmod 600 "$KEY"
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+
+      # Архив без подписи: иначе каждая машина GitHub создаёт новый сертификат разработчика
+      # и через несколько запусков упирается в лимит Apple.
+      - name: Собрать архив
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project "$PROJECT" \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Yadro.xcarchive" \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E '(error|warning: .*Swift|ARCHIVE)' || true
+          test -d "$RUNNER_TEMP/Yadro.xcarchive/Products/Applications/App.app" || {
+            echo "::error::Архив не собрался. Ошибки:"; grep -E 'error' "$RUNNER_TEMP/archive.log" | head -50; exit 1; }
+
+      # Подпись без сертификата (ad hoc) только чтобы сохранить entitlements в архиве:
+      # при экспорте Apple переподпишет приложение облачным сертификатом.
+      - name: Вписать entitlements
+        run: |
+          APP="$RUNNER_TEMP/Yadro.xcarchive/Products/Applications/App.app"
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 \
+              | xargs -0 -I{} codesign --force --sign - --timestamp=none {}
+          fi
+          codesign --force --sign - --timestamp=none --entitlements "$ENTITLEMENTS" "$APP"
+          echo "Entitlements в архиве:"
+          codesign -d --entitlements - "$APP" || true
+
+      - name: Проверить App Store Connect
+        if: steps.check.outputs.ready == 'true'
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography
+          python3 - <<'PYEOF'
+          import os, time, json, urllib.request, urllib.error, jwt
+          key = open(os.environ["ASC_KEY_PATH"]).read()
+          tok = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
+                           key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+          def get(path):
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, headers={"Authorization": "Bearer " + tok})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.load(r)
+              except urllib.error.HTTPError as e:
+                  body = e.read().decode(errors="replace")
+                  return e.code, body[:400]
+          st, d = get("/v1/apps?limit=50&fields[apps]=bundleId,name")
+          print("Ключ API: ответ", st)
+          if st == 200:
+              apps = [(a["attributes"]["bundleId"], a["attributes"]["name"]) for a in d["data"]]
+              print("Приложения в App Store Connect, видимые ключу:", apps or "нет ни одного")
+              print("ru.yadroed.app найдено:", any(b == "ru.yadroed.app" for b, _ in apps))
+          else:
+              print(d)
+          st, d = get("/v1/bundleIds?filter[identifier]=ru.yadroed.app&fields[bundleIds]=identifier,name,platform")
+          print("App ID ru.yadroed.app: ответ", st, "найдено:", len(d["data"]) if st == 200 else d)
+          PYEOF
+
+      - name: Подписать и загрузить в TestFlight
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Yadro.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tee "$RUNNER_TEMP/export.log" || {
+              echo "::error::Выгрузка не прошла. Подробности из журнала Xcode:"
+              find "${TMPDIR:-/tmp}" /var/folders -name 'IDEDistribution*.log' -path '*xcdistributionlogs*' 2>/dev/null | while read -r f; do
+                echo "== $f"; grep -iE 'error|status|code|reason|message|not found|denied|forbidden' "$f" | tail -60
+              done
+              exit 1; }
+          {
+            echo "### Сборка $BUILD_NUMBER отправлена в App Store Connect"
+            echo "Через 10–30 минут она появится в App Store Connect → Ядро → TestFlight."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Убрать ключ
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
