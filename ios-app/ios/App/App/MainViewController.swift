@@ -34,9 +34,29 @@ class MainViewController: CAPBridgeViewController {
                                               injectionTime: .atDocumentStart,
                                               forMainFrameOnly: true))
 
+        // Не даём WebKit увеличивать экран при автофокусе на полях ответа в админке.
+        // Жест увеличения двумя пальцами остаётся доступным.
+        controller.addUserScript(WKUserScript(source: MainViewController.supportInputZoomScript,
+                                              injectionTime: .atDocumentEnd,
+                                              forMainFrameOnly: true))
+
         // Вход по Face ID (ключ доступа): окно Face ID открывает сама iOS, см. PasskeyBridge.swift.
         PasskeyBridge.install(in: webView)
     }
+
+    // MARK: - Масштаб при ответе на обращение
+
+    private static let supportInputZoomScript = """
+    (function () {
+      if (location.origin !== 'https://yadro-ed.ru' ||
+          (location.pathname !== '/app' && !location.pathname.startsWith('/app/'))) return;
+      var style = document.createElement('style');
+      // WebKit увеличивает текстовое поле с кеглем меньше 16px при фокусе.
+      // Селектор работает и для диалога, который создаётся заново по нажатию «Ответить».
+      style.textContent = '#inv-p#inv-p#inv-p :is(input.rg2-in, textarea.rg2-in) { font-size: 16px !important; }';
+      document.head.appendChild(style);
+    })();
+    """
 
     // MARK: - Тема и строка состояния
 
