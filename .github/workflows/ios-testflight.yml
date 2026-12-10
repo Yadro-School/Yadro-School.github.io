@@ -1,0 +1,15 @@
+# Registers the manual Run workflow button. Select ios-app for the real build.
+name: iOS TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Отправить сборку в TestFlight"
+        type: boolean
+        default: true
+permissions: {}
+jobs:
+  select-ios-app:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Select the ios-app branch to build and upload. This main workflow does not release anything.'
