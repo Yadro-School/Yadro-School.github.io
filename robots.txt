@@ -1,3 +1,4 @@
 User-agent: *
+Disallow: /app/
 Allow: /
 Sitemap: https://yadro-ed.ru/sitemap.xml
