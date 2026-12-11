@@ -6196,6 +6196,15 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
        С ?land=1 страница по-прежнему открывается здесь же — для проверок (tools/landing-check.js) и предпросмотра */
     var land = /[?&]land=1/.test(location.search) && !startAt && !/[?&](reg|code|error)=/.test(location.search); try { if(sessionStorage.getItem("yd-mail")) land = false; } catch(e) {}
     var el = overlay(land), body = el.querySelector("#yd-body"), sub = el.querySelector("#yd-sub"), email = "";
+    // Временная пауза публичного входа. Не запрашиваем max_cfg и параметры ключа при открытии.
+    // Действующие сеансы и существующий запасной маршрут владельца (?mail=1) не меняем.
+    if(!tok && new URLSearchParams(location.search).get("mail") !== "1"){
+      sub.textContent = "Вход временно недоступен";
+      sub.setAttribute("role", "status");
+      body.innerHTML = '<p class="s">Пожалуйста, попробуйте позже.</p>';
+      el.querySelector(".ft").hidden = true;
+      return;
+    }
     var err = function(t){ var e = body.querySelector(".e"); if(e) e.textContent = t || ""; };
     var hasYa = false;   // сборка 689: вход через Яндекс ID убран (владелец 04.12: «Яндекс ID уберём вообще»)
     var E = '<p class="e" role="alert" aria-live="polite"></p>';
