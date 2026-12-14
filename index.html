@@ -12321,13 +12321,19 @@ function lkMake(){
   const base = f.role === "student" ? picked.slice(0, 1).map(c => ({ role: "student", cls: c, child: "" })) : f.role === "parent" ? [{ role: "parent", cls: "", child: f.child }]
     : [Object.assign({ role: f.role, cls: "", child: "" }, INV_CLR.includes(f.role) && picked.length ? { classes: picked } : {})];
   const jobs = base, name = String(LK.who || "").trim().slice(0, 60);
+  if(f.role === "admin"){
+    const input = document.getElementById("lk2-admin-email");
+    if(!input || !input.value.trim() || !input.checkValidity()){ INV.err = "Введите почту администратора"; invRefresh(); document.getElementById("lk2-admin-email")?.focus(); return; }
+    jobs[0].inviteEmail = input.value.trim();
+  }
   INV.busy = true; invRefresh();
   jobs.reduce((p, b) => p.then(() => window.yadroApi("reg_link_make", b).then(j => {
-    const l = { url: location.origin + location.pathname + "?reg=" + j.token, exp: j.exp || Date.now() + 864e5, role: b.role, cls: b.cls, name, child: child ? fioShort(child.name) : "", who: b.role === "student" ? "Ученик · " + b.cls : b.role === "parent" ? "Родитель" + (child ? " · ребёнок " + fioShort(child.name) + (child.cls ? ", " + child.cls : "") : "") : (INV_RN[b.role] || b.role) + (b.classes ? " · " + b.classes.join(", ") : "") };
+    if(b.role === "admin" && !j.directAdmin) throw new Error("Сервер ещё не поддерживает приглашения без анкеты. Попробуйте позже.");
+    const l = { directAdmin: !!j.directAdmin, url: location.origin + location.pathname + "?reg=" + j.token, exp: j.exp || Date.now() + 864e5, role: b.role, cls: b.cls, name, child: child ? fioShort(child.name) : "", who: b.role === "student" ? "Ученик · " + b.cls : b.role === "parent" ? "Родитель" + (child ? " · ребёнок " + fioShort(child.name) + (child.cls ? ", " + child.cls : "") : "") : (INV_RN[b.role] || b.role) + (b.classes ? " · " + b.classes.join(", ") : "") };
     LK.links.unshift(l); LK.res = 0; LK.qr = {};
     return regQr(l.url).then(sv => { l.svg = sv; });
   })), Promise.resolve())
-    .then(() => { LK.who = ""; tgToast("Ссылка создана"); })
+    .then(() => { LK.who = ""; LK.adminEmail = ""; tgToast("Ссылка создана"); })
     .catch(err => { INV.err = err.message; })
     .then(() => { INV.busy = false; invRefresh(); });
 }
@@ -12549,6 +12555,7 @@ let LK_STAFF = LK_STAFF0;   // сборка 701: «Администратор» 
 const lkDate = t => { const d = new Date(t), n = new Date(); return ag3hm(t) + (d.toDateString() === n.toDateString() ? " сегодня" : d.toDateString() === new Date(+n + 864e5).toDateString() ? " завтра" : " " + d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })); };
 /* текст, который уходит вместе со ссылкой: копируется и отправляется через «Поделиться» */
 function lkText(l){
+  if(l.directAdmin) return `Приглашение администратора в «Ядро».\n\nОткройте ссылку, введите имя и код из письма на согласованную почту. Затем настройте защиту входа.\n\nСсылка одноразовая, действует до ${lkDate(l.exp)}.\n${l.url}`;
   const rn = (INV_RN[l.role] || "").toLowerCase(), who = l.name ? l.name + (l.role === "student" ? "" : " (" + (rn || "сотрудник") + ")") : l.role === "parent" ? "родителя" + (l.child ? " — " + l.child : "") : l.role === "student" ? "ученика " + (l.cls || "") : rn || "сотрудника";
   return `Ссылка для регистрации в «Ядро» — для ${who}.\n\nОткройте её, введите ФИО, телефон, почту и фото, подтвердите почту кодом из письма. Не закрывайте страницу: когда заявку примут, вход произойдёт сам. Потом подключите Face ID или MAX — по почте войти нельзя.\n\nСсылка работает до ${lkDate(l.exp)} и только для одного человека.\n${l.url}`;
 }
@@ -12561,15 +12568,15 @@ function lkNewHtml(f, st, err){
   const days = link ? "" : `<div><span class="lk2-lab">Код действует</span>${cdxDd("days", (CDX_DAYS.find(d => d[0] === CDX.days) || [0, cdxDays(CDX.days * 864e5)])[1], `<div class="dd-m">${CDX_DAYS.map(d => `<button type="button" class="${CDX.days === d[0] ? "on" : ""}" data-cdx-days="${d[0]}">${d[1]}</button>`).join("")}</div>`, "lk2-dd")}</div>`;
   const nm = `<div><label class="lk2-lab" for="lk2-who">${link ? "Для кого" : "Сотрудник"} <span>· необязательно</span></label><input id="lk2-who" class="lk2-in" ${link ? "data-lk-who" : 'data-inv-f="name"'} maxlength="60" autocomplete="off" placeholder="Фамилия и имя — попадёт в текст ссылки" value="${esc(link ? LK.who : f.name || "")}"></div>`;
   const l = LK.res >= 0 ? LK.links[LK.res] : null;
-  const res = l && link ? `<div class="lk2-res" aria-label="Готовая ссылка"><dl><dt>Для</dt><dd><b>${esc(l.name || (l.role === "parent" ? "родителя" : "ученика"))}</b></dd><dt>Роль</dt><dd>${esc(l.who)}</dd><dt>Работает</dt><dd>${lkTtl(l.role)} — до ${esc(lkDate(l.exp))} · одна анкета</dd><dt>Ссылка</dt><dd class="lk2-url">${esc(l.url)}</dd></dl><div class="lk2-qr">${l.svg || `<span class="lk-0">QR…</span>`}</div>
+  const res = l && link ? `<div class="lk2-res" aria-label="Готовая ссылка"><dl><dt>Для</dt><dd><b>${esc(l.name || (l.role === "parent" ? "родителя" : "ученика"))}</b></dd><dt>Роль</dt><dd>${esc(l.who)}</dd><dt>Работает</dt><dd>${lkTtl(l.role)} — до ${esc(lkDate(l.exp))} · ${l.directAdmin ? "одноразовая" : "одна анкета"}</dd><dt>Ссылка</dt><dd class="lk2-url">${esc(l.url)}</dd></dl><div class="lk2-qr">${l.svg || `<span class="lk-0">QR…</span>`}</div>
 <div class="lk2-acts"><button type="button" class="zb pr" data-lk-share="${LK.res}">${LK_IC.share}Поделиться</button><button type="button" class="zb" data-lk-copy="${LK.res}">${LK_IC.copy}${l.copied ? "Скопировано" : "Копировать с текстом"}</button><button type="button" class="zb" data-lk-card="${LK.res}" data-tip="Картинка QR|Карточка с QR-кодом, названием и сроком — сохранить или переслать">${LK_IC.qr}QR картинкой</button></div>
 <p class="lk2-h">«Копировать» берёт ссылку вместе с текстом-объяснением. «Поделиться» отправит текст, ссылку и картинку с QR в Telegram, WhatsApp или почту; на компьютере картинка сохранится, а текст скопируется.</p></div>` : "";
   return `<h3 class="lk2-t">${link ? "Новая ссылка" : "Код приглашения"}</h3>
 <div><span class="lk2-lab">Кому</span><div class="lk2-seg" role="radiogroup" aria-label="Роль">${[["student", "Ученик"], ["parent", "Родитель"]].map(([id, n]) => `<button type="button" role="radio" aria-checked="${f.role === id}" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${n}</button>`).join("")}<button type="button" class="more${stf ? " on wide" : ""}" data-lk-more aria-expanded="${LK.more}" aria-label="Сотрудники" data-tip="Сотрудники|Учителю, завучу и другим — ссылка на 7 дней">${sn ? esc(sn) : ""}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 ${LK.more ? `<div class="lk2-menu" role="menu">${LK_STAFF.map(([id, n]) => `<button type="button" role="menuitem" class="${f.role === id ? "on" : ""}" data-lk-role="${id}">${esc(n)}</button>`).join("")}<small>Сотрудникам — ссылка с анкетой.${window.__ydUser && window.__ydUser.owner ? " Администратору — на сутки." : ""}</small></div>` : ""}</div></div>
-${cls}${par}${days}${nm}
+${cls}${par}${days}${nm}${f.role === "admin" ? `<div><label class="lk2-lab" for="lk2-admin-email">Почта администратора</label><input id="lk2-admin-email" type="email" inputmode="email" class="lk2-in" data-lk-admin-email required maxlength="254" value="${esc(LK.adminEmail || "")}"></div>` : ""}
 <button type="button" class="zb pr lk2-go" data-inv-new${INV.busy ? " disabled" : ""}>${INV.busy ? "Создаю…" : link ? "Создать ссылку" : "Создать код приглашения"}</button>
-<p class="lk2-h">${link ? "Ссылка на одного человека, работает " + lkTtl(f.role) + ". " + (f.role === "admin" ? "Заявку подтверждает владелец во вкладке «Заявки»." : "Анкету проверите здесь же, во вкладке «Заявки».") : "Код на одного сотрудника. Он вводит его на экране входа: «У меня код приглашения»."}</p>
+<p class="lk2-h">${link ? "Ссылка на одного человека, работает " + lkTtl(f.role) + ". " + (f.role === "admin" ? "Получатель вводит имя и код из письма. Анкета не нужна." : "Анкету проверите здесь же, во вкладке «Заявки».") : "Код на одного сотрудника. Он вводит его на экране входа: «У меня код приглашения»."}</p>
 ${err ? `<p class="lk-e">${esc(err)}</p>` : ""}${res}`;
 }
 const LK_IC = {
@@ -12627,7 +12634,7 @@ document.addEventListener("click", e => {
   if((x = g("[data-lk-card]"))){ const l = LK.links[+x.dataset.lkCard]; if(!l) return; lkCard(l).then(b => { lkSave(b, lkFile(l)); tgToast("Картинка с QR сохранена"); }).catch(() => tgToast("QR не загрузился")); return; }
   if(LK.more && !g(".lk2-seg")){ LK.more = false; invRefresh(); }
 }, true);
-document.addEventListener("input", e => { const t = e.target; if(t && t.matches && t.matches("[data-lk-who]")) LK.who = t.value; });
+document.addEventListener("input", e => { const t = e.target; if(t && t.matches){ if(t.matches("[data-lk-who]")) LK.who = t.value; if(t.matches("[data-lk-admin-email]")) LK.adminEmail = t.value; } });
 function invHtml(){
   if(!window.yadroApi) return "";
   if(INV.list === null) setTimeout(invLoad, 0);
@@ -19867,7 +19874,30 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
   }
   function linkDead(e){ var m = String(e && e.message || ""), sent = /уже подана/.test(m); sub.hidden = false; sub.textContent = sent ? "Заявка уже подана" : "Ссылка не работает"; st.textContent = "";
     body.innerHTML = '<p class="e">' + H(m) + '</p><p>' + (sent ? "Статус заявки виден на устройстве, с которого её подавали. " : "Попросите у администратора школы новую ссылку. ") + 'Уже зарегистрированы? <a href="' + H(location.pathname) + '">Войти</a></p>'; }
-  function start(){ call("reg_check", { token: token }).then(function(j){ INFO = j || {}; formStep(j.role); }).catch(linkDead); }
+  function adminNameStep(){
+    st.textContent = "шаг 1 из 2"; sub.hidden = true;
+    body.innerHTML = '<div><h1>Приглашение администратора</h1><p>Введите имя. Код придёт на почту, которую указал владелец.</p></div>' +
+      '<form id="yd-reg-admin-name" style="display:grid;gap:12px"><label>Имя<input name="name" type="text" autocomplete="name" maxlength="80" required></label><p class="e" role="alert"></p><button>Получить код</button></form>';
+    var f = body.querySelector("form"), b = f.querySelector("button");
+    f.onsubmit = function(e){ e.preventDefault(); if(b.disabled) return; var n = f.elements.name.value.trim(); if(!n){ err("Введите имя"); return; }
+      b.disabled = true; err(""); call("reg_admin_start", { token: token, name: n })
+        .then(function(j){ adminCodeStep(j.request, n); })
+        .catch(function(e){ err(e.message); b.disabled = false; });
+    };
+  }
+  function adminCodeStep(request, name){
+    st.textContent = "шаг 2 из 2";
+    body.innerHTML = '<div><h1>Код из письма</h1><p>Код действует 10 минут. После него настройте защиту входа администратора.</p></div>' +
+      '<form id="yd-reg-admin-code" style="display:grid;gap:12px"><label>Код<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><p class="e" role="alert"></p><button>Подтвердить почту</button><button type="button" class="x" id="yd-reg-admin-resend">Отправить новый код</button></form>';
+    var f = body.querySelector("form"), b = f.querySelector("button"), r = f.querySelector("#yd-reg-admin-resend");
+    f.onsubmit = function(e){ e.preventDefault(); if(b.disabled || r.disabled) return; b.disabled = true; err("");
+      call("reg_admin_finish", { token: token, request: request, code: f.elements.code.value }).then(signIn).catch(function(e){ err(e.message); b.disabled = false; });
+    };
+    r.onclick = function(){ if(b.disabled || r.disabled) return; r.disabled = true; err("");
+      call("reg_admin_start", { token: token, name: name }).then(function(j){ adminCodeStep(j.request, name); }).catch(function(e){ err(e.message); r.disabled = false; });
+    };
+  }
+  function start(){ call("reg_check", { token: token }).then(function(j){ INFO = j || {}; if(j.directAdmin) adminNameStep(); else formStep(j.role); }).catch(linkDead); }
   var sv = saved();
   if(sv && sv.id) call("reg_status", { appId: sv.id }).then(function(j){ statusStep(j, sv.id, sv.m); }).catch(function(e){ if(e.http === 404){ save(null); start(); } else { sub.textContent = "Не получилось проверить заявку"; body.innerHTML = '<p class="e">' + H(e.message) + '</p><button class="x" type="button" id="yd-reg-rt">Повторить</button>'; body.querySelector("#yd-reg-rt").onclick = function(){ location.reload(); }; } });
   else start();
