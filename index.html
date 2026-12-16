@@ -21279,6 +21279,20 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 #yd-land .lp-sst i{grid-row:1 / span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--pen) 14%,var(--card));color:var(--pen-t);font-style:normal;font-size:13.5px;font-weight:600}
 #yd-land .lp-sst b{font-size:15px;font-weight:500;color:var(--ink)}
 #yd-land .lp-sst span{font-size:14px;line-height:1.4;color:var(--ink2)}
+
+/* сборка 720: кнопки заявки и подложка шапки */
+#yd-land .lp-hca{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+#yd-land .lp-hd .lp-hreq{margin-left:6px}
+#yd-land .lp-hd .lp-hreq+.lp-btn{margin-left:6px}
+@media(max-width:1180px){#yd-land .lp-hd .lp-hreq{display:none}}
+#yd-land .lp-band{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;margin-top:28px}
+#yd-land .lp-band h3{margin:0;font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#yd-land .lp-band p{max-width:36em;margin:8px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-band .lp-acts{margin-top:0}
+@media(max-width:560px){#yd-land .lp-hca .lp-btn{flex:1 1 100%}#yd-land .lp-band .lp-acts{width:100%}}
+#yd-land .lp-hd{isolation:isolate}
+#yd-land .lp-hd::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 36px);z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 85%,transparent) 45%,transparent 100%);opacity:var(--hs,0);transition:opacity .2s linear}
+#yd-land .lp-hd-in{background:color-mix(in srgb,var(--card) calc(72% + 24% * var(--hs,0)),transparent)}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21321,7 +21335,8 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     ["Есть ли приложение?", "Скоро выпустим. А пока сайт работает в браузере на телефоне и на компьютере. На телефоне его можно добавить на экран «Домой», и он будет открываться как приложение."],
     ["Кто видит оценки ученика?", "Сам ученик, его родители, учителя его класса и администрация школы. Одноклассники чужих оценок не видят."],
     ["Что видит родитель?", "Оценки, расписание и домашние задания своего ребёнка. Если в школе учатся двое или трое детей, все они в одном аккаунте."],
-    ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом или позвоним.", ["form:login", "Написать в поддержку"]]
+    ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом или позвоним.", ["form:login", "Написать в поддержку"]],
+    ["Как подключить свою школу?", "Оставьте заявку: школа, город и сколько классов. Подключение новых школ откроется позже, мы напишем и поможем завести классы. Если есть вопросы, напишите нам.", ["form:school", "Оставить заявку"]]
   ];
 
   /* ---------- значки ---------- */
@@ -21491,9 +21506,10 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<p class="lp-xnote lp-rv">Готовых ответов помощник не даёт: объясняет тему, разбирает похожий пример и показывает, где ошибка.</p>` +
       `<div class="lp-xbt lp-rv"><button type="button" class="lp-btn yl-gh" data-lp="show:test">Попробовать в примере</button></div></section>`;
     return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
-      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-ic" data-lp="theme" data-tp="b"></button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
+      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-ic" data-lp="theme" data-tp="b"></button><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
       `<main><section class="lp-hero" id="lp-top"><i class="lp-dots" aria-hidden="true"></i><div class="lp-ht"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Подключение других школ</button><h1><span class="lp-h1n">Ядро</span><span class="lp-h1s">электронный дневник школы</span></h1>` +
       `<p class="lp-ld">Ученики смотрят здесь оценки, расписание и домашку. Учителя ведут журнал. Родители видят, как дела у ребёнка.</p>` +
+      `<div class="lp-hca"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div>` +
       `</div>` +
       /* пример дневника: на экране ноутбука (фото владельца) и рядом в телефоне; на узких экранах телефон прячется */
       `<div class="lp-dw" id="lp-demo"><div class="dm-cap" id="lp-win"><div class="dm-roles" role="group" aria-label="Чьими глазами смотреть">${roles}</div><span>Всё нажимается. Класс и люди выдуманы</span></div>` +
@@ -21978,7 +21994,9 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<p class="lp-py">${p[3] ? "или " + rub(p[3]) + " ₽ в год" : "без оплаты"}</p>` +
       `<ul>${p[4].map(x => `<li>${YES}${x}</li>`).join("")}</ul></div>`).join("");
     return `<section class="lp-sec lp-w" id="lp-plans"><div class="lp-sh lp-rv"><h2>Тарифы</h2><p>Дневник, расписание и домашка бесплатны. Платные тарифы добавят напоминания, подготовку к контрольным и аналитику для родителей.</p></div>` +
-      `<div class="lp-pg">${cards}</div><p class="lp-pnote lp-rv"><i>Скоро</i>Платные тарифы появятся позже, цены могут измениться.</p></section>`;
+      `<div class="lp-pg">${cards}</div><p class="lp-pnote lp-rv"><i>Скоро</i>Платные тарифы появятся позже, цены могут измениться.</p>` +
+      `<div class="lp-band lp-cta lp-rv"><div><h3>Хотите Ядро в своей школе?</h3><p>Оставьте заявку или спросите, как всё устроено: как подключаются классы и что нужно от учителей.</p></div>` +
+      `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос о школе</button></div></div></section>`;
   }
   function numsHtml(){
     const rows = DIFF.map((r, i) => `<button type="button" class="lp-dr" data-lp="${r[3]}" style="--i:${i}"><i class="lp-dic">${ic(DI_[r[4]], 20)}</i><b>${r[0]}</b><span class="lp-dn">${NO}${r[1]}</span><span class="lp-dy">${YES}${r[2]}</span>${ic(I.go, 14)}</button>`).join("");
@@ -22099,7 +22117,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       /* шапка: линия после прокрутки и подсветка раздела, до которого дошли */
       const onScroll = () => {
         tk = false; const top = root.getBoundingClientRect().top, y = root.scrollTop, n = ids.length; let cur = -1;
-        hd.classList.toggle("yl-sc", y > 6);
+        hd.classList.toggle("yl-sc", y > 6); hd.style.setProperty("--hs", Math.min(1, y / 220).toFixed(3));
         const tops = ids.map(id => { const s = root.querySelector("#lp-" + id); return s ? s.getBoundingClientRect().top - top : 1e9; }), side = Math.abs(tops[n - 1] - tops[n - 2]) < 80;
         tops.forEach((t, k) => { if(t < hh() + 140 && !(k === n - 1 && side)) cur = k; });
         if(root.scrollHeight - y - root.clientHeight < 40 && root.scrollHeight > root.clientHeight + 200) cur = side ? n - 2 : n - 1;
