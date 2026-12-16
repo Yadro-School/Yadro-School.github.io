@@ -21290,14 +21290,14 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 #yd-land .lp-band p{max-width:36em;margin:8px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
 #yd-land .lp-band .lp-acts{margin-top:0}
 @media(max-width:560px){#yd-land .lp-hca .lp-btn{flex:1 1 100%}#yd-land .lp-band .lp-acts{width:100%}}
-/* шапка: тема слева у логотипа; капсула заливается бледным акцентом слева направо — сколько страницы прочитано */
-#yd-land .lp-hd .lp-ic{order:1;margin-left:2px}
-#yd-land .lp-hd .lp-nav{order:2}
-#yd-land .lp-hd .lp-hreq,#yd-land .lp-hd .lp-hd-in>.lp-btn{order:3}
-@media(max-width:860px){#yd-land .lp-hd .lp-hd-in>.lp-btn:last-child{margin-left:auto}}
+/* шапка: тема — отдельная кнопка в левом верхнем углу; капсула мягко заливается бледным акцентом слева направо — сколько страницы прочитано */
+#yd-land .lp-thm{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left,0px));top:18px;width:40px;height:40px;margin:0;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 85%,transparent),0 12px 30px -20px rgba(31,29,26,.4)}
+#yd-land .lp-thm:hover{background:var(--card)}
+@media(max-width:1250px){#yd-land .lp-hd{padding-left:64px}}
+@media(max-width:860px){#yd-land .lp-hd .lp-hd-in>.lp-btn:last-child{margin-left:auto}#yd-land .lp-thm{top:14px;left:max(10px,env(safe-area-inset-left,0px))}#yd-land .lp-hd{padding-left:56px}}
 #yd-land .lp-hd-in{position:relative;isolation:isolate;overflow:hidden}
-#yd-land .lp-hd-in::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--pen) 16%,transparent);transform-origin:left center;transform:scaleX(var(--pg,0));transition:transform .12s linear}
-#yd-land.yl-dk .lp-hd-in::before{background:color-mix(in srgb,var(--pen) 24%,transparent)}
+#yd-land .lp-hd-in::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--pen) 7%,transparent) 0%,color-mix(in srgb,var(--pen) 9%,transparent) 75%,transparent 100%);transform-origin:left center;transform:scaleX(var(--pg,0));transition:transform .35s ease-out}
+#yd-land.yl-dk .lp-hd-in::before{background:linear-gradient(90deg,color-mix(in srgb,var(--pen) 10%,transparent) 0%,color-mix(in srgb,var(--pen) 13%,transparent) 75%,transparent 100%)}
 #yd-land .lp-inl{margin:18px 0 0;text-align:center;font-size:15px;color:var(--ink2)}
 #yd-land .lp-inl .lp-tx{font-size:15px}
 @media(prefers-reduced-motion:reduce){#yd-land .lp-hd-in::before{transition:none}}
@@ -21513,8 +21513,8 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<div class="lp-xq"><span>Тест</span><i><i></i></i><b>1 из 5</b></div></div></div>` +
       `<p class="lp-xnote lp-rv">Готовых ответов помощник не даёт: объясняет тему, разбирает похожий пример и показывает, где ошибка.</p>` +
       `<div class="lp-xbt lp-rv"><button type="button" class="lp-btn yl-gh" data-lp="show:test">Попробовать в примере</button></div><p class="lp-inl lp-rv">Хотите такого помощника для своих учеников? <button type="button" class="lp-tx" data-lp="form:school">Подключить школу<span aria-hidden="true"> →</span></button></p></section>`;
-    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
-      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-ic" data-lp="theme" data-tp="b"></button><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
+    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
+      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
       `<main><section class="lp-hero" id="lp-top"><i class="lp-dots" aria-hidden="true"></i><div class="lp-ht"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Подключение других школ</button><h1><span class="lp-h1n">Ядро</span><span class="lp-h1s">электронный дневник школы</span></h1>` +
       `<p class="lp-ld">Ученики смотрят здесь оценки, расписание и домашку. Учителя ведут журнал. Родители видят, как дела у ребёнка.</p>` +
       `<div class="lp-hca"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div>` +
