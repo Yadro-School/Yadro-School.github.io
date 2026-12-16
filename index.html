@@ -16932,7 +16932,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "719";
+const BUILD = "720";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -21254,6 +21254,31 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 #yd-land .lp-drs .lp-dr>.lp-dic{align-self:start}
 }
 @media(prefers-reduced-motion:reduce){#yd-land *,#yd-land *::before,#yd-land *::after{animation:none!important;transition:none!important}}
+
+/* сборка 720: тарифы и шаги для школ */
+#yd-land .lp-pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+#yd-land .lp-pc{display:flex;flex-direction:column;padding:20px 18px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 72%,var(--bg)))}
+#yd-land .lp-pc-on{border-color:color-mix(in srgb,var(--pen) 55%,var(--line));box-shadow:0 18px 40px -26px var(--pen)}
+#yd-land .lp-pn{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0}
+#yd-land .lp-pn b{font-family:Unbounded,Inter,sans-serif;font-size:18px;font-weight:500;color:var(--ink)}
+#yd-land .lp-pn span{font-size:13px;color:var(--mut)}
+#yd-land .lp-pc-on .lp-pn span{color:var(--pen-t)}
+#yd-land .lp-pp{display:flex;align-items:baseline;gap:6px;margin:16px 0 0}
+#yd-land .lp-pp b{font-size:32px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+#yd-land .lp-pp span{font-size:14px;color:var(--ink2)}
+#yd-land .lp-py{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+#yd-land .lp-pc ul{display:grid;gap:8px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);list-style:none}
+#yd-land .lp-pc li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.4;color:var(--ink2)}
+#yd-land .lp-pc li svg{width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--pen-t);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#yd-land .lp-pnote{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;font-size:14px;color:var(--ink2);text-align:center}
+#yd-land .lp-pnote i{padding:3px 9px;border-radius:999px;background:var(--pen);color:#fff;font-style:normal;font-size:12px;font-weight:500}
+@media(max-width:1000px){#yd-land .lp-pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#yd-land .lp-pg{grid-template-columns:minmax(0,1fr)}#yd-land .lp-pnote{flex-wrap:wrap}}
+#yd-land .lp-sst{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:none}
+#yd-land .lp-sst li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;align-items:center}
+#yd-land .lp-sst i{grid-row:1 / span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--pen) 14%,var(--card));color:var(--pen-t);font-style:normal;font-size:13.5px;font-weight:600}
+#yd-land .lp-sst b{font-size:15px;font-weight:500;color:var(--ink)}
+#yd-land .lp-sst span{font-size:14px;line-height:1.4;color:var(--ink2)}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21271,7 +21296,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
   const PHONE = true;
 
   /* ---------- тексты страницы ---------- */
-  const NAV = [["demo", "Попробовать"], ["start", "Доступ"], ["about", "Что внутри"], ["faq", "Вопросы"], ["schools", "Школам"], ["contacts", "Контакты"]];
+  const NAV = [["demo", "Попробовать"], ["start", "Доступ"], ["about", "Что внутри"], ["plans", "Тарифы"], ["faq", "Вопросы"], ["schools", "Школам"], ["contacts", "Контакты"]];
   /* [какой экран открыть ниже, заголовок, пояснение] */
   const FEATS = [
     ["jr", "Журнал считает сам", "Учитель ставит оценку в клетку, а средний балл и итог за четверть пересчитываются тут же. Пропуск — одной кнопкой."],
@@ -21482,11 +21507,11 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<p>Здесь всё работает на то, чтобы учиться было проще: разобраться в теме, вовремя заметить, где проседает, и не потерять задания.</p></div>` +
       `<div class="lp-stu">${STUDY.map((x, i) => `<button type="button" class="lp-sp lp-tl lp-rv" style="--i:${i}" data-lp="${x[3]}"><span class="lp-stu-i">${ic(MI_[x[0]] || I[x[0]], 22)}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div></div></section>` +
       `<section class="lp-sec lp-w" id="lp-about"><div class="lp-sh lp-rv"><h2>Что внутри</h2><p>Нажмите на карточку, и ниже откроется нужный экран.</p></div><div class="lp-fx">${feats}</div></section>` +
-      numsHtml() +
+      numsHtml() + plansHtml() +
       `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh lp-rv"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
       `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
       `<section class="lp-sec lp-w"><div class="lp-two lp-cta lp-sp lp-rv"><div id="lp-schools"><h2>Другим школам</h2>` +
-      `<p>Подключение новых школ откроется позже. Оставьте заявку, и мы напишем, когда можно будет начать.</p>` +
+      `<p>Подключение новых школ откроется позже. Оставьте заявку, и мы напишем, когда можно будет начать.</p><ol class="lp-sst">${[["Заявка", "школа, город и сколько классов"], ["Подключение", "напишем, когда откроется, и поможем завести классы"], ["Ссылки классам", "ученики и родители входят по ссылке или QR-коду"]].map((s, i) => `<li><i>${i + 1}</i><b>${s[0]}</b><span>${s[1]}</span></li>`).join("")}</ol>` +
       `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button></div></div>` +
       `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом или позвоним, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
       `<div class="lp-acts"><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div>` +
@@ -21939,6 +21964,22 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     lib: '<path d="M5 4.5h4v15H5zM10 4.5h4v15h-4zM15 5.5l3.6-.9 2.5 14.5-3.6.9z"/>',
     swap: '<path d="M5 8.5h13l-3.5-3.5M19 15.5H6l3.5 3.5"/>' };
   const NO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>', YES = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.9 2.9L12.5 5"/></svg>';
+  /* тарифы (сборка 720, макет подписки 16.12): [название, кому, ₽ в месяц, ₽ в год, что входит]. Платные тарифы ещё не запущены */
+  const PLANS = [
+    ["Free", "для старта", 0, 0, ["Расписание и замены", "Оценки и домашка", "Журнал, чаты, библиотека", "Помощник: 5 запросов в месяц"]],
+    ["Pro", "для ученика", 99, 990, ["Всё из Free", "Напоминания о домашке и контрольных", "Разбор задания по фото", "Тесты и карточки для повторения", "Помощник: 100 запросов в месяц"]],
+    ["Ultra", "для родителя", 199, 1990, ["Всё из Pro", "До 3 детей в аккаунте", "Аналитика по предметам и прогноз итога", "Проверка сочинений", "Помощник: 1 000 запросов в месяц"]],
+    ["Family", "для всей семьи", 299, 2990, ["Всё из Ultra для каждого ребёнка", "Сколько угодно детей", "Второй родитель в аккаунте", "Общий календарь контрольных"]]
+  ];
+  const rub = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+  function plansHtml(){
+    const cards = PLANS.map((p, i) => `<div class="lp-pc lp-sp lp-rv${i === 2 ? " lp-pc-on" : ""}" style="--i:${i}"><p class="lp-pn"><b>${p[0]}</b><span>${p[1]}</span></p>` +
+      `<p class="lp-pp"><b>${p[2] ? rub(p[2]) + " ₽" : "0 ₽"}</b>${p[2] ? "<span>в месяц</span>" : "<span>навсегда</span>"}</p>` +
+      `<p class="lp-py">${p[3] ? "или " + rub(p[3]) + " ₽ в год" : "без оплаты"}</p>` +
+      `<ul>${p[4].map(x => `<li>${YES}${x}</li>`).join("")}</ul></div>`).join("");
+    return `<section class="lp-sec lp-w" id="lp-plans"><div class="lp-sh lp-rv"><h2>Тарифы</h2><p>Дневник, расписание и домашка бесплатны. Платные тарифы добавят напоминания, подготовку к контрольным и аналитику для родителей.</p></div>` +
+      `<div class="lp-pg">${cards}</div><p class="lp-pnote lp-rv"><i>Скоро</i>Платные тарифы появятся позже, цены могут измениться.</p></section>`;
+  }
   function numsHtml(){
     const rows = DIFF.map((r, i) => `<button type="button" class="lp-dr" data-lp="${r[3]}" style="--i:${i}"><i class="lp-dic">${ic(DI_[r[4]], 20)}</i><b>${r[0]}</b><span class="lp-dn">${NO}${r[1]}</span><span class="lp-dy">${YES}${r[2]}</span>${ic(I.go, 14)}</button>`).join("");
     const wg = (act, cls, inner) => `<button type="button" class="lp-wg lp-sp lp-tl lp-rv${cls ? " " + cls : ""}" data-lp="${act}">${inner}${ic(I.go, 15)}</button>`;

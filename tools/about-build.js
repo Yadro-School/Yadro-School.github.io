@@ -30,6 +30,11 @@ const page = `<!DOCTYPE html>
 <meta property="og:title" content="Ядро — электронный дневник школы">
 <meta property="og:description" content="Расписание, оценки, домашка, журнал и помощник к контрольной в одном месте.">
 <meta property="og:url" content="https://${HOST}/">
+<meta property="og:image" content="https://${HOST}/images/landing/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -79,7 +84,7 @@ window.ydSupport = ydSupport;
 fs.mkdirSync(path.join(OUT, "images", "landing"), { recursive: true });
 fs.writeFileSync(path.join(OUT, "index.html"), page);
 /* картинки страницы, значки сайта */
-for(const f of fs.readdirSync(path.join(ROOT, "images", "landing"))) if(/\.webp$/.test(f)) fs.copyFileSync(path.join(ROOT, "images", "landing", f), path.join(OUT, "images", "landing", f));
+for(const f of fs.readdirSync(path.join(ROOT, "images", "landing"))) if(/\.(webp|jpg)$/.test(f)) fs.copyFileSync(path.join(ROOT, "images", "landing", f), path.join(OUT, "images", "landing", f));
 for(const f of ["favicon.ico", "apple-touch-icon.png", "images/favicon.svg"]) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 fs.writeFileSync(path.join(OUT, "CNAME"), HOST + "\n");
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://" + HOST + "/sitemap.xml\n");
