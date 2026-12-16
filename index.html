@@ -6145,6 +6145,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var MXCSS = ".mxw{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 4px}" +
     ".mxq{position:relative;width:172px;height:172px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(128,128,128,.25);box-sizing:border-box;transition:opacity .2s}" +
     ".mxq svg{display:block;width:100%;height:100%}.mxq.dim{opacity:.2}.mxq i{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:9px;background:#c25e3a;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}.mxq i svg{width:22px;height:22px}" +
+    ".mxn{margin:6px 0 0;max-width:300px;font-size:12px;line-height:1.4;opacity:.7;text-align:center}" +
     ".mxt{margin:4px 0 0;font-size:13.5px;line-height:1.4;text-align:center}.mxt b{font-weight:600}.mxs{margin:0;font-size:12px;opacity:.6;text-align:center;font-variant-numeric:tabular-nums}.mxs:empty{display:none}" +
     "a.mxo{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none}a.mxo[aria-disabled=true]{opacity:.6;pointer-events:none}" +
     "#yd-login a.mxo{display:flex;padding:0;margin:0;height:48px;border-radius:14px;background:#d9663d;color:#fff;font:500 15px Inter,system-ui,sans-serif}.mxb a.mxo{height:40px;font-size:14px}";
@@ -6156,7 +6157,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   function maxFlow(box, o){
     if(!document.getElementById("ydmx-css")){ var s0 = document.createElement("style"); s0.id = "ydmx-css"; s0.textContent = MXCSS; document.head.appendChild(s0); }
     var cur = null, rot = 0, seen = false, dead = false, tm = null, cd = null, left = 0;
-    box.innerHTML = '<div class="mxw">' + (MOB ? '<a class="' + (o.btn || "") + ' mxo" target="_blank" rel="noopener" aria-disabled="true">Открыть MAX</a>' : '<div class="mxq" role="img" aria-label="QR-код: откроется «Ядро» в MAX"></div>') + '<p class="mxt" aria-live="polite"></p><p class="mxs"></p></div>';
+    box.innerHTML = '<div class="mxw">' + (MOB ? '<a class="' + (o.btn || "") + ' mxo" target="_blank" rel="noopener" aria-disabled="true">Открыть MAX</a>' : '<div class="mxq" role="img" aria-label="QR-код: откроется «Ядро» в MAX"></div>') + '<p class="mxt" aria-live="polite"></p><p class="mxs"></p><p class="mxn">Это вход в электронный дневник «Ядро» на сайте yadro-ed.ru. QR-код открывает официальное мини-приложение «Ядро» в мессенджере MAX. Вход подтверждается только кнопкой в MAX: мы никогда не спрашиваем пароль, код из SMS или данные карты.</p></div>';
     var q = box.querySelector(".mxq"), a = box.querySelector(".mxo"), t = box.querySelector(".mxt"), s = box.querySelector(".mxs");
     function say(x, y){ t.innerHTML = x || ""; s.textContent = y || ""; }
     function stop(){ dead = true; clearTimeout(tm); clearInterval(cd); document.removeEventListener("visibilitychange", vis); }
