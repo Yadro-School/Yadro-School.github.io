@@ -1055,6 +1055,10 @@ h2 .beta{margin-left:8px;vertical-align:2px}
 .adm-tab{appearance:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13.5px;font-weight:500;padding:8px 14px;border-radius:99px}
 .adm-tab[aria-pressed="true"]{background:var(--pick);color:var(--pen);border-color:var(--pen)}
 .adm-tab:disabled{opacity:.6}
+.org-wrap{max-width:860px}.org-sum{color:var(--muted);font-size:13px;margin:0 0 10px}.org-err{color:#c0392b;font-size:13px}.org-q{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;margin-bottom:12px;font:inherit}
+.org-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:14px}.org-form h3{grid-column:1/-1;margin:0}.org-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.org-form input,.org-form select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg,var(--surface));color:inherit;font:inherit}.org-act{grid-column:1/-1;display:flex;gap:8px}
+.org-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.org-row>div{flex:1;min-width:200px}.org-row small{display:block;color:var(--muted)}.org-st{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}.org-active{color:#1a7f37;border-color:#1a7f37}.org-pilot{color:#9a6700;border-color:#9a6700}.org-u{font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){.org-form{grid-template-columns:1fr}}
 .cn-safe{font-size:13.5px;line-height:1.5;border-left:3px solid var(--pen);margin-bottom:14px}
 .cn-sum{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted);margin:0 0 14px}
 .dot.manual,.dot.idea{background:var(--muted)}.dot.manual{background:var(--pen)}
@@ -6030,7 +6034,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
-  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|org_(list|save|delete)$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -11961,7 +11965,7 @@ document.addEventListener("click", e => {
 });
 function admSave(){ try { localStorage.setItem("bai-adm-users", JSON.stringify(ADM.users)); localStorage.setItem("bai-adm-perm", JSON.stringify(ADM.perm)); } catch(e) {} if(ADM.edit) return; try { permPush(); } catch(e) {} }   /* сборка 686: пока идёт правка, на сервер не уходит — только после «Применить» */
 /* меню админки: группы и подвкладки, как в макете (сборка 627) */
-const ADM_GR = [["panel", "Панель", [["panel", "Панель"]]], ["plan", "План", [["plan", "План"]]], ["users", "Пользователи", [["links", "Ссылки и заявки"], ["users", "Все пользователи"], ["roles", "Роли и права"]]], ["security", "Безопасность", [["security", "Безопасность"], ["actlog", "Журнал действий"]]], ["sched", "Расписание", [["sched", "Расписание"]]], ["docs", "Правила", [["docs", "Правила"], ["reports", "Рапорты"]]], ["agents", "Агенты", [["agents", "Агенты"], ["conn", "Коннекторы"]]]];
+const ADM_GR = [["panel", "Панель", [["panel", "Панель"]]], ["plan", "План", [["plan", "План"]]], ["users", "Пользователи", [["links", "Ссылки и заявки"], ["users", "Все пользователи"], ["roles", "Роли и права"], ["orgs", "Организации"]]], ["security", "Безопасность", [["security", "Безопасность"], ["actlog", "Журнал действий"]]], ["sched", "Расписание", [["sched", "Расписание"]]], ["docs", "Правила", [["docs", "Правила"], ["reports", "Рапорты"]]], ["agents", "Агенты", [["agents", "Агенты"], ["conn", "Коннекторы"]]]];
 const ADM_ORDER = ADM_GR.flatMap(g => g[2].map(x => x[0]));
 const admGrpOf = t => ADM_GR.find(g => g[2].some(x => x[0] === t)) || ADM_GR[0];
 function admNav(){
@@ -12121,6 +12125,7 @@ function admSection(el){
   if(ADM.tab === "plan") return renderAdmPlan(el);
   if(ADM.tab === "users") return renderAdmUsers(el);
   if(ADM.tab === "links") return renderAdmLinks(el);
+  if(ADM.tab === "orgs") return renderAdmOrgs(el);
   if(ADM.tab === "sched") return renderAdmSched(el);
   if(ADM.tab === "docs") return renderAdmDocs(el);
   if(ADM.tab === "reports") return renderAdmReports(el);
@@ -12129,6 +12134,46 @@ function admSection(el){
   if(ADM.tab === "agents"){ el.innerHTML = admHead('Агенты <span class="beta">бета</span>', `<button class="plus" data-ag-new aria-expanded="${AG.wizard}" title="Создать агента"><span aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><g class="plus-g"><path d="M6.2 11h9.6M11 6.2v9.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></g></svg></span> Новый агент</button>`) + '<div class="adm-body" id="adm-ag"></div>'; return renderAgents(); }
   return renderAdmRoles(el);
 }
+/* сборка 690: организации — школы, колледжи, вузы по городам. Сервер: org_list / org_save / org_delete (yadro-api v36) */
+const ORG = { items: null, msg: "", ed: null, q: "", busy: false };
+const ORG_KIND = { school: "Школа", college: "Колледж", university: "Вуз", other: "Другое" }, ORG_ST = { pilot: "Пилот", active: "Подключена", paused: "Пауза" };
+function orgLoad(force){ ORG.busy = true; return window.yadroApi("org_list", { fresh: true }).then(r => { ORG.items = r.items || []; ORG.msg = ""; }).catch(e => { ORG.items = ORG.items || []; ORG.msg = e.message || "Не удалось загрузить"; }).then(() => { ORG.busy = false; const el = document.getElementById("admin"); if(el && ADM.tab === "orgs") renderAdmOrgs(el, true); }); }
+function renderAdmOrgs(el, noLoad){
+  if(ORG.items === null && !noLoad){ orgLoad(); }
+  const L = (ORG.items || []).filter(o => !ORG.q || (o.name + " " + o.city + " " + (o.region || "")).toLowerCase().includes(ORG.q.toLowerCase()));
+  const cities = [...new Set((ORG.items || []).map(o => o.city))].length, e = ORG.ed, v = e && e !== "new" ? (ORG.items.find(o => o.id === e) || {}) : {};
+  const form = e ? `<div class="org-form"><h3>${e === "new" ? "Новая организация" : "Правка"}</h3>
+<label>Название<input id="org-n" maxlength="120" value="${esc(v.name || "")}" placeholder="Лицей «Рассвет»"></label>
+<label>Город<input id="org-c" maxlength="60" value="${esc(v.city || "")}" placeholder="Пермь"></label>
+<label>Регион<input id="org-r" maxlength="60" value="${esc(v.region || "")}" placeholder="Пермский край"></label>
+<label>Тип<select id="org-k">${Object.entries(ORG_KIND).map(([k, t]) => `<option value="${k}"${(v.kind || "school") === k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+<label>Статус<select id="org-s">${Object.entries(ORG_ST).map(([k, t]) => `<option value="${k}"${(v.status || "pilot") === k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+<label>Контакт<input id="org-t" maxlength="120" value="${esc(v.contact || "")}" placeholder="Имя, почта или телефон"></label>
+<label>Заметка<input id="org-o" maxlength="300" value="${esc(v.note || "")}"></label>
+<div class="org-act"><button class="plus" data-org-save="${esc(e === "new" ? "" : e)}">Сохранить</button><button class="adm-tab" data-org-cancel>Отмена</button></div></div>` : "";
+  el.innerHTML = admHead("Организации", `<button class="plus" data-org-new>Добавить</button>`) + `<div class="org-wrap">
+<p class="org-sum">${(ORG.items || []).length} организаций · ${cities} городов${ORG.busy ? " · загрузка…" : ""}</p>${ORG.msg ? `<p class="org-err">${esc(ORG.msg)}</p>` : ""}
+<input id="org-q" class="org-q" placeholder="Поиск по названию или городу" value="${esc(ORG.q)}" autocomplete="off">${form}
+<div class="org-list">${L.map(o => `<div class="org-row"><div><b>${esc(o.name)}</b><small>${esc([o.city, o.region].filter(Boolean).join(", "))} · ${ORG_KIND[o.kind] || ""}${o.contact ? " · " + esc(o.contact) : ""}</small></div><span class="org-st org-${esc(o.status)}">${ORG_ST[o.status] || ""}</span><span class="org-u">${o.users || 0} польз.</span><button class="adm-tab" data-org-edit="${esc(o.id)}">Изменить</button><button class="adm-tab" data-org-del="${esc(o.id)}" aria-label="Удалить">Удалить</button></div>`).join("") || `<p class="org-empty">${ORG.items ? "Пока пусто. Добавьте первую школу или вуз." : ""}</p>`}</div></div>`;
+}
+document.addEventListener("click", e => {
+  const g = sel => e.target.closest(sel); let x; if(ADM.tab !== "orgs") return;
+  const redraw = () => { const el = document.getElementById("admin"); if(el) renderAdmOrgs(el, true); };
+  if(g("[data-org-new]")){ ORG.ed = "new"; redraw(); return; }
+  if((x = g("[data-org-edit]"))){ ORG.ed = x.dataset.orgEdit; redraw(); return; }
+  if(g("[data-org-cancel]")){ ORG.ed = null; redraw(); return; }
+  if((x = g("[data-org-save]"))){
+    const v = id => (document.getElementById(id) || {}).value || "";
+    window.yadroApi("org_save", { id: x.dataset.orgSave, name: v("org-n"), city: v("org-c"), region: v("org-r"), kind: v("org-k"), status: v("org-s"), contact: v("org-t"), note: v("org-o") })
+      .then(() => { ORG.ed = null; ORG.msg = ""; return orgLoad(); }).catch(er => { ORG.msg = er.message || "Не сохранилось"; redraw(); });
+    return;
+  }
+  if((x = g("[data-org-del]"))){
+    if(x.dataset.sure !== "1"){ x.dataset.sure = "1"; x.textContent = "Точно?"; setTimeout(() => { if(x.isConnected){ x.dataset.sure = ""; x.textContent = "Удалить"; } }, 4000); return; }
+    window.yadroApi("org_delete", { id: x.dataset.orgDel }).then(() => orgLoad()).catch(er => { ORG.msg = er.message || "Не удалилось"; redraw(); });
+  }
+});
+document.addEventListener("input", e => { if(e.target && e.target.id === "org-q"){ ORG.q = e.target.value; const el = document.getElementById("admin"), p = e.target.selectionStart; renderAdmOrgs(el, true); const n = document.getElementById("org-q"); if(n){ n.focus(); try { n.setSelectionRange(p, p); } catch(_) {} } } });
 function admHead(title, extra){ return `<div class="view-head"><div class="hello"><p class="eyebrow">Администратор</p><h1 class="headline">${title}</h1></div>${extra || ""}</div>${admNav()}`; }
 function admDrop(name, opts, cur, cls){
   const t = (opts.find(o => o[0] === cur) || opts[0])[1];
