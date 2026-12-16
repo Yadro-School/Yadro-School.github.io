@@ -6139,7 +6139,8 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
      человек сам открывает мини-приложение «Ядро» и нажимает «Войти» / «Привязать». Сайт ждёт ответа сервера (max_poll).
      Кнопки MAX видны, только когда сервер их включил (max_cfg: задан токен бота) ---------- */
   var MXP = null, MXON = false;
-  function maxCfg(){ if(!MXP) MXP = call("max_cfg").then(function(j){ MXON = !!(j && j.on); return MXON; }, function(){ MXP = null; return false; }); return MXP; }
+  var MAX_OFF = true;   /* временно: вход и QR через MAX отключены (жалоба Рег.ру). Вернуть: false */
+  function maxCfg(){ if(MAX_OFF){ MXON = false; return Promise.resolve(false); } if(!MXP) MXP = call("max_cfg").then(function(j){ MXON = !!(j && j.on); return MXON; }, function(){ MXP = null; return false; }); return MXP; }
   var MOB = /iPhone|iPad|iPod|Android/.test(navigator.userAgent || "") || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1);
   var MXATOM = '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="9" fill="#fff"/></svg>';
   var MXCSS = ".mxw{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 4px}" +
@@ -6244,7 +6245,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       var h2 = body.querySelector("#yd-hp2"), hlp = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
       h2.onclick = hlp; h2.onkeydown = function(e){ if(e.key === "Enter") hlp(); };
       body.querySelector("#yd-mx").onclick = function(){ stepMax(); };
-      maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on && sl) sl.hidden = true; });   // MAX выключен на сервере — кнопки нет
+      maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on && sl){ sl.hidden = true; if(MAX_OFF){ var nt = document.createElement("p"); nt.style.cssText = "margin:8px 0 0;font-size:12.5px;opacity:.7;text-align:center"; nt.textContent = "Вход через MAX временно недоступен: платформа в разработке."; sl.parentNode.insertBefore(nt, sl); } } });   // MAX выключен на сервере — кнопки нет
       if(note) err(note);
     }
     /* сборка 697: вход через MAX — почта уже введена, сайт показывает QR (доска 26). Код на почту — запасной путь */
