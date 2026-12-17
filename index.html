@@ -6098,7 +6098,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       var br = document.createElement("div"); br.className = "br"; br.setAttribute("aria-hidden", "true");
       br.innerHTML = '<svg viewBox="0 0 100 100" fill="none"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="8" fill="currentColor"/></svg><span>Ядро</span>';
       el.insertBefore(br, el.querySelector(".c")); el.classList.add("br-on");
-      var wh = document.createElement("a"); wh.className = "wh"; wh.href = "https://about.yadro-ed.ru"; wh.target = "_blank"; wh.rel = "noopener";
+      var wh = document.createElement("a"); wh.className = "wh"; wh.href = "https://about.yadro-dnevnik.ru"; wh.target = "_blank"; wh.rel = "noopener";
       wh.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></i>Что такое Ядро';
       el.appendChild(wh); document.body.appendChild(el);
     }
@@ -6194,7 +6194,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   /* Вход: первый раз — только по приглашению (ссылка или код от администратора); потом — привязанными способами (ключ доступа, почта, Яндекс ID) */
   function loginUI(startAt){
     /* страница о платформе — только на обычном входе: не на втором шаге администратора, не при возврате от Яндекса и не под анкетой по ссылке */
-    /* сборка 688: страница о платформе живёт на about.yadro-ed.ru (решение владельца 04.12 «два сайта»); здесь — только окно входа.
+    /* сборка 688: страница о платформе живёт на about.yadro-dnevnik.ru (решение владельца 04.12 «два сайта»); здесь — только окно входа.
        С ?land=1 страница по-прежнему открывается здесь же — для проверок (tools/landing-check.js) и предпросмотра */
     var land = /[?&]land=1/.test(location.search) && !startAt && !/[?&](reg|code|error)=/.test(location.search); try { if(sessionStorage.getItem("yd-mail")) land = false; } catch(e) {}
     var el = overlay(land), body = el.querySelector("#yd-body"), sub = el.querySelector("#yd-sub"), email = "";
