@@ -1344,10 +1344,10 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
 :root[data-chatbg="dots"] .tg-body{background-color:var(--paper);background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1.2px,transparent 1.4px);background-size:18px 18px}
 :root[data-chatbg="plain"] .tg-body{background-color:var(--paper);background-image:none}
 
-:root:not([data-glass="off"]) .tg-b.in{background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 5px 14px rgba(0,0,0,.14)}
-:root:not([data-glass="off"]) .tg-b.out{background:color-mix(in srgb,var(--pen) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 5px 14px rgba(0,0,0,.16)}
+:root:not([data-gl="off"]) .tg-b.in{background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 5px 14px rgba(0,0,0,.14)}
+:root:not([data-gl="off"]) .tg-b.out{background:color-mix(in srgb,var(--pen) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 5px 14px rgba(0,0,0,.16)}
 
-:root:not([data-glass="off"]) .tg-day span{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(10px)}
+:root:not([data-gl="off"]) .tg-day span{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(10px)}
 .tg-day{align-self:center;margin:8px 0 6px}
 .tg-day span{display:inline-block;padding:3px 11px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-size:11.5px;font-weight:500;backdrop-filter:blur(3px)}
 .tg-row{display:flex;align-items:flex-end;gap:11px;max-width:min(84%,560px);margin-top:2px}
@@ -1690,6 +1690,12 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
   .bsheet-in{transform-origin:calc(100% - 32px) 100%}
 }
 @media (max-width:900px) and (hover:hover){.bnav-more .bnb:hover{background:var(--pen-soft)}}
+/* жидкое стекло из библиотеки: своё размытие и «пилюлю» выключаем, каплю рисует библиотека */
+@media (max-width:900px){
+  .bnav.lg-host{border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;--glass-accent:var(--pen);--glass-blur:2;--glass-depth:28;--glass-bezel:24}
+  #bnav.lg-host .bnav-pill{display:none}
+  .bnav-more.lg-host .bnb.is-on,.bnav-more.lg-host .bnb.is-open,.bnav-more.lg-host .bnb:hover{background:none}
+}
 @media (max-width:340px){#bnav{padding-left:4px;padding-right:4px}#bnav .bnb{font-size:9px}#bnav .bnb span{letter-spacing:-.035em}}
 /* ===== Журнал директора и завуча (обзор классов) ===== */
 .jro{max-width:760px;display:grid;gap:10px}
@@ -1866,10 +1872,10 @@ button.jro-kv:hover,summary.jro-kv:hover{background:color-mix(in srgb,var(--ink)
 .ln-s .dr-g{margin-left:6px}
 /* Liquid Glass выключен: нижнее меню и шторка — обычные сплошные панели без размытия */
 @media (max-width:900px){
-  :root[data-glass="off"] .bnav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,15,10,.12)}
-  :root[data-glass="off"] .bnav-pill{box-shadow:none}
-  :root[data-glass="off"] .bsheet-in{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 12px 32px rgba(20,15,10,.16)}
-  :root[data-glass="off"] .bsheet-bg{background:rgba(15,10,5,.28)}
+  :root[data-gl="off"] .bnav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,15,10,.12)}
+  :root[data-gl="off"] .bnav-pill{box-shadow:none}
+  :root[data-gl="off"] .bsheet-in{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 12px 32px rgba(20,15,10,.16)}
+  :root[data-gl="off"] .bsheet-bg{background:rgba(15,10,5,.28)}
 }
 @media (max-width:640px){.q-variants{justify-items:start}}
 
@@ -2325,7 +2331,7 @@ button.jro-kv:hover,summary.jro-kv:hover{background:color-mix(in srgb,var(--ink)
 :root[data-font="claude"] .brand-name,:root[data-font="claude"] .headline{font-weight:500;letter-spacing:-.01em}
 body{overflow-x:clip}
 /* --- действия над сообщениями --- */
-:root:not([data-glass="off"]) .tg-row.tail .tg-b.in::before,:root:not([data-glass="off"]) .tg-row.tail .tg-b.out::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:not([data-gl="off"]) .tg-row.tail .tg-b.in::before,:root:not([data-gl="off"]) .tg-row.tail .tg-b.out::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 .tg-b{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .15s,transform .15s}
 .tg-b.typing{cursor:default}
 .tg-row.mm-on .tg-b{box-shadow:0 0 0 2px color-mix(in srgb,var(--pen) 60%,transparent)}
@@ -2375,7 +2381,7 @@ body{overflow-x:clip}
 @keyframes mmIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes mmOut{to{opacity:0;transform:scale(.92)}}
 .mm-rx,.mm-list{background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 0 0 1px var(--line)}
-:root:not([data-glass="off"]) .mm-rx,:root:not([data-glass="off"]) .mm-list{background:color-mix(in srgb,var(--surface) 93%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}
+:root:not([data-gl="off"]) .mm-rx,:root:not([data-gl="off"]) .mm-list{background:color-mix(in srgb,var(--surface) 93%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}
 .mm-rx{display:flex;gap:1px;padding:5px 6px;border-radius:99px;justify-self:start}
 .mm.r .mm-rx{justify-self:end}
 .mm-rx button{appearance:none;border:0;background:none;cursor:pointer;font-size:21px;line-height:1;width:36px;height:36px;border-radius:50%;transition:transform .15s,background .15s}
@@ -6198,16 +6204,6 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
        С ?land=1 страница по-прежнему открывается здесь же — для проверок (tools/landing-check.js) и предпросмотра */
     var land = /[?&]land=1/.test(location.search) && !startAt && !/[?&](reg|code|error)=/.test(location.search); try { if(sessionStorage.getItem("yd-mail")) land = false; } catch(e) {}
     var el = overlay(land), body = el.querySelector("#yd-body"), sub = el.querySelector("#yd-sub"), email = "";
-    // На время бета-теста обычный вход открыт только на GitHub Pages.
-    // На остальных доменах сохраняем паузу и запасной маршрут владельца (?mail=1).
-    var betaPages = location.hostname === "yadro-school.github.io";
-    if(!betaPages && !tok && new URLSearchParams(location.search).get("mail") !== "1"){
-      sub.textContent = "Вход временно недоступен";
-      sub.setAttribute("role", "status");
-      body.innerHTML = '<p class="s">Пожалуйста, попробуйте позже.</p>';
-      el.querySelector(".ft").hidden = true;
-      return;
-    }
     var err = function(t){ var e = body.querySelector(".e"); if(e) e.textContent = t || ""; };
     var hasYa = false;   // сборка 689: вход через Яндекс ID убран (владелец 04.12: «Яндекс ID уберём вообще»)
     var E = '<p class="e" role="alert" aria-live="polite"></p>';
@@ -6900,7 +6896,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
 })();
 </script>
 <script>try{var __d=JSON.parse(localStorage.getItem("bai-defaults")||"null");if(__d)for(var __k in __d)if(localStorage.getItem(__k)===null)localStorage.setItem(__k,__d[__k])}catch(e){}</script>
-<script>try{var __r=document.documentElement,__g=function(k){return localStorage.getItem(k)};if(__g("bai-ui")==="claude")__r.setAttribute("data-ui","claude");var __f=__g("bai-font");__r.setAttribute("data-font",["classic","claude","apple"].indexOf(__f)>=0?__f:"claude");var __c=__g("bai-chips");if(["outline","soft"].indexOf(__c)>=0)__r.setAttribute("data-chips",__c);var __sh=__g("bai-shape2")||"none";if(["round","none"].indexOf(__sh)>=0)__r.setAttribute("data-shape",__sh);var __t=__g("bai-theme");if(__t!=="system")__r.setAttribute("data-theme",__t==="dark"?"dark":"light");var __a=__g("bai-accent");if(__a)__r.setAttribute("data-accent",__a);var __i=__g("bai-icons");if(__i==="rich"||__i==="none")__r.setAttribute("data-icons",__i);var __mn=__g("bai-menu");if(__mn)__r.setAttribute("data-menu",__mn);if(__g("bai-glass")==="off")__r.setAttribute("data-glass","off");var __cb=__g("bai-chatbg");__r.setAttribute("data-chatbg",["warm","aurora","dusk","bubbles","dots","plain"].indexOf(__cb)>=0?__cb:"plain");var __gc=__g("bai-gcolor");if(__gc==="off")__r.setAttribute("data-gcolor","off");var __fn=__g("bai-fin");if(["pill","ring","col"].indexOf(__fn)>=0)__r.setAttribute("data-fin",__fn);var __tb=__g("bai-tabs");if(__tb)__r.setAttribute("data-tabs",__tb);if(__g("bai-density")==="compact")__r.setAttribute("data-density","compact");if(__g("bai-motion")==="off")__r.setAttribute("data-motion","off")}catch(e){}</script>
+<script>try{var __r=document.documentElement,__g=function(k){return localStorage.getItem(k)};if(__g("bai-ui")==="claude")__r.setAttribute("data-ui","claude");var __f=__g("bai-font");__r.setAttribute("data-font",["classic","claude","apple"].indexOf(__f)>=0?__f:"claude");var __c=__g("bai-chips");if(["outline","soft"].indexOf(__c)>=0)__r.setAttribute("data-chips",__c);var __sh=__g("bai-shape2")||"none";if(["round","none"].indexOf(__sh)>=0)__r.setAttribute("data-shape",__sh);var __t=__g("bai-theme");if(__t!=="system")__r.setAttribute("data-theme",__t==="dark"?"dark":"light");var __a=__g("bai-accent");if(__a)__r.setAttribute("data-accent",__a);var __i=__g("bai-icons");if(__i==="rich"||__i==="none")__r.setAttribute("data-icons",__i);var __mn=__g("bai-menu");if(__mn)__r.setAttribute("data-menu",__mn);if(__g("bai-glass")==="off")__r.setAttribute("data-gl","off");var __cb=__g("bai-chatbg");__r.setAttribute("data-chatbg",["warm","aurora","dusk","bubbles","dots","plain"].indexOf(__cb)>=0?__cb:"plain");var __gc=__g("bai-gcolor");if(__gc==="off")__r.setAttribute("data-gcolor","off");var __fn=__g("bai-fin");if(["pill","ring","col"].indexOf(__fn)>=0)__r.setAttribute("data-fin",__fn);var __tb=__g("bai-tabs");if(__tb)__r.setAttribute("data-tabs",__tb);if(__g("bai-density")==="compact")__r.setAttribute("data-density","compact");if(__g("bai-motion")==="off")__r.setAttribute("data-motion","off")}catch(e){}</script>
 
 <header class="top">
   <div class="wrap">
@@ -14064,7 +14060,8 @@ function applyPrefs(){
   if(PREF.chatsel === "plate") r.removeAttribute("data-chatsel"); else r.setAttribute("data-chatsel", PREF.chatsel);
   if(PREF.density === "compact") r.setAttribute("data-density", "compact"); else r.removeAttribute("data-density");
   if(PREF.motion === "off") r.setAttribute("data-motion", "off"); else r.removeAttribute("data-motion");
-  if(PREF.glass === "off") r.setAttribute("data-glass", "off"); else r.removeAttribute("data-glass");
+  if(PREF.glass === "off") r.setAttribute("data-gl", "off"); else r.removeAttribute("data-gl");
+  if(typeof lgBnav === "function") lgBnav();
   if(PREF.chips === "fill") r.removeAttribute("data-chips"); else r.setAttribute("data-chips", PREF.chips);
   if(PREF.shape === "square") r.removeAttribute("data-shape"); else r.setAttribute("data-shape", PREF.shape);
 }
@@ -16774,10 +16771,22 @@ let SHEET_OPEN = false;
 const bnIcon = t => { const sv = t && t.querySelector(".ti-a"); return sv ? sv.outerHTML.replace('class="ti ti-a"', 'class="bn-ic"') : ""; };
 function buildBnav(){
   const el = document.getElementById("bnav"); if(!el) return;
+  lgOff();   // стекло держит свои слои внутри панели: снять его до перерисовки, lgBnav() наденет заново
   el.innerHTML = `<span class="bnav-pill" aria-hidden="true"></span>` +
     bnMain().filter(id => vaOk(id) && (id !== "journal" || jrCan())).map(id => `<button class="bnb ${CLOSED[id] ? "is-closed" : ""}" data-bn="${id}" aria-label="${BN_SHORT[id]}${CLOSED[id] ? ", скоро" : ""}">${bnIcon(document.getElementById("tab-" + id))}<span>${BN_SHORT[id]}</span></button>`).join("");
   const mo = document.getElementById("bnav-more"); if(mo) mo.innerHTML = `<button class="bnb" data-bn="more" aria-haspopup="dialog" aria-expanded="false" aria-label="Ещё разделы"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>`;
-  syncBnav(true);
+  syncBnav(true); lgBnav();
+}
+/* жидкое стекло (github.com/millkivey/liquid-glass, MIT): нижняя панель и «Ещё» на телефоне.
+   Скрипт грузится только на телефоне; выключается настройкой «Прозрачность» и системным «Уменьшить прозрачность» */
+let LG_P = null;
+function lgWanted(){ return matchMedia("(max-width:900px)").matches && document.documentElement.getAttribute("data-gl") !== "off" && !matchMedia("(prefers-reduced-transparency: reduce)").matches; }
+function lgLoad(){ return LG_P || (LG_P = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/vendor/liquid-glass.min.js"; s.onload = () => ok(window.LiquidGlass); s.onerror = no; document.head.appendChild(s); }).catch(() => null)); }
+function lgOff(){ const L = window.LiquidGlass; if(L) ["bnav", "bnav-more"].forEach(id => { const x = document.getElementById(id); if(x && L.glass.get(x)) L.glass.remove(x); }); }
+function lgBnav(){
+  const bar = document.getElementById("bnav"), mo = document.getElementById("bnav-more"); if(!bar || !mo) return;
+  if(!lgWanted()) return lgOff();
+  lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) L.glass(bar, { type: "tabs" }); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
 }
 function syncBnav(instant){
   const el = document.getElementById("bnav"); if(!el || !el.offsetWidth) return;
@@ -16820,6 +16829,7 @@ function resyncBnav(){
   clearTimeout(BN_T); BN_T = setTimeout(() => syncBnav(true), 350);
 }
 window.addEventListener("resize", resyncBnav);
+matchMedia("(max-width:900px)").addEventListener("change", () => lgBnav());
 window.addEventListener("orientationchange", resyncBnav);
 window.addEventListener("pageshow", resyncBnav);
 if(window.visualViewport) window.visualViewport.addEventListener("resize", resyncBnav);
