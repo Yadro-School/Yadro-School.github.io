@@ -344,7 +344,7 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
+    --lg-amb:.45; --lg-chip:rgba(255,240,225,.07); --lg-chip-e:rgba(255,240,225,.1); --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
     --band:var(--paper);
     --pen:#E8906A; --pen-soft:rgba(232,144,106,.16); --margin:#FFA052; --margin-soft:rgba(255,160,82,.16); --pick:#2E2C28;
     --good:#4FC48C; --good-soft:rgba(79,196,140,.14);
@@ -355,7 +355,7 @@ html[data-par] .tab[data-tab="settings"]{display:none}
   }
 }
 :root[data-theme="dark"]{
-  --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
+  --lg-amb:.45; --lg-chip:rgba(255,240,225,.07); --lg-chip-e:rgba(255,240,225,.1); --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
   --band:var(--paper);
   --pen:#E8906A; --pen-soft:rgba(232,144,106,.16); --margin:#FFA052; --margin-soft:rgba(255,160,82,.16); --pick:#2E2C28;
   --good:#4FC48C; --good-soft:rgba(79,196,140,.14);
@@ -1696,6 +1696,20 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
   #bnav.lg-host .bnav-pill{display:none}
   .bnav-more.lg-host .bnb.is-on,.bnav-more.lg-host .bnb.is-open,.bnav-more.lg-host .bnb:hover{background:none}
 }
+/* жидкое стекло на всём интерфейсе: класс lg-on и метки data-lg-ui ставит lgUI(). Тёплый фон под стеклом — чтобы было что преломлять */
+:root.lg-on::before{content:"";position:fixed;inset:-8vh -8vw;z-index:-1;pointer-events:none;opacity:var(--lg-amb,1);background:
+  radial-gradient(34vmax 28vmax at 6% 10%,color-mix(in srgb,var(--margin) 62%,transparent),transparent 72%),
+  radial-gradient(30vmax 26vmax at 96% 18%,rgba(255,190,128,.9),transparent 72%),
+  radial-gradient(40vmax 30vmax at 72% 92%,color-mix(in srgb,var(--pen) 46%,transparent),transparent 72%),
+  radial-gradient(28vmax 24vmax at 18% 78%,rgba(255,206,150,.9),transparent 72%),
+  radial-gradient(22vmax 20vmax at 50% 46%,rgba(255,232,206,.55),transparent 72%)}
+:root.lg-on .top{background:transparent}
+:root.lg-on [data-lg-ui].lg-host{border-color:transparent!important;--glass-tint:color-mix(in srgb,var(--surface) 50%,transparent);--glass-accent:var(--pen)}
+:root.lg-on .panel.lg-host{box-shadow:0 10px 30px -12px rgba(120,60,20,.22)}
+:root.lg-on .tabs-in.lg-host,:root.lg-on .tabs-extra.lg-host{border-radius:var(--r-lg)!important}
+:root.lg-on .tabs-in+.tabs-extra.lg-host{margin-top:0!important;padding-top:5px!important}
+:root.lg-on .tabs-in+.tabs-extra.lg-host::before{display:none}
+:root.lg-on .lg-host :is(.ovm,.sx-ch,.sx-wk){background:var(--lg-chip,color-mix(in srgb,var(--surface) 46%,transparent));border-color:var(--lg-chip-e,color-mix(in srgb,var(--surface) 70%,transparent))}
 @media (max-width:340px){#bnav{padding-left:4px;padding-right:4px}#bnav .bnb{font-size:9px}#bnav .bnb span{letter-spacing:-.035em}}
 /* ===== Журнал директора и завуча (обзор классов) ===== */
 .jro{max-width:760px;display:grid;gap:10px}
@@ -13970,7 +13984,7 @@ function movePill(instant){
   };
   [ip, xp, gp].forEach(x => { if(x) x.style.opacity = x.style.opacity === "1" ? "1" : "0"; });
   if(!b){ [ip, xp, gp].forEach(x => { if(x) x.style.opacity = "0"; }); return; }
-  if(!mob && gp){
+  if(!mob && gp && !document.documentElement.classList.contains("lg-on")){   // под стеклом каждая рамка — отдельный слой, общая плашка оказалась бы поверх вкладок
     // на широком экране одна плашка плавно переезжает между всеми вкладками, в том числе в нижнюю рамку
     if(ip) ip.style.opacity = "0"; if(xp) xp.style.opacity = "0";
     const par = gp.offsetParent || gp.parentElement, c = par.getBoundingClientRect(), r = b.getBoundingClientRect();   // от того блока, от которого плашка реально отсчитывается
@@ -14061,9 +14075,9 @@ function applyPrefs(){
   if(PREF.density === "compact") r.setAttribute("data-density", "compact"); else r.removeAttribute("data-density");
   if(PREF.motion === "off") r.setAttribute("data-motion", "off"); else r.removeAttribute("data-motion");
   if(PREF.glass === "off") r.setAttribute("data-gl", "off"); else r.removeAttribute("data-gl");
-  if(typeof lgBnav === "function") lgBnav();
   if(PREF.chips === "fill") r.removeAttribute("data-chips"); else r.setAttribute("data-chips", PREF.chips);
   if(PREF.shape === "square") r.removeAttribute("data-shape"); else r.setAttribute("data-shape", PREF.shape);
+  try { lgBnav(); lgUI(); } catch(e) {}   // при первом вызове стекло ещё не объявлено ниже: его включит lgUI() после объявления
 }
 try{ applyPrefs(); }catch(e){}
 const setRow = (title, desc, ctl, first) => `<div class="set-row ${first ? "" : "set-div"}"><div><b>${title}</b><p class="muted">${desc}</p></div>${ctl}</div>`;
@@ -16777,10 +16791,13 @@ function buildBnav(){
   const mo = document.getElementById("bnav-more"); if(mo) mo.innerHTML = `<button class="bnb" data-bn="more" aria-haspopup="dialog" aria-expanded="false" aria-label="Ещё разделы"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>`;
   syncBnav(true); lgBnav();
 }
-/* жидкое стекло (github.com/millkivey/liquid-glass, MIT): нижняя панель и «Ещё» на телефоне.
-   Скрипт грузится только на телефоне; выключается настройкой «Прозрачность» и системным «Уменьшить прозрачность» */
-let LG_P = null;
-function lgWanted(){ return matchMedia("(max-width:900px)").matches && document.documentElement.getAttribute("data-gl") !== "off" && !matchMedia("(prefers-reduced-transparency: reduce)").matches; }
+/* жидкое стекло (github.com/millkivey/liquid-glass, MIT): карточки, меню, кнопки, нижняя панель телефона.
+   Скрипт грузится лениво; всё выключается настройкой «Прозрачность» и системным «Уменьшить прозрачность» */
+let LG_P = null, LG_MO = null, LG_RQ = 0;
+const LG_PANE = "main .panel, #nowbar:not([hidden]), .tabs-in, .tabs-extra:not([hidden]), .gs-f";
+const LG_BTN = ".hd-prof, .tt-btn";
+function lgOn(){ return document.documentElement.getAttribute("data-gl") !== "off" && !matchMedia("(prefers-reduced-transparency: reduce)").matches; }
+function lgWanted(){ return matchMedia("(max-width:900px)").matches && lgOn(); }
 function lgLoad(){ return LG_P || (LG_P = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/vendor/liquid-glass.min.js"; s.onload = () => ok(window.LiquidGlass); s.onerror = no; document.head.appendChild(s); }).catch(() => null)); }
 function lgOff(){ const L = window.LiquidGlass; if(L) ["bnav", "bnav-more"].forEach(id => { const x = document.getElementById(id); if(x && L.glass.get(x)) L.glass.remove(x); }); }
 function lgBnav(){
@@ -16788,6 +16805,39 @@ function lgBnav(){
   if(!lgWanted()) return lgOff();
   lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) L.glass(bar, { type: "tabs" }); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
 }
+/* остальное стекло ставится атрибутом data-glass: библиотека сама надевает его на новые узлы и снимает с удалённых.
+   Свои метки помечаем data-lg-ui, чтобы снять только их. Стекло в стекле не ставим (вложенный backdrop-filter не работает) */
+function lgMark(){
+  LG_RQ = 0;
+  if(/\byd-(out|boot)\b/.test(document.documentElement.className)) return;
+  const mark = (el, type) => {
+    if(el.hasAttribute("data-glass") || el.closest("#admin, .bsheet") || !el.offsetWidth) return;
+    if(el.parentElement && el.parentElement.closest("[data-glass], .lg-host")) return;
+    el.setAttribute("data-lg-ui", ""); el.setAttribute("data-glass", type);
+  };
+  document.querySelectorAll(LG_PANE).forEach(el => mark(el, "panel"));
+  document.querySelectorAll(LG_BTN).forEach(el => mark(el, "button"));
+  if(document.querySelector("[data-lg-ui]")) lgLoad();
+}
+function lgUI(){
+  const on = lgOn(), r = document.documentElement;
+  if(r.classList.contains("lg-on") !== on){ r.classList.toggle("lg-on", on); try { movePill(true); } catch(e) {} }
+  if(!on){
+    if(LG_MO){ LG_MO.disconnect(); LG_MO = null; }
+    document.querySelectorAll("[data-lg-ui]").forEach(el => { el.removeAttribute("data-glass"); el.removeAttribute("data-lg-ui"); });
+    return;
+  }
+  lgMark();
+  if(!LG_MO){
+    LG_MO = new MutationObserver(ms => {
+      if(ms.every(m => [...m.addedNodes].every(n => n.localName === "lg-layer") && m.type === "childList" && !m.removedNodes.length)) return;
+      if(!LG_RQ) LG_RQ = requestAnimationFrame(lgMark);
+    });
+    LG_MO.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    LG_MO.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  }
+}
+lgUI();
 function syncBnav(instant){
   const el = document.getElementById("bnav"); if(!el || !el.offsetWidth) return;
   const tb = state.tab === "mtd" ? "schedule" : state.tab, cur = bnMain().includes(tb) ? tb : "more";   // сборка 690: «Замены» — внутри «Расписания»
@@ -16829,7 +16879,7 @@ function resyncBnav(){
   clearTimeout(BN_T); BN_T = setTimeout(() => syncBnav(true), 350);
 }
 window.addEventListener("resize", resyncBnav);
-matchMedia("(max-width:900px)").addEventListener("change", () => lgBnav());
+matchMedia("(max-width:900px)").addEventListener("change", () => { lgBnav(); if(typeof lgUI === "function") lgUI(); });
 window.addEventListener("orientationchange", resyncBnav);
 window.addEventListener("pageshow", resyncBnav);
 if(window.visualViewport) window.visualViewport.addEventListener("resize", resyncBnav);
