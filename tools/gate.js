@@ -2,7 +2,7 @@
 /* Ворота перед выкаткой сайта «Ядро».
    Запуск:  node tools/gate.js            — проверки по файлам
             node tools/gate.js --browser  — ещё и в браузере (нужен Playwright: значки и картинки реально рисуются)
-            node tools/gate.js --live https://yadro-ed.ru — те же пути на живом сайте отвечают 200
+            node tools/gate.js --live https://yadro-dnevnik.ru — те же пути на живом сайте отвечают 200
    Выход 0 и «ВОРОТА ПРОЙДЕНЫ» — можно публиковать. Любая ошибка — выход 1. */
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, ".."), args = process.argv.slice(2);
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), bad = [], ok = [];
@@ -49,7 +49,7 @@ const files = [...local].filter(u => !/^(https?:|data:|blob:|mailto:|tel:|javasc
 (async () => {
   /* 5. живой сайт: те же пути отвечают 200 */
   const li = args.indexOf("--live");
-  if(li >= 0){ const base = String(args[li + 1] || "https://yadro-ed.ru").replace(/\/$/, ""); let e = 0;
+  if(li >= 0){ const base = String(args[li + 1] || "https://yadro-dnevnik.ru").replace(/\/$/, ""); let e = 0;
     const list = ["", ...files.filter(f => f !== "CNAME")];
     for(const f of list){ try { const r = await fetch(base + "/" + f + (f ? "?gate=" + Date.now() : ""), { method: "GET" }); if(r.status !== 200){ e++; fail("живой сайт: " + r.status + " — /" + f); } else if(IMG.test(f) && !/image|octet/.test(r.headers.get("content-type") || "")){ e++; fail("живой сайт: /" + f + " отдаётся не как картинка"); } } catch(x) { e++; fail("живой сайт: /" + f + " — " + x.message); } }
     if(!e) pass("живой сайт " + base + ": " + list.length + " путей отвечают 200"); }
@@ -61,7 +61,7 @@ const files = [...local].filter(u => !/^(https?:|data:|blob:|mailto:|tel:|javasc
       const br = await pw.chromium.launch();
       for(const vw of [1300, 390]){ const p = await br.newPage({ viewport: { width: vw, height: 900 } }), errs = [], s404 = [];
         p.on("pageerror", x => errs.push(x.message.slice(0, 140))); p.on("response", r => { if(r.url().startsWith(url) && r.status() >= 400) s404.push(r.status() + " " + r.url().slice(url.length - 1)); });
-        await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(url + "?land=1"); await p.waitForTimeout(1500);   /* сборка 688: страница о платформе на yadro-ed.ru — только с ?land=1 */
+        await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(url + "?land=1"); await p.waitForTimeout(1500);   /* сборка 688: страница о платформе на yadro-dnevnik.ru — только с ?land=1 */
         const r = await p.evaluate(async () => { const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 0); im.onerror = () => res(false); im.src = src + (/^data:/.test(src) ? "" : "?g=" + Date.now()); });
           const out = { icons: [], imgs: [] }; for(const k of Object.keys(AUTH_ICONS)) if(!(await load(AUTH_ICONS[k]))) out.icons.push(k);
           for(const src of ["images/favicon.svg", "images/vshe-logo.png", "favicon.ico", "apple-touch-icon.png"]) if(!(await load(src))) out.imgs.push(src);

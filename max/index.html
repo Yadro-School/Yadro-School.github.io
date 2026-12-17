@@ -44,7 +44,7 @@ button:disabled{opacity:.6}
 </style>
 </head>
 <body>
-<main><div class="card" id="c"><div class="load">Загружаем…</div></div><p class="note">«Ядро» — школьный электронный дневник (yadro-ed.ru). Здесь вы только подтверждаете вход кнопкой. Мы никогда не спрашиваем пароль, код из SMS или данные карты.</p></main>
+<main><div class="card" id="c"><div class="load">Загружаем…</div></div><p class="note">«Ядро» — школьный электронный дневник (yadro-dnevnik.ru). Здесь вы только подтверждаете вход кнопкой. Мы никогда не спрашиваем пароль, код из SMS или данные карты.</p></main>
 <script>
 (function(){
   var API = "https://functions.yandexcloud.net/d4emaagg63hplr8c38ok";
@@ -66,7 +66,7 @@ button:disabled{opacity:.6}
   var init = WA && typeof WA.initData === "string" ? WA.initData : "";
   if(!init){
     var inMax = !!(WA && (WA.platform || window.WebViewHandler || window.self !== window.top));
-    if(!inMax){ state("!", "no", "Откройте в MAX", "Эта страница работает только внутри MAX. Вернитесь на сайт yadro-ed.ru и нажмите «Войти через MAX»."); return; }
+    if(!inMax){ state("!", "no", "Откройте в MAX", "Эта страница работает только внутри MAX. Вернитесь на сайт yadro-dnevnik.ru и нажмите «Войти через MAX»."); return; }
     var diag = [WA.platform || "?", WA.version || "?", /WebAppData=/.test(location.hash) ? "данные в адресе есть" : "данных в адресе нет", location.pathname].join(" · ");
     state("!", "no", "MAX не передал данные", "Закройте мини-приложение и откройте снова по QR-коду с сайта.<br><span style=\"font-size:11.5px;opacity:.7\">" + esc(diag) + "</span>");
     return;
@@ -107,8 +107,8 @@ button:disabled{opacity:.6}
   call("max_app", { init: init, rid: rid }).then(function(j){
     if(!rid){
       var L = j.linked || [];
-      if(!L.length){ state("i", "", "Здесь подтверждается вход", "Привяжите MAX в профиле на сайте yadro-ed.ru: шестерёнка → «Аккаунт» → MAX → «Привязать». Потом вход на сайт подтверждается здесь."); return; }
-      show('<h1>MAX привязан</h1><ul class="list">' + L.map(function(a){ return "<li>" + who(a) + "</li>"; }).join("") + '</ul><p>Чтобы войти, нажмите на сайте yadro-ed.ru «Войти через MAX» и отсканируйте QR-код.</p>' + (WA.close ? '<div class="btns"><button class="s" id="x">Закрыть</button></div>' : ""));
+      if(!L.length){ state("i", "", "Здесь подтверждается вход", "Привяжите MAX в профиле на сайте yadro-dnevnik.ru: шестерёнка → «Аккаунт» → MAX → «Привязать». Потом вход на сайт подтверждается здесь."); return; }
+      show('<h1>MAX привязан</h1><ul class="list">' + L.map(function(a){ return "<li>" + who(a) + "</li>"; }).join("") + '</ul><p>Чтобы войти, нажмите на сайте yadro-dnevnik.ru «Войти через MAX» и отсканируйте QR-код.</p>' + (WA.close ? '<div class="btns"><button class="s" id="x">Закрыть</button></div>' : ""));
       var x = document.getElementById("x"); if(x) x.onclick = function(){ try { WA.close(); } catch(e) {} };
       return;
     }
