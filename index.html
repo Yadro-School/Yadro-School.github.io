@@ -16942,7 +16942,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "719";
+const BUILD = "720";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -19913,7 +19913,9 @@ function ydSupport(opts){
     'html[data-motion="off"] #yd-sup button{transition:none}</style>' +
     '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-sup-h"><button class="cl" id="yd-sup-x" type="button" aria-label="Закрыть" title="Закрыть">×</button><h1 id="yd-sup-h">' + (MODE === "school" ? "Заявка от школы" : MODE ? "Написать нам" : "Поддержка") + '</h1><p>' + (MODE === "school" ? "Расскажите о школе — напишем, когда откроется подключение." : MODE ? "Вопрос, предложение или сотрудничество. Ответим письмом или позвоним." : "Опишите, что случилось. Ответим письмом или позвоним.") + '</p>' +
     (MODE ? "" : '<div class="tp" role="group" aria-label="Тема обращения">' + TOPICS.map(function(t){ return '<button type="button" data-tp="' + H(t) + '" aria-pressed="' + (t === topic) + '">' + H(t) + '</button>'; }).join("") + '</div>') +
-    (MODE === "school" ? '<label for="yd-sup-s">Школа и город</label><input id="yd-sup-s" type="text" maxlength="100" autocomplete="organization">' : "") +
+    (MODE === "school" ? '<label for="yd-sup-s">Школа и город</label><input id="yd-sup-s" type="text" maxlength="100" autocomplete="organization">' +
+      /* сборка 720: ловушка для ботов — поле не видно людям и не в порядке Tab; заполненное сервер молча отбрасывает */
+      '<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="yd-sup-w">Сайт школы</label><input id="yd-sup-w" type="text" tabindex="-1" autocomplete="off"></div>' : "") +
     /* сборка 704: «Сменить почту» — новая почта отдельным полем; почту меняет администратор */
     (MODE ? "" : '<div id="yd-sup-mw" hidden><label for="yd-sup-m">Новая почта</label><input id="yd-sup-m" type="email" inputmode="email" maxlength="120" placeholder="name@mail.ru"><p style="margin:-6px 0 12px;font-size:12.5px">Администратор сменит почту, на новый адрес придёт письмо.</p></div>') +
     '<div class="row"><div><label for="yd-sup-n">Как к вам обращаться</label><input id="yd-sup-n" type="text" maxlength="80" autocomplete="name"></div>' +
@@ -19921,7 +19923,7 @@ function ydSupport(opts){
     '<label for="yd-sup-t">' + (MODE === "school" ? "Комментарий" : MODE ? "Сообщение" : "Вопрос") + '</label><textarea id="yd-sup-t" maxlength="' + (MODE ? 1300 : 1500) + '" placeholder="' + (MODE === "school" ? "Сколько классов, что хотите попробовать — по желанию" : MODE ? "О чём хотите написать" : "Что делали, что увидели на экране") + '"></textarea><span class="cn" id="yd-sup-cn">0 / ' + (MODE ? 1300 : 1500) + '</span>' +
     '<p class="e" id="yd-sup-e" role="alert" aria-live="polite"></p><button id="yd-sup-go" type="button">Отправить</button></div>';
   document.body.appendChild(el);
-  var go = el.querySelector("#yd-sup-go"), er = el.querySelector("#yd-sup-e"), fn = el.querySelector("#yd-sup-n"), fc = el.querySelector("#yd-sup-c"), ft = el.querySelector("#yd-sup-t"), cn = el.querySelector("#yd-sup-cn"), fs = el.querySelector("#yd-sup-s");
+  var opened = Date.now(), go = el.querySelector("#yd-sup-go"), er = el.querySelector("#yd-sup-e"), fn = el.querySelector("#yd-sup-n"), fc = el.querySelector("#yd-sup-c"), ft = el.querySelector("#yd-sup-t"), cn = el.querySelector("#yd-sup-cn"), fs = el.querySelector("#yd-sup-s");
   fn.value = opts.name || (U && U.name) || ""; fc.value = opts.contact || (U && U.email) || "";
   function close(){ document.removeEventListener("keydown", onKey, true); el.remove(); try { if(last && last.focus) last.focus(); } catch(e) {} }
   function onKey(e){ if(e.key === "Escape"){ e.stopPropagation(); close(); } }
@@ -19942,9 +19944,12 @@ function ydSupport(opts){
     if(topic === "Сменить почту" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nm)){ fm.focus(); return er.textContent = "Введите новую почту полностью"; }
     if(!fs && !nm && t.length < 10){ ft.focus(); return er.textContent = "Опишите вопрос подробнее — хотя бы пару слов"; }
     go.disabled = true; go.textContent = "Отправляю…"; er.textContent = "";
-    var body = { name: n, contact: c, text: MODE === "school" ? "Заявка от школы: " + sch + "." + (t ? "\n" + t : "") : MODE ? "Со страницы входа.\n" + t : t, topic: MODE ? "Другое" : topic };
+    /* сборка 720: заявка школы уходит отдельным действием lead_send и попадает в CRM, а не в поддержку */
+    var act = MODE === "school" ? "lead_send" : "support_send", hpf = el.querySelector("#yd-sup-w");
+    var body = MODE === "school" ? { org: sch, name: n, contact: c, text: t, src: /^about\./.test(location.hostname) ? "about" : "site", hp: hpf ? hpf.value : "", ft: Date.now() - opened }
+      : { name: n, contact: c, text: MODE ? "Со страницы входа.\n" + t : t, topic: MODE ? "Другое" : topic };
     if(nm) body.newEmail = nm;
-    var send = U && window.yadroApi ? window.yadroApi("support_send", body) : fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ a: "support_send" }, body)) })
+    var send = U && window.yadroApi ? window.yadroApi(act, body) : fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ a: act }, body)) })
       .catch(function(){ throw new Error("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз"); })
       .then(function(r){ return r.json().catch(function(){ return { ok: false, error: "Сервер не ответил. Попробуйте ещё раз через минуту" }; }); })
       .then(function(j){ if(!j.ok) throw new Error(j.error || "Не получилось"); return j; });
