@@ -22,7 +22,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     if(f.endsWith("index.html") && BREAK){ let h = fs.readFileSync(f, "utf8"); h = BREAK === "throw" ? h.replace("root.innerHTML = pageHtml();", "root.innerHTML = pageHtml(); throw new Error('проверка запасного варианта');") : h.replace('<script id="landing">', '<script id="landing">)(((syntax error here'); return s.end(h); }
     fs.createReadStream(f).pipe(s); });
   await new Promise(r => srv.listen(0, "127.0.0.1", r));
-  /* сборка 688: на yadro-dnevnik.ru страница о платформе открывается только с ?land=1 (сама витрина — about.yadro-ed.ru) */
+  /* сборка 688: на yadro-ed.ru страница о платформе открывается только с ?land=1 (сама витрина — about.yadro-ed.ru) */
   const base = "http://127.0.0.1:" + srv.address().port + "/", url = base + "?land=1";
   const br = await pw.chromium.launch();
   const open = async o => { o = o || {}; const ctx = await br.newContext({ viewport: { width: o.w || 1300, height: o.h || 860 }, deviceScaleFactor: o.dpr || 1, reducedMotion: o.reduce ? "reduce" : "no-preference", colorScheme: "light", hasTouch: !!o.touch }); const p = await ctx.newPage(); p.errs = []; p.sent = [];
@@ -252,7 +252,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     const p = await open({ q: "?reg=" + "a".repeat(32) }); const s = await p.evaluate(() => ({ land: !!document.getElementById("yd-land") })); ok("анкета по ссылке: страницы о платформе нет", !s.land, s); ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
 
-  /* сборка 688: на yadro-dnevnik.ru — только окно входа (вариант 1 «Face ID главный»), страница о платформе — на about.yadro-ed.ru */
+  /* сборка 688: на yadro-ed.ru — только окно входа (вариант 1 «Face ID главный»), страница о платформе — на about.yadro-ed.ru */
   await run("yadro", async () => {
     for(const [w, th] of [[1300, "light"], [390, "light"], [390, "dark"]]){
       const p = await open({ plain: true, w, ls: { "bai-theme": th } }), k = w + " " + th + ": ";
