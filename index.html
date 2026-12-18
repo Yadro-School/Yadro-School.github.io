@@ -344,7 +344,7 @@ html[data-par] .tab[data-tab="settings"]{display:none}
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
+    --lg-amb:.45; --lg-chip:rgba(255,240,225,.07); --lg-chip-e:rgba(255,240,225,.1); --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
     --band:var(--paper);
     --pen:#E8906A; --pen-soft:rgba(232,144,106,.16); --margin:#FFA052; --margin-soft:rgba(255,160,82,.16); --pick:#2E2C28;
     --good:#4FC48C; --good-soft:rgba(79,196,140,.14);
@@ -355,7 +355,7 @@ html[data-par] .tab[data-tab="settings"]{display:none}
   }
 }
 :root[data-theme="dark"]{
-  --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
+  --lg-amb:.45; --lg-chip:rgba(255,240,225,.07); --lg-chip-e:rgba(255,240,225,.1); --paper:#141413; --surface:#1C1C1A; --ink:#EDEBE6; --muted:#A29E95; --line:#2E2D2A;
   --band:var(--paper);
   --pen:#E8906A; --pen-soft:rgba(232,144,106,.16); --margin:#FFA052; --margin-soft:rgba(255,160,82,.16); --pick:#2E2C28;
   --good:#4FC48C; --good-soft:rgba(79,196,140,.14);
@@ -1344,10 +1344,10 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
 :root[data-chatbg="dots"] .tg-body{background-color:var(--paper);background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1.2px,transparent 1.4px);background-size:18px 18px}
 :root[data-chatbg="plain"] .tg-body{background-color:var(--paper);background-image:none}
 
-:root:not([data-glass="off"]) .tg-b.in{background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 5px 14px rgba(0,0,0,.14)}
-:root:not([data-glass="off"]) .tg-b.out{background:color-mix(in srgb,var(--pen) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 5px 14px rgba(0,0,0,.16)}
+:root:not([data-gl="off"]) .tg-b.in{background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 5px 14px rgba(0,0,0,.14)}
+:root:not([data-gl="off"]) .tg-b.out{background:color-mix(in srgb,var(--pen) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 5px 14px rgba(0,0,0,.16)}
 
-:root:not([data-glass="off"]) .tg-day span{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(10px)}
+:root:not([data-gl="off"]) .tg-day span{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(10px)}
 .tg-day{align-self:center;margin:8px 0 6px}
 .tg-day span{display:inline-block;padding:3px 11px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-size:11.5px;font-weight:500;backdrop-filter:blur(3px)}
 .tg-row{display:flex;align-items:flex-end;gap:11px;max-width:min(84%,560px);margin-top:2px}
@@ -1690,6 +1690,26 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
   .bsheet-in{transform-origin:calc(100% - 32px) 100%}
 }
 @media (max-width:900px) and (hover:hover){.bnav-more .bnb:hover{background:var(--pen-soft)}}
+/* жидкое стекло из библиотеки: своё размытие и «пилюлю» выключаем, каплю рисует библиотека */
+@media (max-width:900px){
+  .bnav.lg-host{border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;--glass-accent:var(--pen);--glass-blur:2;--glass-depth:28;--glass-bezel:24}
+  #bnav.lg-host .bnav-pill{display:none}
+  .bnav-more.lg-host .bnb.is-on,.bnav-more.lg-host .bnb.is-open,.bnav-more.lg-host .bnb:hover{background:none}
+}
+/* жидкое стекло на всём интерфейсе: класс lg-on и метки data-lg-ui ставит lgUI(). Тёплый фон под стеклом — чтобы было что преломлять */
+:root.lg-on::before{content:"";position:fixed;inset:-8vh -8vw;z-index:-1;pointer-events:none;opacity:var(--lg-amb,1);background:
+  radial-gradient(34vmax 28vmax at 6% 10%,color-mix(in srgb,var(--margin) 62%,transparent),transparent 72%),
+  radial-gradient(30vmax 26vmax at 96% 18%,rgba(255,190,128,.9),transparent 72%),
+  radial-gradient(40vmax 30vmax at 72% 92%,color-mix(in srgb,var(--pen) 46%,transparent),transparent 72%),
+  radial-gradient(28vmax 24vmax at 18% 78%,rgba(255,206,150,.9),transparent 72%),
+  radial-gradient(22vmax 20vmax at 50% 46%,rgba(255,232,206,.55),transparent 72%)}
+:root.lg-on .top{background:transparent}
+:root.lg-on [data-lg-ui].lg-host{border-color:transparent!important;--glass-tint:color-mix(in srgb,var(--surface) 50%,transparent);--glass-accent:var(--pen)}
+:root.lg-on .panel.lg-host{box-shadow:0 10px 30px -12px rgba(120,60,20,.22)}
+:root.lg-on .tabs-in.lg-host,:root.lg-on .tabs-extra.lg-host{border-radius:var(--r-lg)!important}
+:root.lg-on .tabs-in+.tabs-extra.lg-host{margin-top:0!important;padding-top:5px!important}
+:root.lg-on .tabs-in+.tabs-extra.lg-host::before{display:none}
+:root.lg-on .lg-host :is(.ovm,.sx-ch,.sx-wk){background:var(--lg-chip,color-mix(in srgb,var(--surface) 46%,transparent));border-color:var(--lg-chip-e,color-mix(in srgb,var(--surface) 70%,transparent))}
 @media (max-width:340px){#bnav{padding-left:4px;padding-right:4px}#bnav .bnb{font-size:9px}#bnav .bnb span{letter-spacing:-.035em}}
 /* ===== Журнал директора и завуча (обзор классов) ===== */
 .jro{max-width:760px;display:grid;gap:10px}
@@ -1866,10 +1886,10 @@ button.jro-kv:hover,summary.jro-kv:hover{background:color-mix(in srgb,var(--ink)
 .ln-s .dr-g{margin-left:6px}
 /* Liquid Glass выключен: нижнее меню и шторка — обычные сплошные панели без размытия */
 @media (max-width:900px){
-  :root[data-glass="off"] .bnav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,15,10,.12)}
-  :root[data-glass="off"] .bnav-pill{box-shadow:none}
-  :root[data-glass="off"] .bsheet-in{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 12px 32px rgba(20,15,10,.16)}
-  :root[data-glass="off"] .bsheet-bg{background:rgba(15,10,5,.28)}
+  :root[data-gl="off"] .bnav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,15,10,.12)}
+  :root[data-gl="off"] .bnav-pill{box-shadow:none}
+  :root[data-gl="off"] .bsheet-in{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 12px 32px rgba(20,15,10,.16)}
+  :root[data-gl="off"] .bsheet-bg{background:rgba(15,10,5,.28)}
 }
 @media (max-width:640px){.q-variants{justify-items:start}}
 
@@ -2325,7 +2345,7 @@ button.jro-kv:hover,summary.jro-kv:hover{background:color-mix(in srgb,var(--ink)
 :root[data-font="claude"] .brand-name,:root[data-font="claude"] .headline{font-weight:500;letter-spacing:-.01em}
 body{overflow-x:clip}
 /* --- действия над сообщениями --- */
-:root:not([data-glass="off"]) .tg-row.tail .tg-b.in::before,:root:not([data-glass="off"]) .tg-row.tail .tg-b.out::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:not([data-gl="off"]) .tg-row.tail .tg-b.in::before,:root:not([data-gl="off"]) .tg-row.tail .tg-b.out::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 .tg-b{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .15s,transform .15s}
 .tg-b.typing{cursor:default}
 .tg-row.mm-on .tg-b{box-shadow:0 0 0 2px color-mix(in srgb,var(--pen) 60%,transparent)}
@@ -2375,7 +2395,7 @@ body{overflow-x:clip}
 @keyframes mmIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes mmOut{to{opacity:0;transform:scale(.92)}}
 .mm-rx,.mm-list{background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 0 0 1px var(--line)}
-:root:not([data-glass="off"]) .mm-rx,:root:not([data-glass="off"]) .mm-list{background:color-mix(in srgb,var(--surface) 93%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}
+:root:not([data-gl="off"]) .mm-rx,:root:not([data-gl="off"]) .mm-list{background:color-mix(in srgb,var(--surface) 93%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}
 .mm-rx{display:flex;gap:1px;padding:5px 6px;border-radius:99px;justify-self:start}
 .mm.r .mm-rx{justify-self:end}
 .mm-rx button{appearance:none;border:0;background:none;cursor:pointer;font-size:21px;line-height:1;width:36px;height:36px;border-radius:50%;transition:transform .15s,background .15s}
@@ -6198,16 +6218,6 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
        С ?land=1 страница по-прежнему открывается здесь же — для проверок (tools/landing-check.js) и предпросмотра */
     var land = /[?&]land=1/.test(location.search) && !startAt && !/[?&](reg|code|error)=/.test(location.search); try { if(sessionStorage.getItem("yd-mail")) land = false; } catch(e) {}
     var el = overlay(land), body = el.querySelector("#yd-body"), sub = el.querySelector("#yd-sub"), email = "";
-    // На время бета-теста обычный вход открыт только на GitHub Pages.
-    // На остальных доменах сохраняем паузу и запасной маршрут владельца (?mail=1).
-    var betaPages = location.hostname === "yadro-school.github.io";
-    if(!betaPages && !tok && new URLSearchParams(location.search).get("mail") !== "1"){
-      sub.textContent = "Вход временно недоступен";
-      sub.setAttribute("role", "status");
-      body.innerHTML = '<p class="s">Пожалуйста, попробуйте позже.</p>';
-      el.querySelector(".ft").hidden = true;
-      return;
-    }
     var err = function(t){ var e = body.querySelector(".e"); if(e) e.textContent = t || ""; };
     var hasYa = false;   // сборка 689: вход через Яндекс ID убран (владелец 04.12: «Яндекс ID уберём вообще»)
     var E = '<p class="e" role="alert" aria-live="polite"></p>';
@@ -6900,7 +6910,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
 })();
 </script>
 <script>try{var __d=JSON.parse(localStorage.getItem("bai-defaults")||"null");if(__d)for(var __k in __d)if(localStorage.getItem(__k)===null)localStorage.setItem(__k,__d[__k])}catch(e){}</script>
-<script>try{var __r=document.documentElement,__g=function(k){return localStorage.getItem(k)};if(__g("bai-ui")==="claude")__r.setAttribute("data-ui","claude");var __f=__g("bai-font");__r.setAttribute("data-font",["classic","claude","apple"].indexOf(__f)>=0?__f:"claude");var __c=__g("bai-chips");if(["outline","soft"].indexOf(__c)>=0)__r.setAttribute("data-chips",__c);var __sh=__g("bai-shape2")||"none";if(["round","none"].indexOf(__sh)>=0)__r.setAttribute("data-shape",__sh);var __t=__g("bai-theme");if(__t!=="system")__r.setAttribute("data-theme",__t==="dark"?"dark":"light");var __a=__g("bai-accent");if(__a)__r.setAttribute("data-accent",__a);var __i=__g("bai-icons");if(__i==="rich"||__i==="none")__r.setAttribute("data-icons",__i);var __mn=__g("bai-menu");if(__mn)__r.setAttribute("data-menu",__mn);if(__g("bai-glass")==="off")__r.setAttribute("data-glass","off");var __cb=__g("bai-chatbg");__r.setAttribute("data-chatbg",["warm","aurora","dusk","bubbles","dots","plain"].indexOf(__cb)>=0?__cb:"plain");var __gc=__g("bai-gcolor");if(__gc==="off")__r.setAttribute("data-gcolor","off");var __fn=__g("bai-fin");if(["pill","ring","col"].indexOf(__fn)>=0)__r.setAttribute("data-fin",__fn);var __tb=__g("bai-tabs");if(__tb)__r.setAttribute("data-tabs",__tb);if(__g("bai-density")==="compact")__r.setAttribute("data-density","compact");if(__g("bai-motion")==="off")__r.setAttribute("data-motion","off")}catch(e){}</script>
+<script>try{var __r=document.documentElement,__g=function(k){return localStorage.getItem(k)};if(__g("bai-ui")==="claude")__r.setAttribute("data-ui","claude");var __f=__g("bai-font");__r.setAttribute("data-font",["classic","claude","apple"].indexOf(__f)>=0?__f:"claude");var __c=__g("bai-chips");if(["outline","soft"].indexOf(__c)>=0)__r.setAttribute("data-chips",__c);var __sh=__g("bai-shape2")||"none";if(["round","none"].indexOf(__sh)>=0)__r.setAttribute("data-shape",__sh);var __t=__g("bai-theme");if(__t!=="system")__r.setAttribute("data-theme",__t==="dark"?"dark":"light");var __a=__g("bai-accent");if(__a)__r.setAttribute("data-accent",__a);var __i=__g("bai-icons");if(__i==="rich"||__i==="none")__r.setAttribute("data-icons",__i);var __mn=__g("bai-menu");if(__mn)__r.setAttribute("data-menu",__mn);if(__g("bai-glass")==="off")__r.setAttribute("data-gl","off");var __cb=__g("bai-chatbg");__r.setAttribute("data-chatbg",["warm","aurora","dusk","bubbles","dots","plain"].indexOf(__cb)>=0?__cb:"plain");var __gc=__g("bai-gcolor");if(__gc==="off")__r.setAttribute("data-gcolor","off");var __fn=__g("bai-fin");if(["pill","ring","col"].indexOf(__fn)>=0)__r.setAttribute("data-fin",__fn);var __tb=__g("bai-tabs");if(__tb)__r.setAttribute("data-tabs",__tb);if(__g("bai-density")==="compact")__r.setAttribute("data-density","compact");if(__g("bai-motion")==="off")__r.setAttribute("data-motion","off")}catch(e){}</script>
 
 <header class="top">
   <div class="wrap">
@@ -13974,7 +13984,7 @@ function movePill(instant){
   };
   [ip, xp, gp].forEach(x => { if(x) x.style.opacity = x.style.opacity === "1" ? "1" : "0"; });
   if(!b){ [ip, xp, gp].forEach(x => { if(x) x.style.opacity = "0"; }); return; }
-  if(!mob && gp){
+  if(!mob && gp && !document.documentElement.classList.contains("lg-on")){   // под стеклом каждая рамка — отдельный слой, общая плашка оказалась бы поверх вкладок
     // на широком экране одна плашка плавно переезжает между всеми вкладками, в том числе в нижнюю рамку
     if(ip) ip.style.opacity = "0"; if(xp) xp.style.opacity = "0";
     const par = gp.offsetParent || gp.parentElement, c = par.getBoundingClientRect(), r = b.getBoundingClientRect();   // от того блока, от которого плашка реально отсчитывается
@@ -14064,9 +14074,10 @@ function applyPrefs(){
   if(PREF.chatsel === "plate") r.removeAttribute("data-chatsel"); else r.setAttribute("data-chatsel", PREF.chatsel);
   if(PREF.density === "compact") r.setAttribute("data-density", "compact"); else r.removeAttribute("data-density");
   if(PREF.motion === "off") r.setAttribute("data-motion", "off"); else r.removeAttribute("data-motion");
-  if(PREF.glass === "off") r.setAttribute("data-glass", "off"); else r.removeAttribute("data-glass");
+  if(PREF.glass === "off") r.setAttribute("data-gl", "off"); else r.removeAttribute("data-gl");
   if(PREF.chips === "fill") r.removeAttribute("data-chips"); else r.setAttribute("data-chips", PREF.chips);
   if(PREF.shape === "square") r.removeAttribute("data-shape"); else r.setAttribute("data-shape", PREF.shape);
+  try { lgBnav(); lgUI(); } catch(e) {}   // при первом вызове стекло ещё не объявлено ниже: его включит lgUI() после объявления
 }
 try{ applyPrefs(); }catch(e){}
 const setRow = (title, desc, ctl, first) => `<div class="set-row ${first ? "" : "set-div"}"><div><b>${title}</b><p class="muted">${desc}</p></div>${ctl}</div>`;
@@ -16774,11 +16785,59 @@ let SHEET_OPEN = false;
 const bnIcon = t => { const sv = t && t.querySelector(".ti-a"); return sv ? sv.outerHTML.replace('class="ti ti-a"', 'class="bn-ic"') : ""; };
 function buildBnav(){
   const el = document.getElementById("bnav"); if(!el) return;
+  lgOff();   // стекло держит свои слои внутри панели: снять его до перерисовки, lgBnav() наденет заново
   el.innerHTML = `<span class="bnav-pill" aria-hidden="true"></span>` +
     bnMain().filter(id => vaOk(id) && (id !== "journal" || jrCan())).map(id => `<button class="bnb ${CLOSED[id] ? "is-closed" : ""}" data-bn="${id}" aria-label="${BN_SHORT[id]}${CLOSED[id] ? ", скоро" : ""}">${bnIcon(document.getElementById("tab-" + id))}<span>${BN_SHORT[id]}</span></button>`).join("");
   const mo = document.getElementById("bnav-more"); if(mo) mo.innerHTML = `<button class="bnb" data-bn="more" aria-haspopup="dialog" aria-expanded="false" aria-label="Ещё разделы"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>`;
-  syncBnav(true);
+  syncBnav(true); lgBnav();
 }
+/* жидкое стекло (github.com/millkivey/liquid-glass, MIT): карточки, меню, кнопки, нижняя панель телефона.
+   Скрипт грузится лениво; всё выключается настройкой «Прозрачность» и системным «Уменьшить прозрачность» */
+let LG_P = null, LG_MO = null, LG_RQ = 0;
+const LG_PANE = "main .panel, #nowbar:not([hidden]), .tabs-in, .tabs-extra:not([hidden]), .gs-f";
+const LG_BTN = ".hd-prof, .tt-btn";
+function lgOn(){ return document.documentElement.getAttribute("data-gl") !== "off" && !matchMedia("(prefers-reduced-transparency: reduce)").matches; }
+function lgWanted(){ return matchMedia("(max-width:900px)").matches && lgOn(); }
+function lgLoad(){ return LG_P || (LG_P = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/vendor/liquid-glass.min.js"; s.onload = () => ok(window.LiquidGlass); s.onerror = no; document.head.appendChild(s); }).catch(() => null)); }
+function lgOff(){ const L = window.LiquidGlass; if(L) ["bnav", "bnav-more"].forEach(id => { const x = document.getElementById(id); if(x && L.glass.get(x)) L.glass.remove(x); }); }
+function lgBnav(){
+  const bar = document.getElementById("bnav"), mo = document.getElementById("bnav-more"); if(!bar || !mo) return;
+  if(!lgWanted()) return lgOff();
+  lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) L.glass(bar, { type: "tabs" }); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
+}
+/* остальное стекло ставится атрибутом data-glass: библиотека сама надевает его на новые узлы и снимает с удалённых.
+   Свои метки помечаем data-lg-ui, чтобы снять только их. Стекло в стекле не ставим (вложенный backdrop-filter не работает) */
+function lgMark(){
+  LG_RQ = 0;
+  if(/\byd-(out|boot)\b/.test(document.documentElement.className)) return;
+  const mark = (el, type) => {
+    if(el.hasAttribute("data-glass") || el.closest("#admin, .bsheet") || !el.offsetWidth) return;
+    if(el.parentElement && el.parentElement.closest("[data-glass], .lg-host")) return;
+    el.setAttribute("data-lg-ui", ""); el.setAttribute("data-glass", type);
+  };
+  document.querySelectorAll(LG_PANE).forEach(el => mark(el, "panel"));
+  document.querySelectorAll(LG_BTN).forEach(el => mark(el, "button"));
+  if(document.querySelector("[data-lg-ui]")) lgLoad();
+}
+function lgUI(){
+  const on = lgOn(), r = document.documentElement;
+  if(r.classList.contains("lg-on") !== on){ r.classList.toggle("lg-on", on); try { movePill(true); } catch(e) {} }
+  if(!on){
+    if(LG_MO){ LG_MO.disconnect(); LG_MO = null; }
+    document.querySelectorAll("[data-lg-ui]").forEach(el => { el.removeAttribute("data-glass"); el.removeAttribute("data-lg-ui"); });
+    return;
+  }
+  lgMark();
+  if(!LG_MO){
+    LG_MO = new MutationObserver(ms => {
+      if(ms.every(m => [...m.addedNodes].every(n => n.localName === "lg-layer") && m.type === "childList" && !m.removedNodes.length)) return;
+      if(!LG_RQ) LG_RQ = requestAnimationFrame(lgMark);
+    });
+    LG_MO.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    LG_MO.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  }
+}
+lgUI();
 function syncBnav(instant){
   const el = document.getElementById("bnav"); if(!el || !el.offsetWidth) return;
   const tb = state.tab === "mtd" ? "schedule" : state.tab, cur = bnMain().includes(tb) ? tb : "more";   // сборка 690: «Замены» — внутри «Расписания»
@@ -16820,6 +16879,7 @@ function resyncBnav(){
   clearTimeout(BN_T); BN_T = setTimeout(() => syncBnav(true), 350);
 }
 window.addEventListener("resize", resyncBnav);
+matchMedia("(max-width:900px)").addEventListener("change", () => { lgBnav(); if(typeof lgUI === "function") lgUI(); });
 window.addEventListener("orientationchange", resyncBnav);
 window.addEventListener("pageshow", resyncBnav);
 if(window.visualViewport) window.visualViewport.addEventListener("resize", resyncBnav);
@@ -19903,7 +19963,9 @@ function ydSupport(opts){
     'html[data-motion="off"] #yd-sup button{transition:none}</style>' +
     '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-sup-h"><button class="cl" id="yd-sup-x" type="button" aria-label="Закрыть" title="Закрыть">×</button><h1 id="yd-sup-h">' + (MODE === "school" ? "Заявка от школы" : MODE ? "Написать нам" : "Поддержка") + '</h1><p>' + (MODE === "school" ? "Расскажите о школе — напишем, когда откроется подключение." : MODE ? "Вопрос, предложение или сотрудничество. Ответим письмом или позвоним." : "Опишите, что случилось. Ответим письмом или позвоним.") + '</p>' +
     (MODE ? "" : '<div class="tp" role="group" aria-label="Тема обращения">' + TOPICS.map(function(t){ return '<button type="button" data-tp="' + H(t) + '" aria-pressed="' + (t === topic) + '">' + H(t) + '</button>'; }).join("") + '</div>') +
-    (MODE === "school" ? '<label for="yd-sup-s">Школа и город</label><input id="yd-sup-s" type="text" maxlength="100" autocomplete="organization">' : "") +
+    (MODE === "school" ? '<label for="yd-sup-s">Школа и город</label><input id="yd-sup-s" type="text" maxlength="100" autocomplete="organization">' +
+      /* сборка 720: ловушка для ботов — поле не видно людям и не в порядке Tab; заполненное сервер молча отбрасывает */
+      '<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="yd-sup-w">Сайт школы</label><input id="yd-sup-w" type="text" tabindex="-1" autocomplete="off"></div>' : "") +
     /* сборка 704: «Сменить почту» — новая почта отдельным полем; почту меняет администратор */
     (MODE ? "" : '<div id="yd-sup-mw" hidden><label for="yd-sup-m">Новая почта</label><input id="yd-sup-m" type="email" inputmode="email" maxlength="120" placeholder="name@mail.ru"><p style="margin:-6px 0 12px;font-size:12.5px">Администратор сменит почту, на новый адрес придёт письмо.</p></div>') +
     '<div class="row"><div><label for="yd-sup-n">Как к вам обращаться</label><input id="yd-sup-n" type="text" maxlength="80" autocomplete="name"></div>' +
@@ -19911,7 +19973,7 @@ function ydSupport(opts){
     '<label for="yd-sup-t">' + (MODE === "school" ? "Комментарий" : MODE ? "Сообщение" : "Вопрос") + '</label><textarea id="yd-sup-t" maxlength="' + (MODE ? 1300 : 1500) + '" placeholder="' + (MODE === "school" ? "Сколько классов, что хотите попробовать — по желанию" : MODE ? "О чём хотите написать" : "Что делали, что увидели на экране") + '"></textarea><span class="cn" id="yd-sup-cn">0 / ' + (MODE ? 1300 : 1500) + '</span>' +
     '<p class="e" id="yd-sup-e" role="alert" aria-live="polite"></p><button id="yd-sup-go" type="button">Отправить</button></div>';
   document.body.appendChild(el);
-  var go = el.querySelector("#yd-sup-go"), er = el.querySelector("#yd-sup-e"), fn = el.querySelector("#yd-sup-n"), fc = el.querySelector("#yd-sup-c"), ft = el.querySelector("#yd-sup-t"), cn = el.querySelector("#yd-sup-cn"), fs = el.querySelector("#yd-sup-s");
+  var opened = Date.now(), go = el.querySelector("#yd-sup-go"), er = el.querySelector("#yd-sup-e"), fn = el.querySelector("#yd-sup-n"), fc = el.querySelector("#yd-sup-c"), ft = el.querySelector("#yd-sup-t"), cn = el.querySelector("#yd-sup-cn"), fs = el.querySelector("#yd-sup-s");
   fn.value = opts.name || (U && U.name) || ""; fc.value = opts.contact || (U && U.email) || "";
   function close(){ document.removeEventListener("keydown", onKey, true); el.remove(); try { if(last && last.focus) last.focus(); } catch(e) {} }
   function onKey(e){ if(e.key === "Escape"){ e.stopPropagation(); close(); } }
@@ -19932,9 +19994,12 @@ function ydSupport(opts){
     if(topic === "Сменить почту" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nm)){ fm.focus(); return er.textContent = "Введите новую почту полностью"; }
     if(!fs && !nm && t.length < 10){ ft.focus(); return er.textContent = "Опишите вопрос подробнее — хотя бы пару слов"; }
     go.disabled = true; go.textContent = "Отправляю…"; er.textContent = "";
-    var body = { name: n, contact: c, text: MODE === "school" ? "Заявка от школы: " + sch + "." + (t ? "\n" + t : "") : MODE ? "Со страницы входа.\n" + t : t, topic: MODE ? "Другое" : topic };
+    /* сборка 720: заявка школы уходит отдельным действием lead_send и попадает в CRM, а не в поддержку */
+    var act = MODE === "school" ? "lead_send" : "support_send", hpf = el.querySelector("#yd-sup-w");
+    var body = MODE === "school" ? { org: sch, name: n, contact: c, text: t, src: /^about\./.test(location.hostname) ? "about" : "site", hp: hpf ? hpf.value : "", ft: Date.now() - opened }
+      : { name: n, contact: c, text: MODE ? "Со страницы входа.\n" + t : t, topic: MODE ? "Другое" : topic };
     if(nm) body.newEmail = nm;
-    var send = U && window.yadroApi ? window.yadroApi("support_send", body) : fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ a: "support_send" }, body)) })
+    var send = U && window.yadroApi ? window.yadroApi(act, body) : fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ a: act }, body)) })
       .catch(function(){ throw new Error("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз"); })
       .then(function(r){ return r.json().catch(function(){ return { ok: false, error: "Сервер не ответил. Попробуйте ещё раз через минуту" }; }); })
       .then(function(j){ if(!j.ok) throw new Error(j.error || "Не получилось"); return j; });
@@ -21380,7 +21445,7 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
   const ic = (d, w) => `<svg viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ATOM = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="8" fill="currentColor"/></svg>';
   /* настоящий QR-код адреса yadro-ed.ru (собран заранее) */
-  const QR = '<svg class="lp-qr" viewBox="-1 -1 27 27" aria-hidden="true"><path d="M9 0h1v1h-1zM12 0h2v1h-2zM8 1h1v1h-1zM10 1h3v1h-3zM14 1h1v1h-1zM9 2h1v1h-1zM11 2h3v1h-3zM8 3h4v1h-4zM13 3h1v1h-1zM15 3h2v1h-2zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM8 7h6v1h-6zM16 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h4v1h-4zM20 8h2v1h-2zM23 8h1v1h-1zM0 9h1v1h-1zM3 9h3v1h-3zM7 9h2v1h-2zM11 9h1v1h-1zM14 9h2v1h-2zM19 9h5v1h-5zM0 10h4v1h-4zM6 10h2v1h-2zM14 10h8v1h-8zM24 10h1v1h-1zM2 11h1v1h-1zM9 11h4v1h-4zM18 11h1v1h-1zM20 11h5v1h-5zM2 12h1v1h-1zM4 12h4v1h-4zM9 12h8v1h-8zM18 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h2v1h-2zM12 13h5v1h-5zM20 13h1v1h-1zM23 13h1v1h-1zM0 14h2v1h-2zM3 14h4v1h-4zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM17 14h2v1h-2zM20 14h5v1h-5zM0 15h1v1h-1zM3 15h2v1h-2zM8 15h2v1h-2zM12 15h1v1h-1zM14 15h1v1h-1zM18 15h2v1h-2zM21 15h2v1h-2zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h4v1h-4zM13 16h1v1h-1zM16 16h5v1h-5zM22 16h2v1h-2zM8 17h4v1h-4zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h2v1h-2zM10 18h4v1h-4zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM8 19h1v1h-1zM10 19h2v1h-2zM14 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h6v1h-6zM24 20h1v1h-1zM8 21h5v1h-5zM15 21h1v1h-1zM17 21h2v1h-2zM23 21h2v1h-2zM13 22h1v1h-1zM16 22h1v1h-1zM20 22h5v1h-5zM8 23h3v1h-3zM12 23h2v1h-2zM17 23h4v1h-4zM22 23h3v1h-3zM9 24h2v1h-2zM16 24h2v1h-2zM21 24h1v1h-1zM24 24h1v1h-1z"/><g fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="18.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="0.5" y="18.5" width="6" height="6" rx="1.7"/></g><rect x="2" y="2" width="3" height="3" rx=".9"/><rect x="20" y="2" width="3" height="3" rx=".9"/><rect x="2" y="20" width="3" height="3" rx=".9"/></svg>';
+  const QR = '<svg class="lp-qr" viewBox="-1 -1 27 27" aria-hidden="true"><path d="M8 0h1v1h-1zM11 0h3v1h-3zM9 1h1v1h-1zM11 1h3v1h-3zM8 2h1v1h-1zM11 2h1v1h-1zM13 2h2v1h-2zM10 3h1v1h-1zM13 3h3v1h-3zM9 4h2v1h-2zM13 4h1v1h-1zM16 4h1v1h-1zM8 5h2v1h-2zM14 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM9 7h4v1h-4zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM6 8h2v1h-2zM11 8h1v1h-1zM13 8h4v1h-4zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM13 9h1v1h-1zM15 9h2v1h-2zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h2v1h-2zM0 10h1v1h-1zM2 10h2v1h-2zM6 10h1v1h-1zM8 10h3v1h-3zM15 10h1v1h-1zM17 10h2v1h-2zM20 10h3v1h-3zM24 10h1v1h-1zM0 11h2v1h-2zM13 11h1v1h-1zM16 11h2v1h-2zM20 11h2v1h-2zM2 12h1v1h-1zM4 12h7v1h-7zM12 12h2v1h-2zM15 12h2v1h-2zM18 12h1v1h-1zM24 12h1v1h-1zM1 13h2v1h-2zM7 13h1v1h-1zM9 13h2v1h-2zM12 13h1v1h-1zM15 13h2v1h-2zM18 13h2v1h-2zM23 13h2v1h-2zM0 14h4v1h-4zM6 14h2v1h-2zM12 14h4v1h-4zM18 14h1v1h-1zM21 14h2v1h-2zM24 14h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h2v1h-2zM10 15h3v1h-3zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h3v1h-3zM0 16h2v1h-2zM3 16h6v1h-6zM10 16h1v1h-1zM13 16h2v1h-2zM16 16h5v1h-5zM23 16h1v1h-1zM8 17h2v1h-2zM13 17h2v1h-2zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h2v1h-2zM10 20h4v1h-4zM15 20h6v1h-6zM23 20h2v1h-2zM9 21h2v1h-2zM12 21h1v1h-1zM15 21h3v1h-3zM20 21h1v1h-1zM22 21h2v1h-2zM8 22h1v1h-1zM12 22h3v1h-3zM19 22h3v1h-3zM23 22h2v1h-2zM9 23h4v1h-4zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h2v1h-2zM8 24h3v1h-3zM13 24h2v1h-2zM16 24h2v1h-2zM21 24h1v1h-1zM24 24h1v1h-1z"/><g fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="18.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="0.5" y="18.5" width="6" height="6" rx="1.7"/></g><rect x="2" y="2" width="3" height="3" rx=".9"/><rect x="20" y="2" width="3" height="3" rx=".9"/><rect x="2" y="20" width="3" height="3" rx=".9"/></svg>';
   const CHEV = '<svg class="dm-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
   const I = {

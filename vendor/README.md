@@ -13,3 +13,4 @@
 | `tesseract-core/tesseract-core-lstm.wasm.js` | tesseract.js-core 5.1.1 (Apache-2.0) | 3845 КБ | `sha384-EKWY5JDwphQoyxhvYU7eaCcyQ0EdV6fZK3L2vzfZcv2ichRdNd6pSnyWPNv6fMuR` |
 | `tesseract-core/tesseract-core-simd-lstm.wasm.js` | tesseract.js-core 5.1.1 (Apache-2.0) | 3846 КБ | `sha384-YM1G+zaWYy9VSRP2C101LCgzh7n3Hqb6OEm9qDoZYgCADsni3nnECskC3WialQB7` |
 | `lang/rus.traineddata.gz` | tessdata_fast rus (Tesseract 5, Apache-2.0) — на нём проверено распознавание фото и сканов | 1572 КБ | `sha384-P/9fYc2ZWeD2yUuXL0mnxenEI2dO2P04czHtkaf//SLP3wBbcevTTnfdvTCMxL5r` |
+| `liquid-glass.min.js` | liquid-glass 1.4.1 (github.com/millkivey/liquid-glass, dist; MIT, лупа — Apache-2.0) — стекло нижней панели на телефоне | 197 КБ | `sha384-Kq9OVLePpnsvqOXdPzYc4wkGQfKqZ5PJqhQALOrqzSzV4ONh/R6m564uv+eSVbOi` |
