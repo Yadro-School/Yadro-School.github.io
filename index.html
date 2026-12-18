@@ -16992,7 +16992,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "721";
+const BUILD = "722";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -19946,7 +19946,7 @@ function ydSupport(opts){
   var MODE = opts.mode === "school" || opts.mode === "contact" ? opts.mode : "";
   var API = "https://functions.yandexcloud.net/d4emaagg63hplr8c38ok";
   var U = window.__ydUser || null, TOPICS = (U && U.email && !U.owner ? ["Сменить почту"] : []).concat(["Не могу войти", "Регистрация", "Оценки и расписание", "Ошибка на сайте", "Другое"]), topic = TOPICS.indexOf(opts.topic) >= 0 ? opts.topic : "";
-  var thA = document.documentElement.getAttribute("data-theme"), dark = thA === "dark" ? true : thA === "light" ? false : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  var thA = document.documentElement.getAttribute("data-theme"), dark = opts.dark === true ? true : thA === "dark" ? true : thA === "light" ? false : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   var H = function(x){ return String(x == null ? "" : x).replace(/[<>&"]/g, function(c){ return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
   var el = document.createElement("div"); el.id = "yd-sup"; if(dark) el.className = "dk"; var last = document.activeElement;
   el.innerHTML = '<style>#yd-sup{position:fixed;inset:0;z-index:2147483601;display:grid;place-items:center;padding:20px;background:rgba(35,33,30,.45);color:#1f1d1a;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto}' +
@@ -21395,6 +21395,79 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 @media(hover:hover){#yd-land :is(.lp-f,.lp-pc):hover{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#yd-land .lp-mq>div{animation:none}#yd-land :is(.lp-f,.lp-pc):hover{transform:none}}
 html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
+
+/* ===== сборка 722: концепция «Ночь» — тёмная страница, свет, плавающие уведомления, «Один день с Ядром» ===== */
+#yd-land.yl-dk{--bg:#0C0B0A;--card:#171513;--ink:#F3EEE6;--ink2:#C2BAAE;--mut:#8C857A;--line:#2A2723;--pen:#E8683A;--pen-t:#F28C61;--plate:rgba(255,255,255,.07);--glow:rgba(232,104,58,.22)}
+#yd-land .lp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#yd-land .lp-nh{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:40px;min-height:min(860px,calc(100vh - 60px));padding-top:40px;padding-bottom:70px}
+#yd-land .lp-orb{position:absolute;right:4%;top:2%;width:min(640px,80vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(232,104,58,.5),rgba(232,104,58,.1) 45%,transparent 70%);filter:blur(24px);pointer-events:none;animation:lp-br 9s ease-in-out infinite}
+@keyframes lp-br{50%{transform:scale(1.12) translate(-4%,5%)}}
+#yd-land .lp-nhx{position:relative;z-index:1}
+#yd-land .lp-nk{margin:0}
+#yd-land .lp-nh h1{margin:6px 0 0;font:800 clamp(48px,7.6vw,116px)/.92 Unbounded,Inter,sans-serif;letter-spacing:-.055em;color:var(--ink)}
+#yd-land .lp-nh h1 em{font-style:normal;background:linear-gradient(90deg,#FFB08A,#E8683A);-webkit-background-clip:text;background-clip:text;color:transparent}
+#yd-land .lp-nh .lp-ld{max-width:30em;margin:26px 0 0;font-size:clamp(16px,1.5vw,19.5px);color:var(--ink2);text-align:left}
+#yd-land .lp-nh .lp-hca{justify-content:flex-start;margin-top:34px}
+#yd-land .lp-nh .lp-hca .lp-btn{height:54px;padding:0 26px;border-radius:999px;font-size:16px}
+#yd-land .lp-nh .lp-hca .lp-btn:not(.yl-gh){box-shadow:0 12px 40px -10px rgba(232,104,58,.75)}
+#yd-land .lp-nh .lp-hca .yl-gh{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+#yd-land .lp-ns{position:relative;z-index:1;justify-self:center}
+#yd-land .lp-np{width:280px;aspect-ratio:500/1035;padding:9px;border-radius:44px;background:#050505;box-shadow:inset 0 0 0 1.5px #2c2a27,0 50px 90px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04)}
+#yd-land .lp-ns>.lp-np{transform:rotate(-6deg)}
+#yd-land .lp-nps{position:relative;width:100%;height:100%;overflow:hidden;border-radius:36px;background:#F6F4EF}
+#yd-land .lp-nps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s}
+#yd-land .lp-nps img.yl-on,#yd-land .lp-np-s img{opacity:1}
+#yd-land .lp-chip{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;margin:0;padding:11px 15px;border-radius:18px;background:rgba(30,28,26,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 40px -20px #000;font-size:13.5px;line-height:1.3;color:var(--ink);white-space:nowrap;animation:lp-fl 6s ease-in-out infinite}
+#yd-land .lp-chip b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:var(--pen);color:#fff;font:700 14px Unbounded,Inter,sans-serif}
+#yd-land .lp-chip small{display:block;color:var(--mut);font-size:12px}
+#yd-land .lp-k1{left:-150px;top:15%}#yd-land .lp-k2{right:-140px;top:45%;animation-delay:-2s}#yd-land .lp-k3{left:-115px;bottom:11%;animation-delay:-4s}
+@keyframes lp-fl{50%{transform:translateY(-14px)}}
+#yd-land .lp-mq{border-color:var(--line)}
+#yd-land #lp-day{padding-bottom:30px}
+#yd-land #lp-day .lp-sh{align-items:flex-start;text-align:left}
+#yd-land .lp-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(16px,calc((100% - 1120px)/2));padding:36px max(16px,calc((100% - 1120px)/2)) 18px;scrollbar-width:none;outline:none}
+#yd-land .lp-rail::-webkit-scrollbar{display:none}
+#yd-land .lp-sl{flex:0 0 min(400px,84%);scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;min-height:500px;padding:28px;border-radius:30px;background:linear-gradient(160deg,#1C1A18,#131211);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);overflow:hidden}
+#yd-land .lp-slt{font-size:13px;font-weight:500;color:var(--pen-t)}
+#yd-land .lp-sl h3{margin:0;font:600 clamp(21px,2vw,25px)/1.15 Unbounded,Inter,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+#yd-land .lp-sl>p{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-np-s{width:200px;margin:auto auto -110px;transform:none}
+#yd-land .lp-dv{position:relative;display:grid;gap:10px;margin-top:auto}
+#yd-land .lp-dn1{display:flex;align-items:center;gap:12px;margin:0;padding:13px 15px;border-radius:18px;background:#24211E;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-size:14px;color:var(--ink)}
+#yd-land .lp-dn1 b{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:var(--pen);color:#fff;font:700 16px Unbounded,Inter,sans-serif}
+#yd-land .lp-dn1 small{display:block;color:var(--mut);font-size:12.5px}
+#yd-land .lp-dn2{opacity:.6;transform:scale(.96)}
+#yd-land .lp-dn2 b{background:#3A3530}
+#yd-land .lp-dav{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 0;padding:16px 4px 0;border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
+#yd-land .lp-dav b{font:700 34px Unbounded,Inter,sans-serif;letter-spacing:-.04em;color:var(--ink)}
+#yd-land .lp-dvh{justify-items:center}
+#yd-land .lp-hb{font-size:120px;line-height:1;color:var(--pen);text-shadow:0 0 50px rgba(232,104,58,.6);animation:lp-bt 1.8s ease-in-out infinite}
+@keyframes lp-bt{12%{transform:scale(1.14)}26%{transform:scale(1)}}
+#yd-land .lp-dvh .lp-dn1{justify-self:stretch}
+#yd-land .lp-dvh .lp-dn1 b{background:#3A2219;color:var(--pen-t)}
+#yd-land .lp-dpl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#yd-land .lp-dpl li{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:#211E1B;font-size:14px;color:var(--ink2)}
+#yd-land .lp-dpl i{width:26px;font-style:normal;font-size:12.5px;color:var(--mut)}
+#yd-land .lp-dpl li.yl-on{background:var(--pen);color:#fff}#yd-land .lp-dpl li.yl-on i{color:#ffe0d2}
+#yd-land .lp-rn{display:flex;justify-content:flex-end;gap:8px}
+#yd-land .lp-rn .lp-ic{width:48px;height:48px;background:rgba(255,255,255,.07);color:var(--ink);font-size:20px}
+#yd-land .lp-ng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:34px;border-radius:30px;overflow:hidden}
+#yd-land .lp-ng p{margin:0;padding:34px 28px;background:#151311}
+#yd-land .lp-ng b{display:block;font:800 clamp(56px,7vw,100px)/1 Unbounded,Inter,sans-serif;letter-spacing:-.06em;color:var(--pen)}
+#yd-land .lp-ng span{display:block;margin-top:12px;font-size:16.5px;color:var(--ink2)}
+#yd-land .lp-cta{background:radial-gradient(ellipse 70% 130% at 50% 130%,#FF9A6B,#E8683A 45%,#B9461D)!important;color:#fff}
+#yd-land .lp-cta :is(h2,p,span,b,li){color:#fff}
+#yd-land .lp-cta .lp-sst i{background:rgba(255,255,255,.22);color:#fff}
+#yd-land .lp-cta .lp-btn:not(.yl-gh){background:#0C0B0A}
+#yd-land .lp-cta .lp-btn.yl-gh{background:rgba(255,255,255,.18);box-shadow:none;color:#fff}
+#yd-land .lp-cta .lp-tx{color:#fff;text-decoration:underline}
+#yd-land .lp-cta .lp-chn{background:rgba(0,0,0,.18);border-color:transparent}
+#yd-land .lp-cta .lp-chn small{color:#ffe3d6}
+#yd-land .lp-cta #lp-contacts{border-color:rgba(255,255,255,.3)}
+@media(max-width:900px){#yd-land .lp-nh{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:20px}#yd-land .lp-ns{margin:26px 0 10px}#yd-land .lp-k1{left:-96px}#yd-land .lp-k2{right:-96px}#yd-land .lp-k3{left:-80px}#yd-land .lp-ng{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#yd-land .lp-np{width:224px}#yd-land .lp-chip{font-size:12.5px;padding:9px 12px}#yd-land .lp-k1{left:-64px}#yd-land .lp-k2{right:-58px}#yd-land .lp-k3{left:-52px}#yd-land .lp-sl{min-height:460px;padding:22px}#yd-land .lp-np-s{width:170px}}
+@media(prefers-reduced-motion:reduce){#yd-land :is(.lp-orb,.lp-chip,.lp-hb){animation:none}}
+html[data-motion="off"] #yd-land :is(.lp-orb,.lp-chip,.lp-hb){animation:none}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21412,7 +21485,7 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
   const PHONE = true;
 
   /* ---------- тексты страницы ---------- */
-  const NAV = [["demo", "Попробовать"], ["start", "Доступ"], ["about", "Что внутри"], ["plans", "Тарифы"], ["faq", "Вопросы"], ["schools", "Школам"], ["contacts", "Контакты"]];
+  const NAV = [["day", "Как это"], ["demo", "Попробовать"], ["about", "Что внутри"], ["plans", "Тарифы"], ["faq", "Вопросы"], ["schools", "Школам"], ["contacts", "Контакты"]];
   /* [какой экран открыть ниже, заголовок, пояснение] */
   const FEATS = [
     ["jr", "Журнал считает сам", "Учитель ставит оценку в клетку, а средний балл и итог за четверть пересчитываются тут же. Пропуск — одной кнопкой."],
@@ -21577,6 +21650,19 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
   /* окно дневника; в телефоне — как мобильный сайт: строка состояния, шапка с логотипом, плавающая панель вкладок и «Ещё» */
   const dmHtml = (label, sb) => `<div class="dm" role="group" aria-label="${label}">${sb}${sb ? APPH : ""}<div class="dm-side"><div class="dm-brand">${ATOM}<span>Ядро</span></div>${sb ? "" : `<span class="dm-srch" aria-hidden="true">${ic(I.find, 15)}Поиск</span>`}<div class="dm-nav"></div>${sb ? MORE : ""}<div class="dm-who"></div></div>` +
     `<div class="dm-main"><div class="dm-now"><span class="dm-dot"></span><span data-b="s1"></span><span data-b="s2"></span></div><div class="dm-body"></div><div class="dm-hint" role="status" hidden></div></div></div>`;
+  /* сборка 722, концепция «Ночь» (выбор владельца 18.12): экраны настоящего дневника в телефоне наверху, уведомления вокруг, «Один день с Ядром» */
+  const SHOTS = [["app-main", "Главный экран дневника"], ["app-sch", "Расписание на неделю"], ["app-cal", "Календарь контрольных"]];
+  const CHIPS = [["5", "Новая оценка", "Алгебра, контрольная"], ["↻", "Замена", "Информатика вместо английского"], ["5", "дней до контрольной", "план уже готов"]];
+  const DAY = [
+    ["7:30 · утро", "Что сегодня — видно сразу", "Уроки, кабинеты и замены. Если урок заменили, рядом написано, что стояло раньше.", "shot"],
+    ["12:40 · урок", "Оценка приходит сразу", "Учитель ставит в журнал — ученик и родитель видят в ту же минуту. Средний и итог считаются сами.", "note"],
+    ["18:00 · вечер", "Родитель ставит ♥", "Не только «почему двойка», но и «молодец». Ребёнок видит сердечко у себя на главной.", "heart"],
+    ["за 5 дней · контрольная", "План от помощника", "Одна кнопка — план подготовки по дням и короткий тест. Объясняет тему, но не решает за ученика.", "plan"]
+  ];
+  const dayVis = k => k === "shot" ? `<div class="lp-np lp-np-s"><div class="lp-nps"><img src="images/landing/app-sch.webp" alt="Расписание на неделю" loading="lazy" decoding="async"></div></div>`
+    : k === "note" ? `<div class="lp-dv"><p class="lp-dn1"><b>5</b><span>Новая оценка · Алгебра<small>контрольная работа</small></span></p><p class="lp-dn1 lp-dn2"><b>4</b><span>Новая оценка · Физика<small>работа на уроке</small></span></p><p class="lp-dav"><span>Средний по алгебре</span><b>4,56</b></p></div>`
+    : k === "heart" ? `<div class="lp-dv lp-dvh"><span class="lp-hb" aria-hidden="true">♥</span><p class="lp-dn1"><b>♥</b><span>Мама отметила оценку<small>Алгебра, 5</small></span></p></div>`
+    : `<div class="lp-dv"><ol class="lp-dpl">${[["пт", "§ 9–10: законы Ньютона"], ["сб", "Сила трения: 3 задачи"], ["пн", "Формулы и единицы"], ["вт", "Тест из 5 вопросов"], ["ср", "Контрольная"]].map((d, i) => `<li${i === 3 ? ' class="yl-on"' : ""}><i>${d[0]}</i>${d[1]}</li>`).join("")}</ol></div>`;
   function pageHtml(){
     const nav = NAV.map(n => `<button type="button" data-lp="to:${n[0]}">${n[1]}</button>`).join("");
     const feats = FEATS.map(f => `<button type="button" class="lp-f lp-sp lp-tl lp-rv" data-lp="show:${f[0]}"><span class="lp-v" aria-hidden="true">${VIS[f[0]] || ""}</span><b>${f[1]}</b><span>${f[2]}</span>${ic(I.go, 16)}</button>`).join("");
@@ -21607,32 +21693,39 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
       `<div class="lp-xq"><span>Тест</span><i><i></i></i><b>1 из 5</b></div></div></div>` +
       `<p class="lp-xnote lp-rv">Готовых ответов помощник не даёт: объясняет тему, разбирает похожий пример и показывает, где ошибка.</p>` +
       `<div class="lp-xbt lp-rv"><button type="button" class="lp-btn yl-gh" data-lp="show:test">Попробовать в примере</button></div><p class="lp-inl lp-rv">Хотите такого помощника для своих учеников? <button type="button" class="lp-tx" data-lp="form:school">Подключить школу<span aria-hidden="true"> →</span></button></p></section>`;
-    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
+    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
       `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
-      `<main><section class="lp-hero" id="lp-top"><i class="lp-dots" aria-hidden="true"></i><div class="lp-ht"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Подключение других школ</button><h1><span class="lp-h1n">Ядро</span><span class="lp-h1s">электронный дневник школы</span></h1>` +
-      `<p class="lp-ld">Ученики смотрят здесь оценки, расписание и домашку. Учителя ведут журнал. Родители видят, как дела у ребёнка.</p>` +
-      `<div class="lp-hca"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div>` +
-      `</div>` +
+      `<main><section class="lp-nh lp-w" id="lp-top"><i class="lp-orb" aria-hidden="true"></i><div class="lp-nhx">` +
+      `<p class="lp-nk lp-rv"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Подключение других школ</button></p>` +
+      `<h1 class="lp-rv"><span class="lp-sr">Ядро — электронный дневник школы. </span>Учёба<br>без <em>хаоса</em>.</h1>` +
+      `<p class="lp-ld lp-rv">Расписание, оценки, домашка и помощник к контрольной. Один дневник для ученика, родителя и учителя — без паролей и бумажек.</p>` +
+      `<div class="lp-hca lp-rv"><button type="button" class="lp-btn" data-lp="form:school">Подключить школу</button><button type="button" class="lp-btn yl-gh" data-lp="to:day">Как это работает</button></div></div>` +
+      `<div class="lp-ns lp-rv"><div class="lp-np"><div class="lp-nps" data-cyc>${SHOTS.map((s, i) => `<img src="images/landing/${s[0]}.webp" alt="${s[1]}"${i ? ' loading="lazy"' : ' class="yl-on"'} decoding="async">`).join("")}</div></div>` +
+      CHIPS.map((c, i) => `<p class="lp-chip lp-k${i + 1}" aria-hidden="true"><b>${c[0]}</b><span>${c[1]}<small>${c[2]}</small></span></p>`).join("") + `</div></section>` +
+      `<div class="lp-mq" aria-hidden="true"><div>${(MODS.map(m => `<span>${m}</span>`).join("")).repeat(2)}</div></div>` +
+      `<section class="lp-sec" id="lp-day"><div class="lp-w lp-sh lp-rv"><h2>Один день с Ядром</h2><p>От утреннего расписания до подготовки к контрольной. Листайте вбок.</p></div>` +
+      `<div class="lp-rail" tabindex="0" aria-label="Один день с Ядром">${DAY.map((d, i) => `<article class="lp-sl lp-rv" style="--i:${i}"><span class="lp-slt">${d[0]}</span><h3>${d[1]}</h3><p>${d[2]}</p>${dayVis(d[3])}</article>`).join("")}</div>` +
+      `<div class="lp-w lp-rn"><button type="button" class="lp-ic" data-lp="rail:-1" aria-label="Назад">←</button><button type="button" class="lp-ic" data-lp="rail:1" aria-label="Дальше">→</button></div></section>` +
+      `<section class="lp-sec lp-w lp-try"><div class="lp-sh lp-rv"><h2>Попробуйте сами</h2><p>Настоящий интерфейс дневника глазами ученика, родителя и учителя.</p></div>` +
       /* пример дневника: на экране ноутбука (фото владельца) и рядом в телефоне; на узких экранах телефон прячется */
       `<div class="lp-dw" id="lp-demo"><div class="dm-cap" id="lp-win"><div class="dm-roles" role="group" aria-label="Чьими глазами смотреть">${roles}</div><span>Всё нажимается. Класс и люди выдуманы</span></div>` +
       `<div class="lp-duo"><div class="lp-mac"><div class="lp-mac-v">${dmHtml("Экраны дневника", "")}</div><img class="lp-mac-f" src="images/landing/macbook-frame.webp" alt="" width="1118" height="676" decoding="async" draggable="false"></div>` +
       (PHONE ? `<div class="lp-ph" id="lp-phone"><div class="lp-ph-s">${dmHtml("Дневник ученика на телефоне", SB)}</div><img class="lp-ph-f" src="images/landing/phone-frame.webp" alt="" width="330" height="650" decoding="async" draggable="false"></div>` : "") +
-      `</div></div></section>` +
-      `<div class="lp-mq" aria-hidden="true"><div>${(MODS.map(m => `<span>${m}</span>`).join("")).repeat(2)}</div></div>` +
-      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-sh lp-rv"><h2>Как войти</h2><p>Аккаунты создаёт школа. Весь путь — четыре шага.</p></div><ol class="lp-flow lp-rv">${steps}</ol>` +
-      `<div class="lp-acc2"><div class="lp-slot" id="lp-login"></div></div></section>` + how +
+      `</div></div></section>` + how +
       `<section class="lp-sec lp-w" id="lp-about"><div class="lp-sh lp-rv"><h2>Что внутри</h2><p>Нажмите на карточку — откроется этот экран в примере.</p></div><div class="lp-fx">${feats}</div><p class="lp-inl lp-rv">Всё это может работать и в вашей школе. <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку<span aria-hidden="true"> →</span></button></p></section>` +
       numsHtml() + plansHtml() +
+      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-sh lp-rv"><h2>Как войти</h2><p>Аккаунты создаёт школа. Весь путь — четыре шага.</p></div><ol class="lp-flow lp-rv">${steps}</ol>` +
+      `<div class="lp-acc2"><div class="lp-slot" id="lp-login"></div></div></section>` +
       `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh lp-rv"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
       `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
-      `<section class="lp-sec lp-w"><div class="lp-two lp-cta lp-sp lp-rv"><div id="lp-schools"><h2>Другим школам</h2>` +
+      `<section class="lp-sec lp-w"><div class="lp-two lp-cta lp-sp lp-rv"><div id="lp-schools"><h2>Ядро в вашей школе</h2>` +
       `<p>Подключение новых школ откроется позже. Оставьте заявку, и мы напишем, когда можно будет начать.</p><ol class="lp-sst">${[["Заявка", "школа, город и сколько классов"], ["Подключение", "напишем, когда откроется, и поможем завести классы"], ["Ссылки классам", "ученики и родители входят по ссылке или QR-коду"]].map((s, i) => `<li><i>${i + 1}</i><b>${s[0]}</b><span>${s[1]}</span></li>`).join("")}</ol>` +
       `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button></div></div>` +
       `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом или позвоним, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
       `<div class="lp-acts"><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div>` +
       `${chn ? `<div class="lp-chs"><span>Новости Ядра</span><div>${chn}</div></div>` : ""}</div></div></section></main>` +
       `<footer class="lp-w"><div class="lp-fc"><div class="lp-fb"><span class="lp-fl">${ATOM}<span>Ядро</span></span><p>Электронный дневник для учеников, родителей и учителей.</p></div>` +
-      `<div><b>Платформа</b><button type="button" data-lp="to:about">Что внутри</button><button type="button" data-lp="to:demo">Попробовать</button><button type="button" data-lp="to:start">Как получить доступ</button></div>` +
+      `<div><b>Платформа</b><button type="button" data-lp="to:day">Как это работает</button><button type="button" data-lp="to:about">Что внутри</button><button type="button" data-lp="to:demo">Попробовать</button><button type="button" data-lp="to:start">Как получить доступ</button></div>` +
       `<div><b>Помощь</b><button type="button" data-lp="to:faq">Вопросы</button><button type="button" data-lp="form:login">Не получается войти?</button><button type="button" data-lp="form:contact">Написать нам</button></div>` +
       `<div><b>Школам</b><button type="button" data-lp="form:school">Оставить заявку</button><button type="button" data-lp="to:login">Войти</button></div></div>` +
       `<div class="lp-ft"><span>© ${new Date().getFullYear()} Ядро</span><button type="button" class="lp-tx" data-lp="to:top">Наверх</button></div></footer>`;
@@ -22073,7 +22166,7 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
   function numsHtml(){
     const rows = DIFF.map((r, i) => `<button type="button" class="lp-dr" data-lp="${r[3]}" style="--i:${i}"><i class="lp-dic">${ic(DI_[r[4]], 20)}</i><b>${r[0]}</b><span class="lp-dn">${NO}${r[1]}</span><span class="lp-dy">${YES}${r[2]}</span>${ic(I.go, 14)}</button>`).join("");
     const wg = (act, cls, inner) => `<button type="button" class="lp-wg lp-sp lp-tl lp-rv${cls ? " " + cls : ""}" data-lp="${act}">${inner}${ic(I.go, 15)}</button>`;
-    return `<section class="lp-sec lp-w" id="lp-nums"><div class="lp-sh lp-rv"><h2>Чем Ядро отличается</h2><p>То, чего нет в привычных электронных дневниках. Всё нажимается.</p></div>` +
+    return `<section class="lp-sec lp-w" id="lp-nums"><div class="lp-sh lp-rv"><h2>Почему иначе</h2><p>То, чего нет в привычных электронных дневниках. Всё нажимается.</p></div><div class="lp-ng lp-rv"><p><b>0</b><span>паролей: код из письма или Face ID</span></p><p><b>1</b><span>ссылка или QR-код — и весь класс подключён</span></p><p><b>3</b><span>роли в одном дневнике: ученик, родитель, учитель</span></p></div>` +
       `<div class="lp-nb">` +
       `<div class="lp-wg lp-wa lp-rv"><p class="lp-wh">Обычно и в Ядре</p><div class="lp-dh"><span></span><span>Обычный дневник</span><span>Ядро</span></div><div class="lp-drs">${rows}</div></div>` +
       /* «Одна оценка — сразу у троих»: каждый из троих нажимается и показывает своё уведомление (владелец 04.12) */
@@ -22114,7 +22207,7 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
     const html = document.documentElement, still = html.getAttribute("data-motion") === "off" || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     try {
       root.innerHTML = pageHtml();
-      const slot = root.querySelector("#lp-login"), hd = root.querySelector(".lp-hd"), navs = root.querySelectorAll(".lp-nav button"), thb = root.querySelector('[data-lp="theme"]'), qs = root.querySelectorAll(".lp-q");
+      const slot = root.querySelector("#lp-login"), hd = root.querySelector(".lp-hd"), navs = root.querySelectorAll(".lp-nav button"), qs = root.querySelectorAll(".lp-q");
       if(SITE){ slot.innerHTML = goCard(SITE); card = slot.firstElementChild; } else slot.appendChild(card);
       document.body.appendChild(root);
       const D = demo(root, still, root.querySelector("#lp-demo .dm"), false), ph = root.querySelector("#lp-phone .dm"), P = ph ? demo(root, still, ph, true) : null;
@@ -22135,8 +22228,8 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
       };
       /* тема: переключаем настоящую настройку сайта, чтобы после входа она осталась такой же */
       const isDark = () => { const a = html.getAttribute("data-theme"); return a === "dark" ? true : a === "light" ? false : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
-      const paintTheme = () => { const dk = isDark(); root.classList.toggle("yl-dk", dk); card.classList.toggle("dk", dk); D.dark(dk); if(P) P.dark(dk); thb.innerHTML = ic(dk ? I.sun : I.moon, 18); thb.setAttribute("aria-label", dk ? "Включить светлую тему" : "Включить тёмную тему"); thb.setAttribute("data-tip", dk ? "Светлая тема" : "Тёмная тема"); };
-      const flipTheme = () => { const next = isDark() ? "light" : "dark", b = document.getElementById("tt-btn"); if(b && !root.contains(b)) b.click(); if(isDark() !== (next === "dark")){ try { localStorage.setItem("bai-theme", next); } catch(e) {} html.setAttribute("data-theme", next); } paintTheme(); };
+      /* «Ночь»: страница всегда тёмная, тему сайта не меняем */
+      const paintTheme = () => { root.classList.add("yl-dk"); card.classList.add("dk"); D.dark(true); if(P) P.dark(true); };
       if("MutationObserver" in window) new MutationObserver(() => { if(root.isConnected) paintTheme(); }).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
       paintTheme();
       const faq = k => qs.forEach((el, i) => { const on = i === k && !el.classList.contains("yl-open"); el.classList.toggle("yl-open", on); el.querySelector("button").setAttribute("aria-expanded", on); });
@@ -22167,8 +22260,8 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
         const b = e.target.closest && e.target.closest("[data-lp]"); if(!b || !root.contains(b)) return;
         const p = b.getAttribute("data-lp"), i = p.indexOf(":"), a = i < 0 ? p : p.slice(0, i), v = i < 0 ? "" : p.slice(i + 1);
         if(a === "to"){ if(SITE && v === "login") open(SITE); else go(v); }
-        else if(a === "form"){ if(typeof window.ydSupport === "function") window.ydSupport(v === "login" ? { topic: "Не могу войти" } : { mode: v }); }
-        else if(a === "theme") flipTheme();
+        else if(a === "form"){ if(typeof window.ydSupport === "function") window.ydSupport(v === "login" ? { topic: "Не могу войти", dark: true } : { mode: v, dark: true });   /* «Ночь»: формы со страницы тоже тёмные */ }
+        else if(a === "rail"){ const r = root.querySelector(".lp-rail"), s = r && r.querySelector(".lp-sl"); if(s) try { r.scrollBy({ left: +v * (s.offsetWidth + 16), behavior: still ? "auto" : "smooth" }); } catch(x) { r.scrollLeft += +v * (s.offsetWidth + 16); } }
         else if(a === "faq") faq(+v);
         else if(a === "fq"){ go("faq"); if(qs[+v] && !qs[+v].classList.contains("yl-open")) faq(+v); }
         else if(a === "inv") invite();
@@ -22196,6 +22289,8 @@ html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
       if("IntersectionObserver" in window) new IntersectionObserver(es => { const en = es[es.length - 1], vh = en.rootBounds ? en.rootBounds.height : root.clientHeight; D.visible(en.isIntersecting, en.intersectionRect.height >= Math.min(en.boundingClientRect.height * 0.5, vh * 0.55)); }, { root, threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] }).observe(D.el);
       if(P){ if("IntersectionObserver" in window) new IntersectionObserver(es => { const en = es[es.length - 1]; P.visible(en.isIntersecting, en.intersectionRatio >= 0.6); }, { root, threshold: [0, 0.3, 0.6, 0.9] }).observe(P.el); else P.visible(true, false); }
       else D.visible(true, false);
+      const cyc = root.querySelector("[data-cyc]");
+      if(cyc && !still){ const tm = setInterval(() => { if(!root.isConnected){ clearInterval(tm); return; } if(document.hidden) return; const im = [...cyc.querySelectorAll("img")], k = im.findIndex(x => x.classList.contains("yl-on")); im[k].classList.remove("yl-on"); im[(k + 1) % im.length].classList.add("yl-on"); }, 3400); }
       flow(root, still); nums(root, still); reveal(root, still); light(root, still);
       if(!still) root.classList.add("yl-go");   /* первый экран появляется один раз */
       /* карточка входа на странице — не окно поверх: заголовок «Вход» вторым уровнем */
