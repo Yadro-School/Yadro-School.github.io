@@ -4000,12 +4000,13 @@ async function webCall(a,extra={}){
   let res
   try{
     res=await fetch(WEB_API,{method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000),
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({a,...extra})})
+      // Сеанс — в теле запроса, как у самого сайта: заголовок Authorization Яндекс Облако забирает себе и до функции он не доходит.
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({...extra,a,t:token})})
   }catch{throw webError(502,'Нет связи с сервером Ядра. Проверьте интернет и обновите страницу.')}
   let data=null
   try{data=await res.json()}catch{}
   const reason=typeof data?.error==='string'?data.error.slice(0,200):''
-  if(res.status===401||res.status===403)throw webError(403,'На сайте выполнен вход не администратором. CRM открывается только под аккаунтом администратора: на сайте выйдите и войдите почтой администратора, затем вернитесь сюда.')
+  if(res.status===401||res.status===403)throw webError(403,'Сервер не принял вход. CRM открывается только под аккаунтом администратора: проверьте, что на сайте вы вошли почтой администратора, и нажмите «Обновить».')
   if(res.status===429)throw webError(429,reason||'Достигнут лимит запросов Ядра. Попробуйте позже.')
   if(!res.ok||data?.ok!==true)throw webError(res.status>=500?502:400,reason||'Не удалось получить ответ от Ядра. Попробуйте позже.')
   return data
