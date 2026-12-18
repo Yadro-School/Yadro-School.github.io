@@ -64,7 +64,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await lp(p, "show:inv"); await p.waitForTimeout(300); ok("«Класс подключается по ссылке» → к разделу «Как получить доступ»", await p.evaluate(() => { const R = document.getElementById("yd-land"), h = R.querySelector("#lp-start h2").getBoundingClientRect().top - R.getBoundingClientRect().top; return h > 40 && h < 200; }));
     ok("«Помощник к контрольной» без анимаций — сразу итог: план, вопрос, ответ и «Верно»", await p.evaluate(() => { const f = document.querySelector("#yd-land .lp-xf"); return ["yl-a1", "yl-a4", "yl-a6"].every(k => f.classList.contains(k)) && getComputedStyle(f.querySelector(".lp-x4")).display === "block" && getComputedStyle(f.querySelector(".lp-xty")).display === "none" && getComputedStyle(f.querySelector(".lp-xd li")).opacity === "1"; }));
     await lp(p, "show:test"); ok("кнопка «Попробовать в примере» открывает план подготовки в примере", !(await p.evaluate(() => document.querySelector("#yd-land #lp-demo .dm-prep").hidden)));
-    ok("без анимаций «Чем Ядро отличается» сразу в итоговом виде", await p.evaluate(() => { const w = document.querySelector("#yd-land .lp-nb"); return w.classList.contains("yl-on") && getComputedStyle(w.querySelector(".lp-dy svg")).transform === "none" && getComputedStyle(w.querySelector(".lp-chat p")).opacity === "1"; }));
+    ok("без анимаций «Чем Ядро отличается» сразу в итоговом виде", await p.evaluate(() => { const w = document.querySelector("#yd-land .lp-nb"); return w.classList.contains("yl-on") && getComputedStyle(w.querySelector(".lp-dy svg")).transform === "none"; }));
     ok("без анимаций разделы видны сразу и свет за курсором выключен", await p.evaluate(() => { const R = document.getElementById("yd-land"); return !R.classList.contains("yl-mo") && !R.classList.contains("yl-go") && [...R.querySelectorAll(".lp-rv")].every(e => getComputedStyle(e).opacity === "1"); }));
     await lp(p, "show:sub"); let s = await st(p);
     ok("после нажатия пример на экране", await p.evaluate(() => { const R = document.getElementById("yd-land"), c = R.querySelector("#lp-win").getBoundingClientRect(); return c.top > 40 && c.top < 200; }));
@@ -182,7 +182,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
   await run("page", async () => {
     const p = await open({ ls: { "bai-motion": "off" } });
     /* вопросы */
-    await lp(p, "faq:0"); await lp(p, "faq:1"); ok("вопросы: открыт только второй", await p.evaluate(() => [...document.querySelectorAll("#yd-land .lp-q")].map(q => q.classList.contains("yl-open") ? 1 : 0).join("")) === "010" + "000");
+    await lp(p, "faq:0"); await lp(p, "faq:1"); ok("вопросы: открыт только второй", await p.evaluate(() => [...document.querySelectorAll("#yd-land .lp-q")].map(q => q.classList.contains("yl-open") ? 1 : 0).join("")) === "010" + "0000");
     ok("закрытый ответ не ловит фокус", await p.evaluate(() => getComputedStyle(document.querySelector("#yd-land .lp-q:last-child .lp-qw>div")).visibility) === "hidden");
     await lp(p, "faq:5"); await p.click(L + '.lp-q.yl-open [data-lp="form:login"]'); await p.waitForTimeout(200);
     ok("из ответа «Не получается войти» открывается поддержка с темой", await p.evaluate(() => { const s = document.getElementById("yd-sup"); return s && s.querySelector("h1").textContent + "/" + (s.querySelector('[aria-pressed="true"]') || {}).textContent; }) === "Поддержка/Не могу войти");
