@@ -1713,6 +1713,9 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
 :root.lg-on .bnav.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 42%,transparent);--glass-blur:1;--glass-depth:36;--glass-bezel:30;--glass-shine:.5;--glass-rim:1.4;--glass-rainbow:.3}
 :root.lg-on .bnav.lg-host .bnb:not(.is-on),:root.lg-on .bsheet-in.lg-host .bs-i .bn-ic{color:color-mix(in srgb,var(--ink) 90%,var(--surface))}
 :root.lg-on .bnav.lg-host .bnb.is-on{color:color-mix(in srgb,var(--pen) 82%,var(--ink))}
+/* подписи на прозрачном стекле — с ореолом цвета поверхности (как vibrancy у Apple): читаются поверх любого текста под панелью */
+:root.lg-on .bnav.lg-host .bnb{text-shadow:0 0 1px var(--surface),0 0 6px var(--surface),0 0 12px color-mix(in srgb,var(--surface) 70%,transparent)}
+:root.lg-on .bnav.lg-host .bnb svg{filter:drop-shadow(0 0 3px var(--surface))}
 @media (max-width:340px){#bnav{padding-left:4px;padding-right:4px}#bnav .bnb{font-size:9px}#bnav .bnb span{letter-spacing:-.035em}}
 /* ===== Журнал директора и завуча (обзор классов) ===== */
 .jro{max-width:760px;display:grid;gap:10px}
@@ -16805,10 +16808,30 @@ function lgOn(){ return document.documentElement.getAttribute("data-gl") !== "of
 function lgWanted(){ return matchMedia("(max-width:900px)").matches && lgOn() && !/\byd-(out|boot)\b/.test(document.documentElement.className); }
 function lgLoad(){ return LG_P || (LG_P = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/vendor/liquid-glass.min.js"; s.onload = () => ok(window.LiquidGlass); s.onerror = no; document.head.appendChild(s); }).catch(() => null)); }
 function lgOff(){ const L = window.LiquidGlass; if(L) ["bnav", "bnav-more"].forEach(id => { const x = document.getElementById(id); if(x && L.glass.get(x)) L.glass.remove(x); }); }
+/* адаптивная плотность: когда под панелью картинка (новости, обложки), стекло на время становится плотнее и размытее,
+   иначе подписи теряются на тёмном фото; над обычным текстом и белым фоном — снова прозрачное */
+let LG_AD = 0;
+function lgAdapt(){
+  LG_AD = 0;
+  const L = window.LiquidGlass, bar = document.getElementById("bnav"), mo = document.getElementById("bnav-more");
+  if(!L || !bar || !L.glass.get(bar)) return;
+  const r = bar.getBoundingClientRect(); if(!r.width) return;
+  let busy = false;
+  for(const f of [.15, .5, .85, 1.12]){
+    const x = Math.min(innerWidth - 2, r.left + r.width * f), y = r.top + r.height / 2;
+    const u = document.elementsFromPoint(x, y).find(e => !bar.contains(e) && !(mo && mo.contains(e)));
+    if(u && u.closest("img, video, canvas, picture, .ovn-cv")){ busy = true; break; }
+  }
+  if(bar.dataset.lgDense === String(busy)) return;
+  bar.dataset.lgDense = String(busy);
+  const o = busy ? { tint: "color-mix(in srgb, var(--surface) 82%, transparent)", blur: 5 } : { tint: "color-mix(in srgb, var(--surface) 42%, transparent)", blur: 1 };   // var — тема меняется без пересчёта
+  try { L.glass.get(bar).set(o); if(mo && L.glass.get(mo)) L.glass.get(mo).set(o); } catch(e) {}
+}
+addEventListener("scroll", () => { if(!LG_AD && document.documentElement.classList.contains("lg-on")) LG_AD = requestAnimationFrame(lgAdapt); }, { passive: true });
 function lgBnav(){
   const bar = document.getElementById("bnav"), mo = document.getElementById("bnav-more"); if(!bar || !mo) return;
   if(!lgWanted()) return lgOff();
-  lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) L.glass(bar, { type: "tabs" }); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
+  lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) L.glass(bar, { type: "tabs" }); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); delete bar.dataset.lgDense; lgAdapt(); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
 }
 /* остальное стекло ставится атрибутом data-glass: библиотека сама надевает его на новые узлы и снимает с удалённых.
    Свои метки помечаем data-lg-ui, чтобы снять только их. Стекло в стекле не ставим (вложенный backdrop-filter не работает) */
