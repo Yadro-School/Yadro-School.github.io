@@ -4005,7 +4005,7 @@ async function webCall(a,extra={}){
   let data=null
   try{data=await res.json()}catch{}
   const reason=typeof data?.error==='string'?data.error.slice(0,200):''
-  if(res.status===401||res.status===403)throw webError(403,'Нужен вход администратора. Войдите на сайте Ядра и откройте CRM снова.')
+  if(res.status===401||res.status===403)throw webError(403,'На сайте выполнен вход не администратором. CRM открывается только под аккаунтом администратора: на сайте выйдите и войдите почтой администратора, затем вернитесь сюда.')
   if(res.status===429)throw webError(429,reason||'Достигнут лимит запросов Ядра. Попробуйте позже.')
   if(!res.ok||data?.ok!==true)throw webError(res.status>=500?502:400,reason||'Не удалось получить ответ от Ядра. Попробуйте позже.')
   return data
@@ -4070,16 +4070,20 @@ if(webHost){
     const loading=token&&!error&&!webPaused
     $('main').innerHTML=`<section class="box platform-login"><form id="web-login">
       <h1>${loading?'Загрузка данных':token?'CRM Ядра':'Войдите на сайте Ядра'}</h1>
-      <p class="muted">${loading?'Получаем заявки, обращения и пользователей платформы.':token?'Данные платформы открываются с вашим входом на сайте Ядра.':'CRM использует вход администратора с сайта. Войдите на сайте, затем вернитесь на эту страницу.'}</p>
+      <p class="muted">${loading?'Получаем заявки, обращения и пользователей платформы.':token?'Данные платформы открываются с вашим входом на сайте Ядра.':'CRM использует вход администратора с сайта. Сайт откроется в новой вкладке: войдите там почтой администратора, и эта страница откроет данные сама.'}</p>
       <p role="alert" ${error?'':'hidden'}>${esc(error)}</p>
       ${loading?'':token&&!error?'<button class="btn primary" type="button" data-web-open>Открыть данные</button>':
-        `<a class="btn primary" href="${esc(site)}">Войти на сайте</a> <button class="btn" type="button" data-web-open>Обновить</button>`}
+        `<a class="btn primary" href="${esc(site)}" target="_blank" rel="noopener">Открыть сайт для входа ${icon('LinkExternal')}</a> <button class="btn" type="button" data-web-open>Обновить</button>`}
       <small>Пока вкладка открыта, данные обновляются каждые 3 минуты.</small>
     </form></section>`
     if(loading)setTimeout(()=>{if(!isPlatformLive()&&!platformSession.busy)platformAction('users')},0)
   }
   document.addEventListener('click',e=>{if(e.target.closest('[data-web-open]')){webPaused=false;platformScreen()}})
   document.addEventListener('submit',e=>{if(e.target.id==='web-login')e.preventDefault()})
+  // Вход на сайте в соседней вкладке записывает сеанс в общее хранилище: подхватываем его без перезагрузки.
+  const webRetry=()=>{if(!isPlatformLive()&&!platformSession.busy&&!webPaused)platformScreen()}
+  window.addEventListener('storage',e=>{if(e.key===WEB_TOKEN&&e.newValue)webRetry()})
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')webRetry()})
 }
 if(webHost){
   // «Выйти из платформы» на сайте только скрывает данные: вход на самом сайте остаётся.
