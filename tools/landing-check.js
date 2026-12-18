@@ -48,8 +48,8 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     const s = await p.evaluate(() => { const R = document.getElementById("yd-land"); return R ? { card: !!R.querySelector("#lp-login #yd-login .c #yd-body button"), h1: R.querySelector("h1").textContent, nav: R.querySelectorAll(".lp-nav button").length, feats: R.querySelectorAll(".lp-f").length, steps: R.querySelectorAll(".lp-flow li").length, faq: R.querySelectorAll(".lp-q").length, th: R.querySelector('[data-lp="theme"]').getAttribute("aria-label"), h2: [...R.querySelectorAll(".lp-sec h2")].map(x => x.textContent), caps: [...R.querySelectorAll("main *")].filter(e => getComputedStyle(e).textTransform === "uppercase" && e.children.length === 0 && e.textContent.trim()).length } : null; });
     ok("страница собралась вокруг карточки входа", !!s && s.card, s);
     ok("заголовок: название и что это", s.h1 === "Ядроэлектронный дневник школы", s.h1);
-    ok("разделы на месте", s.nav === 6 && s.feats === 8 && s.steps === 4 && s.faq === 6, [s.nav, s.feats, s.steps, s.faq]);
-    ok("заголовки разделов", s.h2.join("|") === "Как войти|Вход в дневник|Помощник к контрольной|Сделано для учёбы|Что внутри|Чем Ядро отличается|Вопросы|Другим школам|Контакты", s.h2);
+    ok("разделы на месте", s.nav === 7 && s.feats === 8 && s.steps === 4 && s.faq === 7, [s.nav, s.feats, s.steps, s.faq]);
+    ok("заголовки разделов", s.h2.join("|") === "Как войти|Вход в дневник|Помощник к контрольной|Что внутри|Чем Ядро отличается|Тарифы|Вопросы|Другим школам|Контакты", s.h2);
     ok("нет подписей ЗАГЛАВНЫМИ", s.caps === 0, s.caps);
     ok("у кнопки темы есть подпись", /тему/.test(s.th || ""), s.th);
     ok("горизонтальной прокрутки нет", (await ox(p)).every(x => x <= 0), await ox(p));
@@ -223,8 +223,8 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
       const f = await p.evaluate(() => { const f = document.querySelector("#yd-land .lp-xf"), R = document.getElementById("yd-land"); return { cls: f.className, mo: R.classList.contains("yl-mo"), inn: [...R.querySelectorAll("#lp-how .lp-rv")].every(e => e.classList.contains("yl-in")) }; });
       ok("«Помощник к контрольной» проигрывается: кнопка → вопрос → план → тест → «Верно»", h && /yl-a6/.test(f.cls) && f.mo && f.inn, f); }
     { await p.evaluate(() => { const R = document.getElementById("yd-land"), t = R.querySelector("#lp-nums"); R.scrollTop = t.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 60; }); await p.waitForTimeout(1600);
-      const n = await p.evaluate(() => { const w = document.querySelector("#yd-land .lp-nb"); return { on: w.classList.contains("yl-on"), rows: w.querySelectorAll(".lp-dr").length, wg: w.querySelectorAll("button.lp-wg").length, qr: w.querySelectorAll(".lp-wqr .lp-qr path").length }; });
-      ok("«Чем Ядро отличается»: 5 сравнений, 3 карточки-кнопки, настоящий QR", n.on && n.rows === 5 && n.wg === 3 && n.qr === 1, n);
+      const n = await p.evaluate(() => { const w = document.querySelector("#yd-land .lp-nb"); return { on: w.classList.contains("yl-on"), rows: w.querySelectorAll(".lp-dr").length, wg: w.querySelectorAll("button.lp-wg").length }; });
+      ok("«Чем Ядро отличается»: 5 сравнений, карточка «Данные под защитой» (сборка 721: плитки-повторы убраны)", n.on && n.rows === 5 && n.wg === 1, n);
       await p.click('#yd-land .lp-dr[data-lp="show:avg"]'); await p.waitForTimeout(700); const s2 = await st(p);
       ok("строка «Слабый предмет» открывает оценки", s2.tab === "Оценки", s2);
       await p.click('#yd-land button.lp-wg[data-lp="fq:3"]', { force: true }); await p.waitForTimeout(800);

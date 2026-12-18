@@ -16932,7 +16932,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "720";
+const BUILD = "721";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -21301,6 +21301,35 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 #yd-land .lp-inl{margin:18px 0 0;text-align:center;font-size:15px;color:var(--ink2)}
 #yd-land .lp-inl .lp-tx{font-size:15px}
 @media(prefers-reduced-motion:reduce){#yd-land .lp-hd-in::before{transition:none}}
+
+/* сборка 721: лёгкое оформление — светлее фон, без рамок и теней, крупные заголовки, больше воздуха, бегущая строка, тёмная полоса «Помощника», живое появление */
+#yd-land{--bg:#FBFAF7;--card:#fff;--line:#EEEBE5}
+#yd-land.yl-dk{--bg:#0F0E0D;--card:#191816;--line:#262421}
+#yd-land :is(.lp-f,.lp-wg,.lp-xp,.lp-pc,.lp-q,.lp-qa>div,.lp-cta,.lp-band){border-color:transparent!important;box-shadow:none!important}
+#yd-land :is(.lp-f,.lp-wg,.lp-pc,.lp-qa>div){background:color-mix(in srgb,var(--ink) 3.5%,var(--bg))!important}
+#yd-land .lp-pg .lp-pc.lp-pc-on{background:var(--pen)!important}
+#yd-land .lp-pg .lp-pc-on :is(b,span,li,p){color:#fff}
+#yd-land .lp-pg .lp-pc-on li svg{stroke:#fff}
+#yd-land .lp-pg .lp-pc-on ul{border-top-color:rgba(255,255,255,.35)}
+#yd-land .lp-sec h2{font-family:Unbounded,Inter,sans-serif;font-weight:500;font-size:clamp(30px,4.6vw,60px);letter-spacing:-.045em;line-height:1.04}
+#yd-land .lp-two h2{font-size:clamp(28px,3.4vw,44px)}
+#yd-land .lp-sec{padding-top:clamp(56px,8vw,112px);padding-bottom:clamp(56px,8vw,112px)}
+#yd-land .lp-sh p{font-size:clamp(16px,1.4vw,18px)}
+#yd-land .lp-mq{overflow:hidden;padding:18px 0;border-block:1px solid var(--line);-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#yd-land .lp-mq>div{display:flex;width:max-content;animation:lp-mq 40s linear infinite;font:500 clamp(17px,2vw,26px)/1 Unbounded,Inter,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+#yd-land .lp-mq span{display:inline-flex;align-items:center;gap:44px;padding-right:44px;white-space:nowrap}
+#yd-land .lp-mq span::after{content:"✦";color:var(--pen-t);font-size:.7em}
+@keyframes lp-mq{to{transform:translateX(-50%)}}
+#yd-land #lp-how{width:auto;max-width:none;margin:0 12px;border-radius:36px;padding-left:max(24px,calc((100% - 1120px)/2));padding-right:max(24px,calc((100% - 1120px)/2));background:radial-gradient(ellipse 60% 50% at 85% 0%,rgba(232,104,52,.28),transparent 70%),#171513;color:#F2EFE8;--card:#22201D;--line:#33302C;--ink:#F2EFE8;--ink2:#CFC9BE;--mut:#9C958A;--pen-t:#F09670}
+#yd-land.yl-dk #lp-how{background:radial-gradient(ellipse 60% 50% at 85% 0%,rgba(232,104,52,.30),transparent 70%),#1C1916}
+#yd-land #lp-how .lp-xp{background:#22201D}
+@media(max-width:600px){#yd-land #lp-how{margin:0 6px;border-radius:26px;padding-left:16px;padding-right:16px}}
+#yd-land.yl-mo .lp-rv.yl-in{animation:lp-in .9s cubic-bezier(.16,.84,.3,1) var(--d,0ms) backwards}
+@keyframes lp-in{from{opacity:0;transform:translateY(36px) scale(.97);filter:blur(6px)}}
+#yd-land :is(.lp-f,.lp-pc){transition:transform .35s cubic-bezier(.2,.8,.2,1),background-color .3s}
+@media(hover:hover){#yd-land :is(.lp-f,.lp-pc):hover{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#yd-land .lp-mq>div{animation:none}#yd-land :is(.lp-f,.lp-pc):hover{transform:none}}
+html[data-motion="off"] #yd-land .lp-mq>div{animation:none}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21524,13 +21553,10 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<div class="lp-duo"><div class="lp-mac"><div class="lp-mac-v">${dmHtml("Экраны дневника", "")}</div><img class="lp-mac-f" src="images/landing/macbook-frame.webp" alt="" width="1118" height="676" decoding="async" draggable="false"></div>` +
       (PHONE ? `<div class="lp-ph" id="lp-phone"><div class="lp-ph-s">${dmHtml("Дневник ученика на телефоне", SB)}</div><img class="lp-ph-f" src="images/landing/phone-frame.webp" alt="" width="330" height="650" decoding="async" draggable="false"></div>` : "") +
       `</div></div></section>` +
+      `<div class="lp-mq" aria-hidden="true"><div>${(MODS.map(m => `<span>${m}</span>`).join("")).repeat(2)}</div></div>` +
       `<section class="lp-sec lp-w" id="lp-start"><div class="lp-sh lp-rv"><h2>Как войти</h2><p>Аккаунты создаёт школа. Весь путь — четыре шага.</p></div><ol class="lp-flow lp-rv">${steps}</ol>` +
       `<div class="lp-acc2"><div class="lp-slot" id="lp-login"></div></div></section>` + how +
-      /* «Сделано для учёбы» — отдельный раздел (владелец 03.12) */
-      `<section class="lp-sec lp-w" id="lp-study"><div class="lp-stud lp-rv"><div class="lp-stud-t"><span class="lp-stud-k"><i>✓</i>Главное в Ядре</span><h2>Сделано для учёбы</h2>` +
-      `<p>Здесь всё работает на то, чтобы учиться было проще: разобраться в теме, вовремя заметить, где проседает, и не потерять задания.</p></div>` +
-      `<div class="lp-stu">${STUDY.map((x, i) => `<button type="button" class="lp-sp lp-tl lp-rv" style="--i:${i}" data-lp="${x[3]}"><span class="lp-stu-i">${ic(MI_[x[0]] || I[x[0]], 22)}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div></div><p class="lp-inl lp-rv">Нравится, как устроено? <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку от школы<span aria-hidden="true"> →</span></button></p></section>` +
-      `<section class="lp-sec lp-w" id="lp-about"><div class="lp-sh lp-rv"><h2>Что внутри</h2><p>Нажмите на карточку, и ниже откроется нужный экран.</p></div><div class="lp-fx">${feats}</div><p class="lp-inl lp-rv">Всё это может работать и в вашей школе. <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку<span aria-hidden="true"> →</span></button></p></section>` +
+      `<section class="lp-sec lp-w" id="lp-about"><div class="lp-sh lp-rv"><h2>Что внутри</h2><p>Нажмите на карточку — откроется этот экран в примере.</p></div><div class="lp-fx">${feats}</div><p class="lp-inl lp-rv">Всё это может работать и в вашей школе. <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку<span aria-hidden="true"> →</span></button></p></section>` +
       numsHtml() + plansHtml() +
       `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh lp-rv"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
       `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
@@ -21958,35 +21984,8 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     dn: '<path d="M4 6.5l5.5 5.5 3.5-3 7 7.5"/><path d="M15.5 16.5H20V12"/>',
     hr: '<path d="M12 19.5s-7.5-4.4-7.5-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6z"/>',
     qr: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><path d="M13.5 13.5h2.5v2.5M19.5 13.5v.01M13.5 19.5h.01M17 19.5h2.5V17"/>' };
-  /* «Сделано для учёбы»: [значок, заголовок, пояснение, что открыть в примере] */
-  const STUDY = [
-    ["ai", "Помощник учит, а не решает", "объясняет тему и проверяет ответ, готовых решений не даёт", "show:test"],
-    ["gr", "Слабое место видно сразу", "предмет, где средний падает, поднимается наверх", "show:avg"],
-    ["jr", "Учитель видит, кто отстаёт", "в журнале — список «Нужно внимание»", "show:jr"],
-    ["kid", "Родитель видит прогресс", "все оценки и задания, а не только двойки", "show:par"]
-  ];
-  /* разделы платформы для «Всё в одном»: [подпись, значок] */
-  /* [подпись, значок, пояснение, что открыть в примере] */
-  const MODS = [
-    ["Расписание", "sc", "Неделя по дням: у каждого урока кабинет, учитель и домашка. Замены и отмены видны сразу.", "show:sc"],
-    ["Оценки", "gr", "Все оценки по предметам, средний и линия за четверть. Слабые предметы видно сразу.", "show:avg"],
-    ["Домашка", "hw", "Задания со сроками и галочкой «сделано». Просроченное поднимается наверх.", "show:hw"],
-    ["Журнал", "jr", "Учитель ставит оценку в клетку, средний и итог за четверть считаются сами.", "show:jr"],
-    ["Помощник к контрольной", "ai", "План подготовки по дням и короткий тест. Объясняет тему, но не решает за ученика.", "show:test"],
-    ["Чаты", "chat", "Переписка класса, учителей и родителей внутри платформы, без сторонних мессенджеров. Там же помощник по учёбе.", ""],
-    ["Календарь", "cal", "Контрольные и события школы на одном календаре.", ""],
-    ["Онлайн-уроки", "cam", "Дистанционные занятия собраны в одном разделе.", ""],
-    ["Библиотека", "lib", "Учебники и материалы в PDF открываются прямо на сайте.", ""],
-    ["Замены", "swap", "Завуч вносит замену, и она сразу появляется у класса в расписании.", "show:sub"]
-  ];
-  /* значки разделов для «Всё в одном» */
-  const MI_ = { sc: I.sc, gr: I.gr, hw: I.hw, jr: I.jr,
-    ai: '<path d="M12 3.5l1.6 4.2 4.2 1.6-4.2 1.6L12 15.1l-1.6-4.2-4.2-1.6 4.2-1.6z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
-    chat: '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5h0.5a2 2 0 0 1-2-2z"/>',
-    cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-    cam: '<rect x="3.5" y="6.5" width="12" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>',
-    lib: '<path d="M5 4.5h4v15H5zM10 4.5h4v15h-4zM15 5.5l3.6-.9 2.5 14.5-3.6.9z"/>',
-    swap: '<path d="M5 8.5h13l-3.5-3.5M19 15.5H6l3.5 3.5"/>' };
+  /* разделы платформы — бегущей строкой под первым экраном (сборка 721) */
+  const MODS = ["Расписание", "Оценки", "Домашка", "Журнал", "Помощник к контрольной", "Чаты", "Календарь", "Онлайн-уроки", "Библиотека", "Замены"];
   const NO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>', YES = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.9 2.9L12.5 5"/></svg>';
   /* тарифы (сборка 720, макет подписки 16.12): [название, кому, ₽ в месяц, ₽ в год, что входит]. Платные тарифы ещё не запущены */
   const PLANS = [
@@ -22003,20 +22002,15 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<ul>${p[4].map(x => `<li>${YES}${x}</li>`).join("")}</ul></div>`).join("");
     return `<section class="lp-sec lp-w" id="lp-plans"><div class="lp-sh lp-rv"><h2>Тарифы</h2><p>Дневник, расписание и домашка бесплатны. Платные тарифы добавят напоминания, подготовку к контрольным и аналитику для родителей.</p></div>` +
       `<div class="lp-pg">${cards}</div><p class="lp-pnote lp-rv"><i>Скоро</i>Платные тарифы появятся позже, цены могут измениться.</p>` +
-      `<div class="lp-band lp-cta lp-rv"><div><h3>Хотите Ядро в своей школе?</h3><p>Оставьте заявку или спросите, как всё устроено: как подключаются классы и что нужно от учителей.</p></div>` +
+      `<div class="lp-band lp-cta lp-rv"><div><h3>Хотите Ядро в своей школе?</h3><p>Оставьте заявку или спросите, как проходит подключение.</p></div>` +
       `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос о школе</button></div></div></section>`;
   }
   function numsHtml(){
     const rows = DIFF.map((r, i) => `<button type="button" class="lp-dr" data-lp="${r[3]}" style="--i:${i}"><i class="lp-dic">${ic(DI_[r[4]], 20)}</i><b>${r[0]}</b><span class="lp-dn">${NO}${r[1]}</span><span class="lp-dy">${YES}${r[2]}</span>${ic(I.go, 14)}</button>`).join("");
     const wg = (act, cls, inner) => `<button type="button" class="lp-wg lp-sp lp-tl lp-rv${cls ? " " + cls : ""}" data-lp="${act}">${inner}${ic(I.go, 15)}</button>`;
-    return `<section class="lp-sec lp-w" id="lp-nums"><div class="lp-sh lp-rv"><h2>Чем Ядро отличается</h2><p>Коротко о главном: что здесь устроено иначе, чем в привычных электронных дневниках. Нажмите на любую карточку.</p></div>` +
+    return `<section class="lp-sec lp-w" id="lp-nums"><div class="lp-sh lp-rv"><h2>Чем Ядро отличается</h2><p>То, чего нет в привычных электронных дневниках. Всё нажимается.</p></div>` +
       `<div class="lp-nb">` +
-      `<div class="lp-wg lp-wall lp-rv"><div class="lp-wat"><p class="lp-wh">Главное — всё в одном</p><b class="lp-wbig">Расписание, оценки, домашка, помощник к контрольным и чаты — в одном месте</b><span class="lp-wd">Не нужно держать пять приложений и общий чат в мессенджере. Каждый раздел продуман под учёбу: что задали, к чему готовиться, как идут дела.</span>` +
-      `<p class="lp-mdesc" aria-live="polite"><b>Нажмите на раздел справа</b>, чтобы узнать, что в нём есть.</p><button type="button" class="lp-btn yl-sm" data-lp="to:win">Посмотреть пример</button></div>` +
-      `<div class="lp-mods">${MODS.map((m, i) => `<button type="button" style="--i:${i}" data-lp="mod:${i}" aria-pressed="false">${ic(MI_[m[1]], 20)}${m[0]}</button>`).join("")}</div></div>` +
       `<div class="lp-wg lp-wa lp-rv"><p class="lp-wh">Обычно и в Ядре</p><div class="lp-dh"><span></span><span>Обычный дневник</span><span>Ядро</span></div><div class="lp-drs">${rows}</div></div>` +
-      wg("to:start", "lp-wq", `<p class="lp-wh">Весь класс — одной ссылкой</p><span class="lp-wqr">${QR}<i></i></span><span class="lp-wd">Ученики открывают ссылку или наводят камеру на QR-код. Анкету проверяет администратор.</span>`) +
-      wg("show:test", "lp-wai", `<p class="lp-wh">Помощник к контрольной</p><div class="lp-chat"><p class="lp-cu">Через 5 дней контрольная по физике</p><p class="lp-cb">План на 5 дней: законы Ньютона, сила трения, формулы. В среду — тест из 5 вопросов, я проверю.</p><p class="lp-cb lp-ct"><i></i><i></i><i></i></p></div>`) +
       /* «Одна оценка — сразу у троих»: каждый из троих нажимается и показывает своё уведомление (владелец 04.12) */
       `<div class="lp-wg lp-sp lp-tl lp-rv lp-wb lp-wnt"><p class="lp-wh">Одна оценка — сразу у троих</p><div class="lp-w3">` +
       `<button type="button" data-lp="nt:te"><i>Учитель</i><b>5</b>ставит в журнал</button><em></em>` +
@@ -22111,8 +22105,6 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
         else if(a === "form"){ if(typeof window.ydSupport === "function") window.ydSupport(v === "login" ? { topic: "Не могу войти" } : { mode: v }); }
         else if(a === "theme") flipTheme();
         else if(a === "faq") faq(+v);
-        else if(a === "mod"){ const m = MODS[+v], d = root.querySelector(".lp-mdesc"); root.querySelectorAll(".lp-mods button").forEach((x, k) => { x.setAttribute("aria-pressed", k === +v); x.classList.toggle("yl-on", k === +v); });
-          d.innerHTML = `<b>${m[0]}.</b> ${m[2]}` + (m[3] ? ` <button type="button" class="lp-tx" data-lp="${m[3]}">Открыть в примере</button>` : ""); d.classList.remove("yl-in"); void d.offsetWidth; d.classList.add("yl-in"); }
         else if(a === "fq"){ go("faq"); if(qs[+v] && !qs[+v].classList.contains("yl-open")) faq(+v); }
         else if(a === "inv") invite();
         else if(a === "see"){ D.act("role", v); go("win"); }
