@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /app/
 Allow: /
-Sitemap: https://yadro-dnevnik.ru/sitemap.xml
+Sitemap: https://yadro-ed.ru/sitemap.xml
