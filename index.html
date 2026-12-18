@@ -1700,14 +1700,17 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
    лист «Все разделы», контекстное меню, выбор даты, окно подтверждения, кнопка «Наверх». Карточки, таблицы, формы, поиск,
    боковое меню и шапка остаются непрозрачными: это контент или они стоят на ровном фоне, где стеклу нечего преломлять.
    Слой: класс lg-on на <html> и метки data-lg-ui ставит lgUI(). Свой backdrop-filter у носителя снят — иначе стекло внутри не видит фон.
-   Плотность (tint) по ролям: панель и «Наверх» 78%, лист 80%, меню/дата/окно 86% поверхности, у листа и меню сильнее размытие — текст под ними не проступает. */
+   Фон приложения в светлой теме белый. Стекло прозрачное (панель 42%, «Наверх» 28%, лист 62%, меню 70% поверхности), с малым
+   размытием, глубокой линзой, бликом по краю и лёгкой радугой: контент под ним видно изогнутым, это и отличает жидкое стекло от матового. */
+:root.lg-on[data-theme="light"]{--paper:#FFFFFF}
+@media (prefers-color-scheme:light){:root.lg-on:not([data-theme="dark"]){--paper:#FFFFFF}}
 :root.lg-on [data-lg-ui].lg-host{border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;--glass-accent:var(--pen)}
-:root.lg-on .bsheet-in.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 80%,transparent);--glass-blur:12}
-:root.lg-on :is(.mm-list,.dp-m,.cfm-w).lg-host{--glass-tint:color-mix(in srgb,var(--surface) 86%,transparent);--glass-blur:12}
-:root.lg-on .to-top.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 78%,transparent)}
+:root.lg-on .bsheet-in.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 62%,transparent);--glass-blur:6;--glass-depth:34;--glass-bezel:30;--glass-shine:.45;--glass-rim:1.3;--glass-rainbow:.2}
+:root.lg-on :is(.mm-list,.dp-m,.cfm-w).lg-host{--glass-tint:color-mix(in srgb,var(--surface) 70%,transparent);--glass-blur:6;--glass-depth:30;--glass-bezel:24;--glass-shine:.45;--glass-rim:1.3;--glass-rainbow:.2}
+:root.lg-on .to-top.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 28%,transparent);--glass-blur:.5;--glass-depth:30;--glass-bezel:20;--glass-shine:.5;--glass-rim:1.4;--glass-rainbow:.3}
 /* адаптивный контраст (WCAG, худший случай — под панелью яркая картинка или оранжевая кнопка): подписи 90% основного цвета
    (было --muted: 2.0:1), активная вкладка — акцент, сдвинутый к основному цвету (≥3.5:1 и капля под ней) */
-:root.lg-on .bnav.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 78%,transparent)}
+:root.lg-on .bnav.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 42%,transparent);--glass-blur:1;--glass-depth:36;--glass-bezel:30;--glass-shine:.5;--glass-rim:1.4;--glass-rainbow:.3}
 :root.lg-on .bnav.lg-host .bnb:not(.is-on),:root.lg-on .bsheet-in.lg-host .bs-i .bn-ic{color:color-mix(in srgb,var(--ink) 90%,var(--surface))}
 :root.lg-on .bnav.lg-host .bnb.is-on{color:color-mix(in srgb,var(--pen) 82%,var(--ink))}
 @media (max-width:340px){#bnav{padding-left:4px;padding-right:4px}#bnav .bnb{font-size:9px}#bnav .bnb span{letter-spacing:-.035em}}
