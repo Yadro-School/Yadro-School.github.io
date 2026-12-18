@@ -2,7 +2,7 @@
   "name": "yadro-ios",
   "version": "1.0.0",
   "private": true,
-  "description": "Ядро — iOS-приложение (обёртка сайта yadro-ed.ru на Capacitor)",
+  "description": "Ядро — iOS-приложение (обёртка сайта yadro-dnevnik.ru на Capacitor)",
   "scripts": {
     "sync": "cap sync ios",
     "open": "cap open ios"
