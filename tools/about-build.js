@@ -1,10 +1,10 @@
-/* Собирает сайт-витрину about.yadro-dnevnik.ru из настоящего index.html платформы:
+/* Собирает сайт-витрину about.yadro-ed.ru из настоящего index.html платформы:
    те же стили и скрипт страницы о платформе, та же форма поддержки (настоящая отправка на сервер).
    Вход, приглашения и анкета — на yadro-ed.ru: страница монтируется с { site: "https://yadro-ed.ru" }.
    Запуск: node tools/about-build.js . <папка клона Yadro-School/about> — затем коммит и push в репозиторий about */
 const fs = require("fs"), path = require("path");
 const ROOT = process.argv[2], OUT = process.argv[3];
-const SITE = "https://yadro-ed.ru", HOST = "about.yadro-dnevnik.ru";
+const SITE = "https://yadro-ed.ru", HOST = "about.yadro-ed.ru";
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const pick = (re, name) => { const m = html.match(re); if(!m) throw new Error("не найдено: " + name); return m[1]; };
 const CSS = pick(/<style id="landing-css">([\s\S]*?)<\/style>/, "landing-css");
@@ -85,5 +85,5 @@ fs.writeFileSync(path.join(OUT, "CNAME"), HOST + "\n");
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://" + HOST + "/sitemap.xml\n");
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://${HOST}/</loc></url></urlset>\n`);
 fs.writeFileSync(path.join(OUT, "404.html"), `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ядро — страница не найдена</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#f6f4ef;color:#3a3732;font:16px/1.5 Inter,system-ui,sans-serif;text-align:center}a{color:#c25e3a}</style></head><body><div><h1 style="font-weight:500">Такой страницы нет</h1><p><a href="/">О платформе</a> · <a href="${SITE}">Войти на yadro-ed.ru</a></p></div></body></html>\n`);
-fs.writeFileSync(path.join(OUT, "README.md"), `# about.yadro-dnevnik.ru — витрина платформы «Ядро»\n\nСтраница о платформе для школ, учеников и родителей. Вход, приглашения и анкета — на ${SITE}.\n\nФайлы собраны из \`index.html\` платформы (блоки \`landing-css\`, \`landing\`, \`support-form\`), сборка ${BUILD}. Не править вручную: правки — в платформе, затем пересборка.\n`);
+fs.writeFileSync(path.join(OUT, "README.md"), `# about.yadro-ed.ru — витрина платформы «Ядро»\n\nСтраница о платформе для школ, учеников и родителей. Вход, приглашения и анкета — на ${SITE}.\n\nФайлы собраны из \`index.html\` платформы (блоки \`landing-css\`, \`landing\`, \`support-form\`), сборка ${BUILD}. Не править вручную: правки — в платформе, затем пересборка.\n`);
 console.log("ok", Buffer.byteLength(page), "байт, сборка", BUILD);
