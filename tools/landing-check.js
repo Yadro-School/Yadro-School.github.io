@@ -45,26 +45,26 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
 
   await run("base", async () => {
     const p = await open({ dpr: 2 });
-    const s = await p.evaluate(() => { const R = document.getElementById("yd-land"); return R ? { card: !!R.querySelector("#lp-login #yd-login .c #yd-body button"), h1: R.querySelector("h1").textContent, nav: R.querySelectorAll(".lp-nav button").length, feats: R.querySelectorAll(".lp-f").length, steps: R.querySelectorAll(".lp-flow li").length, faq: R.querySelectorAll(".lp-q").length, th: R.querySelectorAll('[data-lp="theme"]').length, dk: R.classList.contains("yl-dk"), shots: R.querySelectorAll("[data-cyc] img").length, day: R.querySelectorAll(".lp-sl").length, h2: [...R.querySelectorAll(".lp-sec h2")].map(x => x.textContent), caps: [...R.querySelectorAll("main *")].filter(e => getComputedStyle(e).textTransform === "uppercase" && e.children.length === 0 && e.textContent.trim()).length } : null; });
+    const s = await p.evaluate(() => { const R = document.getElementById("yd-land"); return R ? { card: !!R.querySelector("#lp-login #yd-login .c #yd-body button"), h1: R.querySelector("h1").textContent, nav: R.querySelectorAll(".lp-nav button").length, feats: R.querySelectorAll(".lp-f").length, steps: R.querySelectorAll(".lp-flow li").length, faq: R.querySelectorAll(".lp-q").length, th: R.querySelector('[data-lp="theme"]').getAttribute("aria-label"), h2: [...R.querySelectorAll(".lp-sec h2")].map(x => x.textContent), caps: [...R.querySelectorAll("main *")].filter(e => getComputedStyle(e).textTransform === "uppercase" && e.children.length === 0 && e.textContent.trim()).length } : null; });
     ok("страница собралась вокруг карточки входа", !!s && s.card, s);
-    ok("заголовок: название (для поиска) и «Учёба без хаоса» (сборка 722)", s.h1 === "Ядро — электронный дневник школы. Учёбабез хаоса.", s.h1);
-    ok("разделы на месте", s.nav === 7 && s.feats === 8 && s.steps === 4 && s.faq === 7, [s.nav, s.feats, s.steps, s.faq]);
-    ok("заголовки разделов", s.h2.join("|") === "Один день с Ядром|Попробуйте сами|Помощник к контрольной|Что внутри|Почему иначе|Тарифы|Как войти|Вход в дневник|Вопросы|Ядро в вашей школе|Контакты", s.h2);
+    ok("заголовок: название и что это", s.h1 === "Ядроэлектронный дневник школы", s.h1);
+    ok("разделы на месте", s.nav === 7 && s.feats === 0 && s.steps === 4 && s.faq === 7, [s.nav, s.feats, s.steps, s.faq]);
+    ok("заголовки разделов", s.h2.join("|") === "Кому что|Помощник к контрольной|Как начать|Вход в дневник|Почему Ядро|Тарифы|Вопросы|Другим школам|Контакты", s.h2);
     ok("нет подписей ЗАГЛАВНЫМИ", s.caps === 0, s.caps);
-    ok("«Ночь»: страница тёмная, кнопки темы нет, три экрана в телефоне, четыре карточки дня", s.dk && s.th === 0 && s.shots === 3 && s.day === 4, s);
+    ok("у кнопки темы есть подпись", /тему/.test(s.th || ""), s.th);
     ok("горизонтальной прокрутки нет", (await ox(p)).every(x => x <= 0), await ox(p));
     await shot(p, "pc-1-hero");
-    for(const [id, n] of [["about", "pc-2-about"], ["win", "pc-3-demo"], ["start", "pc-4-start"], ["faq", "pc-5-faq"], ["contacts", "pc-6-end"]]){ await p.evaluate(id => { const R = document.getElementById("yd-land"), t = R.querySelector("#lp-" + id); R.scrollTop = t.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 80; }, id); await p.waitForTimeout(500); await shot(p, n); }
+    for(const [id, n] of [["roles", "pc-2-roles"], ["win", "pc-3-demo"], ["start", "pc-4-start"], ["faq", "pc-5-faq"], ["contacts", "pc-6-end"]]){ await p.evaluate(id => { const R = document.getElementById("yd-land"), t = R.querySelector("#lp-" + id); R.scrollTop = t.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 80; }, id); await p.waitForTimeout(500); await shot(p, n); }
     ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
 
   await run("links", async () => {
     const p = await open({ ls: { "bai-motion": "off" } });
-    ok("карточки «Что внутри» без «урока сейчас»", await cnt(p, '#yd-land [data-lp="show:now"]') === 0 && await cnt(p, "#yd-land .dm-bar") === 0 && !/до конца урока|до звонка|до конца \d+ мин/.test(await txt(p, "#yd-land main")));
+    ok("на витрине нет «урока сейчас»", await cnt(p, '#yd-land [data-lp="show:now"]') === 0 && await cnt(p, "#yd-land .dm-bar") === 0 && !/до конца урока|до звонка|до конца \d+ мин/.test(await txt(p, "#yd-land main")));
     await lp(p, "show:inv"); await p.waitForTimeout(300); ok("«Класс подключается по ссылке» → к разделу «Как получить доступ»", await p.evaluate(() => { const R = document.getElementById("yd-land"), h = R.querySelector("#lp-start h2").getBoundingClientRect().top - R.getBoundingClientRect().top; return h > 40 && h < 200; }));
     ok("«Помощник к контрольной» без анимаций — сразу итог: план, вопрос, ответ и «Верно»", await p.evaluate(() => { const f = document.querySelector("#yd-land .lp-xf"); return ["yl-a1", "yl-a4", "yl-a6"].every(k => f.classList.contains(k)) && getComputedStyle(f.querySelector(".lp-x4")).display === "block" && getComputedStyle(f.querySelector(".lp-xty")).display === "none" && getComputedStyle(f.querySelector(".lp-xd li")).opacity === "1"; }));
     await lp(p, "show:test"); ok("кнопка «Попробовать в примере» открывает план подготовки в примере", !(await p.evaluate(() => document.querySelector("#yd-land #lp-demo .dm-prep").hidden)));
-    ok("без анимаций «Чем Ядро отличается» сразу в итоговом виде", await p.evaluate(() => { const w = document.querySelector("#yd-land .lp-nb"); return w.classList.contains("yl-on") && getComputedStyle(w.querySelector(".lp-dy svg")).transform === "none"; }));
+    ok("без анимаций «Почему Ядро» сразу в итоговом виде", await p.evaluate(() => { const w = document.querySelector("#yd-land .lp-nb"); return w.classList.contains("yl-on") && getComputedStyle(w.querySelector(".lp-dy svg")).transform === "none"; }));
     ok("без анимаций разделы видны сразу и свет за курсором выключен", await p.evaluate(() => { const R = document.getElementById("yd-land"); return !R.classList.contains("yl-mo") && !R.classList.contains("yl-go") && [...R.querySelectorAll(".lp-rv")].every(e => getComputedStyle(e).opacity === "1"); }));
     await lp(p, "show:sub"); let s = await st(p);
     ok("после нажатия пример на экране", await p.evaluate(() => { const R = document.getElementById("yd-land"), c = R.querySelector("#lp-win").getBoundingClientRect(); return c.top > 40 && c.top < 200; }));
@@ -75,7 +75,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await lp(p, "prep"); ok("план подготовки сворачивается кнопкой", await p.evaluate(() => document.querySelector("#yd-land #lp-demo .dm-prep").hidden));
     await lp(p, "show:par"); s = await st(p); ok("«Родитель» → роль родителя, две вкладки, двое детей", s.role === "Родитель" && s.tabs === 2 && await cnt(p, DM + ".dm-kd") === 2, s);
     await lp(p, "show:jr"); s = await st(p); ok("«Журнал» → роль учителя, 8 учеников, 7 столбцов", s.role === "Учитель" && s.tab === "Журнал" && await cnt(p, DM + ".dm-jt tbody tr") === 8 && await cnt(p, DM + ".dm-jt tbody tr:first-child .dm-jb") === 7, s);
-    await lp(p, "show:pk"); await p.waitForTimeout(300); ok("«Вход по Face ID» → к карточке входа в разделе «Как войти»", await p.evaluate(() => (() => { const c = document.querySelector("#yd-login .c").getBoundingClientRect(); return c.top >= 40 && c.top < 420; })() && document.querySelector("#yd-login .c").classList.contains("lp-hl")));
+    await lp(p, "show:pk"); await p.waitForTimeout(300); ok("«Вход по Face ID» → к карточке входа в разделе «Как начать»", await p.evaluate(() => (() => { const c = document.querySelector("#yd-login .c").getBoundingClientRect(); return c.top >= 40 && c.top < 420; })() && document.querySelector("#yd-login .c").classList.contains("lp-hl")));
     /* «Одна оценка — сразу у троих»: учитель, ученик, родитель — у каждого своё уведомление */
     const nts = () => p.evaluate(() => [...document.querySelectorAll("#yd-land .lp-wslot .lp-nt:not(.yl-out)")].map(t => t.querySelector(".lp-nt-t").textContent));
     await lp(p, "nt:te"); await p.waitForTimeout(400); ok("учитель → уведомление «Новая оценка · Алгебра»", JSON.stringify(await nts()) === '["Новая оценка · Алгебра"]', await nts());
@@ -194,17 +194,17 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     ok("…карточка входа на экране, поле в фокусе", await p.evaluate(() => (() => { const c = document.querySelector("#yd-login .c").getBoundingClientRect(); return c.top >= 40 && c.top < 420; })()) && inv.inp && inv.focus === "yd-iv", inv);
     await p.click("#yd-back"); await p.click("#yd-mlt"); await p.waitForTimeout(200); ok("«Войти по почте (до …)» внутри страницы работает (сборка 701)", await cnt(p, "#yd-login input[type=email]") === 1); await p.click("#yd-back");
     /* тема */
-    const th = () => p.evaluate(() => ({ root: document.getElementById("yd-land").classList.contains("yl-dk"), card: document.getElementById("yd-login").classList.contains("dk"), dm: document.querySelector("#yd-land #lp-demo .dm").classList.contains("yl-dk"), attr: document.documentElement.getAttribute("data-theme"), ls: localStorage.getItem("bai-theme") }));
-    let t = await th(); ok("тема: страница и пример тёмные всегда, настройку сайта не трогаем (сборка 722)", t.root && t.card && t.dm && t.attr !== "dark", t);
+    const th = () => p.evaluate(() => ({ root: document.getElementById("yd-land").classList.contains("yl-dk"), card: document.getElementById("yd-login").classList.contains("dk"), dm: document.querySelector("#yd-land #lp-demo .dm").classList.contains("yl-dk"), attr: document.documentElement.getAttribute("data-theme"), ls: localStorage.getItem("bai-theme"), tip: document.querySelector('#yd-land [data-lp="theme"]').getAttribute("data-tip") }));
+    await lp(p, "theme"); let t = await th(); ok("тема: тёмная везде и запомнена", t.root && t.card && t.dm && t.attr === "dark" && t.ls === "dark" && t.tip === "Светлая тема", t);
     await shot(p, "pc-dark-hero");
     await lp(p, "form:school"); await p.waitForTimeout(150); ok("форма заявки открылась тёмной", await p.evaluate(() => document.getElementById("yd-sup").classList.contains("dk")));
     await p.click("#yd-sup-go"); const e1 = await p.textContent("#yd-sup-e"); await p.fill("#yd-sup-s", "Гимназия № 5, Казань"); await p.fill("#yd-sup-c", "school@example.ru"); await p.click("#yd-sup-go"); await p.waitForTimeout(400);
     const snt = p.sent.filter(x => x.a === "support_send")[0]; ok("заявка школы: проверка поля и отправка", /какая школа/.test(e1) && snt && /^Заявка от школы: Гимназия № 5, Казань\./.test(snt.text) && snt.topic === "Другое" && /Заявка получена/.test(await p.textContent("#yd-sup h1")), [e1, snt]);
     await p.click("#yd-sup-x2");
-    t = await th(); ok("тема: после формы страница всё так же тёмная", t.root && t.card && t.dm, t);
+    await lp(p, "theme"); t = await th(); ok("тема: обратно светлая", !t.root && !t.card && !t.dm && t.attr === "light" && t.ls === "light", t);
     /* шапка: переходы и подсветка раздела */
-    const nav = []; for(const id of ["demo", "start", "about", "faq", "schools", "contacts"]){ await lp(p, "to:" + id); await p.waitForTimeout(250); nav.push(await p.evaluate(() => { const R = document.getElementById("yd-land"), on = R.querySelector(".lp-nav .yl-on"); return [Math.round(R.scrollTop), on && on.textContent]; })); }
-    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Попробовать|Доступ|Что внутри|Вопросы|Школам|Контакты", nav);
+    const nav = []; for(const id of ["demo", "roles", "start", "plans", "faq", "schools", "contacts"]){ await lp(p, "to:" + id); await p.waitForTimeout(250); nav.push(await p.evaluate(() => { const R = document.getElementById("yd-land"), on = R.querySelector(".lp-nav .yl-on"); return [Math.round(R.scrollTop), on && on.textContent]; })); }
+    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Попробовать|Кому что|Как начать|Тарифы|Вопросы|Школам|Контакты", nav);
     await p.click(L + '.lp-hd [data-lp="to:login"]'); await p.waitForTimeout(200); ok("«Войти» в шапке → к карточке входа, фокус в ней", await p.evaluate(() => (() => { const c = document.querySelector("#yd-login .c").getBoundingClientRect(); return c.top >= 40 && c.top < 420; })() && document.getElementById("yd-login").contains(document.activeElement)));
     ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
@@ -224,7 +224,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
       ok("«Помощник к контрольной» проигрывается: кнопка → вопрос → план → тест → «Верно»", h && /yl-a6/.test(f.cls) && f.mo && f.inn, f); }
     { await p.evaluate(() => { const R = document.getElementById("yd-land"), t = R.querySelector("#lp-nums"); R.scrollTop = t.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 60; }); await p.waitForTimeout(1600);
       const n = await p.evaluate(() => { const w = document.querySelector("#yd-land .lp-nb"); return { on: w.classList.contains("yl-on"), rows: w.querySelectorAll(".lp-dr").length, wg: w.querySelectorAll("button.lp-wg").length }; });
-      ok("«Чем Ядро отличается»: 5 сравнений, карточка «Данные под защитой» (сборка 721: плитки-повторы убраны)", n.on && n.rows === 5 && n.wg === 1, n);
+      ok("«Почему Ядро»: 5 сравнений, карточка «Данные под защитой» (сборка 721: плитки-повторы убраны)", n.on && n.rows === 5 && n.wg === 1, n);
       await p.click('#yd-land .lp-dr[data-lp="show:avg"]'); await p.waitForTimeout(700); const s2 = await st(p);
       ok("строка «Слабый предмет» открывает оценки", s2.tab === "Оценки", s2);
       await p.click('#yd-land button.lp-wg[data-lp="fq:3"]', { force: true }); await p.waitForTimeout(800);
@@ -304,8 +304,8 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     });
     ok("у всех классов страницы свои приставки", res.bad.length === 0, res.bad);
     ok("правила сайта с классами не подходят ни к одному элементу страницы (правил " + res.rules + ", проверок по " + res.els + " элементам)", res.alien.length === 0, res.alien.slice(0, 12));
-    const tw = await p.evaluate(() => { const g = s => { const c = getComputedStyle(document.querySelector(s)); return c.fontWeight + "/" + c.fontVariationSettings + "/" + c.boxSizing; }; return [g("#yd-land .lp-ld"), g("#yd-land h1"), g("#yd-land .lp-f b"), g("#yd-land .lp-flow li > span:last-child"), g("#yd-login #yd-sub")]; });
-    ok("толщина букв своя: текст 340, заголовок 800 (Ночь), выделенное 500", tw.join(" ") === "340/normal/border-box 800/normal/border-box 500/normal/border-box 340/normal/border-box 340/normal/border-box", tw);
+    const tw = await p.evaluate(() => { const g = s => { const c = getComputedStyle(document.querySelector(s)); return c.fontWeight + "/" + c.fontVariationSettings + "/" + c.boxSizing; }; return [g("#yd-land .lp-ld"), g("#yd-land h1"), g("#yd-land .lp-rc li b"), g("#yd-land .lp-flow li > span:last-child"), g("#yd-login #yd-sub")]; });
+    ok("толщина букв своя: текст 340, заголовок 400, выделенное 500", tw.join(" ") === "340/normal/border-box 400/normal/border-box 500/normal/border-box 340/normal/border-box 340/normal/border-box", tw);
     ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
 
@@ -340,7 +340,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
       const pin = await p.evaluate(() => { const e = document.querySelector("#yd-land #lp-demo .dm-pop"); if(!e) return false; const r = e.getBoundingClientRect(), m = document.querySelector("#yd-land #lp-demo .dm").getBoundingClientRect(); return r.left >= m.left - 1 && r.right <= m.right + 1 && r.top >= m.top && r.bottom <= m.bottom + 1; });
       await shot(p, tag + "-te-pop"); await lp(p, "set:5"); await p.waitForTimeout(150); await shot(p, tag + "-te-hint");
       const hintVis = await p.evaluate(() => { const e = document.querySelector("#yd-land #lp-demo .dm-hint"), r = e.getBoundingClientRect(); return !e.hidden && r.bottom <= window.innerHeight + 1 && r.top > 0; });
-      for(const id of ["about", "start", "faq", "schools"]){ await p.evaluate(id => { const R = document.getElementById("yd-land"), t = R.querySelector("#lp-" + id); R.scrollTop = t.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 70; }, id); await p.waitForTimeout(120); if(id === "faq") await lp(p, "faq:1"); await p.waitForTimeout(80); await shot(p, tag + "-z-" + id); }
+      for(const id of ["roles", "start", "faq", "schools"]){ await p.evaluate(id => { const R = document.getElementById("yd-land"), t = R.querySelector("#lp-" + id); R.scrollTop = t.getBoundingClientRect().top - R.getBoundingClientRect().top + R.scrollTop - 70; }, id); await p.waitForTimeout(120); if(id === "faq") await lp(p, "faq:1"); await p.waitForTimeout(80); await shot(p, tag + "-z-" + id); }
       await chk("end");
       const navTxt = await p.evaluate(() => { const b = [...document.querySelectorAll("#yd-land #lp-demo .dm-nav button span")]; return b.every(s => s.scrollWidth <= s.parentNode.clientWidth + 1); });
       ok(w + "×" + h + " " + theme + ": нигде нет горизонтальной прокрутки", bad.length === 0, bad);
