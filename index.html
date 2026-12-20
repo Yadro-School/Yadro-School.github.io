@@ -17018,7 +17018,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "724";
+const BUILD = "725";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -19964,7 +19964,7 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
 <style id="rega-css">.rega-p{margin:14px 0 6px}.rega-i{flex-direction:column;align-items:stretch;gap:10px}.rega-top{display:flex;gap:12px;align-items:center}.rega-ava{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.rega-ph{align-self:flex-start;border:0;border-radius:12px;padding:8px 12px;background:#f1ede4;cursor:pointer;font:inherit;font-size:13.5px}.rega-act{display:flex;gap:8px}.rega-act button{border:0;border-radius:12px;padding:8px 14px;background:#1C8A5A;color:#fff;cursor:pointer;font:inherit;font-size:13.5px;transition:transform .15s,filter .2s}.rega-act button.x{background:#f1ede4;color:#1f1d1a}.rega-act button:hover:not(:disabled){filter:brightness(.95)}.rega-act button:active:not(:disabled){transform:scale(.97)}.rega-act button:disabled,.rega-ph:disabled{opacity:.55;cursor:default}</style>
 <script id="support-form">
 /* обращение в поддержку (сборка 670): с экрана входа, со страницы регистрации, из настроек и по ?help=1.
-   Вошедшему подставляем имя и почту; ответ придёт письмом или звонком */
+   Вошедшему подставляем имя и почту; ответ придёт письмом (сборка 725, владелец 20.12: для ответа — только почта) */
 function ydSupport(opts){
   if(document.getElementById("yd-sup")) return;
   opts = opts || {};
@@ -19987,7 +19987,7 @@ function ydSupport(opts){
     '@media(max-width:520px){#yd-sup{padding:0;place-items:stretch}#yd-sup .c{width:100%;min-height:100%;border-radius:0;padding:24px 20px}#yd-sup .row{grid-template-columns:1fr;gap:0}}' +
     '#yd-sup.dk{color:#EDEBE6}#yd-sup.dk .c{background:#1C1B19}#yd-sup.dk input,#yd-sup.dk textarea{background:#141412;color:#EDEBE6;border-color:#34322D}#yd-sup.dk button.x,#yd-sup.dk .tp button{background:#2A2925;color:#EDEBE6}#yd-sup.dk .tp button[aria-pressed=true]{background:#3A2C25;color:#F2B08F}#yd-sup.dk p,#yd-sup.dk label,#yd-sup.dk .cn,#yd-sup.dk button.cl{color:#9C978D}#yd-sup.dk .e{color:#F2B08F}' +
     'html[data-motion="off"] #yd-sup button{transition:none}</style>' +
-    '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-sup-h"><button class="cl" id="yd-sup-x" type="button" aria-label="Закрыть" title="Закрыть">×</button><h1 id="yd-sup-h">' + (MODE === "school" ? "Заявка от школы" : MODE ? "Написать нам" : "Поддержка") + '</h1><p>' + (MODE === "school" ? "Расскажите о школе — напишем, когда откроется подключение." : MODE ? "Вопрос, предложение или сотрудничество. Ответим письмом или позвоним." : "Опишите, что случилось. Ответим письмом или позвоним.") + '</p>' +
+    '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-sup-h"><button class="cl" id="yd-sup-x" type="button" aria-label="Закрыть" title="Закрыть">×</button><h1 id="yd-sup-h">' + (MODE === "school" ? "Заявка от школы" : MODE ? "Написать нам" : "Поддержка") + '</h1><p>' + (MODE === "school" ? "Расскажите о школе — напишем, когда откроется подключение." : MODE ? "Вопрос, предложение или сотрудничество. Ответим письмом." : "Опишите, что случилось. Ответим письмом.") + '</p>' +
     (MODE ? "" : '<div class="tp" role="group" aria-label="Тема обращения">' + TOPICS.map(function(t){ return '<button type="button" data-tp="' + H(t) + '" aria-pressed="' + (t === topic) + '">' + H(t) + '</button>'; }).join("") + '</div>') +
     (MODE === "school" ? '<label for="yd-sup-s">Школа и город</label><input id="yd-sup-s" type="text" maxlength="100" autocomplete="organization">' +
       /* сборка 720: ловушка для ботов — поле не видно людям и не в порядке Tab; заполненное сервер молча отбрасывает */
@@ -19995,7 +19995,7 @@ function ydSupport(opts){
     /* сборка 704: «Сменить почту» — новая почта отдельным полем; почту меняет администратор */
     (MODE ? "" : '<div id="yd-sup-mw" hidden><label for="yd-sup-m">Новая почта</label><input id="yd-sup-m" type="email" inputmode="email" maxlength="120" placeholder="name@mail.ru"><p style="margin:-6px 0 12px;font-size:12.5px">Администратор сменит почту, на новый адрес придёт письмо.</p></div>') +
     '<div class="row"><div><label for="yd-sup-n">Как к вам обращаться</label><input id="yd-sup-n" type="text" maxlength="80" autocomplete="name"></div>' +
-    '<div><label for="yd-sup-c">Почта или телефон для ответа</label><input id="yd-sup-c" type="text" maxlength="80" autocomplete="email"></div></div>' +
+    '<div><label for="yd-sup-c">Почта для ответа</label><input id="yd-sup-c" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="name@mail.ru"></div></div>' +
     '<label for="yd-sup-t">' + (MODE === "school" ? "Комментарий" : MODE ? "Сообщение" : "Вопрос") + '</label><textarea id="yd-sup-t" maxlength="' + (MODE ? 1300 : 1500) + '" placeholder="' + (MODE === "school" ? "Сколько классов, что хотите попробовать — по желанию" : MODE ? "О чём хотите написать" : "Что делали, что увидели на экране") + '"></textarea><span class="cn" id="yd-sup-cn">0 / ' + (MODE ? 1300 : 1500) + '</span>' +
     '<p class="e" id="yd-sup-e" role="alert" aria-live="polite"></p><button id="yd-sup-go" type="button">Отправить</button></div>';
   document.body.appendChild(el);
@@ -20014,8 +20014,8 @@ function ydSupport(opts){
   go.onclick = function(){
     var n = fn.value.trim(), c = fc.value.trim(), t = ft.value.trim(), sch = fs ? fs.value.trim() : "";
     if(fs && sch.length < 3){ fs.focus(); return er.textContent = "Напишите, какая школа и из какого города"; }
-    if(!c){ fc.focus(); return er.textContent = "Укажите почту или телефон для ответа"; }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) && !(/^\+?[\d\s()\-]{10,20}$/.test(c) && c.replace(/\D/g, "").length >= 10)){ fc.focus(); return er.textContent = "Проверьте контакт: почта вида name@mail.ru или телефон с кодом"; }
+    if(!c){ fc.focus(); return er.textContent = "Укажите почту для ответа"; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)){ fc.focus(); return er.textContent = "Проверьте почту: вида name@mail.ru"; }
     var nm = topic === "Сменить почту" && fm ? fm.value.trim().toLowerCase() : "";
     if(topic === "Сменить почту" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nm)){ fm.focus(); return er.textContent = "Введите новую почту полностью"; }
     if(!fs && !nm && t.length < 10){ ft.focus(); return er.textContent = "Опишите вопрос подробнее — хотя бы пару слов"; }
@@ -21456,6 +21456,144 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
   #yd-land .lp-zc .lp-w3 em{justify-self:stretch;width:auto;height:2px;margin:0 2px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 22%,transparent) 0 4px,transparent 4px 8px)}
   #yd-land .lp-zc .lp-w3>button{padding:12px 4px 10px;font-size:12.5px}
 }
+/* сборка 725: тема — кружок слева от плашки; вход — компактная полоса; окна шагов с анимацией */
+#yd-land .lp-hd{padding-left:0;padding-right:0}
+#yd-land .lp-hrow{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;max-width:1192px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px))}
+#yd-land .lp-hrow>.lp-hd-in{flex:1;min-width:0;max-width:none;margin:0}
+#yd-land .lp-hrow>.lp-thm{position:static;flex:none;width:56px;height:56px;border-radius:50%}
+#yd-land .lp-zn3{display:grid;gap:10px;padding:0;background:none;box-shadow:none}
+#yd-land .lp-znt{display:flex;align-items:center;gap:12px;width:calc(100% - 48px);padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 12px 28px rgba(40,25,10,.07);margin-left:calc(var(--i) * 24px)}
+#yd-land .lp-zat,#yd-land .lp-md-at{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--pen);color:#fff}
+#yd-land .lp-zat svg,#yd-land .lp-md-at svg{width:20px;height:20px}
+#yd-land .lp-znt small{display:block;font-size:12px;color:var(--mut)}
+#yd-land .lp-znt b{display:block;font-size:15px;font-weight:500}
+#yd-land .lp-znt span{display:block;font-size:13px;color:var(--ink2)}
+#yd-land .lp-znt:last-child span{color:var(--pen-t);font-weight:500}
+#yd-land .lp-zqr{padding:8px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+#yd-land .lp-zqr .lp-qr{width:100%;height:100%;color:#1F1D1A}
+#yd-land .lp-zv{position:relative;cursor:pointer;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+#yd-land .lp-zv:hover{transform:translateY(-3px);box-shadow:0 22px 44px -26px rgba(217,102,61,.45)}
+#yd-land .lp-zv:focus{outline:none}
+#yd-land .lp-zv:focus-visible{outline:2px solid var(--pen);outline-offset:4px}
+#yd-land .lp-zv .lp-zc{pointer-events:none}
+#yd-land .lp-zplay{position:absolute;left:50%;bottom:12px;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 6px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 24px -12px rgba(31,29,26,.35);font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;transform:translate(-50%,6px);opacity:0;transition:opacity .2s,transform .25s}
+#yd-land .lp-zplay i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pen);color:#fff;font-style:normal;font-size:9px;padding-left:2px;box-sizing:border-box}
+#yd-land .lp-zv:hover .lp-zplay,#yd-land .lp-zv:focus-visible .lp-zplay{opacity:1;transform:translate(-50%,0)}
+@media(hover:none){#yd-land .lp-zv{padding-bottom:56px}#yd-land .lp-zplay{opacity:1;transform:translate(-50%,0)}}
+#yd-land .lp-ib{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;padding:26px 30px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(90% 140% at 0% 0%,var(--glow),transparent 60%),linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 72%,var(--bg)))}
+#yd-land .lp-ibt h2{margin:0;font-size:clamp(24px,2.6vw,32px);line-height:1.1;font-weight:400;letter-spacing:-.04em}
+#yd-land .lp-ibt p{max-width:32em;margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-ib .lp-slot{flex:none;width:auto;max-width:440px;margin:0;text-align:left}
+#yd-land .lp-ib .lp-go{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:0;background:none;box-shadow:none}
+#yd-land .lp-ib .lp-go>:is(.lp-go-i,h3,p){display:none}
+#yd-land .lp-ib .lp-go .lp-go-b{align-self:auto;margin:0;height:46px;padding:0 26px}
+#yd-land .lp-ib .lp-go-a{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+#yd-land.yl-mdo{overflow:hidden}
+#yd-land .lp-md{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px}
+#yd-land .lp-md-bg{position:absolute;inset:0;background:rgba(24,18,12,.36);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+#yd-land .lp-md-c{position:relative;box-sizing:border-box;width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px 26px 22px;border-radius:28px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 40px 90px -30px rgba(0,0,0,.4);opacity:0;transform:translateY(18px) scale(.97);transition:opacity .25s,transform .4s cubic-bezier(.2,.7,.2,1)}
+#yd-land .lp-md.yl-open .lp-md-bg,#yd-land .lp-md.yl-open .lp-md-c{opacity:1;transform:none}
+#yd-land .lp-md-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--plate);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+#yd-land .lp-md-x:hover{background:color-mix(in srgb,var(--pen) 14%,var(--card))}
+#yd-land .lp-md-x:focus{outline:none}
+#yd-land .lp-md-x:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+#yd-land .lp-md-k{margin:0;font:600 12.5px/1 Unbounded,Inter,sans-serif;color:var(--pen-t);letter-spacing:.02em}
+#yd-land .lp-md-c h3{margin:8px 44px 16px 0;font-size:clamp(20px,2.4vw,26px);line-height:1.15;font-weight:500;letter-spacing:-.03em}
+#yd-land .lp-md-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-height:270px;padding:18px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(120% 90% at 50% 0%,var(--glow),transparent 70%),color-mix(in srgb,var(--card) 55%,var(--bg))}
+#yd-land .lp-md-col{display:grid;gap:10px;min-width:0}
+#yd-land .lp-md-wide{grid-column:1 / -1}
+#yd-land .lp-md-cd{box-sizing:border-box;padding:14px 16px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 12px 28px rgba(40,25,10,.07)}
+#yd-land .lp-md-st [data-s]{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 150ms)}
+#yd-land .lp-md-st [data-s].yl-on{opacity:1;transform:none}
+#yd-land .lp-md-st [data-h]{transition:opacity .3s}
+#yd-land .lp-md-st [data-h].yl-off{opacity:0}
+#yd-land .lp-md-h{margin:0 0 10px;font-size:12.5px;font-weight:500;color:var(--mut)}
+#yd-land .lp-md-qr{position:relative;width:120px;height:120px;margin:4px auto 8px;padding:10px;box-sizing:border-box;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+#yd-land .lp-md-qr .lp-qr{width:100%;height:100%;color:#1F1D1A}
+#yd-land .lp-md-qr i{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--pen) 30%,transparent))}
+#yd-land .lp-md-qr.yl-on i{animation:lp-mdscan 1.6s .4s ease-in-out 2}
+@keyframes lp-mdscan{to{top:100%}}
+#yd-land .lp-md-ln{margin:0;text-align:center;font-size:13px;color:var(--pen-t)}
+#yd-land .lp-md-in{display:grid;gap:2px;margin-bottom:8px;padding:8px 10px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
+#yd-land .lp-md-in small{font-size:11.5px;color:var(--mut)}
+#yd-land .lp-md-ty{display:block;overflow:hidden;white-space:nowrap;font-size:14px;width:0;transition:width .9s steps(14,end);transition-delay:calc(var(--i,0) * 150ms + .25s)}
+#yd-land .lp-md-in.yl-on .lp-md-ty{width:100%}
+#yd-land .lp-md-ok{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:14px}
+#yd-land .lp-md-ok i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2E9E5B;color:#fff;font-style:normal;font-size:12px}
+#yd-land .lp-md-bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;box-sizing:border-box;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--pen);font-size:14px;font-weight:500;color:var(--pen-t);transition:background .3s,color .3s,box-shadow .3s}
+#yd-land .lp-md-bt.yl-f{background:var(--pen);color:#fff;animation:lp-mdpress .5s ease}
+@keyframes lp-mdpress{40%{transform:scale(.95)}}
+#yd-land .lp-md-wl{margin:10px 0 0;text-align:center;font-size:14px;font-weight:500;color:#2E9E5B}
+#yd-land .lp-md-jt{width:100%;border-collapse:collapse;font-size:14px}
+#yd-land .lp-md-jt th{padding:0 4px 8px;font-size:12px;font-weight:500;color:var(--mut);text-align:center}
+#yd-land .lp-md-jt td{height:34px;padding:0 4px;border-top:1px solid var(--line);text-align:center;transition:background .4s}
+#yd-land .lp-md-jt td:first-child{text-align:left}
+#yd-land .lp-md-jt b{font-weight:600}
+#yd-land .lp-md-new{display:inline-grid;place-items:center;width:28px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--pen) 18%,transparent);color:var(--pen-t)}
+#yd-land .lp-md-sw{display:inline-grid}
+#yd-land .lp-md-sw>*{grid-area:1 / 1}
+#yd-land .lp-md-up{color:#2E9E5B}
+#yd-land .lp-md-wr.yl-f td{background:color-mix(in srgb,var(--pen) 9%,transparent);color:var(--pen-t)}
+#yd-land .lp-md-fl{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px;color:var(--ink2)}
+#yd-land .lp-md-fl i{width:8px;height:8px;border-radius:50%;background:var(--pen)}
+#yd-land .lp-md-te{text-align:center}
+#yd-land .lp-md-big{margin:6px 0;font:300 64px/1 Inter,system-ui,sans-serif}
+#yd-land .lp-md-big b{display:inline-block;font:300 64px/1 Inter,system-ui,sans-serif}
+#yd-land .lp-md-big b.yl-on{animation:lp-mdpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lp-mdpop{0%{transform:scale(.4)}}
+#yd-land .lp-md-sub{margin:0;font-size:13px;line-height:1.45;color:var(--ink2)}
+#yd-land .lp-md-nt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px}
+#yd-land .lp-md-nt.yl-on{transform:none}
+#yd-land .lp-md-nt[data-s]{transform:translateX(24px)}
+#yd-land .lp-md-nt[data-s].yl-on{transform:none}
+#yd-land .lp-md-nt small{display:block;font-size:11.5px;color:var(--mut)}
+#yd-land .lp-md-nt b{display:block;font-size:14.5px;font-weight:500}
+#yd-land .lp-md-nt span{display:block;font-size:13px;color:var(--ink2)}
+#yd-land .lp-md-hr{display:inline-flex;margin-top:8px;padding:5px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #E5484D;font-style:normal;font-size:13px;font-weight:500;color:#E5484D;transition:background .3s,color .3s}
+#yd-land .lp-md-hr.yl-f{background:#E5484D;color:#fff;animation:lp-mdpress .5s ease}
+#yd-land .lp-md-tt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--pen) 50%,transparent);border-radius:12px;background:color-mix(in srgb,var(--pen) 6%,var(--card))}
+#yd-land .lp-md-tt span{font-size:14.5px;font-weight:500}
+#yd-land .lp-md-tt em{display:block;font-style:normal;font-size:12px;font-weight:400;color:var(--mut)}
+#yd-land .lp-md-tt b{flex:none;font-size:12.5px;font-weight:500;color:var(--pen-t)}
+#yd-land .lp-md-bto{width:auto;height:34px;margin:10px 0 4px;padding:0 14px;border-radius:999px}
+#yd-land .lp-md-pl{margin:0;padding:0;list-style:none}
+#yd-land .lp-md-pl li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+#yd-land .lp-md-pl b{width:22px;font-weight:500;color:var(--mut)}
+#yd-land .lp-md-ch{display:grid;gap:8px}
+#yd-land .lp-md-ch .lp-md-h{margin:0}
+#yd-land .lp-md-b,#yd-land .lp-md-u{margin:0;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45}
+#yd-land .lp-md-b{justify-self:start;max-width:92%;background:var(--plate);border-bottom-left-radius:4px}
+#yd-land .lp-md-u{justify-self:end;max-width:86%;background:var(--pen);color:#fff;border-bottom-right-radius:4px}
+#yd-land .lp-md-ri b{color:#2E9E5B;font-weight:600}
+#yd-land .lp-md-cap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:14px 0 0;padding:0;list-style:none}
+#yd-land .lp-md-cap button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer;transition:color .3s,background .3s}
+#yd-land .lp-md-cap button:hover{background:var(--plate)}
+#yd-land .lp-md-cap i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);font-style:normal;font-size:12px;font-weight:600;transition:background .3s,color .3s,box-shadow .3s}
+#yd-land .lp-md-cap .yl-done button{color:var(--ink2)}
+#yd-land .lp-md-cap .yl-done i{box-shadow:inset 0 0 0 1.5px var(--pen);color:var(--pen-t)}
+#yd-land .lp-md-cap .yl-on button{color:var(--ink)}
+#yd-land .lp-md-cap .yl-on i{background:var(--pen);box-shadow:none;color:#fff}
+#yd-land .lp-md-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){#yd-land .lp-md-st [data-s],#yd-land .lp-md-ty,#yd-land .lp-md-c,#yd-land .lp-md-bg{transition:none}#yd-land .lp-md-st *{animation:none!important}}
+@media(max-width:860px){
+  #yd-land .lp-ib{flex-direction:column;align-items:stretch;padding:22px 18px;text-align:center}
+  #yd-land .lp-ibt p{margin-left:auto;margin-right:auto}
+  #yd-land .lp-ib .lp-slot{max-width:none}
+  #yd-land .lp-ib .lp-go{justify-content:center}
+  #yd-land .lp-ib .lp-go>a{flex:1 1 200px;justify-content:center}
+  #yd-land .lp-znt{width:calc(100% - 28px);margin-left:calc(var(--i) * 14px)}
+}
+@media(max-width:760px){
+  #yd-land .lp-hrow{gap:6px;padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
+  #yd-land .lp-hrow>.lp-thm{width:52px;height:52px}
+}
+@media(max-width:600px){
+  #yd-land .lp-md{padding:10px;align-items:end}
+  #yd-land .lp-md-c{padding:20px 16px 16px;border-radius:24px;max-height:calc(100dvh - 20px)}
+  #yd-land .lp-md-st{grid-template-columns:minmax(0,1fr);min-height:0;padding:12px}
+  #yd-land .lp-md-cap{grid-template-columns:minmax(0,1fr)}
+  #yd-land .lp-md-a .lp-btn{flex:1 1 auto}
+}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21482,6 +21620,14 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     ["all", "Всё в одном месте", "Расписание с заменами, оценки, домашка и чат класса."],
     ["ai", "Готовит к контрольной", "Помощник составляет план по дням и проверяет ответы."]
   ];
+  /* окна шагов (сборка 725, владелец 20.12: «нажал на виджет — посередине окно, аккуратно с анимацией»):
+     [подписи четырёх кадров, кнопка внизу окна: [действие, подпись]]; сами кадры — mdStage() */
+  const MDS = {
+    inv: [["Школа присылает классу ссылку или QR-код", "Ученик заполняет анкету: имя и почта", "Школа подтверждает, обычно за день", "Дальше вход по Face ID или коду из письма"], ["inv", "У меня есть приглашение"]],
+    jr: [["Учитель открывает журнал класса", "Ставит оценку одним нажатием", "Средний балл пересчитывается сам", "Кто проседает — видно сразу"], ["show:jr", "Открыть журнал в примере"]],
+    nt: [["Учитель ставит 5 в журнал", "Ученику и родителю сразу приходит уведомление", "Родитель отмечает оценку сердечком", "Ребёнок видит, что его заметили"], ["show:par", "Показать в примере"]],
+    ai: [["Ученик видит контрольную и нажимает одну кнопку", "Помощник составляет план по дням", "Даёт короткий тест", "Проверяет ответ и объясняет, готовых ответов не даёт"], ["show:test", "Попробовать помощника"]]
+  };
   /* шаги «Как это работает»: [заголовок, текст, кнопка: [действие, подпись], картинка] */
   const ZSTEPS = [
     ["Школа присылает приглашение", "Классу приходит одна ссылка или QR-код. Ученики и родители заполняют анкету и входят без логинов на бумажках.", ["to:login", "Уже есть приглашение? Войти"], "inv"],
@@ -21496,8 +21642,9 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     ["Есть ли приложение?", "Скоро выпустим. А пока сайт работает в браузере на телефоне и на компьютере. На телефоне его можно добавить на экран «Домой», и он будет открываться как приложение."],
     ["Кто видит оценки ученика?", "Сам ученик, его родители, учителя его класса и администрация школы. Одноклассники чужих оценок не видят."],
     ["Что видит родитель?", "Оценки, расписание и домашние задания своего ребёнка. Если в школе учатся двое или трое детей, все они в одном аккаунте."],
-    ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом или позвоним.", ["form:login", "Написать в поддержку"]],
-    ["Как подключить свою школу?", "Оставьте заявку: школа, город и сколько классов. Подключение новых школ откроется позже, мы напишем и поможем завести классы. Если есть вопросы, напишите нам.", ["form:school", "Оставить заявку"]]
+    ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом.", ["form:login", "Написать в поддержку"]],
+    ["Как подключить свою школу?", "Оставьте заявку: школа, город и сколько классов. Подключение новых школ откроется позже, мы напишем и поможем завести классы. Если есть вопросы, напишите нам.", ["form:school", "Оставить заявку"]],
+    ["Сколько это стоит?", "Дневник, расписание, оценки и домашка бесплатны. Платные тарифы появятся позже: они добавят напоминания, подготовку к контрольным и аналитику для родителей.", ["to:plans", "Посмотреть тарифы"]]
   ];
 
   /* ---------- значки ---------- */
@@ -21636,30 +21783,25 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       THESES.map((t, k) => `<div class="lp-tc lp-sp lp-rv" style="--i:${k}"><span class="lp-ti">${ic(TI[t[0]], 24)}</span><b>${t[1]}</b><p>${t[2]}</p></div>`).join("") + `</div></section>`;
     /* картинки к шагам: маленькие макеты экранов, без анимации-сценария */
     const ZV = {
-      inv: `<div class="lp-zc"><p class="lp-zh">Приглашение</p><div class="lp-zinv"><span class="lp-zqr" aria-hidden="true">${ic('<rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><path d="M13.5 13.5h2.5v2.5M19.5 13.5v.01M13.5 19.5h.01M17 19.5h2.5V17"/>', 64)}</span><div><b>8 «А» класс</b><span>Школа №1 · 26 учеников</span><em>yadro-ed.ru/i/8a</em></div></div>` +
+      inv: `<div class="lp-zc"><p class="lp-zh">Приглашение</p><div class="lp-zinv"><span class="lp-zqr" aria-hidden="true">${QR}</span><div><b>8 «А» класс</b><span>Школа №1 · 26 учеников</span><em>yadro-ed.ru/i/8a</em></div></div>` +
         `<ol class="lp-zl"><li class="yl-ok"><i></i>Анкета: имя и почта</li><li class="yl-ok"><i></i>Школа подтвердила</li><li><i></i>Вход по Face ID</li></ol></div>`,
       jr: `<div class="lp-zc"><p class="lp-zh">Журнал · Алгебра, 8 «А»</p><table class="lp-zj"><thead><tr><th></th><th>14.10</th><th>15.10</th><th>Ср.</th></tr></thead><tbody>` +
         [["Абрамов Т.", "4", "5", "4,5"], ["Белкина С.", "5", "5", "5,0"], ["Воронин Д.", "3", "", "3,2", 1], ["Климов М.", "4", "5", "4,6", 0, 1]].map(r => `<tr${r[4] ? ' class="yl-warn"' : ""}><td>${r[0]}</td><td>${r[1]}</td><td${r[5] ? ' class="yl-new"' : ""}>${r[2]}</td><td><b>${r[3]}</b></td></tr>`).join("") +
         `</tbody></table><p class="lp-zf"><i></i>Нужно внимание: Воронин Д.</p></div>`,
-      /* «Одна оценка — сразу у троих»: каждый нажимается и показывает своё уведомление (владелец 04.12) */
-      nt: `<div class="lp-zc lp-wnt"><p class="lp-zh">Одна оценка — сразу у троих</p><div class="lp-w3">` +
-        `<button type="button" data-lp="nt:te"><i>Учитель</i><b>5</b>ставит в журнал</button><em></em>` +
-        `<button type="button" data-lp="nt:st"><i>Ученик</i><b>5</b>видит сразу</button><em></em>` +
-        `<button type="button" data-lp="nt:pa"><i>Родитель</i><b class="lp-w3h">♥</b>отмечает</button></div>` +
-        `<div class="lp-wslot"><span class="lp-wd">Нажмите на любого — покажем его уведомление</span></div></div>`,
+      nt: `<div class="lp-zc lp-zn3">` + [["Учитель", "Поставил 5", "Алгебра, контрольная"], ["Ученик", "Новая оценка · 5", "Алгебра, контрольная"], ["Родитель", "Миша получил 5", "♥ Отметить"]].map((n, i) => `<div class="lp-znt" style="--i:${i}"><span class="lp-zat">${ATOM}</span><div><small>${n[0]} · сейчас</small><b>${n[1]}</b><span>${n[2]}</span></div></div>`).join("") + `</div>`,
       ai: `<div class="lp-zc"><div class="lp-zt2"><span>Физика, контрольная<em>21 октября</em></span><b>через 5 дней</b></div><span class="lp-zbtn">✦ Подготовиться с помощником</span>` +
         `<ol class="lp-zd">${[["пт", "Три закона Ньютона"], ["сб", "Сила трения: 3 задачи"], ["пн", "Формулы и единицы"], ["вт", "Тест из 5 вопросов"]].map(d => `<li><b>${d[0]}</b>${d[1]}</li>`).join("")}</ol></div>`
     };
     const zsteps = `<section class="lp-sec lp-w" id="lp-how"><div class="lp-sh lp-rv"><h2>Как это работает</h2><p>Четыре шага — от приглашения до подготовки к контрольной.</p></div><ol class="lp-zz">` +
-      ZSTEPS.map((s, i) => `<li class="lp-zs${i % 2 ? " lp-zr" : ""}"><div class="lp-zx lp-rv"><span class="lp-znum">${String(i + 1).padStart(2, "0")}</span><h3>${s[0]}</h3><p>${s[1]}</p><button type="button" class="lp-tx" data-lp="${s[2][0]}">${s[2][1]}<span aria-hidden="true"> →</span></button></div><div class="lp-zv lp-sp lp-rv">${ZV[s[3]]}</div></li>`).join("") +
+      ZSTEPS.map((s, i) => `<li class="lp-zs${i % 2 ? " lp-zr" : ""}"><div class="lp-zx lp-rv"><span class="lp-znum">${String(i + 1).padStart(2, "0")}</span><h3>${s[0]}</h3><p>${s[1]}</p><button type="button" class="lp-tx" data-lp="${s[2][0]}">${s[2][1]}<span aria-hidden="true"> →</span></button></div><div class="lp-zv lp-sp lp-rv" role="button" tabindex="0" data-lp="md:${s[3]}" aria-label="Как это работает: ${s[0]}">${ZV[s[3]]}<span class="lp-zplay" aria-hidden="true"><i>▶</i>Посмотреть, как это работает</span></div></li>`).join("") +
       `</ol><p class="lp-inl lp-rv">Всё это может работать и в вашей школе. <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку<span aria-hidden="true"> →</span></button></p></section>`;
     const qa = FAQ.map((f, i) => `<div class="lp-q"><button type="button" data-lp="faq:${i}" aria-expanded="false"><span>${f[0]}</span>${CHEV}</button><div class="lp-qw"><div><p>${f[1]}</p>${f[2] ? `<button type="button" class="lp-btn yl-gh yl-sm" data-lp="${f[2][0]}">${f[2][1]}</button>` : ""}</div></div></div>`), half = Math.ceil(qa.length / 2);
     const faq = `<div class="lp-sp lp-rv">${qa.slice(0, half).join("")}</div><div class="lp-sp lp-rv">${qa.slice(half).join("")}</div>`;
     const cl = CONTACTS.map(c => `<span>${c[0]}: <a href="${c[1]}" target="_blank" rel="noopener">${c[2]}</a></span>`).join("");
     const chn = CHANNELS.map(c => `<a class="lp-chn" href="${c[1]}" target="_blank" rel="noopener"><span class="lp-chl">${c[2]}</span><span class="lp-cht"><b>${c[0]}</b><small>Канал Ядра</small></span>${ic(I.go, 16)}</a>`).join("");
     const roles = [["st", "Ученик"], ["pa", "Родитель"], ["te", "Учитель"]].map((r, k) => `<button type="button" data-lp="role:${r[0]}" aria-pressed="${!k}"${k ? "" : ' class="yl-on"'}>${r[1]}</button>`).join("");
-    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
-      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
+    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-hrow"><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
+      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></div></header>` +
       `<main><section class="lp-hero" id="lp-top"><i class="lp-dots" aria-hidden="true"></i><div class="lp-ht"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Подключение других школ</button><h1><span class="lp-h1n">Ядро</span><span class="lp-h1s">электронный дневник школы</span></h1>` +
       `<p class="lp-ld">Оценки, расписание и домашка в одном месте — для учеников, родителей и учителей.</p>` +
       `<div class="lp-hca"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button><button type="button" class="lp-btn yl-gh" data-lp="to:try">Посмотреть пример</button></div>` +
@@ -21671,14 +21813,14 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       (PHONE ? `<div class="lp-ph" id="lp-phone"><div class="lp-ph-s">${dmHtml("Дневник ученика на телефоне", SB)}</div><img class="lp-ph-f" src="images/landing/phone-frame.webp" alt="" width="330" height="650" decoding="async" draggable="false"></div>` : "") +
       `</div></div></section>` +
       plansHtml() +
-      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-sh lp-rv"><h2>Уже есть приглашение?</h2><p>Войдите по коду из письма или Face ID. Если приглашения ещё нет, его выдаёт школа.</p></div>` +
-      `<div class="lp-acc2"><div class="lp-slot" id="lp-login"></div></div></section>` +
+      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-ib lp-rv"><div class="lp-ibt"><h2>Уже есть приглашение?</h2><p>Войдите по коду из письма или Face ID. Если приглашения ещё нет, его выдаёт школа.</p></div>` +
+      `<div class="lp-slot" id="lp-login"></div></div></section>` +
       `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh lp-rv"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
       `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
       `<section class="lp-sec lp-w"><div class="lp-two lp-cta lp-sp lp-rv"><div id="lp-schools"><h2>Подключить школу</h2>` +
       `<p>Подключение новых школ откроется позже. Оставьте заявку, и мы напишем, когда можно будет начать.</p><ol class="lp-sst">${[["Заявка", "школа, город и сколько классов"], ["Подключение", "напишем, когда откроется, и поможем завести классы"], ["Ссылки классам", "ученики и родители входят по ссылке или QR-коду"]].map((s, i) => `<li><i>${i + 1}</i><b>${s[0]}</b><span>${s[1]}</span></li>`).join("")}</ol>` +
       `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button></div></div>` +
-      `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом или позвоним, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
+      `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
       `<div class="lp-acts"><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div>` +
       `${chn ? `<div class="lp-chs"><span>Новости Ядра</span><div>${chn}</div></div>` : ""}</div></div></section></main>` +
       `<footer class="lp-w"><div class="lp-fc"><div class="lp-fb"><span class="lp-fl">${ATOM}<span>Ядро</span></span><p>Электронный дневник для учеников, родителей и учителей.</p></div>` +
@@ -21686,6 +21828,30 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<div><b>Помощь</b><button type="button" data-lp="to:faq">Вопросы</button><button type="button" data-lp="form:login">Не получается войти?</button><button type="button" data-lp="form:contact">Написать нам</button></div>` +
       `<div><b>Школам</b><button type="button" data-lp="form:school">Оставить заявку</button><button type="button" data-lp="to:login">Войти</button></div></div>` +
       `<div class="lp-ft"><span>© ${new Date().getFullYear()} Ядро</span><button type="button" class="lp-tx" data-lp="to:top">Наверх</button></div></footer>`;
+  }
+
+  /* ---------- окна шагов: кадры. data-s — появляется на кадре N, data-h — исчезает на кадре N, data-f — «нажимается» на кадре N ---------- */
+  function mdStage(k){
+    const card = (cls, inner, s, i) => `<div class="lp-md-cd${cls ? " " + cls : ""}"${s ? ` data-s="${s}"` : ""}${i ? ` style="--i:${i}"` : ""}>${inner}</div>`;
+    const nt = (who, t, b, s, i, ex) => card("lp-md-nt", `<span class="lp-md-at">${ATOM}</span><div><small>${who} · сейчас</small><b>${t}</b><span>${b}</span>${ex || ""}</div>`, s, i);
+    if(k === "inv") return `<div class="lp-md-col">` + card("", `<p class="lp-md-h">Школа · 8 «А» класс</p><div class="lp-md-qr" data-s="1">${QR}<i></i></div><p class="lp-md-ln" data-s="1">yadro-ed.ru/i/8a</p>`) + `</div>` +
+      `<div class="lp-md-col">` + card("", `<p class="lp-md-h">Анкета</p><label class="lp-md-in" data-s="2"><small>Имя</small><span class="lp-md-ty">Миша Климов</span></label><label class="lp-md-in" data-s="2" style="--i:2"><small>Почта</small><span class="lp-md-ty" style="--i:2">misha@mail.ru</span></label>` +
+      `<p class="lp-md-ok" data-s="3"><i>✓</i>Школа подтвердила</p><span class="lp-md-bt" data-s="4" data-f="4">${ic(I.kid, 16)}Войти по Face ID</span><p class="lp-md-wl" data-s="4" style="--i:3">Добро пожаловать, Миша!</p>`) + `</div>`;
+    if(k === "jr") return `<div class="lp-md-col lp-md-wide">` + card("", `<p class="lp-md-h">Журнал · Алгебра, 8 «А»</p><table class="lp-md-jt"><thead><tr><th></th><th>14.10</th><th>15.10</th><th data-s="2">16.10</th><th>Ср.</th></tr></thead><tbody>` +
+      [["Абрамов Т.", "4", "5", "", "4,5"], ["Белкина С.", "5", "5", "", "5,0"], ["Воронин Д.", "3", "", "", "3,2"], ["Климов М.", "4", "4", "5", "4,1", "4,4"]].map((r, i) => `<tr${i === 2 ? ' class="lp-md-wr" data-f="4"' : ""}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3] ? `<b class="lp-md-new" data-s="2">${r[3]}</b>` : ""}</td><td>${r[5] ? `<span class="lp-md-sw"><b data-h="3">${r[4]}</b><b class="lp-md-up" data-s="3">${r[5]}</b></span>` : `<b>${r[4]}</b>`}</td></tr>`).join("") +
+      `</tbody></table><p class="lp-md-fl" data-s="4"><i></i>Нужно внимание: Воронин Д., средний 3,2</p>`) + `</div>`;
+    if(k === "nt") return `<div class="lp-md-col">` + card("lp-md-te", `<p class="lp-md-h">Учитель · журнал</p><p class="lp-md-big"><b data-s="1">5</b></p><p class="lp-md-sub">Алгебра, контрольная<br>Климов Миша</p>`) + `</div>` +
+      `<div class="lp-md-col">` + nt("Ученику", "Новая оценка · Алгебра", "5 за контрольную", 2) + nt("Родителю", "Миша получил 5", "Алгебра, контрольная", 2, 2, `<em class="lp-md-hr" data-f="3">♥ Отметить</em>`) + nt("Ученику", "Мама отметила оценку ♥", "Алгебра, 5", 4) + `</div>`;
+    return `<div class="lp-md-col">` + card("", `<div class="lp-md-tt" data-s="1"><span>Физика, контрольная<em>21 октября</em></span><b>через 5 дней</b></div><span class="lp-md-bt lp-md-bto" data-s="1" data-f="2">✦ Подготовиться с помощником</span>` +
+      `<ol class="lp-md-pl">${[["пт", "Три закона Ньютона"], ["сб", "Сила трения: 3 задачи"], ["пн", "Формулы и единицы"], ["вт", "Тест из 5 вопросов"]].map((d, i) => `<li data-s="2" style="--i:${i}"><b>${d[0]}</b>${d[1]}</li>`).join("")}</ol>`) + `</div>` +
+      `<div class="lp-md-col">` + card("lp-md-ch", `<p class="lp-md-h">Помощник · тест 1 из 5</p><p class="lp-md-b" data-s="3">Почему пассажиров качает вперёд, когда автобус тормозит?</p><p class="lp-md-u" data-s="3" style="--i:3">Автобус останавливается, а пассажиры по инерции едут дальше</p><p class="lp-md-b lp-md-ri" data-s="4"><b>Верно.</b> Это первый закон Ньютона: тело сохраняет скорость, пока на него не подействует сила.</p>`) + `</div>`;
+  }
+  function mdHtml(k){
+    const i = ZSTEPS.findIndex(s => s[3] === k), s = ZSTEPS[i], m = MDS[k];
+    return `<div class="lp-md-bg" data-lp="mdx"></div><div class="lp-md-c"><button type="button" class="lp-md-x" data-lp="mdx" aria-label="Закрыть">×</button>` +
+      `<p class="lp-md-k">Шаг ${i + 1} из 4</p><h3 id="lp-md-h">${s[0]}</h3><div class="lp-md-st lp-md-${k}" aria-hidden="true">${mdStage(k)}</div>` +
+      `<ol class="lp-md-cap">${m[0].map((c, n) => `<li><button type="button" data-lp="mds:${n + 1}"><i>${n + 1}</i><span>${c}</span></button></li>`).join("")}</ol>` +
+      `<div class="lp-md-a"><button type="button" class="lp-btn yl-gh" data-lp="mdr">Ещё раз</button><button type="button" class="lp-btn" data-lp="${m[1][0]}">${m[1][1]}</button></div></div>`;
   }
 
   /* ---------- живой пример ---------- */
@@ -22133,41 +22299,40 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       paintTheme();
       const faq = k => qs.forEach((el, i) => { const on = i === k && !el.classList.contains("yl-open"); el.classList.toggle("yl-open", on); el.querySelector("button").setAttribute("aria-expanded", on); });
       /* «Ввести код приглашения»: открываем этот шаг в настоящей карточке входа */
-      /* уведомления: так их увидят ученик и родитель (в примере — сверху экрана, на сервер ничего не уходит) */
-      const NT = {
-        te: { w: "Ученику и родителю", t: "Новая оценка · Алгебра", b: "5 за контрольную" },
-        st: { w: "Ученику", t: 'Мама отметила оценку <i class="lp-nt-hr">♥</i>', b: "Алгебра, 5" },
-        pa: { w: "Родителю", t: "Миша получил 5", b: "Алгебра, контрольная", ac: true }
-      };
-      /* уведомление появляется в самой карточке, под тремя кнопками: ничего не закрывает */
-      const ntSlot = () => root.querySelector(".lp-wnt .lp-wslot");
-      const ntOff = t => { const sl = t.parentElement; clearTimeout(t._h); t.classList.remove("yl-in"); t.classList.add("yl-out"); setTimeout(() => { t.remove(); if(sl && !sl.querySelector(".lp-nt")) sl.classList.remove("yl-has"); }, 260); };
-      function ntf(k){
-        const n = NT[k], sl = ntSlot(); if(!n || !sl) return;
-        sl.querySelectorAll(".lp-nt").forEach(x => { clearTimeout(x._h); x.remove(); });
-        const t = document.createElement("div"); t.className = "lp-nt"; t.setAttribute("data-k", k); t.setAttribute("role", "status");
-        t.innerHTML = `<div class="lp-nt-c"><span class="lp-nt-a">${ATOM}</span><div class="lp-nt-m"><p class="lp-nt-h"><span>${n.w}</span><span>сейчас</span></p><b class="lp-nt-t">${n.t}</b><span class="lp-nt-b">${n.b}</span>` +
-          (n.ac ? `<span class="lp-nt-ac"><button type="button" data-lp="nth">♥ Отметить</button><button type="button" data-lp="see:pa">Открыть</button></span>` : "") +
-          `</div><button type="button" class="lp-nt-x" data-lp="ntx" aria-label="Закрыть уведомление">×</button></div>`;
-        sl.classList.add("yl-has"); sl.appendChild(t); void t.offsetWidth; t.classList.add("yl-in");
-        const hold = () => { clearTimeout(t._h); t._h = setTimeout(() => ntOff(t), n.ac ? 9000 : 6000); };
-        hold(); t.addEventListener("pointerenter", () => clearTimeout(t._h)); t.addEventListener("pointerleave", hold);
-      }
+      /* окна шагов «Как это работает»: кадры по очереди; без анимаций — сразу последний кадр */
+      let md = null, mdT = [], mdBack = null;
+      const mdClear = () => { mdT.forEach(clearTimeout); mdT = []; };
+      const mdGo = n => { if(!md) return;
+        md.querySelectorAll("[data-s]").forEach(e => e.classList.toggle("yl-on", +e.dataset.s <= n));
+        md.querySelectorAll("[data-h]").forEach(e => e.classList.toggle("yl-off", +e.dataset.h <= n));
+        md.querySelectorAll("[data-f]").forEach(e => e.classList.toggle("yl-f", +e.dataset.f <= n));
+        md.querySelectorAll(".lp-md-cap li").forEach((li, i) => { li.classList.toggle("yl-on", i + 1 === n); li.classList.toggle("yl-done", i + 1 < n); }); };
+      const mdPlay = () => { mdClear(); if(still){ mdGo(4); return; } mdGo(0); [1, 2, 3, 4].forEach(n => mdT.push(setTimeout(() => mdGo(n), 350 + (n - 1) * 1900))); };
+      const mdClose = quick => { if(!md) return; mdClear(); const w = md; md = null; root.classList.remove("yl-mdo"); w.classList.remove("yl-open"); setTimeout(() => w.remove(), quick || still ? 0 : 260); if(mdBack && mdBack.isConnected) try { mdBack.focus({ preventScroll: true }); } catch(e) {} };
+      const mdOpen = k => { if(!MDS[k]) return; mdClose(true); mdBack = document.activeElement;
+        const w = document.createElement("div"); w.className = "lp-md"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "lp-md-h"); w.setAttribute("data-k", k); w.innerHTML = mdHtml(k);
+        root.appendChild(w); md = w; root.classList.add("yl-mdo"); void w.offsetWidth; w.classList.add("yl-open"); try { w.querySelector(".lp-md-x").focus({ preventScroll: true }); } catch(e) {} mdPlay(); };
+      root.addEventListener("keydown", e => {
+        if(md && e.key === "Escape"){ e.preventDefault(); mdClose(); return; }
+        if(md && e.key === "Tab"){ const f = [...md.querySelectorAll("button")], a = f[0], z = f[f.length - 1]; if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } return; }
+        const z = e.target && e.target.closest && e.target.closest('.lp-zv[data-lp^="md:"]'); if(z && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); mdOpen(z.getAttribute("data-lp").slice(3)); } });
       const open = u => { try { window.open(u, "_blank", "noopener"); } catch(e) { location.href = u; } };
       const invite = () => { if(SITE){ open(SITE + "/?invite=1"); return; } const a = card.querySelector("#yd-inv"); go("login"); if(a) a.click(); else focusIn("input, button"); flash(); };
       root.addEventListener("click", e => {
         const b = e.target.closest && e.target.closest("[data-lp]"); if(!b || !root.contains(b)) return;
         const p = b.getAttribute("data-lp"), i = p.indexOf(":"), a = i < 0 ? p : p.slice(0, i), v = i < 0 ? "" : p.slice(i + 1);
-        if(a === "to"){ if(SITE && v === "login") open(SITE); else go(v); }
+        if(md && md.contains(b) && !/^md[xrs]$/.test(a)) mdClose(true);   /* кнопка внизу окна: закрываем окно и делаем действие */
+        if(a === "md") mdOpen(v);
+        else if(a === "mdx") mdClose();
+        else if(a === "mdr") mdPlay();
+        else if(a === "mds"){ mdClear(); mdGo(+v); }
+        else if(a === "to"){ if(SITE && v === "login") open(SITE); else go(v); }
         else if(a === "form"){ if(typeof window.ydSupport === "function") window.ydSupport(v === "login" ? { topic: "Не могу войти" } : { mode: v }); }
         else if(a === "theme") flipTheme();
         else if(a === "faq") faq(+v);
         else if(a === "fq"){ go("faq"); if(qs[+v] && !qs[+v].classList.contains("yl-open")) faq(+v); }
         else if(a === "inv") invite();
         else if(a === "see"){ D.act("role", v); go("win"); }
-        else if(a === "nt") ntf(v);
-        else if(a === "ntx"){ const t = b.closest(".lp-nt"); if(t) ntOff(t); }
-        else if(a === "nth"){ const t = b.closest(".lp-nt"); if(t){ t.querySelector(".lp-nt-t").textContent = "Отмечено ♥"; t.querySelector(".lp-nt-b").textContent = "Миша увидит"; const x = t.querySelector(".lp-nt-ac"); if(x) x.remove(); setTimeout(() => { ntOff(t); ntf("st"); }, 1100); } }
         else if(a === "show"){ if(v === "pk" || v === "inv") go("login"); else { D.show(v); go("win"); } }
         else (P && P.el.contains(b) ? P : D).act(a, v, b);
       });
