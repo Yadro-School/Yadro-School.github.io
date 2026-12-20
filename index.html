@@ -9581,12 +9581,24 @@ function runPanelHtml(a){
 /* ================= Чаты: бот живёт в закреплённом чате ================= */
 const CHAT_KEY = "bai-chat-v1";
 const BOT_HELLO = "Привет! Я бот платформы. Вижу ваше расписание, оценки, домашку и контрольные — спрашивайте.";
-const AI_HELLO = "Привет! Я помощник по учёбе. Спрашивай что угодно по предметам: объясню тему, отвечу на вопрос, разберу пример. Готовые решения домашки не даю, но покажу, как их сделать.";
+/* сборка 725: «Помощник» и «Бот Ядра» — один «Помощник Ядра»: по учёбе отвечает по учебникам школы, о расписании и оценках — по данным платформы */
+const AI_HELLO = "Привет! Я помощник Ядра. Подскажу, что задано и когда контрольная, разберу оценки. А по учёбе отвечаю по учебникам школы: объясню тему так, как в учебнике, и назову страницу. Готовые решения домашки не даю, но покажу, как их сделать.";
+const AI_HELLO_OLD = "Привет! Я помощник по учёбе.";
 const FRESH = new WeakSet(), SWAP = new WeakSet(), DELIV = new WeakSet();
 const CHAT = { q: "", open: "ai", view: "list", busy: false, draft: "", ctl: null, msgs: {}, sel: null, reply: null, edit: null, pk: -1, hold: false, att: [], an: null };
 try { CHAT.msgs = JSON.parse(localStorage.getItem(CHAT_KEY) || "{}") || {}; } catch(e) { CHAT.msgs = {}; }
 if(!Array.isArray(CHAT.msgs.ai) || !CHAT.msgs.ai.length) CHAT.msgs.ai = [{ f: "bot", x: AI_HELLO, t: new Date().toISOString() }];
 if(!Array.isArray(CHAT.msgs.bot) || !CHAT.msgs.bot.length) CHAT.msgs.bot = [{ f: "bot", x: BOT_HELLO, t: new Date().toISOString() }];
+/* сборка 725: переписка с «Ботом Ядра» один раз переезжает в общий чат помощника; старое приветствие заменяется новым */
+try {
+  if(CHAT.msgs.ai[0] && CHAT.msgs.ai[0].f === "bot" && String(CHAT.msgs.ai[0].x).startsWith(AI_HELLO_OLD)) CHAT.msgs.ai[0].x = AI_HELLO;
+  if(!localStorage.getItem("bai-chat-one")){
+    const extra = CHAT.msgs.bot.filter(m => m && m.x && m.x !== BOT_HELLO);
+    if(extra.length) CHAT.msgs.ai = CHAT.msgs.ai.concat(extra).sort((a, b) => (new Date(a.t) - new Date(b.t)) || 0);
+    CHAT.msgs.bot = [{ f: "bot", x: BOT_HELLO, t: new Date().toISOString() }];
+    localStorage.setItem("bai-chat-one", "1"); localStorage.setItem(CHAT_KEY, JSON.stringify(CHAT.msgs));
+  }
+} catch(e) {}
 function chatSave(){ try { const o = {}; Object.keys(CHAT.msgs).forEach(k => { if(Array.isArray(CHAT.msgs[k])) o[k] = CHAT.msgs[k].slice(-80); }); localStorage.setItem(CHAT_KEY, JSON.stringify(o, (k, v) => k === "url" && typeof v === "string" && v.startsWith("blob:") ? undefined : v)); } catch(e) {} }
 const QUICK_AI = ["Объясни тему простыми словами", "С чего начать подготовку к контрольной?", "Как лучше выучить правило?", "Проверь мой ответ"];
 const QUICK = ["Что задано на завтра?", "Какой у меня средний балл?", "Когда ближайшая контрольная?", "Какая оценка нужна, чтобы выйти на 8?"];
@@ -9729,12 +9741,10 @@ const CHATS = () => {
   return [...arr.filter(c => c.pin), ...arr.filter(c => !c.pin)];
 };
 const CHATS_BASE = () => RCH.on ? [
-  { id: "ai", name: "Помощник", av: "ai", pin: true, bot: true, ai: true, sub: "ИИ-помощник" },
-  { id: "bot", name: "Бот Ядра", av: "bot", pin: true, bot: true, sub: "Бот · отвечает по вашим данным" },
+  { id: "ai", name: "Помощник Ядра", av: "ai", pin: true, bot: true, ai: true, sub: "ИИ · учебники школы и ваши данные" },
   ...RCH.chats.map(rchConv)
 ] : [
-  { id: "ai", name: "Помощник", av: "ai", pin: true, bot: true, ai: true, sub: "ИИ-помощник" },
-  { id: "bot", name: "Бот Ядра", av: "bot", pin: true, bot: true, sub: "Бот · отвечает по вашим данным" },
+  { id: "ai", name: "Помощник Ядра", av: "ai", pin: true, bot: true, ai: true, sub: "ИИ · учебники школы и ваши данные" },
   { id: "class", name: "8 «А» — общий", av: "8А", avc: "var(--good)", sub: "28 участников", demo: true, kind: "group", owner: "me" },
   { id: "hw", name: "Домашка 8 «А»", av: "ДЗ", avc: "var(--margin)", sub: "задания от старосты", demo: true, kind: "group", owner: "Староста" },
   { id: "klass", name: "Классный час", av: "КЧ", avc: "var(--zero)", sub: "ведёт Ирина Петровна", demo: true, kind: "group", owner: "Ирина Петровна" },
@@ -9774,18 +9784,35 @@ const AI_RULES = "Ты — учебный помощник школьника 8 
 /* сборка 693: правила — отдельным системным сообщением, а вопрос ученика идёт первым и без длинной обёртки.
    Раньше правила (2,8 тыс. знаков) стояли перед каждым вопросом, модель «теряла» сам вопрос и отвечала шаблоном «Опишите вашу задачу». */
 const AI_RULES_S = "Отвечай именно на этот вопрос, сразу и по делу, без приветствия и без встречных вопросов. Понять тему — объясни прямо и дай короткий пример. Решить конкретное задание за ученика — готовый ответ не давай: правило, похожий пример с другими числами, первый шаг. По-русски, просто, до 8–10 строк.";
-const aiGuardMsgs = list => {
+const aiGuardMsgs = (list, extra) => {
   const L = list.filter(m => m && m.content).map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 2000) }));
   for(let i = L.length - 1; i >= 0; i--) if(L[i].role === "user"){ L[i].content = L[i].content + "\n\n(" + AI_RULES_S + ")"; break; }
-  return [{ role: "system", content: AI_RULES }, ...L];
+  return [{ role: "system", content: AI_RULES + (extra ? TB_AI + extra : "") }, ...L];
 };
+/* сборка 725: учебники школы живут в скрипте библиотеки (window.yadroTb); без него помощник отвечает как раньше */
+const TB_AI = "\n\n=== ПОМОЩНИК ЯДРА ===\n", TB0 = { text: "", src: [], books: 0 };
+const tbAsk = (q, h) => window.yadroTb ? window.yadroTb.context(q, h).catch(() => TB0) : Promise.resolve(TB0);
+const tbSrc = src => window.yadroTb && src.length ? window.yadroTb.src(src) : "";
+const tbNone = t => !!(window.yadroTb && window.yadroTb.notFound(t));
+const tbShort = q => (window.yadroTb ? window.yadroTb.tok(q).length : 9) < 3;
+/* сборка 725: если сервер ИИ не принял системное сообщение, данные платформы и отрывки из учебников не теряются — идут перед последним вопросом */
+function aiFold(m){
+  const s = String(m[0].content || ""), k = s.indexOf(TB_AI), rest = m.slice(1).map(x => ({ ...x }));
+  if(k >= 0){ const u = rest.map(x => x.role).lastIndexOf("user"); if(u >= 0) rest[u].content = s.slice(k + TB_AI.length, k + TB_AI.length + 9000) + "\n\nВОПРОС: " + rest[u].content; }
+  return rest;
+}
+/* единый помощник: кто он, данные платформы (расписание, оценки, домашка, контрольные) и отрывки из учебников */
+function aiOneCtx(tb){
+  const who = String(DATA.student || "").replace(/\s*класс\s*$/, "").trim();
+  return `Ты «Помощник Ядра» — единый помощник школьной платформы${who ? " для ученика " + who : ""}${DATA.studentName ? " по имени " + DATA.studentName : ""}. Вопросы о расписании, оценках, домашке и контрольных — отвечай коротко, как в мессенджере, только по данным платформы ниже; если данных не хватает, честно скажи. Оценки по 10-балльной шкале, коэффициент до 2, итог за четверть округляется с x,50 вверх. Вопросы по учёбе — по правилам выше и по учебникам школы.${platformContext("all").slice(0, 9000)}${tb && tb.text ? tb.text : ""}`;
+}
 /* если сервер ИИ не принял системное сообщение — тот же запрос без него (правила уже есть в последнем вопросе) */
 let AI_NOSYS = false;
 async function aiFetchMsgs(body, signal){
   const m = body.messages || [], sys = m[0] && m[0].role === "system";
-  if(sys && AI_NOSYS) return aiFetch({ ...body, messages: m.slice(1) }, signal);
+  if(sys && AI_NOSYS) return aiFetch({ ...body, messages: aiFold(m) }, signal);
   const r = await aiFetch(body, signal);
-  if(r.status === 400 && sys){ AI_NOSYS = true; return aiFetch({ ...body, messages: m.slice(1) }, signal); }
+  if(r.status === 400 && sys){ AI_NOSYS = true; return aiFetch({ ...body, messages: aiFold(m) }, signal); }
   return r;
 }
 /* похоже на просьбу решить конкретное задание (тип Б) */
@@ -9809,10 +9836,20 @@ async function aiChatSend(q){
     AIC.prov = aiAuto(q);
     const hist = CHAT.msgs.ai.slice(0, idx).filter(m => m.x && !m.err).slice(-10).map(m => ({ role: m.f === "me" ? "user" : "assistant", content: (m.r ? "(в ответ на: «" + String(m.r.x).slice(0, 200) + "») " : "") + m.x }));
     while(hist.length && hist[0].role === "assistant") hist.shift();
-    const ctl = CHAT.ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 40000);
-    let r; try { r = await aiFetchMsgs({ provider: AIC.prov, messages: aiGuardMsgs(hist) }, ctl.signal); } finally { clearTimeout(tm); }
-    const j = await r.json().catch(() => ({})); if(!r.ok || !j.text) throw new Error(j.error || "сервер не ответил вовремя (код " + r.status + ")");
-    CHAT.msgs.ai[idx].x = aiSafe(j.text, q); CHAT.msgs.ai[idx].mdl = AIC.prov; SWAP.add(CHAT.msgs.ai[idx]);
+    const ctl = CHAT.ctl = new AbortController();
+    /* сборка 725: сначала ищем в учебниках школы (короткий уточняющий вопрос — вместе с прошлым), потом спрашиваем модель */
+    const prevQ = (hist.filter(m => m.role === "user").slice(-2, -1)[0] || {}).content || "";
+    const tb = await tbAsk(q, tbShort(q) ? String(prevQ).slice(0, 300) : "");
+    if(ctl.signal.aborted){ const e = new Error("Остановлено"); e.name = "AbortError"; throw e; }
+    const tm = setTimeout(() => ctl.abort(), 45000), msgs = aiGuardMsgs(hist, aiOneCtx(tb));
+    let j = null, r = null, last = "";
+    try { for(const prov of [AIC.prov || "yandex", AIC.prov === "gigachat" ? "yandex" : "gigachat"]){
+        r = await aiFetchMsgs({ provider: prov, messages: msgs }, ctl.signal); j = await r.json().catch(() => ({}));
+        if(r.ok && j.text){ AIC.prov = prov; break; } last = j.error || "сервер не ответил вовремя (код " + r.status + ")"; j = null; if(r.status === 401 || r.status === 429) break; } }
+    finally { clearTimeout(tm); }
+    if(!j) throw new Error(last);
+    let ans = aiSafe(j.text, q); if(tb.src.length && !tbNone(ans) && ans === j.text) ans += "\n\n" + tbSrc(tb.src);
+    CHAT.msgs.ai[idx].x = ans; CHAT.msgs.ai[idx].mdl = AIC.prov; SWAP.add(CHAT.msgs.ai[idx]);
   }catch(e){
     CHAT.msgs.ai[idx].err = true;
     CHAT.msgs.ai[idx].x = e && e.name === "AbortError" ? "Остановлено или модель отвечает слишком долго. Попробуй ещё раз." : e instanceof TypeError ? "Нет связи с сервером ИИ. Помощник работает на основном сайте платформы, не в предпросмотре." : "Не получилось получить ответ. " + (e.message || "");
@@ -15635,7 +15672,7 @@ document.addEventListener("click", e => {
   if(e.target.closest("[data-wi-clear]")){ state.wi.add = []; renderGrades(); return; }
   const sb = e.target.closest(".sortbtn"); if(sb){ const box = sb.closest(".sortbox"); document.querySelectorAll(".sortbox.open").forEach(x => { if(x !== box){ x.classList.remove("open"); } }); const o = box.classList.toggle("open"); sb.setAttribute("aria-expanded", String(o)); if(o) placeSortMenu(box); return; }
   const so = e.target.closest("[data-set]"); if(so){ if(!so.disabled) applySetting(so.dataset.set, so.dataset.val); return; }
-  const ab = e.target.closest("[data-askbot]"); if(ab){ try { tgReset(); } catch(err) {} CHAT.open = "bot"; CHAT.view = "chat"; CHAT.draft = ab.dataset.askbot; location.hash = "chats"; showTab("chats", true); try { renderChats(); } catch(err) {} return; }
+  const ab = e.target.closest("[data-askbot]"); if(ab){ try { tgReset(); } catch(err) {} CHAT.open = "ai"; CHAT.view = "chat"; CHAT.draft = ab.dataset.askbot; location.hash = "chats"; showTab("chats", true); try { renderChats(); } catch(err) {} return; }
   const fx = e.target.closest("[data-fin-x]"); if(fx){ state.gradeFin = null; renderGrades(); return; }
   const fn = e.target.closest("[data-fin]"); if(fn){ const k = +fn.dataset.fin; showTab("grades", true); state.gradeFin = k; renderGrades(); return; }
   const gf = e.target.closest("[data-gflt]"); if(gf){ state.gradeFlt = gf.dataset.gflt; renderGrades(); return; }
@@ -15819,9 +15856,10 @@ async function aiSend(q){
   AIC.msgs.push({ role: "user", content: q }); aiAdd("user", q); AIC.prov = aiAuto(q);
   const w = aiAdd("bot", "Думаю…", "ai-w");
   try{
-    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 40000); const r = await aiFetchMsgs({ provider: AIC.prov, subject: AIC.ctx.subject, task: AIC.ctx.task, messages: aiGuardMsgs(AIC.msgs) }, ac.signal);
+    const tb = await tbAsk(q, (AIC.ctx && AIC.ctx.subject || "") + " " + (AIC.ctx && AIC.ctx.task || "").slice(0, 200));   // сборка 725: учебник по предмету задания
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 40000); const r = await aiFetchMsgs({ provider: AIC.prov, subject: AIC.ctx.subject, task: AIC.ctx.task, messages: aiGuardMsgs(AIC.msgs, tb.text ? tb.text.trim() : "") }, ac.signal);
     clearTimeout(tm); const j = await r.json().catch(() => ({})); if(!r.ok || !j.text) throw new Error(j.error || "сервер не ответил вовремя (код " + r.status + ")");
-    j.text = aiSafe(j.text, "реши " + (AIC.ctx && AIC.ctx.task || "") + " " + ((AIC.msgs.filter(m => m.role === "user").pop() || {}).content || "")); AIC.msgs.push({ role: "assistant", content: j.text }); w.classList.remove("ai-w"); w.textContent = j.text; const mt = document.createElement("span"); mt.className = "tg-mdl " + AIC.prov; mt.textContent = AIC.prov === "gigachat" ? "GigaChat" : "YandexGPT"; w.insertBefore(mt, w.firstChild);
+    { const raw = j.text; j.text = aiSafe(j.text, "реши " + (AIC.ctx && AIC.ctx.task || "") + " " + ((AIC.msgs.filter(m => m.role === "user").pop() || {}).content || "")); if(tb.src.length && j.text === raw && !tbNone(raw)) j.text += "\n\n" + tbSrc(tb.src); } AIC.msgs.push({ role: "assistant", content: j.text }); w.classList.remove("ai-w"); w.textContent = j.text; const mt = document.createElement("span"); mt.className = "tg-mdl " + AIC.prov; mt.textContent = AIC.prov === "gigachat" ? "GigaChat" : "YandexGPT"; w.insertBefore(mt, w.firstChild);
   }catch(e){ w.classList.remove("ai-w"); w.classList.add("ai-e"); const net = e instanceof TypeError; if(e.name === "AbortError"){ w.textContent = "Не получилось получить ответ. Модель не отвечает дольше 40 секунд, попробуйте ещё раз."; AIC.msgs.pop(); AIC.busy = false; return; } w.textContent = "Не получилось получить ответ. " + (net ? "Нет связи с сервером ИИ (адрес недоступен или заблокирован страницей)." : "Сервер ответил: " + (e.message || "ошибка")); console.error("AI", e); AIC.msgs.pop(); }
   AIC.busy = false; const m = document.getElementById("ai-m"); if(m) m.scrollTop = m.scrollHeight;
 }
@@ -17018,7 +17056,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "720";
+const BUILD = "725";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -22713,6 +22751,35 @@ document.addEventListener("error", function(e){
 .mt-ch.set{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
 .mt-drop{border-radius:13px;box-shadow:inset 0 0 0 1.5px var(--line);border:0;padding:22px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--muted);cursor:pointer;background:transparent;font:inherit;width:100%}
 .mt-drop:hover{box-shadow:inset 0 0 0 1.5px var(--pen)}
+/* сборка 725: учебники для помощника */
+.tb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.tb-ai{display:inline-flex;align-items:center;gap:4px;color:var(--pen);background:color-mix(in srgb,var(--pen) 12%,transparent)}
+.tb-empty{margin:0;max-width:62ch}
+.tbu .tgm-w{width:min(560px,calc(100vw - 24px))}
+.tb-drop{position:relative}
+.tb-drop:focus-within{box-shadow:inset 0 0 0 2px var(--pen)}
+.tb-f{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.tb-f .tgm-in{margin-top:2px}
+.tb-off .tgm-in{max-width:110px}
+.tb-chips{margin:4px 0 10px}
+.tb-chips .chip{padding:5px 11px;font-size:13px}
+.tb-chips .chip[aria-pressed="true"]{background:var(--pen);border-color:var(--pen);color:#fff}
+.tb-ck{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line);color:#fff}
+.pm-sw.on .tb-ck{background:var(--pen);box-shadow:none}
+.tb-err{margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad)}
+.tb-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.tb-prog{height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.tb-prog i{display:block;height:100%;background:var(--pen);transition:width .3s}
+.tb-sum{display:flex;flex-wrap:wrap;gap:6px}
+.tb-sum span{padding:4px 10px;border-radius:99px;font-size:12.5px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted)}
+.tb-sum b{color:var(--ink);font-weight:600}
+.tb-sum .w{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.tb-pv{max-height:200px;overflow:auto;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:13px;line-height:1.5;white-space:pre-wrap}
+.tb-pvn{display:flex;gap:6px;margin-top:6px}
+.tb-goto{display:inline-flex;align-items:center;gap:6px;padding:0 8px;font-size:12.5px;color:var(--muted)}
+.tb-goto input{width:56px;height:28px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;text-align:center}
+.tb-page p{margin:0}
+@media(max-width:600px){.tb-foot{flex-wrap:wrap}.tb-foot .tgm-btn{flex:1}}
 .mt-diff .r{display:grid;grid-template-columns:62px 104px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);font-size:13.5px}
 .mt-diff .r small{color:var(--muted);font-size:12px}
 @media(max-width:900px){
@@ -23721,11 +23788,13 @@ function lbShelfHtml(){
   const cont = last && last.id === LB_MAT.id ? (() => { const i = Math.max(0, LB_MAT.toc.findIndex(t => t[0] === (prog && prog.sec))); const pct = Math.round((i + 1) / LB_MAT.toc.length * 100);
     return `<button type="button" class="panel lb-go" data-lb-open="${esc(last.id)}" style="border:1px solid var(--line);max-width:430px">${lbCover(last)}<span style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span class="vc-note">Продолжить чтение</span><b style="font-weight:500">${esc((LB_MAT.toc[i] || [])[1] || last.title)}</b><span class="lb-pr"><span class="tr"><i style="width:${pct}%"></i></span>${pct}%</span></span></button>`; })() : "";
   const bkBtn = b => `<button type="button" class="lb-bk" data-lb-open="${esc(b.id)}">${lbCover(b)}<span><span class="t">${esc(b.title)}</span><small>${esc(b.by || "")}</small></span></button>`;
-  return vcHead(myCls() + " · " + books.length + " " + plural(books.length, ["учебник", "учебника", "учебников"]), "Библиотека",
-    `<div class="vc-sub"><label style="display:flex;align-items:center;gap:8px;height:38px;min-width:230px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);padding:0 12px;color:var(--muted)">${svg("M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-4-4", 15, 2)}<input id="lb-q" aria-label="Поиск по учебникам" placeholder="Учебник или тема" autocomplete="off" value="${esc(LB.q)}" style="border:0;outline:0;background:transparent;color:var(--ink);font:inherit;width:100%"></label>${staff ? `<button type="button" class="vc-b p" data-lb-add>${svg(IC.plus, 16)}Добавить учебник</button>` : ""}</div>`) +
+  const nAll = books.length + ((typeof DB !== "undefined" && DB && TBK.list) || []).length;
+  return vcHead(myCls() + " · " + nAll + " " + plural(nAll, ["учебник", "учебника", "учебников"]), "Библиотека",
+    `<div class="vc-sub"><label style="display:flex;align-items:center;gap:8px;height:38px;min-width:230px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);padding:0 12px;color:var(--muted)">${svg("M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-4-4", 15, 2)}<input id="lb-q" aria-label="Поиск по учебникам" placeholder="Учебник или тема" autocomplete="off" value="${esc(LB.q)}" style="border:0;outline:0;background:transparent;color:var(--ink);font:inherit;width:100%"></label>${tbCanUp() ? `<button type="button" class="vc-b p" data-tb-up>${svg(IC.up, 16)}Загрузить учебник</button>` : ""}${staff ? `<button type="button" class="vc-b ${tbCanUp() ? "" : "p"}" data-lb-add>${svg(IC.plus, 16)}${tbCanUp() ? "Ссылка или файл" : "Добавить учебник"}</button>` : ""}</div>`) +
   `<div style="display:flex;flex-direction:column;gap:14px">
   ${cont}
-  <section class="panel"><div class="panel-head"><h2>Учебники</h2></div>
+  ${tbShelfHtml()}
+  <section class="panel"><div class="panel-head"><h2>${typeof DB !== "undefined" && DB ? "Материалы и ссылки" : "Учебники"}</h2></div>
     <div class="lb-grid">${shown.map(bkBtn).join("") || `<p class="muted">Ничего не найдено.</p>`}</div></section>
   </div>`;
 }
@@ -23760,7 +23829,7 @@ function lbReaderHtml(){
 }
 function renderLibrary(){
   const el = $id("library"); if(!el) return;
-  el.innerHTML = LB.view === "reader" ? lbReaderHtml() : lbShelfHtml();
+  el.innerHTML = LB.view === "reader" ? lbReaderHtml() : LB.view === "tb" ? tbReaderHtml() : lbShelfHtml();
 }
 window.renderLibrary = renderLibrary;
 function lbAddModal(){
@@ -23830,6 +23899,392 @@ document.addEventListener("click", e => {
   if(g("[data-lb-mark]")){ const b = LB.book || LB_MAT; const m = LBS.marks[b.id] = LBS.marks[b.id] || {}; if(m[LB.sec || "s21"]) delete m[LB.sec || "s21"]; else m[LB.sec || "s21"] = 1; lbSave(); renderLibrary(); return; }
 });
 document.addEventListener("input", e => { if(e.target && e.target.id === "lb-q"){ LB.q = e.target.value; const el = $id("library"); const grid = el && el.querySelector(".lb-grid"); if(el){ const pos = e.target.selectionStart; renderLibrary(); const i = $id("lb-q"); if(i){ i.focus(); try { i.setSelectionRange(pos, pos); } catch(_) {} } } } });
+
+/* ============================================================
+   УЧЕБНИКИ ДЛЯ ПОМОЩНИКА (сборка 725)
+   Методист загружает учебник: PDF, EPUB, DOCX, FB2, TXT, сканы и фото страниц. Текст достаётся здесь, в браузере:
+   PDF — pdf.js, страницы-картинки и фото — Tesseract (русский словарь лежит в vendor/), EPUB и DOCX — свой распаковщик zip.
+   На сервер уходит только текст по страницам: карточка tb/<id> и части tbx/<id>/<n> (читают все, кто вошёл; пишет методист и руководство).
+   Помощник ищет ответ в учебниках прямо в браузере (BM25 по фрагментам страниц) и отправляет модели только 3–5 найденных
+   отрывков с номерами страниц: отвечает так, как написано в учебнике, и называет страницу.
+   ============================================================ */
+const TB_UP_R = ["methodist", "zavuch", "deputy", "director", "admin"];
+const tbCanUp = () => TB_UP_R.includes(vcRole());
+const TBK = { list: null, at: 0, busy: null, books: {}, err: "" };
+const TB_PART = 300000, TB_CHUNK = 900;
+
+/* текст учебников кэшируется в IndexedDB этого браузера (по версии учебника): второй вопрос не качает учебник заново */
+let TBK_DB = null;
+function tbkDb(){ return new Promise((res, rej) => { if(TBK_DB) return res(TBK_DB); if(!window.indexedDB) return rej(new Error("нет IndexedDB"));
+  const rq = indexedDB.open("yadro-tbk", 1); rq.onupgradeneeded = () => rq.result.createObjectStore("books");
+  rq.onsuccess = () => { TBK_DB = rq.result; res(TBK_DB); }; rq.onerror = () => rej(rq.error); }); }
+function tbkIdb(mode, fn){ return tbkDb().then(db => new Promise((res, rej) => { const t = db.transaction("books", mode), r = fn(t.objectStore("books")); t.oncomplete = () => res(r && "result" in r ? r.result : undefined); t.onerror = () => rej(t.error); })).catch(() => null); }
+
+function tbkList(force){
+  if(typeof DB === "undefined" || !DB) return Promise.resolve(TBK.list || []);
+  if(TBK.list && !force && Date.now() - TBK.at < 5 * 60e3) return Promise.resolve(TBK.list);
+  if(TBK.busy) return TBK.busy;
+  TBK.busy = DB.collection("tb").get().then(s => {
+    TBK.list = s.docs.map(d => d.data()).filter(b => b && b.id && b.title).sort((a, b) => (a.subj + " " + a.title).localeCompare(b.subj + " " + b.title, "ru"));
+    TBK.at = Date.now(); TBK.err = ""; return TBK.list;
+  }).catch(e => { TBK.err = (e && e.message) || "нет связи с сервером"; if(!TBK.list) TBK.list = []; return TBK.list; }).finally(() => { TBK.busy = null; });
+  return TBK.busy;
+}
+async function tbkPages(b){
+  const mem = TBK.books[b.id]; if(mem && mem.ver === b.ver) return mem;
+  let rec = await tbkIdb("readonly", s => s.get(b.id));
+  if(!rec || rec.ver !== b.ver){
+    const parts = await Promise.all(Array.from({ length: b.parts }, (_, n) => DB.doc("tbx/" + b.id + "/" + n).get().then(s => { if(!s.exists) throw new Error("часть " + (n + 1) + " не найдена"); return s.data().pg || []; })));
+    rec = { ver: b.ver, pg: [].concat(...parts) }; tbkIdb("readwrite", s => s.put(rec, b.id));
+  }
+  return TBK.books[b.id] = { ver: b.ver, pg: rec.pg, idx: null };
+}
+
+/* ---------- поиск: слова → основы (лёгкий русский стеммер), BM25 по фрагментам ~900 знаков ---------- */
+const TB_STOP = new Set(("и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему когда даже ну ли если уже или ни быть был него до вас нибудь уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без чего раз тоже себе под будет ж тогда кто этот того потому этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех никогда можно при об другой хоть после над больше тот через эти нас про всего них какая много три эту моя свою этой перед лучше чуть том нельзя такой им более всегда между это такое объясни объяснить расскажи скажи помоги пожалуйста можешь нужно что-то какие каких который которая которые чем такое тема теме тему почему зачем как-то").split(" "));
+const TB_END = ["иями", "ями", "ами", "ого", "его", "ому", "ему", "ыми", "ими", "ией", "иям", "иях", "ость", "ости", "ться", "ется", "ются", "ешь", "ете", "ить", "ать", "ять", "еть", "уть", "ала", "ила", "ыла", "ела", "ают", "яют", "ует", "уют", "ах", "ях", "ов", "ев", "ей", "ой", "ий", "ый", "ая", "яя", "ое", "ее", "ые", "ие", "ую", "юю", "ам", "ям", "ом", "ем", "ия", "ии", "ию", "ы", "и", "а", "я", "о", "е", "у", "ю", "ь", "й"];
+const tbStem = w => { if(/^\d/.test(w) || w.length <= 3) return w; for(const e of TB_END) if(w.endsWith(e) && w.length - e.length >= 3) return w.slice(0, -e.length).slice(0, 8); return w.slice(0, 8); };
+const tbNorm = s => String(s || "").toLowerCase().replace(/ё/g, "е");
+const tbTok = s => (tbNorm(s).match(/[a-zа-я0-9]+/g) || []).filter(w => w.length >= 2 && !TB_STOP.has(w)).map(tbStem);
+function tbkChunks(pg){
+  const out = [];
+  for(const [p, t0] of pg){
+    const t = String(t0 || "").replace(/[ \t]+/g, " ").trim(); let i = 0;
+    while(i < t.length){ let j = Math.min(t.length, i + TB_CHUNK);
+      if(j < t.length){ const k = Math.max(t.lastIndexOf("\n", j), t.lastIndexOf(". ", j)); if(k > i + TB_CHUNK * .5) j = k + 1; }
+      const c = t.slice(i, j).trim(); if(c) out.push({ p, t: c }); i = j; }
+  }
+  return out;
+}
+function tbkIndex(book){
+  if(book.idx) return book.idx;
+  const ch = tbkChunks(book.pg), post = new Map(); let total = 0;
+  ch.forEach((c, i) => { const tk = tbTok(c.t), tf = new Map(); c.len = tk.length || 1; total += c.len; tk.forEach(w => tf.set(w, (tf.get(w) || 0) + 1)); tf.forEach((n, w) => { let a = post.get(w); if(!a) post.set(w, a = []); a.push([i, n]); }); });
+  return book.idx = { ch, post, avg: total / Math.max(1, ch.length) };
+}
+function tbkSearch(books, q, k){
+  const qt = [...new Set(tbTok(q))]; if(!qt.length) return [];
+  const need = Math.min(2, qt.length), hits = [];
+  for(const { meta, book } of books){
+    const I = tbkIndex(book), N = I.ch.length, sc = new Map(), mt = new Map();
+    for(const w of qt){ const a = I.post.get(w); if(!a) continue; const idf = Math.log(1 + (N - a.length + .5) / (a.length + .5));
+      for(const [i, n] of a){ const s = idf * n * 2.2 / (n + 1.2 * (.25 + .75 * I.ch[i].len / I.avg)); sc.set(i, (sc.get(i) || 0) + s); mt.set(i, (mt.get(i) || 0) + 1); } }
+    sc.forEach((s, i) => { const m = mt.get(i); if(m >= need) hits.push({ meta, c: I.ch[i], s: s * (.5 + m / qt.length) }); });
+  }
+  hits.sort((a, b) => b.s - a.s);
+  const out = [], seen = {};
+  for(const h of hits){ const key = h.meta.id + ":" + h.c.p; if((seen[key] = (seen[key] || 0) + 1) > 2) continue; out.push(h); if(out.length >= k) break; }
+  return out;
+}
+/* класс ученика (или ребёнка у родителя): учебники других классов не ищем. Сотрудникам — все учебники */
+function tbkGrade(){ const r = vcRole(); if(r && r !== "student" && r !== "parent") return 0; const g = parseInt(myCls(), 10); return g >= 1 && g <= 11 ? g : 0; }
+function tbkPick(list, q, hint){
+  const g = tbkGrade(), L = list.filter(b => !g || !b.grades || !b.grades.length || b.grades.includes(g));
+  const text = tbNorm(hint + " " + q), qs = new Set(tbTok(hint + " " + q));
+  const subj = L.filter(b => { const s = tbNorm(b.subj); return text.includes(s) || tbTok(s).some(w => w.length >= 4 && qs.has(w)); });
+  return subj.length ? subj : L;
+}
+const tbPaged = b => b.src === "pdf" || b.src === "img";
+const tbPg = (b, p) => tbPaged(b) ? (p > 0 ? "с. " + p : "вступление") : "фрагмент " + p;
+/* отрывки из учебников для вопроса: { text — в системное сообщение, src — найденные отрывки, books — сколько учебников смотрели } */
+async function tbkContext(q, hint){
+  const r = { text: "", src: [], books: 0 };
+  try {
+    const list = await tbkList(); if(!list.length) return r;
+    const pick = tbkPick(list, q, hint || "").slice(0, 12), loaded = [];
+    for(const b of pick){ try { loaded.push({ meta: b, book: await tbkPages(b) }); } catch(e) {} }
+    r.books = loaded.length; if(!loaded.length) return r;
+    const hits = tbkSearch(loaded, (hint ? hint + " " : "") + q, 5);
+    if(!hits.length){ r.text = "\n\nУЧЕБНИКИ ШКОЛЫ: в учебниках (" + loaded.map(x => "«" + x.meta.title + "»").join(", ").slice(0, 600) + ") по этому вопросу ничего не нашлось. Если вопрос по учёбе — скажи об этом одной фразой и ответь кратко по школьной программе."; return r; }
+    r.src = hits;
+    r.text = "\n\nУЧЕБНИКИ ШКОЛЫ — отрывки из учебников, по которым учатся в школе. На вопрос по учёбе отвечай ИМЕННО по ним: теми же определениями, формулировками, обозначениями и способом решения, что в учебнике, не добавляй того, чего там нет. Если отрывки не отвечают на вопрос — так и скажи: «в учебнике этого нет». В конце ответа укажи учебник и страницу в скобках.\n" +
+      hits.map((h, i) => `[${i + 1}] «${h.meta.title}»${h.meta.author ? ", " + h.meta.author : ""}, ${tbPg(h.meta, h.c.p)}:\n${h.c.t}`).join("\n\n");
+  } catch(e) {}
+  return r;
+}
+function tbkSrcLine(src){
+  const top = src.length ? src[0].s : 0, by = new Map(); src.filter(h => h.s >= top * .6).forEach(h => { const a = by.get(h.meta) || []; if(!a.includes(h.c.p)) a.push(h.c.p); by.set(h.meta, a); });
+  return "По учебнику: " + [...by.entries()].map(([b, ps]) => "«" + b.title + "», " + (tbPaged(b) ? "с. " + ps.filter(p => p > 0).sort((x, y) => x - y).join(", ") : "фрагмент " + ps.sort((x, y) => x - y).join(", "))).join("; ").replace(/, с\. (;|$)/g, "$1");
+}
+const tbkNotFound = t => /(в\s+учебник\w*\s+(этого\s+)?(нет|не\s+наш|ничего\s+не)|не\s+нашл\w*\s+в\s+учебник)/i.test(String(t || ""));
+
+/* ---------- извлечение текста ---------- */
+const tbKind = f => { const n = (f.name || "").toLowerCase(); return /\.pdf$/.test(n) ? "pdf" : /\.epub$/.test(n) ? "epub" : /\.docx$/.test(n) ? "docx" : /\.fb2$/.test(n) ? "fb2" : /\.(txt|md)$/.test(n) ? "txt" : (f.type || "").startsWith("image/") || /\.(jpe?g|png|webp|bmp)$/.test(n) ? "img" : ""; };
+const tbStopErr = () => { const e = new Error("Остановлено"); e.stop = true; return e; };
+const tbLetters = s => (String(s).match(/[a-zа-яё]/gi) || []).length;
+/* zip без библиотек: центральный каталог + DecompressionStream("deflate-raw") */
+async function tbZip(buf){
+  const u = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder(); let e = -1;
+  for(let i = u.length - 22; i >= Math.max(0, u.length - 66000); i--) if(dv.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  if(e < 0) throw new Error("файл повреждён или это не EPUB/DOCX");
+  const n = dv.getUint16(e + 10, true), files = new Map(); let p = dv.getUint32(e + 16, true);
+  for(let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++){
+    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    files.set(td.decode(u.subarray(p + 46, p + 46 + nl)), async () => {
+      const st = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = u.subarray(st, st + size);
+      if(method === 0) return raw; if(method !== 8) throw new Error("неизвестное сжатие внутри файла");
+      if(typeof DecompressionStream !== "function") throw new Error("браузер не умеет распаковывать: обновите его или загрузите PDF");
+      return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    });
+    p += 46 + nl + xl + cl;
+  }
+  return files;
+}
+const tbZipText = async (Z, name) => { const f = Z.get(name) || Z.get(decodeURIComponent(name)); return f ? new TextDecoder().decode(await f()) : ""; };
+/* HTML/XHTML → текст абзацами (скрипты не выполняются: DOMParser) */
+function tbHtmlText(s){
+  const d = new DOMParser().parseFromString(String(s).replace(/<\/(p|div|h[1-6]|li|tr|section|blockquote|title)>|<br\s*\/?>/gi, "$&\n"), "text/html");
+  d.querySelectorAll("script,style,head").forEach(x => x.remove());
+  return (d.body ? d.body.textContent : "").replace(/[ \t\u00a0]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+/* текст без страниц (EPUB, DOCX, FB2, TXT) режем на «фрагменты» ~2500 знаков по абзацам */
+function tbPseudo(text){
+  const out = [], P = String(text).split(/\n+/); let cur = "";
+  for(const p of P){ if(cur && cur.length + p.length > 2500){ out.push(cur); cur = ""; } cur += (cur ? "\n" : "") + p; while(cur.length > 4000){ out.push(cur.slice(0, 2500)); cur = cur.slice(2500); } }
+  if(cur.trim()) out.push(cur);
+  return out.map((t, i) => [i + 1, t]);
+}
+let TB_TESS = null;
+async function tbOcr(src){
+  if(!window.Tesseract) await loadScript(LIBS.tess);
+  if(!TB_TESS) TB_TESS = await Tesseract.createWorker("rus", 1, TESS_OPTS());
+  const { data } = await TB_TESS.recognize(src); return String((data && data.text) || "").trim();
+}
+async function tbOcrEnd(){ if(TB_TESS){ try { await TB_TESS.terminate(); } catch(e) {} TB_TESS = null; } }
+async function tbPdf(file, st){
+  if(!window.pdfjsLib) await loadScript(LIBS.pdf);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  let title = "", author = ""; try { const md = await pdf.getMetadata(); title = (md && md.info && md.info.Title) || ""; author = (md && md.info && md.info.Author) || ""; } catch(e) {}
+  const pg = [], scans = [], N = pdf.numPages; let ocr = 0;
+  for(let i = 1; i <= N; i++){
+    if(st.stop) throw tbStopErr();
+    st.step("Читаю страницу " + i + " из " + N, i / N * (1 / 3));
+    const page = await pdf.getPage(i), tc = await page.getTextContent(), rows = new Map();
+    tc.items.forEach(it => { if(!it.str) return; const y = Math.round(it.transform[5] / 3); if(!rows.has(y)) rows.set(y, []); rows.get(y).push(it); });
+    const text = [...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, r]) => r.sort((a, b) => a.transform[4] - b.transform[4]).map(x => x.str).join(" ").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").replace(/([а-яёa-z])-\n([а-яёa-z])/gi, "$1$2");
+    if(tbLetters(text) < 40) scans.push(i);
+    pg.push([i, text]); page.cleanup();
+  }
+  for(let k = 0; k < scans.length; k++){
+    if(st.stop) throw tbStopErr();
+    const i = scans[k]; st.step("Распознаю скан: страница " + i + " (" + (k + 1) + " из " + scans.length + ")", 1 / 3 + (k + 1) / scans.length * (2 / 3));
+    const page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(2.2, 1800 / Math.max(1, v1.width)) });
+    const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; page.cleanup();
+    const t = await tbOcr(c); c.width = c.height = 0;
+    if(tbLetters(t) > tbLetters(pg[i - 1][1]) + 20){ pg[i - 1][1] = t; ocr++; }
+  }
+  await tbOcrEnd(); try { pdf.destroy(); } catch(e) {}
+  return { pg, title, author, src: "pdf", ocr };
+}
+async function tbImages(files, st){
+  const L = [...files].sort((a, b) => a.name.localeCompare(b.name, "ru", { numeric: true })), pg = [];
+  for(let i = 0; i < L.length; i++){ if(st.stop) throw tbStopErr(); st.step("Распознаю фото " + (i + 1) + " из " + L.length, (i + 1) / L.length); pg.push([i + 1, await tbOcr(L[i])]); }
+  await tbOcrEnd();
+  return { pg, title: "", author: "", src: "img", ocr: L.length };
+}
+async function tbEpub(file, st){
+  st.step("Распаковываю EPUB", .1);
+  const Z = await tbZip(await file.arrayBuffer()), P = new DOMParser(), xml = s => P.parseFromString(s, "application/xml");
+  const rf = xml(await tbZipText(Z, "META-INF/container.xml")).getElementsByTagName("rootfile")[0];
+  const opfPath = rf && rf.getAttribute("full-path"); if(!opfPath) throw new Error("в EPUB нет оглавления (content.opf)");
+  const opf = xml(await tbZipText(Z, opfPath)), base = opfPath.includes("/") ? opfPath.replace(/[^/]*$/, "") : "";
+  const man = {}; [...opf.getElementsByTagName("item")].forEach(x => { man[x.getAttribute("id")] = x.getAttribute("href"); });
+  const spine = [...opf.getElementsByTagName("itemref")].map(x => man[x.getAttribute("idref")]).filter(Boolean);
+  const meta = n => { const e = opf.getElementsByTagNameNS("*", n)[0]; return e ? e.textContent.trim() : ""; };
+  let text = "";
+  for(let i = 0; i < spine.length; i++){ if(st.stop) throw tbStopErr(); st.step("Читаю главу " + (i + 1) + " из " + spine.length, (i + 1) / spine.length);
+    const href = (base + spine[i]).split("#")[0].replace(/[^/]+\/\.\.\//g, ""); text += "\n\n" + tbHtmlText(await tbZipText(Z, href)); }
+  return { pg: tbPseudo(text.trim()), title: meta("title"), author: meta("creator"), src: "epub", ocr: 0 };
+}
+async function tbDocx(file, st){
+  st.step("Распаковываю DOCX", .2);
+  const Z = await tbZip(await file.arrayBuffer()), P = new DOMParser();
+  const doc = P.parseFromString(await tbZipText(Z, "word/document.xml"), "application/xml");
+  const paras = [...doc.getElementsByTagName("w:p")].map(p => [...p.getElementsByTagName("*")].map(x => x.nodeName === "w:t" ? x.textContent : x.nodeName === "w:tab" ? "\t" : x.nodeName === "w:br" ? "\n" : "").join("").trim());
+  if(!paras.length) throw new Error("в документе не нашлось текста");
+  let title = "", author = ""; try { const c = P.parseFromString(await tbZipText(Z, "docProps/core.xml"), "application/xml"); title = ((c.getElementsByTagNameNS("*", "title")[0] || {}).textContent || "").trim(); author = ((c.getElementsByTagNameNS("*", "creator")[0] || {}).textContent || "").trim(); } catch(e) {}
+  st.step("Готовлю текст", 1);
+  return { pg: tbPseudo(paras.filter(Boolean).join("\n")), title, author, src: "docx", ocr: 0 };
+}
+async function tbDecode(buf){
+  const head = new TextDecoder("latin1").decode(new Uint8Array(buf).subarray(0, 200)), enc = (/encoding=["']([\w-]+)["']/i.exec(head) || [])[1];
+  if(enc && !/utf-?8/i.test(enc)){ try { return new TextDecoder(enc).decode(buf); } catch(e) {} }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e) { return new TextDecoder("windows-1251").decode(buf); }
+}
+async function tbFb2(file, st){
+  st.step("Читаю FB2", .3);
+  const d = new DOMParser().parseFromString(await tbDecode(await file.arrayBuffer()), "application/xml");
+  const body = d.getElementsByTagName("body")[0]; if(!body) throw new Error("в FB2 нет текста");
+  const text = [...body.getElementsByTagName("*")].filter(x => ["p", "v", "subtitle", "text-author"].includes(x.localName)).map(x => x.textContent.trim()).filter(Boolean).join("\n");
+  const ti = d.getElementsByTagName("book-title")[0], au = d.getElementsByTagName("author")[0];
+  return { pg: tbPseudo(text), title: ti ? ti.textContent.trim() : "", author: au ? au.textContent.replace(/\s+/g, " ").trim() : "", src: "fb2", ocr: 0 };
+}
+async function tbExtract(files, st){
+  const kinds = files.map(tbKind);
+  if(kinds.some(k => !k)) throw new Error("этот формат не подходит. Можно: PDF, EPUB, DOCX, FB2, TXT или фото страниц (JPG, PNG). Старый .doc сохраните как DOCX или PDF");
+  if(files.length > 1 && kinds.some(k => k !== "img")) throw new Error("несколько файлов можно выбрать только для фото страниц. Учебник в PDF, EPUB или DOCX — одним файлом");
+  const k = kinds[0], f = files[0];
+  const r = k === "pdf" ? await tbPdf(f, st) : k === "img" ? await tbImages(files, st) : k === "epub" ? await tbEpub(f, st) : k === "docx" ? await tbDocx(f, st) : k === "fb2" ? await tbFb2(f, st) : { pg: tbPseudo(await tbDecode(await f.arrayBuffer())), title: "", author: "", src: "txt", ocr: 0 };
+  r.pg = r.pg.map(([p, t]) => [p, String(t || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+\n/g, "\n").trim().slice(0, 40000)]);
+  r.chars = r.pg.reduce((a, x) => a + x[1].length, 0);
+  if(tbLetters(r.pg.map(x => x[1]).join(" ")) < 200) throw new Error("в файле почти нет текста. Если это скан плохого качества — попробуйте фото страниц покрупнее");
+  return r;
+}
+
+/* ---------- загрузка и удаление ---------- */
+const tbClean = (s, n) => String(s || "").replace(/[\u0000-\u001f<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+async function tbUpload(meta, r, st){
+  const id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ver = Date.now(), off = Math.max(1, +meta.off || 1) - 1;
+  const pages = r.pg.map(([p, t]) => [tbPaged({ src: r.src }) ? Math.max(0, p - off) : p, t]);
+  const parts = []; let cur = [], len = 0;
+  for(const x of pages){ if(cur.length && (len + x[1].length > TB_PART || cur.length >= 2500)){ parts.push(cur); cur = []; len = 0; } cur.push(x); len += x[1].length; }
+  if(cur.length) parts.push(cur);
+  if(parts.length > 80) throw new Error("учебник слишком большой: больше 24 млн знаков");
+  for(let n = 0; n < parts.length; n++){
+    if(st.stop) throw tbStopErr();
+    st.step("Загружаю на платформу: часть " + (n + 1) + " из " + parts.length, (n + 1) / (parts.length + 1));
+    await DB.doc("tbx/" + id + "/" + n).set({ id, n, ver, pg: parts[n] });
+  }
+  const card = { id, title: tbClean(meta.title, 160), subj: tbClean(meta.subj, 60), grades: meta.grades.slice().sort((a, b) => a - b), parts: parts.length, pages: pages.length, chars: r.chars, ver, src: r.src };
+  const by = tbClean(window.__ydUser && window.__ydUser.name, 120); if(by) card.by = by;
+  const au = tbClean(meta.author, 160); if(au) card.author = au;
+  await DB.doc("tb/" + id).set(card);
+  TBK.books[id] = { ver, pg: pages, idx: null }; tbkIdb("readwrite", s => s.put({ ver, pg: pages }, id));
+  TBK.list = (TBK.list || []).concat(card); TBK.at = Date.now();
+  return card;
+}
+async function tbDelete(b){
+  await DB.doc("tb/" + b.id).delete();
+  for(let n = 0; n < b.parts; n++){ try { await DB.doc("tbx/" + b.id + "/" + n).delete(); } catch(e) {} }
+  TBK.list = (TBK.list || []).filter(x => x.id !== b.id); delete TBK.books[b.id]; tbkIdb("readwrite", s => s.delete(b.id));
+}
+
+/* ---------- полка и читалка ---------- */
+const tbGrades = b => { const g = b.grades || []; return !g.length ? "" : g.length === 1 ? String(g[0]) : g[g.length - 1] - g[0] === g.length - 1 ? g[0] + "–" + g[g.length - 1] : g.join(", "); };
+function tbShelfHtml(){
+  if(typeof DB === "undefined" || !DB) return "";
+  if(TBK.list === null || Date.now() - TBK.at > 5 * 60e3) tbkList().then(() => { if(LB.view === "shelf" && $id("library") && !$id("library").hidden) renderLibrary(); });
+  const L = TBK.list, up = tbCanUp(), q = LB.q.trim().toLowerCase();
+  const shown = (L || []).filter(b => !q || (b.title + " " + b.subj + " " + (b.author || "")).toLowerCase().includes(q));
+  const card = b => `<button type="button" class="lb-bk" data-tb-open="${esc(b.id)}">${lbCover({ subj: b.subj, title: b.title, grade: tbGrades(b) })}<span><span class="t">${esc(b.title)}</span><small>${esc(b.author || b.subj)}</small><span class="lb-src tb-ai">${svg(IC.spark, 11, 2)}помощник знает</span></span></button>`;
+  return `<section class="panel"><div class="panel-head"><h2>Учебники школы</h2><span class="aside">по ним отвечает помощник</span></div>
+    ${L === null ? `<p class="muted">Загружаю список…</p>` : shown.length ? `<div class="lb-grid">${shown.map(card).join("")}</div>`
+      : q && L.length ? `<p class="muted">Ничего не найдено.</p>`
+      : `<p class="muted tb-empty">${up ? "Загрузите учебник в PDF, EPUB, DOCX или фото страниц — помощник начнёт отвечать по нему: теми же определениями и с номером страницы." : "Методист ещё не загрузил учебники. Пока помощник отвечает по школьной программе."}</p>`}
+    ${TBK.err && L && !L.length ? `<p class="vc-note">Список не загрузился: ${esc(TBK.err)}</p>` : ""}</section>`;
+}
+function tbReaderHtml(){
+  const b = (TBK.list || []).find(x => x.id === LB.tb);
+  if(!b){ LB.view = "shelf"; return lbShelfHtml(); }
+  const bk = TBK.books[b.id], head = (x) => vcHead("Учебник школы · " + b.subj + (tbGrades(b) ? " · " + tbGrades(b) + " кл." : ""), b.title, x);
+  const back = `<button type="button" class="vc-b gh" data-lb-back>${svg(IC.left, 16)}Полка</button>`;
+  if(!bk || bk.ver !== b.ver){
+    if(!LB.tbBusy){ LB.tbBusy = 1; tbkPages(b).then(() => { LB.tbBusy = 0; renderLibrary(); }, e => { LB.tbBusy = 0; LB.view = "shelf"; tgToast("Не получилось открыть учебник: " + ((e && e.message) || "нет связи")); renderLibrary(); }); }
+    return head(`<div class="vc-sub">${back}</div>`) + `<section class="panel"><p class="muted" style="margin:0">Открываю учебник…</p></section>`;
+  }
+  const n = bk.pg.length, i = Math.max(0, Math.min(n - 1, LB.pg || 0)), [p, t] = bk.pg[i] || [1, ""], pn = tbPg(b, p);
+  const ask = `По учебнику «${b.title}», ${pn}: `;
+  return head(`<div class="vc-sub">${back}
+      <span class="vc-seg"><button type="button" aria-label="Предыдущая страница" title="Предыдущая" data-tb-nav="-1" style="width:38px" ${i <= 0 ? "disabled" : ""}>‹</button><label class="tb-goto"><span class="tb-sr">Страница</span><input id="tb-goto" type="number" inputmode="numeric" min="1" max="${n}" value="${i + 1}" aria-label="Номер страницы в файле"><span>из ${n}</span></label><button type="button" aria-label="Следующая страница" title="Следующая" data-tb-nav="1" style="width:38px" ${i >= n - 1 ? "disabled" : ""}>›</button></span>
+      <button type="button" class="vc-b p" data-askbot="${esc(ask)}">${svg(IC.spark, 16)}Спросить помощника</button>
+      ${tbCanUp() ? `<button type="button" class="vc-b gh" data-tb-del="${esc(b.id)}" style="margin-left:auto;color:var(--bad)">Удалить</button>` : ""}</div>`) +
+    `<div class="lb-rd" data-th="${esc(LBS.theme)}" style="display:block;max-width:760px"><article class="lb-page tb-page" style="font-size:${15 * LBS.fs / 100}px"><span class="vc-note">${esc(pn)}${b.by ? " · загрузил(а) " + esc(b.by) : ""}</span>${t ? String(t).split(/\n/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join("") : `<p class="muted">На этой странице нет текста.</p>`}</article></div>`;
+}
+
+/* ---------- окно загрузки ---------- */
+function tbUpModal(){
+  const SUBJ = [...new Set(Object.values(DATA.subjects).filter(x => x.graded !== false).map(x => x.name))];
+  const g0 = parseInt(myCls(), 10);
+  const st = { files: [], title: "", author: "", subj: "", grades: g0 >= 1 && g0 <= 11 ? [g0] : [], right: false, off: 1, phase: "pick", r: null, err: "", stop: false, msg: "", pct: 0, prev: 0 };
+  st.step = (m, p) => { st.msg = m; st.pct = Math.max(0, Math.min(1, p || 0)); const b = $id("tbu-pm"), i = $id("tbu-pi"); if(b) b.textContent = m; if(i) i.style.width = Math.round(st.pct * 100) + "%"; if(!$id("tbu-b")) st.stop = true; };
+  const kind = () => st.files.length ? tbKind(st.files[0]) : "";
+  const fname = () => !st.files.length ? "Выберите файл или перетащите сюда" : st.files.length > 1 ? st.files.length + " " + plural(st.files.length, ["фото", "фото", "фото"]) + " страниц" : st.files[0].name;
+  const chip = (attr, v, on, t) => `<button type="button" class="chip" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+  const draw = () => {
+    const box = $id("tbu-b"); if(!box) return;
+    if(st.phase === "pick") box.innerHTML = `
+      <p class="muted" style="margin:0 0 10px">Помощник будет отвечать ученикам по этому учебнику: теми же определениями и способами решения, со ссылкой на страницу. Текст достаётся прямо в браузере, на платформу уходит только он.</p>
+      <label class="mt-drop tb-drop" style="margin-bottom:10px">${svg(IC.up, 22)}<span style="color:var(--ink)" id="tbu-fn">${esc(fname())}</span><span class="vc-note">PDF (с текстом или скан), EPUB, DOCX, FB2, TXT · или фото страниц JPG/PNG, можно несколько</span><input type="file" id="tbu-f" accept=".pdf,.epub,.docx,.fb2,.txt,image/*" multiple class="tb-sr"></label>
+      <label class="pe-f tb-f"><span class="vc-note">Название</span><input id="tbu-t" class="tgm-in" maxlength="160" placeholder="Например: Алгебра. 8 класс" autocomplete="off" value="${esc(st.title)}"></label>
+      <label class="pe-f tb-f"><span class="vc-note">Авторы (необязательно)</span><input id="tbu-a" class="tgm-in" maxlength="160" placeholder="Например: Макарычев Ю. Н. и др." autocomplete="off" value="${esc(st.author)}"></label>
+      <span class="vc-note">Предмет</span><div class="adm-filter tb-chips">${SUBJ.map(s => chip("data-tbu-s", s, st.subj === s, s)).join("")}</div>
+      <span class="vc-note">Классы</span><div class="adm-filter tb-chips">${Array.from({ length: 11 }, (_, i) => chip("data-tbu-g", i + 1, st.grades.includes(i + 1), String(i + 1))).join("")}</div>
+      ${kind() === "pdf" ? `<label class="pe-f tb-f tb-off"><span class="vc-note">Страница 1 учебника — это страница файла №</span><input id="tbu-o" class="tgm-in" type="number" min="1" max="99" value="${st.off}" inputmode="numeric"><span class="vc-note">Чтобы помощник называл страницы как в бумажном учебнике. Обложка и оглавление обычно сдвигают нумерацию на 2–4 страницы.</span></label>` : ""}
+      <button type="button" class="pm-sw ${st.right ? "on" : ""}" role="checkbox" aria-checked="${st.right}" data-tbu-right style="width:100%;border:0;background:transparent;cursor:pointer;font:inherit;text-align:left"><span class="tr-t">У школы есть право использовать этот учебник с учениками</span><span class="tb-ck" aria-hidden="true">${st.right ? svg(IC.check2, 14, 2.4) : ""}</span></button>
+      ${st.err ? `<p class="tb-err" role="alert">${esc(st.err)}</p>` : ""}
+      <div class="tb-foot"><button type="button" class="tgm-btn" data-tgm-x>Отмена</button><button type="button" class="tgm-btn pri" data-tbu-go>Прочитать файл</button></div>`;
+    else if(st.phase === "work" || st.phase === "save") box.innerHTML = `
+      <p style="margin:0 0 8px"><b>${esc(st.phase === "save" ? "Сохраняю учебник" : "Читаю учебник")}</b></p>
+      <div class="tb-prog" role="progressbar" aria-label="Ход работы"><i id="tbu-pi" style="width:${Math.round(st.pct * 100)}%"></i></div>
+      <p class="vc-note" id="tbu-pm" aria-live="polite" style="margin:8px 0 0">${esc(st.msg || "Начинаю…")}</p>
+      ${st.phase === "work" && kind() !== "epub" && kind() !== "docx" ? `<p class="vc-note" style="margin:6px 0 0">Сканы и фото распознаются по 3–10 секунд на страницу. Не закрывайте окно.</p>` : ""}
+      <div class="tb-foot"><button type="button" class="tgm-btn" data-tbu-stop>Остановить</button></div>`;
+    else if(st.phase === "check"){
+      const r = st.r, empty = r.pg.filter(x => tbLetters(x[1]) < 20).length, list = r.pg.filter(x => tbLetters(x[1]) >= 20), pi = Math.max(0, Math.min(list.length - 1, st.prev)), pv = list[pi] || r.pg[0];
+      box.innerHTML = `
+      <p style="margin:0 0 6px"><b>${esc(st.title || "Учебник")}</b> · ${esc(st.subj)} · ${st.grades.length ? esc(st.grades.join(", ")) + " кл." : ""}</p>
+      <div class="tb-sum"><span><b>${r.pg.length}</b> ${plural(r.pg.length, tbPaged(r) ? ["страница", "страницы", "страниц"] : ["фрагмент", "фрагмента", "фрагментов"])}</span><span><b>${Math.round(r.chars / 1000)}</b> тыс. знаков</span>${r.ocr ? `<span><b>${r.ocr}</b> распознано со сканов</span>` : ""}${empty ? `<span class="w"><b>${empty}</b> без текста</span>` : ""}</div>
+      <p class="vc-note" style="margin:10px 0 4px">Проверьте, что текст прочитался правильно (${esc(tbPg(r, pv[0]))} файла):</p>
+      <div class="tb-pv">${esc(String(pv[1]).slice(0, 900))}${String(pv[1]).length > 900 ? "…" : ""}</div>
+      <div class="row tb-pvn"><button type="button" class="vc-b gh" data-tbu-pv="-1" ${pi <= 0 ? "disabled" : ""}>‹ Раньше</button><button type="button" class="vc-b gh" data-tbu-pv="1" ${pi >= list.length - 1 ? "disabled" : ""}>Дальше ›</button></div>
+      ${empty > r.pg.length / 3 ? `<p class="tb-err">Треть страниц без текста. Помощник будет знать только остальное. Лучше загрузить PDF с текстовым слоем или фото покрупнее.</p>` : ""}
+      ${st.err ? `<p class="tb-err" role="alert">${esc(st.err)}</p>` : ""}
+      <div class="tb-foot"><button type="button" class="tgm-btn" data-tbu-back>Назад</button><button type="button" class="tgm-btn pri" data-tbu-save>Сохранить на платформе</button></div>`;
+    }
+  };
+  const o = tgModal("Учебник для помощника", `<div id="tbu-b"></div>`, "");
+  if(!o) return; o.classList.add("tbu"); draw();
+  const pickFiles = fl => { st.files = [...(fl || [])]; st.err = ""; const k = kind(); if((!st.title || st.autoT) && st.files.length === 1 && k && k !== "img"){ st.title = st.files[0].name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").slice(0, 160); st.autoT = true; } draw(); };
+  o.addEventListener("input", e => { const t = e.target; if(t.id === "tbu-t"){ st.title = t.value; st.autoT = false; } else if(t.id === "tbu-a") st.author = t.value; else if(t.id === "tbu-o") st.off = Math.max(1, Math.min(99, +t.value || 1)); });
+  o.addEventListener("change", e => { if(e.target.id === "tbu-f") pickFiles(e.target.files); });
+  o.addEventListener("dragover", e => { if(st.phase === "pick"){ e.preventDefault(); } });
+  o.addEventListener("drop", e => { if(st.phase !== "pick") return; e.preventDefault(); pickFiles(e.dataTransfer && e.dataTransfer.files); });
+  o.addEventListener("click", async e => {
+    const g = s => e.target.closest(s); let x;
+    if(g("[data-tgm-x]")){ st.stop = true; return; }
+    if((x = g("[data-tbu-s]"))){ st.subj = x.dataset.tbuS; draw(); return; }
+    if((x = g("[data-tbu-g]"))){ const v = +x.dataset.tbuG; st.grades = st.grades.includes(v) ? st.grades.filter(y => y !== v) : st.grades.concat(v); draw(); return; }
+    if(g("[data-tbu-right]")){ st.right = !st.right; draw(); return; }
+    if((x = g("[data-tbu-pv]"))){ st.prev += +x.dataset.tbuPv; draw(); return; }
+    if(g("[data-tbu-stop]")){ st.stop = true; st.step("Останавливаю…", st.pct); return; }
+    if(g("[data-tbu-back]")){ st.phase = "pick"; st.err = ""; draw(); return; }
+    if(g("[data-tbu-go]")){
+      const miss = !st.files.length ? "Выберите файл учебника" : !st.title.trim() ? "Дайте учебнику название" : !st.subj ? "Выберите предмет" : !st.grades.length ? "Отметьте хотя бы один класс" : !st.right ? "Подтвердите, что у школы есть право использовать учебник" : "";
+      if(miss){ st.err = miss; draw(); return; }
+      if(st.files.reduce((a, f) => a + f.size, 0) > 400 * 1024 * 1024){ st.err = "Файл больше 400 МБ. Разделите учебник на части"; draw(); return; }
+      st.phase = "work"; st.stop = false; st.err = ""; st.msg = ""; st.pct = 0; draw();
+      try { st.r = await tbExtract(st.files, st); const mt = String(st.r.title || "").replace(/^Microsoft (Word|PowerPoint) - /i, "").replace(/\.(docx?|pdf|indd)$/i, "").trim(); st.r.title = /^(about:blank|untitled|без названия|document\d*|документ\d*|\d+)$/i.test(mt) ? "" : mt;
+        if((!st.title.trim() || st.autoT) && st.r.title.length > 2){ st.title = tbClean(st.r.title, 160); st.autoT = false; } if(!st.author.trim() && st.r.author) st.author = st.r.author; st.phase = "check"; st.prev = 0; }
+      catch(err){ await tbOcrEnd(); st.phase = "pick"; st.err = err && err.stop ? "Остановлено. Можно начать заново." : "Не получилось прочитать файл: " + ((err && err.message) || "ошибка"); }
+      draw(); return;
+    }
+    if(g("[data-tbu-save]")){
+      if(typeof DB === "undefined" || !DB){ st.err = "Войдите на платформу, чтобы сохранить учебник"; draw(); return; }
+      st.phase = "save"; st.stop = false; st.pct = 0; st.msg = ""; draw();
+      try { const card = await tbUpload({ title: st.title, author: st.author, subj: st.subj, grades: st.grades, off: st.off }, st.r, st);
+        tgModalClose(); tgToast("Учебник «" + card.title + "» загружен. Помощник уже отвечает по нему"); LB.view = "shelf"; renderLibrary(); }
+      catch(err){ st.phase = "check"; st.err = err && err.stop ? "Остановлено: учебник не сохранён." : "Не сохранилось: " + ((err && err.message) || "ошибка") + ". Проверьте связь и нажмите ещё раз"; draw(); }
+    }
+  });
+}
+document.addEventListener("click", e => {
+  const g = s => e.target.closest(s); let x;
+  if(!g("#library")) return;
+  if(g("[data-tb-up]")){ tbUpModal(); return; }
+  if((x = g("[data-tb-open]"))){ LB.view = "tb"; LB.tb = x.dataset.tbOpen; LB.pg = 0; renderLibrary(); window.scrollTo({ top: 0 }); return; }
+  if((x = g("[data-tb-nav]"))){ LB.pg = (LB.pg || 0) + (+x.dataset.tbNav); renderLibrary(); return; }
+  if((x = g("[data-tb-del]"))){
+    const b = (TBK.list || []).find(y => y.id === x.dataset.tbDel); if(!b) return;
+    admConfirm("Удалить учебник?", "«" + b.title + "» пропадёт с полки, и помощник перестанет отвечать по нему. Файл учебника у вас останется: его можно загрузить снова.", "Удалить", () => {
+      tbDelete(b).then(() => { LB.view = "shelf"; renderLibrary(); tgToast("Учебник удалён"); }, err => tgToast("Не удалилось: " + ((err && err.message) || "ошибка")));
+    });
+  }
+});
+/* для чата помощника (он в другом скрипте): поиск по учебникам, строка источников */
+window.yadroTb = { context: tbkContext, src: tbkSrcLine, notFound: tbkNotFound, tok: tbTok, extract: tbExtract, list: tbkList };
+document.addEventListener("change", e => { if(e.target && e.target.id === "tb-goto"){ LB.pg = Math.max(0, (+e.target.value || 1) - 1); renderLibrary(); const i = $id("tb-goto"); if(i) i.focus(); } });
 
 /* ============================================================
    МЕТОДИСТ: ЗАМЕНЫ, НЕДЕЛЯ, ЗАГРУЗКА
