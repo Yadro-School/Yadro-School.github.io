@@ -6,20 +6,20 @@ import AuthenticationServices
 ///
 /// Сайт входит по Face ID через стандартный navigator.credentials (WebAuthn). Внутри приложения
 /// мы подменяем этот вызов: окно Face ID открывает сама iOS через AuthenticationServices.
-/// Ключи те же, что в Safari: они лежат в «Паролях» (связке ключей iCloud) и привязаны к yadro-dnevnik.ru,
+/// Ключи те же, что в Safari: они лежат в «Паролях» (связке ключей iCloud) и привязаны к yadro-ed.ru,
 /// поэтому ключ, созданный в Safari, работает в приложении и наоборот. Сервер ничего не замечает:
-/// ответ устройства тот же, origin в нём — https://yadro-dnevnik.ru.
+/// ответ устройства тот же, origin в нём — https://yadro-ed.ru.
 ///
 /// Условия, без которых iOS не откроет окно:
-/// - у приложения есть право webcredentials:yadro-dnevnik.ru (App.entitlements);
+/// - у приложения есть право webcredentials:yadro-ed.ru (App.entitlements);
 /// - на сайте лежит /.well-known/apple-app-site-association с Team ID и ru.yadroed.app.
 ///
-/// Мостик работает только для страниц самого yadro-dnevnik.ru (главное окно): чужой сайт, открытый
+/// Мостик работает только для страниц самого yadro-ed.ru (главное окно): чужой сайт, открытый
 /// в приложении, не может попросить ключ Ядра.
 final class PasskeyBridge: NSObject, WKScriptMessageHandlerWithReply {
 
     static let handlerName = "yadroPasskey"
-    static let relyingParty = "yadro-dnevnik.ru"
+    static let relyingParty = "yadro-ed.ru"
 
     private weak var webView: WKWebView?
     private var pending: PasskeyRequest?
@@ -54,7 +54,7 @@ final class PasskeyBridge: NSObject, WKScriptMessageHandlerWithReply {
         guard message.frameInfo.isMainFrame,
               origin.protocol == "https",
               origin.host == Self.relyingParty else {
-            replyHandler(Self.failure("SecurityError", "Ключ доступа работает только на сайте yadro-dnevnik.ru"), nil)
+            replyHandler(Self.failure("SecurityError", "Ключ доступа работает только на сайте yadro-ed.ru"), nil)
             return
         }
         guard let body = message.body as? [String: Any],
@@ -64,7 +64,7 @@ final class PasskeyBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         if let rp = body["rpId"] as? String, !rp.isEmpty, rp != Self.relyingParty {
-            replyHandler(Self.failure("SecurityError", "Ключ доступа работает только на сайте yadro-dnevnik.ru"), nil)
+            replyHandler(Self.failure("SecurityError", "Ключ доступа работает только на сайте yadro-ed.ru"), nil)
             return
         }
         if pending != nil {
@@ -279,7 +279,7 @@ private final class PasskeyRequest: NSObject, ASAuthorizationControllerDelegate,
         case 1006: // matchedExcludedCredential (iOS 18): ключ для этого аккаунта на iPhone уже есть
             finish(PasskeyBridge.failure("InvalidStateError", "На этом iPhone ключ уже есть"))
         case ASAuthorizationError.failed.rawValue:
-            // чаще всего: iOS ещё не подтвердила связь приложения с yadro-dnevnik.ru (файл на сайте, кэш Apple)
+            // чаще всего: iOS ещё не подтвердила связь приложения с yadro-ed.ru (файл на сайте, кэш Apple)
             let text = ns.localizedDescription.lowercased()
             if text.contains("associated") || text.contains("domain") || text.contains("not associated") {
                 finish(PasskeyBridge.failure("YadroAppError",

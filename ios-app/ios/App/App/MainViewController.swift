@@ -3,7 +3,7 @@ import WebKit
 import Capacitor
 
 /// Главный экран приложения «Ядро».
-/// Показывает сайт yadro-dnevnik.ru через Capacitor и добавляет немного нативного:
+/// Показывает сайт yadro-ed.ru через Capacitor и добавляет немного нативного:
 /// - файлы, которые сайт отдаёт на скачивание (выгрузки Excel, PDF, копии), открываются в меню «Поделиться»,
 ///   откуда их можно сохранить в «Файлы» или отправить;
 /// - цвет строки состояния (часы, батарея) подстраивается под светлую или тёмную тему сайта;
@@ -189,7 +189,7 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
                  decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
         let scheme = navigationAction.request.url?.scheme?.lowercased() ?? ""
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
-        // Приложение показывает закреплённую копию сайта (yadro-dnevnik.ru/app/), а не живой сайт:
+        // Приложение показывает закреплённую копию сайта (yadro-ed.ru/app/), а не живой сайт:
         // правки сайта попадают в приложение только когда копию обновляют по команде владельца.
         // Переходы на главную живого сайта (возврат после входа через Яндекс, Макс, Telegram,
         // ссылки «на главную») ведём в копию, сохраняя параметры (?code=, #token=…).
@@ -215,10 +215,10 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
 
     static func pinnedURL(for url: URL) -> URL? {
         guard url.scheme?.lowercased() == "https",
-              let host = url.host?.lowercased(), host == "yadro-dnevnik.ru" || host == "www.yadro-dnevnik.ru",
+              let host = url.host?.lowercased(), host == "yadro-ed.ru" || host == "www.yadro-ed.ru",
               ["", "/", "/index.html"].contains(url.path),
               var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-        parts.host = "yadro-dnevnik.ru"
+        parts.host = "yadro-ed.ru"
         parts.path = pinnedPath
         return parts.url
     }

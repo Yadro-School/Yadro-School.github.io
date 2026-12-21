@@ -5,11 +5,11 @@
   "backgroundColor": "#FAF9F5",
   "appendUserAgent": "YadroApp/1.0 (iOS)",
   "server": {
-    "url": "https://yadro-dnevnik.ru/app/",
+    "url": "https://yadro-ed.ru/app/",
     "errorPath": "offline.html",
     "allowNavigation": [
-      "yadro-dnevnik.ru",
-      "*.yadro-dnevnik.ru",
+      "yadro-ed.ru",
+      "*.yadro-ed.ru",
       "oauth.yandex.ru",
       "*.yandex.ru",
       "*.ya.ru"
