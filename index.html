@@ -17069,7 +17069,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "726";
+const BUILD = "727";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -21810,6 +21810,18 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 @media(min-width:861px) and (max-width:1000px){#yd-land .lp-tw-p small{font-size:10px}}
 #yd-land .lp-md-te .lp-md-big b{font:300 64px/1 Inter,system-ui,sans-serif}
 @media(max-width:960px){#yd-land .lp-hd .lp-nav{display:none}#yd-land .lp-hd .lp-hd-in>.lp-btn:last-child{margin-left:auto}}
+/* сборка 727 (владелец 22.12): тема — значок сразу за логотипом в шапке; кнопки каналов залиты их цветами */
+#yd-land .lp-hd-in>.lp-thm{position:static;flex:none;width:36px;height:36px;margin:0 0 0 2px;border-radius:50%;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink2)}
+#yd-land .lp-hd-in>.lp-thm:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+#yd-land .lp-chp a{color:#fff;box-shadow:none;padding:0 15px 0 7px}
+#yd-land .lp-chp a[href*="t.me"]{background:#2AABEE}
+#yd-land .lp-chp a[href*="max.ru"]{background:linear-gradient(100deg,#44CCFF,#5533EE 55%,#9933DD)}
+#yd-land .lp-chp a:hover{box-shadow:0 10px 22px -10px rgba(60,60,200,.55);transform:translateY(-2px)}
+#yd-land .lp-chp a[href*="t.me"]:hover{box-shadow:0 10px 22px -10px rgba(42,171,238,.75)}
+#yd-land .lp-chp i{border-radius:7px;overflow:hidden}
+#yd-land .lp-adm .lp-chp a{color:#fff;box-shadow:none}
+#yd-land .lp-adm .lp-chp a[href*="t.me"]{background:#2AABEE}
+#yd-land .lp-adm .lp-chp a[href*="max.ru"]{background:linear-gradient(100deg,#44CCFF,#5533EE 55%,#9933DD)}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -22030,7 +22042,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     const cl = CONTACTS.map(c => `<span>${c[0]}: <a href="${c[1]}" target="_blank" rel="noopener">${c[2]}</a></span>`).join("");
     const chn = CHANNELS.map(c => `<a class="lp-chn" href="${c[1]}" target="_blank" rel="noopener"><span class="lp-chl">${c[2]}</span><span class="lp-cht"><b>${c[0]}</b><small>Канал Ядра</small></span>${ic(I.go, 16)}</a>`).join("");
     const roles = [["st", "Ученик"], ["pa", "Родитель"], ["te", "Учитель"]].map((r, k) => `<button type="button" data-lp="role:${r[0]}" aria-pressed="${!k}"${k ? "" : ' class="yl-on"'}>${r[1]}</button>`).join("");
-    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-hrow"><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
+    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-hrow"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button>` +
       `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></div></header>` +
       `<main><section class="lp-hero" id="lp-top"><i class="lp-dots" aria-hidden="true"></i><div class="lp-ht"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Записываем школы на подключение</button><h1 aria-label="Ядро, электронный дневник школы"><span class="lp-h1n"><span class="lp-wm">${[..."Ядро"].map((c, i) => `<i style="--i:${i}">${c}</i>`).join("")}` +
       `<svg class="lp-pen" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M5 20C58 7 104 28 168 16S292 9 395 19"/></svg>` +
