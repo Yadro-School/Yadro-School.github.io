@@ -17069,7 +17069,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "725";
+const BUILD = "730";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -20015,7 +20015,7 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
 <style id="rega-css">.rega-p{margin:14px 0 6px}.rega-i{flex-direction:column;align-items:stretch;gap:10px}.rega-top{display:flex;gap:12px;align-items:center}.rega-ava{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.rega-ph{align-self:flex-start;border:0;border-radius:12px;padding:8px 12px;background:#f1ede4;cursor:pointer;font:inherit;font-size:13.5px}.rega-act{display:flex;gap:8px}.rega-act button{border:0;border-radius:12px;padding:8px 14px;background:#1C8A5A;color:#fff;cursor:pointer;font:inherit;font-size:13.5px;transition:transform .15s,filter .2s}.rega-act button.x{background:#f1ede4;color:#1f1d1a}.rega-act button:hover:not(:disabled){filter:brightness(.95)}.rega-act button:active:not(:disabled){transform:scale(.97)}.rega-act button:disabled,.rega-ph:disabled{opacity:.55;cursor:default}</style>
 <script id="support-form">
 /* обращение в поддержку (сборка 670): с экрана входа, со страницы регистрации, из настроек и по ?help=1.
-   Вошедшему подставляем имя и почту; ответ придёт письмом или звонком */
+   Вошедшему подставляем имя и почту; ответ придёт письмом (сборка 725, владелец 20.12: для ответа — только почта) */
 function ydSupport(opts){
   if(document.getElementById("yd-sup")) return;
   opts = opts || {};
@@ -20023,7 +20023,7 @@ function ydSupport(opts){
   var MODE = opts.mode === "school" || opts.mode === "contact" ? opts.mode : "";
   var API = "https://functions.yandexcloud.net/d4emaagg63hplr8c38ok";
   var U = window.__ydUser || null, TOPICS = (U && U.email && !U.owner ? ["Сменить почту"] : []).concat(["Не могу войти", "Регистрация", "Оценки и расписание", "Ошибка на сайте", "Другое"]), topic = TOPICS.indexOf(opts.topic) >= 0 ? opts.topic : "";
-  var thA = document.documentElement.getAttribute("data-theme"), dark = thA === "dark" ? true : thA === "light" ? false : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  var thA = document.documentElement.getAttribute("data-theme"), dark = opts.dark === true ? true : thA === "dark" ? true : thA === "light" ? false : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   var H = function(x){ return String(x == null ? "" : x).replace(/[<>&"]/g, function(c){ return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
   var el = document.createElement("div"); el.id = "yd-sup"; if(dark) el.className = "dk"; var last = document.activeElement;
   el.innerHTML = '<style>#yd-sup{position:fixed;inset:0;z-index:2147483601;display:grid;place-items:center;padding:20px;background:rgba(35,33,30,.45);color:#1f1d1a;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto}' +
@@ -20038,7 +20038,7 @@ function ydSupport(opts){
     '@media(max-width:520px){#yd-sup{padding:0;place-items:stretch}#yd-sup .c{width:100%;min-height:100%;border-radius:0;padding:24px 20px}#yd-sup .row{grid-template-columns:1fr;gap:0}}' +
     '#yd-sup.dk{color:#EDEBE6}#yd-sup.dk .c{background:#1C1B19}#yd-sup.dk input,#yd-sup.dk textarea{background:#141412;color:#EDEBE6;border-color:#34322D}#yd-sup.dk button.x,#yd-sup.dk .tp button{background:#2A2925;color:#EDEBE6}#yd-sup.dk .tp button[aria-pressed=true]{background:#3A2C25;color:#F2B08F}#yd-sup.dk p,#yd-sup.dk label,#yd-sup.dk .cn,#yd-sup.dk button.cl{color:#9C978D}#yd-sup.dk .e{color:#F2B08F}' +
     'html[data-motion="off"] #yd-sup button{transition:none}</style>' +
-    '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-sup-h"><button class="cl" id="yd-sup-x" type="button" aria-label="Закрыть" title="Закрыть">×</button><h1 id="yd-sup-h">' + (MODE === "school" ? "Заявка от школы" : MODE ? "Написать нам" : "Поддержка") + '</h1><p>' + (MODE === "school" ? "Расскажите о школе — напишем, когда откроется подключение." : MODE ? "Вопрос, предложение или сотрудничество. Ответим письмом или позвоним." : "Опишите, что случилось. Ответим письмом или позвоним.") + '</p>' +
+    '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-sup-h"><button class="cl" id="yd-sup-x" type="button" aria-label="Закрыть" title="Закрыть">×</button><h1 id="yd-sup-h">' + (MODE === "school" ? "Заявка от школы" : MODE ? "Написать нам" : "Поддержка") + '</h1><p>' + (MODE === "school" ? "Расскажите о школе — напишем, когда откроется подключение." : MODE ? "Вопрос, предложение или сотрудничество. Ответим письмом." : "Опишите, что случилось. Ответим письмом.") + '</p>' +
     (MODE ? "" : '<div class="tp" role="group" aria-label="Тема обращения">' + TOPICS.map(function(t){ return '<button type="button" data-tp="' + H(t) + '" aria-pressed="' + (t === topic) + '">' + H(t) + '</button>'; }).join("") + '</div>') +
     (MODE === "school" ? '<label for="yd-sup-s">Школа и город</label><input id="yd-sup-s" type="text" maxlength="100" autocomplete="organization">' +
       /* сборка 720: ловушка для ботов — поле не видно людям и не в порядке Tab; заполненное сервер молча отбрасывает */
@@ -20046,7 +20046,7 @@ function ydSupport(opts){
     /* сборка 704: «Сменить почту» — новая почта отдельным полем; почту меняет администратор */
     (MODE ? "" : '<div id="yd-sup-mw" hidden><label for="yd-sup-m">Новая почта</label><input id="yd-sup-m" type="email" inputmode="email" maxlength="120" placeholder="name@mail.ru"><p style="margin:-6px 0 12px;font-size:12.5px">Администратор сменит почту, на новый адрес придёт письмо.</p></div>') +
     '<div class="row"><div><label for="yd-sup-n">Как к вам обращаться</label><input id="yd-sup-n" type="text" maxlength="80" autocomplete="name"></div>' +
-    '<div><label for="yd-sup-c">Почта или телефон для ответа</label><input id="yd-sup-c" type="text" maxlength="80" autocomplete="email"></div></div>' +
+    '<div><label for="yd-sup-c">Почта для ответа</label><input id="yd-sup-c" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="name@mail.ru"></div></div>' +
     '<label for="yd-sup-t">' + (MODE === "school" ? "Комментарий" : MODE ? "Сообщение" : "Вопрос") + '</label><textarea id="yd-sup-t" maxlength="' + (MODE ? 1300 : 1500) + '" placeholder="' + (MODE === "school" ? "Сколько классов, что хотите попробовать — по желанию" : MODE ? "О чём хотите написать" : "Что делали, что увидели на экране") + '"></textarea><span class="cn" id="yd-sup-cn">0 / ' + (MODE ? 1300 : 1500) + '</span>' +
     '<p class="e" id="yd-sup-e" role="alert" aria-live="polite"></p><button id="yd-sup-go" type="button">Отправить</button></div>';
   document.body.appendChild(el);
@@ -20065,8 +20065,8 @@ function ydSupport(opts){
   go.onclick = function(){
     var n = fn.value.trim(), c = fc.value.trim(), t = ft.value.trim(), sch = fs ? fs.value.trim() : "";
     if(fs && sch.length < 3){ fs.focus(); return er.textContent = "Напишите, какая школа и из какого города"; }
-    if(!c){ fc.focus(); return er.textContent = "Укажите почту или телефон для ответа"; }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) && !(/^\+?[\d\s()\-]{10,20}$/.test(c) && c.replace(/\D/g, "").length >= 10)){ fc.focus(); return er.textContent = "Проверьте контакт: почта вида name@mail.ru или телефон с кодом"; }
+    if(!c){ fc.focus(); return er.textContent = "Укажите почту для ответа"; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)){ fc.focus(); return er.textContent = "Проверьте почту: вида name@mail.ru"; }
     var nm = topic === "Сменить почту" && fm ? fm.value.trim().toLowerCase() : "";
     if(topic === "Сменить почту" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nm)){ fm.focus(); return er.textContent = "Введите новую почту полностью"; }
     if(!fs && !nm && t.length < 10){ ft.focus(); return er.textContent = "Опишите вопрос подробнее — хотя бы пару слов"; }
@@ -20081,7 +20081,7 @@ function ydSupport(opts){
       .then(function(r){ return r.json().catch(function(){ return { ok: false, error: "Сервер не ответил. Попробуйте ещё раз через минуту" }; }); })
       .then(function(j){ if(!j.ok) throw new Error(j.error || "Не получилось"); return j; });
     send.then(function(){
-        el.querySelector(".c").innerHTML = '<h1>' + (MODE === "school" ? "Заявка получена" : MODE ? "Сообщение получено" : "Обращение получено") + '</h1><p style="margin-bottom:16px">' + (MODE === "school" ? (/@/.test(c) ? "Напишем на " : "Позвоним на ") + H(c) + ", когда откроется подключение." : (/@/.test(c) ? "Ответ придёт письмом на " + H(c) + "." : "Перезвоним на " + H(c) + ".") + " Обычно отвечаем в течение дня.") + '</p><button class="x" id="yd-sup-x2" type="button">Закрыть</button>';
+        el.querySelector(".c").innerHTML = '<h1>' + (MODE === "school" ? "Заявка получена" : MODE ? "Сообщение получено" : "Обращение получено") + '</h1><p style="margin-bottom:16px">' + (MODE === "school" ? "Напишем на " + H(c) + ", когда откроется подключение. Новости о запуске: " + '<a href="https://t.me/Yadro_Ed" target="_blank" rel="noopener">Telegram</a> и <a href="https://max.ru/channel_yadro_ed" target="_blank" rel="noopener">MAX</a>.' : (/@/.test(c) ? "Ответ придёт письмом на " + H(c) + "." : "Перезвоним на " + H(c) + ".") + " Обычно отвечаем в течение дня.") + '</p><button class="x" id="yd-sup-x2" type="button">Закрыть</button>';
         var b2 = el.querySelector("#yd-sup-x2"); b2.onclick = close; b2.focus(); })
       .catch(function(e){ er.textContent = e.message || "Не получилось отправить. Попробуйте ещё раз"; go.disabled = false; go.textContent = "Отправить"; });
   };
@@ -21396,6 +21396,490 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 #yd-land .lp-drs .lp-dr>.lp-dic{align-self:start}
 }
 @media(prefers-reduced-motion:reduce){#yd-land *,#yd-land *::before,#yd-land *::after{animation:none!important;transition:none!important}}
+
+/* сборка 720: тарифы и шаги для школ */
+#yd-land .lp-pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+#yd-land .lp-pc{display:flex;flex-direction:column;padding:20px 18px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 72%,var(--bg)))}
+#yd-land .lp-pc-on{border-color:color-mix(in srgb,var(--pen) 55%,var(--line));box-shadow:0 18px 40px -26px var(--pen)}
+#yd-land .lp-pn{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0}
+#yd-land .lp-pn b{font-family:Unbounded,Inter,sans-serif;font-size:18px;font-weight:500;color:var(--ink)}
+#yd-land .lp-pn span{font-size:13px;color:var(--mut)}
+#yd-land .lp-pc-on .lp-pn span{color:var(--pen-t)}
+#yd-land .lp-pp{display:flex;align-items:baseline;gap:6px;margin:16px 0 0}
+#yd-land .lp-pp b{font-size:32px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+#yd-land .lp-pp span{font-size:14px;color:var(--ink2)}
+#yd-land .lp-py{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+#yd-land .lp-pc ul{display:grid;gap:8px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);list-style:none}
+#yd-land .lp-pc li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.4;color:var(--ink2)}
+#yd-land .lp-pc li svg{width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--pen-t);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#yd-land .lp-pnote{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;font-size:14px;color:var(--ink2);text-align:center}
+#yd-land .lp-pnote i{padding:3px 9px;border-radius:999px;background:var(--pen);color:#fff;font-style:normal;font-size:12px;font-weight:500}
+@media(max-width:1000px){#yd-land .lp-pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#yd-land .lp-pg{grid-template-columns:minmax(0,1fr)}#yd-land .lp-pnote{flex-wrap:wrap}}
+#yd-land .lp-sst{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:none}
+#yd-land .lp-sst li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;align-items:center}
+#yd-land .lp-sst i{grid-row:1 / span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--pen) 14%,var(--card));color:var(--pen-t);font-style:normal;font-size:13.5px;font-weight:600}
+#yd-land .lp-sst b{font-size:15px;font-weight:500;color:var(--ink)}
+#yd-land .lp-sst span{font-size:14px;line-height:1.4;color:var(--ink2)}
+
+/* сборка 720: кнопки заявки и подложка шапки */
+#yd-land .lp-hca{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+#yd-land .lp-hd .lp-hreq{margin-left:6px}
+#yd-land .lp-hd .lp-hreq+.lp-btn{margin-left:6px}
+@media(max-width:1180px){#yd-land .lp-hd .lp-hreq{display:none}}
+#yd-land .lp-band{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;margin-top:28px}
+#yd-land .lp-band h3{margin:0;font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#yd-land .lp-band p{max-width:36em;margin:8px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-band .lp-acts{margin-top:0}
+@media(max-width:560px){#yd-land .lp-hca .lp-btn{flex:1 1 100%}#yd-land .lp-band .lp-acts{width:100%}}
+/* шапка: тема — отдельная кнопка в левом верхнем углу; капсула мягко заливается бледным акцентом слева направо — сколько страницы прочитано */
+#yd-land .lp-thm{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left,0px));top:18px;width:40px;height:40px;margin:0;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 85%,transparent),0 12px 30px -20px rgba(31,29,26,.4)}
+#yd-land .lp-thm:hover{background:var(--card)}
+@media(max-width:1250px){#yd-land .lp-hd{padding-left:64px}}
+@media(max-width:860px){#yd-land .lp-hd .lp-hd-in>.lp-btn:last-child{margin-left:auto}#yd-land .lp-thm{top:14px;left:max(10px,env(safe-area-inset-left,0px))}#yd-land .lp-hd{padding-left:56px}}
+#yd-land .lp-hd-in{position:relative;isolation:isolate;overflow:hidden}
+#yd-land .lp-hd-in::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--pen) 7%,transparent) 0%,color-mix(in srgb,var(--pen) 9%,transparent) 75%,transparent 100%);transform-origin:left center;transform:scaleX(var(--pg,0));transition:transform .35s ease-out}
+#yd-land.yl-dk .lp-hd-in::before{background:linear-gradient(90deg,color-mix(in srgb,var(--pen) 10%,transparent) 0%,color-mix(in srgb,var(--pen) 13%,transparent) 75%,transparent 100%)}
+#yd-land .lp-inl{margin:18px 0 0;text-align:center;font-size:15px;color:var(--ink2)}
+#yd-land .lp-inl .lp-tx{font-size:15px}
+@media(prefers-reduced-motion:reduce){#yd-land .lp-hd-in::before{transition:none}}
+
+/* сборка 724: первый экран без примера, три тезиса, «Как это работает» в 4 шага зигзагом, пример ниже */
+#yd-land .lp-hero{padding-bottom:clamp(24px,3vw,40px)}
+#yd-land .lp-hero .lp-hca{margin-top:26px}
+#yd-land .lp-tz{padding-top:8px}
+#yd-land .lp-tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#yd-land .lp-tc{display:grid;align-content:start;gap:10px;padding:24px 22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 72%,var(--bg)))}
+#yd-land .lp-ti{display:grid;place-items:center;width:46px;height:46px;margin-bottom:6px;border-radius:15px;background:color-mix(in srgb,var(--pen) 13%,var(--card));color:var(--pen-t)}
+#yd-land .lp-ti svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#yd-land .lp-tc b{font-size:20px;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+#yd-land .lp-tc p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-zz{display:grid;gap:clamp(36px,6vw,80px);margin:clamp(28px,4vw,48px) 0 0;padding:0;list-style:none}
+#yd-land .lp-zs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+#yd-land .lp-zr .lp-zx{order:2}
+#yd-land .lp-zx{max-width:470px;justify-self:center}
+#yd-land .lp-znum{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--pen) 13%,var(--card));color:var(--pen-t);font:600 14px/1 Unbounded,Inter,sans-serif;letter-spacing:.02em}
+#yd-land .lp-zx h3{margin:14px 0 10px;font-size:clamp(22px,2.4vw,28px);line-height:1.15;font-weight:500;letter-spacing:-.03em;text-wrap:balance}
+#yd-land .lp-zx p{margin:0;font-size:16px;line-height:1.55;color:var(--ink2)}
+#yd-land .lp-zx .lp-tx{margin:10px 0 0 -12px}
+#yd-land .lp-zv{display:grid;place-items:center;min-height:250px;padding:28px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(120% 90% at 50% 0%,var(--glow),transparent 70%),color-mix(in srgb,var(--card) 55%,var(--bg))}
+#yd-land .lp-zc{box-sizing:border-box;width:100%;max-width:400px;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 14px 34px rgba(40,25,10,.07);text-align:left}
+#yd-land .lp-zh{margin:0 0 12px;font-size:13px;font-weight:500;color:var(--mut)}
+#yd-land .lp-zinv{display:flex;align-items:center;gap:14px}
+#yd-land .lp-zqr{display:grid;place-items:center;flex:none;width:78px;height:78px;border-radius:14px;background:var(--plate);color:var(--ink)}
+#yd-land .lp-zqr svg{fill:none;stroke:currentColor;stroke-width:1.6}
+#yd-land .lp-zinv b{display:block;font-size:16px;font-weight:500}
+#yd-land .lp-zinv span{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+#yd-land .lp-zinv em{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--pen-t)}
+#yd-land .lp-zl{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line);list-style:none}
+#yd-land .lp-zl li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;color:var(--mut)}
+#yd-land .lp-zl i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line)}
+#yd-land .lp-zl .yl-ok{color:var(--ink)}
+#yd-land .lp-zl .yl-ok i{background:var(--pen);box-shadow:inset 0 0 0 4.5px color-mix(in srgb,var(--pen) 55%,var(--card))}
+#yd-land .lp-zj{width:100%;border-collapse:collapse;font-size:14px}
+#yd-land .lp-zj th{padding:0 4px 8px;font-size:12px;font-weight:500;color:var(--mut);text-align:center}
+#yd-land .lp-zj td{padding:7px 4px;border-top:1px solid var(--line);text-align:center}
+#yd-land .lp-zj td:first-child{text-align:left;color:var(--ink)}
+#yd-land .lp-zj td.yl-new{border-radius:8px;background:color-mix(in srgb,var(--pen) 16%,transparent);font-weight:600;color:var(--pen-t)}
+#yd-land .lp-zj b{font-weight:600}
+#yd-land .lp-zj .yl-warn td:first-child,#yd-land .lp-zj .yl-warn b{color:var(--pen-t)}
+#yd-land .lp-zf{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:var(--ink2)}
+#yd-land .lp-zf i{width:8px;height:8px;border-radius:50%;background:var(--pen)}
+#yd-land .lp-zt2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px dashed color-mix(in srgb,var(--pen) 50%,transparent);border-radius:14px;background:color-mix(in srgb,var(--pen) 6%,var(--card))}
+#yd-land .lp-zt2 span{font-size:15px;font-weight:500}
+#yd-land .lp-zt2 em{display:block;font-style:normal;font-size:12px;font-weight:400;color:var(--mut)}
+#yd-land .lp-zt2 b{flex:none;font-size:13px;font-weight:500;color:var(--pen-t)}
+#yd-land .lp-zbtn{display:inline-flex;align-items:center;height:34px;margin:12px 0 6px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--pen);font-size:14px;font-weight:500;color:var(--pen-t)}
+#yd-land .lp-zd{margin:0;padding:0;list-style:none}
+#yd-land .lp-zd li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
+#yd-land .lp-zd b{width:22px;font-weight:500;color:var(--mut)}
+#yd-land .lp-trys .lp-dw{margin-top:26px}
+@media(max-width:860px){
+  #yd-land .lp-tg{grid-template-columns:minmax(0,1fr);gap:12px}
+  #yd-land .lp-tc{grid-template-columns:46px minmax(0,1fr);column-gap:14px;row-gap:4px;padding:18px}
+  #yd-land .lp-ti{grid-row:1 / span 2;margin:0}
+  #yd-land .lp-tc b{font-size:18px;align-self:end}
+  #yd-land .lp-zs{grid-template-columns:minmax(0,1fr);gap:18px}
+  #yd-land .lp-zr .lp-zx{order:0}
+  #yd-land .lp-zx{max-width:none;justify-self:stretch}
+  #yd-land .lp-zv{min-height:0;padding:18px 14px;border-radius:22px}
+  #yd-land .lp-zc .lp-w3{grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);gap:0}
+  #yd-land .lp-zc .lp-w3 em{justify-self:stretch;width:auto;height:2px;margin:0 2px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 22%,transparent) 0 4px,transparent 4px 8px)}
+  #yd-land .lp-zc .lp-w3>button{padding:12px 4px 10px;font-size:12.5px}
+}
+/* сборка 725: тема — кружок слева от плашки; вход — компактная полоса; окна шагов с анимацией */
+#yd-land .lp-hd{padding-left:0;padding-right:0}
+#yd-land .lp-hrow{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;max-width:1192px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px))}
+#yd-land .lp-hrow>.lp-hd-in{flex:1;min-width:0;max-width:none;margin:0}
+#yd-land .lp-hrow>.lp-thm{position:static;flex:none;width:56px;height:56px;border-radius:50%}
+#yd-land .lp-zn3{display:grid;gap:10px;padding:0;background:none;box-shadow:none}
+#yd-land .lp-znt{display:flex;align-items:center;gap:12px;width:calc(100% - 48px);padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 12px 28px rgba(40,25,10,.07);margin-left:calc(var(--i) * 24px)}
+#yd-land .lp-zat,#yd-land .lp-md-at{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--pen);color:#fff}
+#yd-land .lp-zat svg,#yd-land .lp-md-at svg{width:20px;height:20px}
+#yd-land .lp-znt small{display:block;font-size:12px;color:var(--mut)}
+#yd-land .lp-znt b{display:block;font-size:15px;font-weight:500}
+#yd-land .lp-znt span{display:block;font-size:13px;color:var(--ink2)}
+#yd-land .lp-znt:last-child span{color:var(--pen-t);font-weight:500}
+#yd-land .lp-zqr{padding:8px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+#yd-land .lp-zqr .lp-qr{width:100%;height:100%;color:#1F1D1A}
+#yd-land .lp-zv{position:relative;cursor:pointer;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+#yd-land .lp-zv:hover{transform:translateY(-3px);box-shadow:0 22px 44px -26px rgba(217,102,61,.45)}
+#yd-land .lp-zv:focus{outline:none}
+#yd-land .lp-zv:focus-visible{outline:2px solid var(--pen);outline-offset:4px}
+#yd-land .lp-zv .lp-zc{pointer-events:none}
+#yd-land .lp-zplay{position:absolute;left:50%;bottom:12px;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 6px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 24px -12px rgba(31,29,26,.35);font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;transform:translate(-50%,6px);opacity:0;transition:opacity .2s,transform .25s}
+#yd-land .lp-zplay i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pen);color:#fff;font-style:normal;font-size:9px;padding-left:2px;box-sizing:border-box}
+#yd-land .lp-zv:hover .lp-zplay,#yd-land .lp-zv:focus-visible .lp-zplay{opacity:1;transform:translate(-50%,0)}
+@media(hover:none){#yd-land .lp-zv{padding-bottom:56px}#yd-land .lp-zplay{opacity:1;transform:translate(-50%,0)}}
+#yd-land .lp-ib{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;padding:26px 30px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(90% 140% at 0% 0%,var(--glow),transparent 60%),linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 72%,var(--bg)))}
+#yd-land .lp-ibt h2{margin:0;font-size:clamp(24px,2.6vw,32px);line-height:1.1;font-weight:400;letter-spacing:-.04em}
+#yd-land .lp-ibt p{max-width:32em;margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--ink2)}
+#yd-land .lp-ib .lp-slot{flex:none;width:auto;max-width:440px;margin:0;text-align:left}
+#yd-land .lp-ib .lp-go{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:0;background:none;box-shadow:none}
+#yd-land .lp-ib .lp-go>:is(.lp-go-i,h3,p){display:none}
+#yd-land .lp-ib .lp-go .lp-go-b{align-self:auto;margin:0;height:46px;padding:0 26px}
+#yd-land .lp-ib .lp-go-a{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+#yd-land.yl-mdo{overflow:hidden}
+#yd-land .lp-md{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px}
+#yd-land .lp-md-bg{position:absolute;inset:0;background:rgba(24,18,12,.36);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+#yd-land .lp-md-c{position:relative;box-sizing:border-box;width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px 26px 22px;border-radius:28px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 40px 90px -30px rgba(0,0,0,.4);opacity:0;transform:translateY(18px) scale(.97);transition:opacity .25s,transform .4s cubic-bezier(.2,.7,.2,1)}
+#yd-land .lp-md.yl-open .lp-md-bg,#yd-land .lp-md.yl-open .lp-md-c{opacity:1;transform:none}
+#yd-land .lp-md-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--plate);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+#yd-land .lp-md-x:hover{background:color-mix(in srgb,var(--pen) 14%,var(--card))}
+#yd-land .lp-md-x:focus{outline:none}
+#yd-land .lp-md-x:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+#yd-land .lp-md-k{margin:0;font:600 12.5px/1 Unbounded,Inter,sans-serif;color:var(--pen-t);letter-spacing:.02em}
+#yd-land .lp-md-c h3{margin:8px 44px 16px 0;font-size:clamp(20px,2.4vw,26px);line-height:1.15;font-weight:500;letter-spacing:-.03em}
+#yd-land .lp-md-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-height:270px;padding:18px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(120% 90% at 50% 0%,var(--glow),transparent 70%),color-mix(in srgb,var(--card) 55%,var(--bg))}
+#yd-land .lp-md-col{display:grid;gap:10px;min-width:0}
+#yd-land .lp-md-wide{grid-column:1 / -1}
+#yd-land .lp-md-cd{box-sizing:border-box;padding:14px 16px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 12px 28px rgba(40,25,10,.07)}
+#yd-land .lp-md-st [data-s]{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 150ms)}
+#yd-land .lp-md-st [data-s].yl-on{opacity:1;transform:none}
+#yd-land .lp-md-st [data-h]{transition:opacity .3s}
+#yd-land .lp-md-st [data-h].yl-off{opacity:0}
+#yd-land .lp-md-h{margin:0 0 10px;font-size:12.5px;font-weight:500;color:var(--mut)}
+#yd-land .lp-md-qr{position:relative;width:120px;height:120px;margin:4px auto 8px;padding:10px;box-sizing:border-box;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+#yd-land .lp-md-qr .lp-qr{width:100%;height:100%;color:#1F1D1A}
+#yd-land .lp-md-qr i{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--pen) 30%,transparent))}
+#yd-land .lp-md-qr.yl-on i{animation:lp-mdscan 1.6s .4s ease-in-out 2}
+@keyframes lp-mdscan{to{top:100%}}
+#yd-land .lp-md-ln{margin:0;text-align:center;font-size:13px;color:var(--pen-t)}
+#yd-land .lp-md-in{display:grid;gap:2px;margin-bottom:8px;padding:8px 10px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
+#yd-land .lp-md-in small{font-size:11.5px;color:var(--mut)}
+#yd-land .lp-md-ty{display:block;overflow:hidden;white-space:nowrap;font-size:14px;width:0;transition:width .9s steps(14,end);transition-delay:calc(var(--i,0) * 150ms + .25s)}
+#yd-land .lp-md-in.yl-on .lp-md-ty{width:100%}
+#yd-land .lp-md-ok{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:14px}
+#yd-land .lp-md-ok i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2E9E5B;color:#fff;font-style:normal;font-size:12px}
+#yd-land .lp-md-bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;box-sizing:border-box;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--pen);font-size:14px;font-weight:500;color:var(--pen-t);transition:background .3s,color .3s,box-shadow .3s}
+#yd-land .lp-md-bt.yl-f{background:var(--pen);color:#fff;animation:lp-mdpress .5s ease}
+@keyframes lp-mdpress{40%{transform:scale(.95)}}
+#yd-land .lp-md-wl{margin:10px 0 0;text-align:center;font-size:14px;font-weight:500;color:#2E9E5B}
+#yd-land .lp-md-jt{width:100%;border-collapse:collapse;font-size:14px}
+#yd-land .lp-md-jt th{padding:0 4px 8px;font-size:12px;font-weight:500;color:var(--mut);text-align:center}
+#yd-land .lp-md-jt td{height:34px;padding:0 4px;border-top:1px solid var(--line);text-align:center;transition:background .4s}
+#yd-land .lp-md-jt td:first-child{text-align:left}
+#yd-land .lp-md-jt b{font-weight:600}
+#yd-land .lp-md-new{display:inline-grid;place-items:center;width:28px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--pen) 18%,transparent);color:var(--pen-t)}
+#yd-land .lp-md-sw{display:inline-grid}
+#yd-land .lp-md-sw>*{grid-area:1 / 1}
+#yd-land .lp-md-up{color:#2E9E5B}
+#yd-land .lp-md-wr.yl-f td{background:color-mix(in srgb,var(--pen) 9%,transparent);color:var(--pen-t)}
+#yd-land .lp-md-fl{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px;color:var(--ink2)}
+#yd-land .lp-md-fl i{width:8px;height:8px;border-radius:50%;background:var(--pen)}
+#yd-land .lp-md-te{text-align:center}
+#yd-land .lp-md-big{margin:6px 0;font:300 64px/1 Inter,system-ui,sans-serif}
+#yd-land .lp-md-big b{display:inline-block;font:300 64px/1 Inter,system-ui,sans-serif}
+#yd-land .lp-md-big b.yl-on{animation:lp-mdpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lp-mdpop{0%{transform:scale(.4)}}
+#yd-land .lp-md-sub{margin:0;font-size:13px;line-height:1.45;color:var(--ink2)}
+#yd-land .lp-md-nt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px}
+#yd-land .lp-md-nt.yl-on{transform:none}
+#yd-land .lp-md-nt[data-s]{transform:translateX(24px)}
+#yd-land .lp-md-nt[data-s].yl-on{transform:none}
+#yd-land .lp-md-nt small{display:block;font-size:11.5px;color:var(--mut)}
+#yd-land .lp-md-nt b{display:block;font-size:14.5px;font-weight:500}
+#yd-land .lp-md-nt span{display:block;font-size:13px;color:var(--ink2)}
+#yd-land .lp-md-hr{display:inline-flex;margin-top:8px;padding:5px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #E5484D;font-style:normal;font-size:13px;font-weight:500;color:#E5484D;transition:background .3s,color .3s}
+#yd-land .lp-md-hr.yl-f{background:#E5484D;color:#fff;animation:lp-mdpress .5s ease}
+#yd-land .lp-md-tt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--pen) 50%,transparent);border-radius:12px;background:color-mix(in srgb,var(--pen) 6%,var(--card))}
+#yd-land .lp-md-tt span{font-size:14.5px;font-weight:500}
+#yd-land .lp-md-tt em{display:block;font-style:normal;font-size:12px;font-weight:400;color:var(--mut)}
+#yd-land .lp-md-tt b{flex:none;font-size:12.5px;font-weight:500;color:var(--pen-t)}
+#yd-land .lp-md-bto{width:auto;height:34px;margin:10px 0 4px;padding:0 14px;border-radius:999px}
+#yd-land .lp-md-pl{margin:0;padding:0;list-style:none}
+#yd-land .lp-md-pl li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+#yd-land .lp-md-pl b{width:22px;font-weight:500;color:var(--mut)}
+#yd-land .lp-md-ch{display:grid;gap:8px}
+#yd-land .lp-md-ch .lp-md-h{margin:0}
+#yd-land .lp-md-b,#yd-land .lp-md-u{margin:0;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45}
+#yd-land .lp-md-b{justify-self:start;max-width:92%;background:var(--plate);border-bottom-left-radius:4px}
+#yd-land .lp-md-u{justify-self:end;max-width:86%;background:var(--pen);color:#fff;border-bottom-right-radius:4px}
+#yd-land .lp-md-ri b{color:#2E9E5B;font-weight:600}
+#yd-land .lp-md-cap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:14px 0 0;padding:0;list-style:none}
+#yd-land .lp-md-cap button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer;transition:color .3s,background .3s}
+#yd-land .lp-md-cap button:hover{background:var(--plate)}
+#yd-land .lp-md-cap i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);font-style:normal;font-size:12px;font-weight:600;transition:background .3s,color .3s,box-shadow .3s}
+#yd-land .lp-md-cap .yl-done button{color:var(--ink2)}
+#yd-land .lp-md-cap .yl-done i{box-shadow:inset 0 0 0 1.5px var(--pen);color:var(--pen-t)}
+#yd-land .lp-md-cap .yl-on button{color:var(--ink)}
+#yd-land .lp-md-cap .yl-on i{background:var(--pen);box-shadow:none;color:#fff}
+#yd-land .lp-md-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){#yd-land .lp-md-st [data-s],#yd-land .lp-md-ty,#yd-land .lp-md-c,#yd-land .lp-md-bg{transition:none}#yd-land .lp-md-st *{animation:none!important}}
+@media(max-width:860px){
+  #yd-land .lp-ib{flex-direction:column;align-items:stretch;padding:22px 18px;text-align:center}
+  #yd-land .lp-ibt p{margin-left:auto;margin-right:auto}
+  #yd-land .lp-ib .lp-slot{max-width:none}
+  #yd-land .lp-ib .lp-go{justify-content:center}
+  #yd-land .lp-ib .lp-go>a{flex:1 1 200px;justify-content:center}
+  #yd-land .lp-znt{width:calc(100% - 28px);margin-left:calc(var(--i) * 14px)}
+}
+@media(max-width:760px){
+  #yd-land .lp-hrow{gap:6px;padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
+  #yd-land .lp-hrow>.lp-thm{width:52px;height:52px}
+}
+@media(max-width:600px){
+  #yd-land .lp-md{padding:10px;align-items:end}
+  #yd-land .lp-md-c{padding:20px 16px 16px;border-radius:24px;max-height:calc(100dvh - 20px)}
+  #yd-land .lp-md-st{grid-template-columns:minmax(0,1fr);min-height:0;padding:12px}
+  #yd-land .lp-md-cap{grid-template-columns:minmax(0,1fr)}
+  #yd-land .lp-md-a .lp-btn{flex:1 1 auto}
+}
+/* ===== сборка 726 (владелец 22.12: «больше движения и объёма, не шаблонный дизайн, для администраторов школ, больше ссылок на каналы») =====
+   первый экран — страница дневника: клетка, поля, красная ручка, наклейки; шаги закрепляются при прокрутке; тёмный блок для школы */
+#yd-land{--cell:color-mix(in srgb,var(--ink) 7%,transparent)}
+#yd-land .lp-zqr .lp-qr,#yd-land .lp-md-qr .lp-qr{fill:currentColor;stroke:none}
+/* первый экран */
+#yd-land .lp-hero{padding-top:clamp(44px,6vw,84px);padding-bottom:clamp(44px,6vw,88px)}
+#yd-land .lp-hero::before{top:-260px;opacity:.7}
+#yd-land .lp-hero::after,#yd-land .lp-dots{left:0;top:-80px;width:100%;height:calc(100% + 80px);transform:none;background-size:26px 26px;background-position:center top}
+#yd-land .lp-hero::after{background-image:linear-gradient(var(--cell) 1px,transparent 1px),linear-gradient(90deg,var(--cell) 1px,transparent 1px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+#yd-land .lp-dots{background-image:linear-gradient(color-mix(in srgb,var(--pen) 60%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--pen) 60%,transparent) 1px,transparent 1px)}
+#yd-land .lp-hero h1{background:none;color:var(--ink)}
+#yd-land .lp-hero h1 .lp-h1s{color:var(--ink2);margin-top:.55em}
+#yd-land .lp-hero h1 .lp-h1n{font-size:clamp(68px,11vw,152px);font-weight:600;letter-spacing:-.045em;perspective:900px}
+#yd-land .lp-wm{position:relative;display:inline-block}
+#yd-land .lp-wm i{display:inline-block;font-style:normal;transform-origin:50% 100%}
+#yd-land .lp-pen{position:absolute;left:-2%;bottom:-.17em;width:104%;height:.2em;overflow:visible}
+#yd-land .lp-five{position:absolute;right:-.62em;top:-.3em;width:.68em;height:.68em;overflow:visible;transform:rotate(-7deg)}
+#yd-land :is(.lp-pen,.lp-five) path{fill:none;stroke:var(--pen);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;vector-effect:none}
+#yd-land .lp-five path{stroke-width:5}
+#yd-land.yl-go .lp-hero .lp-ht>h1{animation:none}
+#yd-land.yl-go .lp-wm i{animation:lp-let .8s calc(.1s + var(--i) * 70ms) cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes lp-let{from{opacity:0;transform:translateY(.4em) rotateX(-60deg)}}
+#yd-land.yl-go .lp-pen path{animation:lp-draw .7s .75s ease-in-out backwards}
+#yd-land.yl-go .lp-five path{animation:lp-draw .5s 1.35s ease-in-out backwards}
+#yd-land.yl-go .lp-five path+path{animation-delay:1.75s;animation-duration:.35s}
+@keyframes lp-draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+/* ссылки на каналы */
+#yd-land .lp-chp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0;font-size:14.5px;color:var(--ink2)}
+#yd-land .lp-hero .lp-chp{justify-content:center}
+#yd-land .lp-chp a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 6px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:500;text-decoration:none;transition:box-shadow .2s,transform .2s}
+#yd-land .lp-chp a:hover{box-shadow:inset 0 0 0 1.5px var(--pen);transform:translateY(-2px)}
+#yd-land .lp-chp a:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+#yd-land .lp-chp i,#yd-land .lp-chp svg{display:block;width:22px;height:22px}
+/* наклейки */
+#yd-land .lp-stk{pointer-events:none}
+#yd-land .lp-sk>div{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 2px 4px rgba(40,25,10,.05),0 14px 24px -8px rgba(40,25,10,.16),0 40px 60px -28px rgba(40,25,10,.3);color:var(--ink);font-size:15px;font-weight:500;line-height:1.25;text-align:left;white-space:nowrap;rotate:var(--r)}
+#yd-land .lp-sk small{display:block;font-size:12.5px;font-weight:400;color:var(--mut)}
+#yd-land .lp-sk s{color:var(--mut);font-weight:400;text-decoration-color:var(--pen);text-decoration-thickness:1.5px}
+#yd-land .yl-1>div>b{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--pen);color:#fff;font:600 24px/1 Unbounded,Inter,sans-serif}
+#yd-land .yl-2>div,#yd-land .yl-3>div{flex-direction:column;align-items:flex-start;gap:3px}
+#yd-land .lp-stc{display:flex;align-items:center;gap:7px}
+#yd-land .lp-stc svg{width:18px;height:18px;padding:2px;box-sizing:border-box;border-radius:6px;background:#2E9E5B;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#yd-land .yl-4>div>i{font-style:normal;font-size:24px;line-height:1;color:#E5484D}
+#yd-land .lp-sk.yl-1{--r:-7deg}#yd-land .lp-sk.yl-2{--r:5deg}#yd-land .lp-sk.yl-3{--r:4deg}#yd-land .lp-sk.yl-4{--r:-4deg}
+@media(min-width:1100px){
+  #yd-land .lp-sk{position:absolute;z-index:1;transform:translate3d(calc(var(--px,0) * var(--k) * -1px),calc(var(--py,0) * var(--k) * -1px - var(--sy,0) * var(--k) * .006px),0);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  #yd-land .lp-sk.yl-1{--k:70;left:max(3vw,calc(50% - 590px));top:21%}
+  #yd-land .lp-sk.yl-2{--k:42;right:max(2.5vw,calc(50% - 620px));top:26%}
+  #yd-land .lp-sk.yl-3{--k:34;left:max(4vw,calc(50% - 540px));top:62%}
+  #yd-land .lp-sk.yl-4{--k:84;right:max(3vw,calc(50% - 590px));top:64%}
+  #yd-land.yl-go .lp-sk>div{animation:lp-stick .55s calc(1.1s + var(--n,0) * .13s) cubic-bezier(.3,1.5,.5,1) backwards}
+  #yd-land .lp-sk.yl-2{--n:1}#yd-land .lp-sk.yl-3{--n:2}#yd-land .lp-sk.yl-4{--n:3}
+}
+@keyframes lp-stick{from{opacity:0;transform:scale(1.35)}}
+@media(max-width:1099px){
+  #yd-land .lp-stk{display:flex;justify-content:center;margin-top:34px}
+  #yd-land .lp-sk.yl-2,#yd-land .lp-sk.yl-3{display:none}
+  #yd-land .lp-sk.yl-4{margin:26px 0 0 -18px}
+}
+/* тезисы: живые миниатюры вместо значков */
+#yd-land .lp-tg{grid-template-columns:1.12fr 1fr 1fr}
+#yd-land .lp-tc{align-content:start;gap:8px;padding:20px 22px 24px;background:var(--card)}
+#yd-land .lp-tc b{margin-top:10px;font-size:21px;text-wrap:balance}
+#yd-land .lp-tc:first-child{border-color:transparent;background:color-mix(in srgb,var(--pen) 80%,#3a1206);color:#fff}
+#yd-land .lp-tc:first-child p{color:#fff}
+#yd-land .lp-tw{display:flex;align-items:center;height:104px}
+#yd-land .lp-tw-c{gap:6px}
+#yd-land .lp-tw-c i{display:grid;place-items:center;flex:0 1 44px;height:54px;border-radius:12px;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);font:600 22px/1 Unbounded,Inter,sans-serif;font-style:normal}
+#yd-land .lp-tw-n{flex-direction:column;align-items:stretch;justify-content:center;gap:9px}
+#yd-land .lp-tw-n p{display:grid;grid-template-columns:70px minmax(0,1fr) 30px;align-items:center;gap:10px;margin:0;font-size:14px;color:var(--ink2)}
+#yd-land .lp-tw-n b{margin:0;font-size:14px;letter-spacing:0;text-align:right}
+#yd-land .lp-tw-n i{height:8px;border-radius:9px;background:linear-gradient(color-mix(in srgb,var(--ink) 30%,transparent),color-mix(in srgb,var(--ink) 30%,transparent)) 0 0/calc(var(--v) * 100%) 100% no-repeat,var(--plate)}
+#yd-land .lp-tw-n .yl-lo,#yd-land .lp-tw-n .yl-lo b{color:var(--pen-t)}
+#yd-land .lp-tw-n .yl-lo i{background-image:linear-gradient(var(--pen),var(--pen))}
+#yd-land .lp-tw-p{gap:6px}
+#yd-land .lp-tw-p>*{display:grid;justify-items:center;align-content:center;gap:5px;flex:1 1 0;min-width:0;height:66px;margin:0;border-radius:12px;background:var(--plate);font-size:13px;letter-spacing:0;color:var(--ink2)}
+#yd-land .lp-tw-p i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2E9E5B}
+#yd-land .lp-tw-p svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#yd-land .lp-tw-p b{flex:1.9 1 0;gap:2px;background:color-mix(in srgb,var(--pen) 14%,var(--card));color:var(--pen-t);font-size:16px}
+#yd-land .lp-tw-p small{font-size:11.5px;font-weight:400}
+#yd-land.yl-mo .yl-in .lp-tw-c i{animation:lp-pop .4s calc(.35s + var(--i) * .11s) cubic-bezier(.3,1.5,.5,1) backwards}
+#yd-land.yl-mo .yl-in .lp-tw-n i{animation:lp-bar .9s calc(.35s + var(--i) * .14s) cubic-bezier(.2,.7,.2,1) backwards;transform-origin:0 50%}
+#yd-land.yl-mo .yl-in .lp-tw-p :is(i,small){animation:lp-pop .4s calc(.4s + var(--i,4) * .2s) cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes lp-pop{from{opacity:0;transform:scale(.5)}}
+@keyframes lp-bar{from{transform:scaleX(0)}}
+/* картинки шагов: стопка листов на клетке, наклон за мышью */
+#yd-land .lp-zv{min-height:330px;padding:34px 28px 66px;perspective:1100px;background:linear-gradient(var(--cell) 1px,transparent 1px) center/26px 26px,linear-gradient(90deg,var(--cell) 1px,transparent 1px) center/26px 26px,color-mix(in srgb,var(--card) 60%,var(--bg))}
+#yd-land .lp-zv:hover{transform:none}
+#yd-land .lp-zp{position:relative;width:100%;max-width:400px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#yd-land .lp-zp:not(.yl-n)::before,#yd-land .lp-zp:not(.yl-n)::after{content:"";position:absolute;inset:0;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 24px -10px rgba(40,25,10,.14)}
+#yd-land .lp-zp:not(.yl-n)::before{transform:translate(12px,12px) rotate(3deg);opacity:.65}
+#yd-land .lp-zp:not(.yl-n)::after{transform:translate(-8px,8px) rotate(-2deg);opacity:.85}
+#yd-land .lp-zc{position:relative;z-index:1;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(40,25,10,.05),0 12px 22px -8px rgba(40,25,10,.12),0 34px 60px -26px rgba(40,25,10,.28)}
+#yd-land .lp-zn3{box-shadow:none}
+#yd-land .lp-znt{box-shadow:0 0 0 1px var(--line),0 2px 4px rgba(40,25,10,.05),0 16px 30px -12px rgba(40,25,10,.22)}
+#yd-land .lp-zplay,#yd-land .lp-zv:hover .lp-zplay,#yd-land .lp-zv:focus-visible .lp-zplay{bottom:16px;opacity:1;transform:translateX(-50%)}
+#yd-land .lp-zv:hover .lp-zplay{box-shadow:inset 0 0 0 1.5px var(--pen),0 10px 24px -12px rgba(31,29,26,.35)}
+/* содержимое шага оживает, когда до него дошли */
+#yd-land.yl-mo .lp-zs:not(.yl-seen) :is(.lp-zl li,.yl-new,.lp-zf,.lp-znt,.lp-zd li){opacity:0}
+#yd-land.yl-mo .lp-zs.yl-seen :is(.lp-zl li,.lp-zd li){animation:lp-rise .5s .5s cubic-bezier(.2,.7,.2,1) backwards}
+#yd-land.yl-mo .lp-zs.yl-seen li:nth-child(2){animation-delay:.68s}
+#yd-land.yl-mo .lp-zs.yl-seen li:nth-child(3){animation-delay:.86s}
+#yd-land.yl-mo .lp-zs.yl-seen li:nth-child(4){animation-delay:1.04s}
+#yd-land.yl-mo .lp-zs.yl-seen .yl-new{animation:lp-pop .45s .7s cubic-bezier(.3,1.6,.5,1) backwards}
+#yd-land.yl-mo .lp-zs.yl-seen .lp-zf{animation:lp-rise .5s 1.2s backwards}
+#yd-land.yl-mo .lp-zs.yl-seen .lp-znt{animation:lp-drop .6s calc(.4s + var(--i) * .28s) cubic-bezier(.2,.9,.3,1.15) backwards}
+@keyframes lp-drop{from{opacity:0;transform:translateY(-34px) scale(.94)}}
+@media(min-width:861px){
+  #yd-land .lp-zz{position:relative;gap:0}
+  #yd-land .lp-zz::before,#yd-land .lp-zz::after{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--line)}
+  #yd-land .lp-zz::after{background:var(--pen);transform:scaleY(var(--p,0));transform-origin:50% 0}
+  #yd-land .lp-zs{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:start;min-height:max(450px,60vh)}
+  #yd-land .lp-zs:last-child{min-height:400px}
+  #yd-land .lp-zr .lp-zx{order:0}
+  #yd-land .lp-zx,#yd-land .lp-zv{position:sticky;top:max(96px,calc(50vh - 190px))}
+  #yd-land .lp-zx{z-index:1;justify-self:start;padding:30px 0 0 78px}
+  #yd-land .lp-znum{position:absolute;left:0;top:34px;min-width:44px;height:44px;padding:0;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .35s,color .35s,box-shadow .35s}
+  #yd-land .lp-zs.yl-act .lp-znum{background:var(--pen);box-shadow:none;color:#fff}
+  #yd-land .lp-zx h3{margin-top:0;font-size:clamp(26px,2.9vw,38px);line-height:1.08}
+  #yd-land.yl-mo .lp-zx>:is(h3,p,.lp-tx),#yd-land.yl-mo .lp-zp{transition:opacity .45s,transform .3s cubic-bezier(.2,.7,.2,1)}
+  #yd-land.yl-mo .lp-zs:not(.yl-act) .lp-zx>:is(h3,p,.lp-tx){opacity:.38}
+}
+/* блок для школы: тёмный лист, «как сейчас» зачёркнуто красной ручкой */
+#yd-land .lp-adm{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px clamp(32px,6vw,88px);padding:clamp(28px,4.6vw,64px);border-radius:36px;color:#F6F3EC;background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/26px 26px,#221E1A}
+#yd-land .lp-adk{margin:0 0 14px;font-size:14px;color:#F0A27F}
+#yd-land .lp-adh h2{margin:0;font:500 clamp(28px,3.5vw,46px)/1.08 Unbounded,Inter,sans-serif;letter-spacing:-.035em;color:inherit;text-align:left}
+#yd-land .lp-adh>p:not([class]){margin:18px 0 24px;font-size:16.5px;line-height:1.55;color:#CFC8BC}
+#yd-land .lp-adm .lp-chp{color:#CFC8BC}
+#yd-land .lp-adm .lp-chp a{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#F6F3EC}
+#yd-land .lp-adl{margin:0;padding:0;list-style:none}
+#yd-land .lp-adl li{padding:20px 0;border-top:1px solid rgba(255,255,255,.13)}
+#yd-land .lp-adl li:first-child{padding-top:0;border-top:0}
+#yd-land .lp-adl li:last-child{padding-bottom:0}
+#yd-land .lp-adl s{padding:0 2px;font-size:15.5px;color:#ABA294;text-decoration:none;background:linear-gradient(#EE7B4E,#EE7B4E) 0 58%/100% 2px no-repeat}
+#yd-land .lp-adl b{display:block;margin-top:7px;font-size:clamp(19px,1.9vw,23px);line-height:1.2;font-weight:500;letter-spacing:-.02em}
+#yd-land .lp-adl span{display:block;margin-top:5px;font-size:15px;line-height:1.5;color:#CFC8BC}
+#yd-land.yl-mo .lp-adl li.yl-in s{animation:lp-strike .6s .45s ease-in-out backwards}
+@keyframes lp-strike{from{background-size:0 2px}}
+/* пример: ноутбук поднимается из наклона, телефон выезжает сбоку */
+#yd-land.yl-mo .lp-mac.lp-rv.yl-in{animation:lp-lid 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+#yd-land.yl-mo .lp-ph.lp-rv.yl-in{animation:lp-side 1s .25s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes lp-lid{from{opacity:0;transform:perspective(1600px) translateY(70px) rotateX(26deg) scale(.93)}}
+@keyframes lp-side{from{opacity:0;transform:translateX(70px) rotate(7deg)}}
+#yd-land .lp-ib{background:var(--card)}
+#yd-land .lp-cta{background:var(--card)}
+#yd-land .lp-cta::before{background-image:linear-gradient(var(--cell) 1px,transparent 1px),linear-gradient(90deg,var(--cell) 1px,transparent 1px);background-size:26px 26px;opacity:1}
+@media(max-width:860px){
+  #yd-land .lp-hero h1 .lp-h1n{font-size:clamp(64px,20vw,110px)}
+  #yd-land .lp-five{right:-.5em;width:.56em;height:.56em}
+  #yd-land .lp-tg{grid-template-columns:minmax(0,1fr)}
+  #yd-land .lp-tc{grid-template-columns:minmax(0,1fr);padding:14px 18px 20px}
+  #yd-land .lp-tc b{font-size:20px}
+  #yd-land .lp-zv{min-height:0;padding:26px 20px 64px}
+  #yd-land .lp-adm{grid-template-columns:minmax(0,1fr);padding:30px 20px;border-radius:28px}
+  #yd-land .lp-adh .lp-btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#yd-land .lp-sk,#yd-land .lp-zp{transition:none}}
+#yd-land .lp-tc .lp-tw-p>b{margin:0;font-size:16px}
+#yd-land .lp-tc .lp-tw-n b{margin:0;font-size:14px}
+@media(max-width:480px){#yd-land .lp-chp>span{flex:1 1 100%}#yd-land .lp-hero .lp-chp>span{text-align:center}#yd-land .lp-sk>div{padding:10px 13px;font-size:14px}#yd-land .lp-sk.yl-4{margin-left:-12px}}
+#yd-land .lp-znt .lp-zat,#yd-land .lp-md-nt .lp-md-at{display:grid;color:#fff}
+#yd-land .lp-tc .lp-tw b{align-self:center}
+@media(min-width:861px) and (max-width:1000px){#yd-land .lp-tw-p small{font-size:10px}}
+#yd-land .lp-md-te .lp-md-big b{font:300 64px/1 Inter,system-ui,sans-serif}
+@media(max-width:960px){#yd-land .lp-hd .lp-nav{display:none}#yd-land .lp-hd .lp-hd-in>.lp-btn:last-child{margin-left:auto}}
+/* сборка 727 (владелец 22.12): тема — значок сразу за логотипом в шапке; кнопки каналов залиты их цветами */
+#yd-land .lp-hd-in>.lp-thm{position:static;flex:none;width:36px;height:36px;margin:0 0 0 2px;border-radius:50%;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink2)}
+#yd-land .lp-hd-in>.lp-thm:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+#yd-land .lp-chp a{color:#fff;box-shadow:none;padding:0 15px 0 7px}
+#yd-land .lp-chp a[href*="t.me"]{background:#2AABEE}
+#yd-land .lp-chp a[href*="max.ru"]{background:linear-gradient(100deg,#44CCFF,#5533EE 55%,#9933DD)}
+#yd-land .lp-chp a:hover{box-shadow:0 10px 22px -10px rgba(60,60,200,.55);transform:translateY(-2px)}
+#yd-land .lp-chp a[href*="t.me"]:hover{box-shadow:0 10px 22px -10px rgba(42,171,238,.75)}
+#yd-land .lp-chp i{border-radius:7px;overflow:hidden}
+#yd-land .lp-adm .lp-chp a{color:#fff;box-shadow:none}
+#yd-land .lp-adm .lp-chp a[href*="t.me"]{background:#2AABEE}
+#yd-land .lp-adm .lp-chp a[href*="max.ru"]{background:linear-gradient(100deg,#44CCFF,#5533EE 55%,#9933DD)}
+/* сборка 728: кнопки каналов — ровные, одной ширины, белый знак без подложки */
+#yd-land .lp-chp{gap:10px}
+#yd-land .lp-chp a.lp-chb{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:134px;height:42px;padding:0 18px;border-radius:12px;color:#fff;font-size:15px;font-weight:600;line-height:1;letter-spacing:-.005em;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.08);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,filter .2s}
+#yd-land .lp-chp a.lp-chb svg{flex:none;display:block;width:20px;height:20px}
+#yd-land .lp-chp a.lp-chb[href*="t.me"]{background:#2AABEE}
+#yd-land .lp-chp a.lp-chb[href*="max.ru"]{background:linear-gradient(120deg,#3FB8FF 0%,#5533EE 55%,#9933DD 100%)}
+#yd-land .lp-chp a.lp-chb:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 12px 24px -12px rgba(50,60,200,.6)}
+#yd-land .lp-chp a.lp-chb[href*="t.me"]:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 12px 24px -12px rgba(42,171,238,.8)}
+#yd-land .lp-chp a.lp-chb:active{transform:scale(.97)}
+#yd-land .lp-chp>span{margin-right:4px}
+@media(max-width:480px){#yd-land .lp-chp a.lp-chb{flex:1 1 0;min-width:0}}
+#yd-land .lp-adm .lp-chp>span{flex:1 1 100%;margin:0 0 2px}
+/* сборка 729 (владелец 22.12: «макеты в „Попробуйте сами“ кривые»): ноутбук и телефон — одна композиция,
+   влезает в экран по высоте, телефон стоит у края ноутбука и уменьшен в пропорции, роли по центру */
+#yd-land .lp-trys .dm-cap{justify-content:center}
+#yd-land .lp-trys .dm-cap>span{display:none}
+#yd-land .lp-ph-s::before{content:"";position:absolute;left:0;right:0;bottom:0;z-index:4;height:96px;background:linear-gradient(rgba(248,247,244,0),#F8F7F4 62%);pointer-events:none}
+#yd-land.yl-dk .lp-ph-s::before{background:linear-gradient(rgba(20,20,19,0),#141413 62%)}
+@keyframes lp-side{from{opacity:0;translate:70px 0;rotate:6deg}}
+@media(min-width:1241px){
+  #yd-land .lp-trys .lp-dw{max-width:none}
+  #yd-land .lp-duo{--k:.8;--lw:min(1080px,calc((100vh - 250px) * 1.654),calc(100vw - 420px));position:relative;gap:0;width:auto;margin-left:0}
+  #yd-land .lp-duo::before{content:"";position:absolute;left:12%;right:12%;bottom:-34px;z-index:-1;height:70px;background:radial-gradient(closest-side,rgba(40,25,10,.16),transparent);pointer-events:none}
+  #yd-land .lp-duo .lp-mac{flex:none;width:var(--lw);max-width:none}
+  #yd-land .lp-duo .lp-ph{flex:none;z-index:7;scale:var(--k);transform-origin:0 100%;margin:calc(650px * (var(--k) - 1)) calc(330px * (var(--k) - 1)) 0 -40px}
+}
+@media(min-width:1241px) and (max-height:820px){#yd-land .lp-duo{--k:.7}}
+@media(min-width:1241px) and (min-height:961px){#yd-land .lp-duo{--k:.86}}
+@media(min-width:861px) and (max-width:1240px){#yd-land .lp-duo .lp-mac{flex:none;width:min(100%,1000px);margin:0 auto}}
+/* сборка 730: размытые тарифы с плашкой «Скоро»; заявка школы и вход по приглашению — один блок из двух половин */
+#yd-land .lp-soon{position:relative;margin-top:28px;overflow:clip;overflow-clip-margin:28px}
+#yd-land .lp-soon .lp-pg{margin-top:0;filter:blur(9px) saturate(.8);opacity:.55;user-select:none;pointer-events:none}
+#yd-land .lp-soon-c{position:absolute;left:50%;top:50%;width:min(520px,calc(100% - 32px));translate:-50% -50%;padding:28px 30px 26px;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 30px 70px -40px rgba(60,30,10,.45);text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#yd-land .lp-soon-c i{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--pen);color:#fff;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+#yd-land .lp-soon-c h3{margin:14px 0 0;font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#yd-land .lp-soon-c p{margin:8px auto 0;max-width:30em;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+#yd-land #lp-start .lp-duo2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border:1px solid var(--line);border-radius:28px;overflow:hidden;background:var(--card)}
+#yd-land #lp-start .lp-d2{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;margin:0;padding:clamp(24px,3vw,36px);border:0;border-radius:0;box-shadow:none;text-align:left}
+#yd-land #lp-start .lp-d2s{background:radial-gradient(90% 120% at 0% 0%,var(--glow),transparent 65%)}
+#yd-land #lp-start .lp-d2+.lp-d2{border-left:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,var(--bg))}
+#yd-land #lp-start .lp-d2k{font-size:14px;font-weight:600;color:var(--pen-t)}
+#yd-land #lp-start .lp-d2 h2,#yd-land #lp-start .lp-d2 h3{margin:10px 0 0;font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;line-height:1.2;color:var(--ink)}
+#yd-land #lp-start .lp-d2 p{max-width:34em;margin:8px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+#yd-land #lp-start .lp-d2 .lp-acts{margin-top:20px}
+#yd-land #lp-start .lp-d2 .lp-chp{margin-top:auto;padding-top:20px}
+#yd-land #lp-start .lp-d2 .lp-ibt{text-align:left}
+#yd-land #lp-start .lp-d2 .lp-slot{width:100%;max-width:none;margin:auto 0 0;padding-top:20px}
+#yd-land #lp-start .lp-d2 .lp-go{justify-content:flex-start}
+@media(max-width:860px){
+  #yd-land #lp-start .lp-duo2{grid-template-columns:minmax(0,1fr)}
+  #yd-land #lp-start .lp-d2+.lp-d2{border-left:0;border-top:1px solid var(--line)}
+  #yd-land .lp-soon{overflow-clip-margin:14px}
+  #yd-land .lp-soon .lp-pg{max-height:520px;overflow:hidden}
+  #yd-land .lp-soon-c{padding:22px 18px}
+}
+#yd-land .lp-one #lp-contacts{max-width:760px;margin:0 auto;text-align:center}
+#yd-land .lp-one #lp-contacts p{max-width:30em;margin-left:auto;margin-right:auto;text-wrap:balance}
+#yd-land .lp-one #lp-contacts :is(.lp-acts,.lp-chs,.lp-chs>div){justify-content:center}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21413,39 +21897,56 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
   const PHONE = true;
 
   /* ---------- тексты страницы ---------- */
-  const NAV = [["demo", "Попробовать"], ["start", "Доступ"], ["about", "Что внутри"], ["faq", "Вопросы"], ["schools", "Школам"], ["contacts", "Контакты"]];
-  /* [какой экран открыть ниже, заголовок, пояснение] */
-  const FEATS = [
-    ["jr", "Журнал считает сам", "Учитель ставит оценку в клетку, а средний балл и итог за четверть пересчитываются тут же. Пропуск — одной кнопкой."],
-    ["par", "Сердечко за оценку", "Родитель отмечает хорошую оценку сердечком, а ребёнок видит, что его заметили. Не только «почему двойка», но и «молодец»."],
-    ["avg", "Видно, где проседает", "Если средний по предмету падает, он сам поднимается наверх со стрелкой вниз. Понятно, что подтянуть до конца четверти."],
-    ["hw", "Домашка не теряется", "Учитель задаёт классу один раз, и задание со сроком появляется у каждого. Сделанное ученик отмечает галочкой."],
-    ["sub", "Замены без звонков", "Урок заменили — класс видит это в расписании сам. Рядом написано, что стояло раньше."],
-    ["test", "Помощник к контрольной", "За несколько дней до контрольной помощник составит план по дням и короткий тест. Готовых ответов не даёт: объясняет и проверяет."],
-    ["inv", "QR-код и полная приватность", "Класс подключается по ссылке или QR-коду, каждую анкету проверяет администратор. Каждый видит только своё, паролей нет, данные хранятся в России."],
-    ["pk", "Вход по Face ID", "Паролей нет совсем. Код приходит на почту, а на своём телефоне можно входить по Face ID или отпечатку."]
+  const NAV = [["how", "Как это работает"], ["try", "Попробовать"], ["plans", "Тарифы"], ["schools", "Школам"], ["faq", "Вопросы"], ["contacts", "Контакты"]];
+  /* сборка 724 (владелец 20.12: «структура блоков та же — разбей понятнее, по шагам, тезисами, короче»):
+     первый экран без примера → три тезиса → «Как это работает» в 4 шага зигзагом → живой пример → тарифы → вход → вопросы → школам */
+  /* тезисы: [живая миниатюра, заголовок, одна строка]. Только то, чего нет в обычных дневниках (владелец 04.12) */
+  const THESES = [
+    ["code", "Без логинов на бумажках", "Классу одна ссылка или QR-код. Дальше вход по Face ID или коду из письма."],
+    ["need", "Видно, кому нужна помощь", "Учителю журнал отмечает, кто проседает, а родителю слабый предмет показан первым."],
+    ["plan", "Готовит, а не решает за ученика", "Помощник составляет план к контрольной и проверяет ответы. Готовых решений не даёт."]
   ];
-  const STEPS = [
-    ["Приглашение", "ссылка или QR-код от школы"],
-    ["Анкета", "имя, почта и фото"],
-    ["Подтверждение", "администратор, обычно за день"],
-    ["Вход", "код из письма или Face ID"]
+  /* «Что меняется для школы» (сборка 726): [как сейчас — зачёркивается красной ручкой, как в Ядре, пояснение] */
+  const ADMIN = [
+    ["Раздавать логины на бумажках", "Одна ссылка или QR-код на класс", "Ученики и родители сами заполняют анкету, школа подтверждает."],
+    ["Восстанавливать забытые пароли", "Паролей нет совсем", "Вход по Face ID или коду из письма."],
+    ["Искать отстающих по всему журналу", "«Нужно внимание» показывает их сразу", "Средний балл и итог за четверть журнал считает сам."],
+    ["Рассказывать об оценках на собрании", "Родитель видит оценку сразу", "И может отметить хорошую сердечком, ребёнок это увидит."]
+  ];
+  /* окна шагов (сборка 725, владелец 20.12: «нажал на виджет — посередине окно, аккуратно с анимацией»):
+     [подписи четырёх кадров, кнопка внизу окна: [действие, подпись]]; сами кадры — mdStage() */
+  const MDS = {
+    inv: [["Школа присылает классу ссылку или QR-код", "Ученик заполняет анкету: имя и почта", "Школа подтверждает, обычно за день", "Дальше вход по Face ID или коду из письма"], ["inv", "У меня есть приглашение"]],
+    jr: [["Учитель открывает журнал класса", "Ставит оценку одним нажатием", "Средний балл пересчитывается сам", "Кто проседает — видно сразу"], ["show:jr", "Открыть журнал в примере"]],
+    nt: [["Учитель ставит 5 в журнал", "Ученику и родителю сразу приходит уведомление", "Родитель отмечает оценку сердечком", "Ребёнок видит, что его заметили"], ["show:par", "Показать в примере"]],
+    ai: [["Ученик видит контрольную и нажимает одну кнопку", "Помощник составляет план по дням", "Даёт короткий тест", "Проверяет ответ и объясняет, готовых ответов не даёт"], ["show:test", "Попробовать помощника"]]
+  };
+  /* шаги «Как это работает»: [заголовок, текст, кнопка: [действие, подпись], картинка] */
+  const ZSTEPS = [
+    ["Школа присылает приглашение", "Классу приходит одна ссылка или QR-код. Ученики и родители заполняют анкету и входят без логинов на бумажках.", ["to:login", "Уже есть приглашение? Войти"], "inv"],
+    ["Учитель ставит оценку", "Журнал сам считает средний балл и итог за четверть и показывает, кто проседает.", ["show:jr", "Открыть журнал в примере"], "jr"],
+    ["Ученик и родитель видят её сразу", "Обоим приходит уведомление. Родитель может отметить хорошую оценку сердечком, и ребёнок это увидит.", ["show:par", "Показать в примере"], "nt"],
+    ["Перед контрольной помогает помощник", "За несколько дней ученик нажимает одну кнопку. Помощник составляет план и даёт короткий тест. Готовых ответов не даёт.", ["show:test", "Попробовать помощника"], "ai"]
   ];
   /* [вопрос, ответ, кнопка под ответом: [действие, подпись]] */
   const FAQ = [
+    ["Что нужно от школы, чтобы начать?", "Оставить заявку. Когда откроем подключение, напишем и поможем завести классы. Дальше каждому классу нужна одна ссылка или QR-код, а школа подтверждает анкеты.", ["form:school", "Оставить заявку от школы"]],
+    ["Где хранятся данные?", "На серверах в России. Аккаунты выдаёт только школа, посторонний не зарегистрируется. Каждый видит лишь своё: одноклассники чужих оценок не видят."],
     ["Как зарегистрироваться?", "Через школу. Она присылает ссылку или QR-код для класса: откройте его, заполните короткую анкету, и администратор подтвердит доступ, обычно в течение дня. Сотрудникам школа выдаёт код приглашения.", ["inv", "Ввести код приглашения"]],
     ["Как входить на сайт?", "Введите свою почту, и на неё придёт код из шести цифр. Пароль придумывать и запоминать не нужно. На своём телефоне в профиле можно включить вход по Face ID или отпечатку, тогда хватит одного касания."],
     ["Есть ли приложение?", "Скоро выпустим. А пока сайт работает в браузере на телефоне и на компьютере. На телефоне его можно добавить на экран «Домой», и он будет открываться как приложение."],
     ["Кто видит оценки ученика?", "Сам ученик, его родители, учителя его класса и администрация школы. Одноклассники чужих оценок не видят."],
     ["Что видит родитель?", "Оценки, расписание и домашние задания своего ребёнка. Если в школе учатся двое или трое детей, все они в одном аккаунте."],
-    ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом или позвоним.", ["form:login", "Написать в поддержку"]]
+    ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом.", ["form:login", "Написать в поддержку"]],
+    ["Как подключить свою школу?", "Оставьте заявку: школа, город и сколько классов. Подключение новых школ откроется позже, мы напишем и поможем завести классы. Если есть вопросы, напишите нам.", ["form:school", "Оставить заявку"]],
+    ["Сколько это стоит?", "Пока все функции дневника бесплатны. Расписание, оценки и домашка такими и останутся. Платные возможности появятся позже и будут по желанию.", ["to:plans", "Посмотреть тарифы"]]
   ];
 
   /* ---------- значки ---------- */
   const ic = (d, w) => `<svg viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ATOM = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="8" fill="currentColor"/></svg>';
   /* настоящий QR-код адреса yadro-ed.ru (собран заранее) */
-  const QR = '<svg class="lp-qr" viewBox="-1 -1 27 27" aria-hidden="true"><path d="M8 0h1v1h-1zM11 0h3v1h-3zM9 1h1v1h-1zM11 1h3v1h-3zM8 2h1v1h-1zM11 2h1v1h-1zM13 2h2v1h-2zM10 3h1v1h-1zM13 3h3v1h-3zM9 4h2v1h-2zM13 4h1v1h-1zM16 4h1v1h-1zM8 5h2v1h-2zM14 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM9 7h4v1h-4zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM6 8h2v1h-2zM11 8h1v1h-1zM13 8h4v1h-4zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM13 9h1v1h-1zM15 9h2v1h-2zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h2v1h-2zM0 10h1v1h-1zM2 10h2v1h-2zM6 10h1v1h-1zM8 10h3v1h-3zM15 10h1v1h-1zM17 10h2v1h-2zM20 10h3v1h-3zM24 10h1v1h-1zM0 11h2v1h-2zM13 11h1v1h-1zM16 11h2v1h-2zM20 11h2v1h-2zM2 12h1v1h-1zM4 12h7v1h-7zM12 12h2v1h-2zM15 12h2v1h-2zM18 12h1v1h-1zM24 12h1v1h-1zM1 13h2v1h-2zM7 13h1v1h-1zM9 13h2v1h-2zM12 13h1v1h-1zM15 13h2v1h-2zM18 13h2v1h-2zM23 13h2v1h-2zM0 14h4v1h-4zM6 14h2v1h-2zM12 14h4v1h-4zM18 14h1v1h-1zM21 14h2v1h-2zM24 14h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h2v1h-2zM10 15h3v1h-3zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h3v1h-3zM0 16h2v1h-2zM3 16h6v1h-6zM10 16h1v1h-1zM13 16h2v1h-2zM16 16h5v1h-5zM23 16h1v1h-1zM8 17h2v1h-2zM13 17h2v1h-2zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h2v1h-2zM10 20h4v1h-4zM15 20h6v1h-6zM23 20h2v1h-2zM9 21h2v1h-2zM12 21h1v1h-1zM15 21h3v1h-3zM20 21h1v1h-1zM22 21h2v1h-2zM8 22h1v1h-1zM12 22h3v1h-3zM19 22h3v1h-3zM23 22h2v1h-2zM9 23h4v1h-4zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h2v1h-2zM8 24h3v1h-3zM13 24h2v1h-2zM16 24h2v1h-2zM21 24h1v1h-1zM24 24h1v1h-1z"/><g fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="18.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="0.5" y="18.5" width="6" height="6" rx="1.7"/></g><rect x="2" y="2" width="3" height="3" rx=".9"/><rect x="20" y="2" width="3" height="3" rx=".9"/><rect x="2" y="20" width="3" height="3" rx=".9"/></svg>';
+  const QR = '<svg class="lp-qr" viewBox="-1 -1 27 27" aria-hidden="true"><path d="M9 0h1v1h-1zM12 0h2v1h-2zM8 1h1v1h-1zM10 1h3v1h-3zM14 1h1v1h-1zM9 2h1v1h-1zM11 2h3v1h-3zM8 3h4v1h-4zM13 3h1v1h-1zM15 3h2v1h-2zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM8 7h6v1h-6zM16 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h4v1h-4zM20 8h2v1h-2zM23 8h1v1h-1zM0 9h1v1h-1zM3 9h3v1h-3zM7 9h2v1h-2zM11 9h1v1h-1zM14 9h2v1h-2zM19 9h5v1h-5zM0 10h4v1h-4zM6 10h2v1h-2zM14 10h8v1h-8zM24 10h1v1h-1zM2 11h1v1h-1zM9 11h4v1h-4zM18 11h1v1h-1zM20 11h5v1h-5zM2 12h1v1h-1zM4 12h4v1h-4zM9 12h8v1h-8zM18 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h2v1h-2zM12 13h5v1h-5zM20 13h1v1h-1zM23 13h1v1h-1zM0 14h2v1h-2zM3 14h4v1h-4zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM17 14h2v1h-2zM20 14h5v1h-5zM0 15h1v1h-1zM3 15h2v1h-2zM8 15h2v1h-2zM12 15h1v1h-1zM14 15h1v1h-1zM18 15h2v1h-2zM21 15h2v1h-2zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h4v1h-4zM13 16h1v1h-1zM16 16h5v1h-5zM22 16h2v1h-2zM8 17h4v1h-4zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h2v1h-2zM10 18h4v1h-4zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM8 19h1v1h-1zM10 19h2v1h-2zM14 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h6v1h-6zM24 20h1v1h-1zM8 21h5v1h-5zM15 21h1v1h-1zM17 21h2v1h-2zM23 21h2v1h-2zM13 22h1v1h-1zM16 22h1v1h-1zM20 22h5v1h-5zM8 23h3v1h-3zM12 23h2v1h-2zM17 23h4v1h-4zM22 23h3v1h-3zM9 24h2v1h-2zM16 24h2v1h-2zM21 24h1v1h-1zM24 24h1v1h-1z"/><g fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="18.5" y="0.5" width="6" height="6" rx="1.7"/><rect x="0.5" y="18.5" width="6" height="6" rx="1.7"/></g><rect x="2" y="2" width="3" height="3" rx=".9"/><rect x="20" y="2" width="3" height="3" rx=".9"/><rect x="2" y="20" width="3" height="3" rx=".9"/></svg>';
   const CHEV = '<svg class="dm-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
   const I = {
@@ -21560,16 +22061,6 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 
   /* ---------- страница ---------- */
   /* маленькие кусочки интерфейса в карточках «Что внутри» — только для вида, нажимается вся карточка */
-  const VIS = {
-    sub: '<span class="lp-vr"><em>6</em>Информатика<i class="lp-vt">Замена</i></span><span class="lp-vs">было: английский язык</span>',
-    avg: '<span class="lp-vr">Русский язык<b class="lp-vav">3,00</b><i class="lp-vdn">↓</i></span><svg class="lp-vg2" viewBox="0 0 132 40" aria-hidden="true"><path class="lp-vgl" pathLength="1" d="M12 14 L48 22 L84 22 L120 30"/>' + [[12, 14, 4], [48, 22, 3], [84, 22, 3], [120, 30, 2]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3"/><text x="${p[0]}" y="${p[1] - 6}">${p[2]}</text>`).join("") + '</svg>',
-    inv: '<span class="lp-vq">' + QR + '<span>Ссылка для 8 «А»<em><i class="lp-vlk"></i>только своё, без паролей</em></span></span>',
-    hw: '<span class="lp-vc lp-vk"><i></i>Литература, главы 3–5</span><span class="lp-vc"><i></i>Алгебра, № 204–206</span>',
-    test: '<span class="lp-vai"><i>✦</i><span>Физика через 5 дней<em>План на 5 дней и тест из 5 вопросов</em></span></span>',
-    par: '<span class="lp-vr"><i class="lp-va">М</i>Миша, 8 «А»<svg class="lp-vh" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span class="lp-vs">Алгебра 5, работа на уроке</span>',
-    jr: '<span class="lp-vg"><i>4</i><i>5</i><i>4</i><i>3</i><i>5</i><i>5</i><i>4</i><i class="lp-vf">5</i><i>4</i><i>н</i><i>4</i><i>5</i></span>',
-    pk: '<span class="lp-vp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7.5 4.5h-2a1 1 0 0 0-1 1v2M16.5 4.5h2a1 1 0 0 1 1 1v2M7.5 19.5h-2a1 1 0 0 1-1-1v-2M16.5 19.5h2a1 1 0 0 0 1-1v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.2 3.6 1.2 5 0"/></svg>Вход без пароля</span>'
-  };
   /* окно дневника: большое в «Попробуйте сами» и маленькое в телефоне наверху; sb — строка состояния телефона */
   const SB = '<div class="dm-sb" aria-hidden="true"><b data-b="sbt">11:52</b><span><svg viewBox="0 0 18 12" width="17" height="11"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" width="24" height="11"><rect x=".75" y=".75" width="21.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" opacity=".5"/></svg></span></div>';
   const APPH = `<div class="dm-ah" aria-hidden="true"><span>${ATOM}<b>Ядро</b></span><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></i></div>`;
@@ -21579,65 +22070,98 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     `<div class="dm-main"><div class="dm-now"><span class="dm-dot"></span><span data-b="s1"></span><span data-b="s2"></span></div><div class="dm-body"></div><div class="dm-hint" role="status" hidden></div></div></div>`;
   function pageHtml(){
     const nav = NAV.map(n => `<button type="button" data-lp="to:${n[0]}">${n[1]}</button>`).join("");
-    const feats = FEATS.map(f => `<button type="button" class="lp-f lp-sp lp-tl lp-rv" data-lp="show:${f[0]}"><span class="lp-v" aria-hidden="true">${VIS[f[0]] || ""}</span><b>${f[1]}</b><span>${f[2]}</span>${ic(I.go, 16)}</button>`).join("");
-    const SI = [
-      '<rect x="3.5" y="6" width="17" height="12.5" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>',
-      '<rect x="5.5" y="3.5" width="13" height="17" rx="2.5"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
-      '<path d="M12 3.5 5 6v5.5c0 4.4 3 7.9 7 9.5 4-1.6 7-5.1 7-9.5V6z"/><path d="M9 12.2l2.2 2.2L15.3 10"/>',
-      '<path d="M7.5 4.5h-2a1 1 0 0 0-1 1v2M16.5 4.5h2a1 1 0 0 1 1 1v2M7.5 19.5h-2a1 1 0 0 1-1-1v-2M16.5 19.5h2a1 1 0 0 0 1-1v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.2 3.6 1.2 5 0"/>'];
-    const steps = STEPS.map((s, i) => `<li style="--i:${i}"><span class="lp-fn">${ic(SI[i], 26)}<i>${i + 1}</i></span><b>${s[0]}</b><span>${s[1]}</span></li>`).join("");
+    const TW = {
+      code: `<div class="lp-tw lp-tw-c">${[..."407291"].map((d, i) => `<i style="--i:${i}">${d}</i>`).join("")}</div>`,
+      need: `<div class="lp-tw lp-tw-n">${[["Воронин", "3,2", .5, 1], ["Климов", "4,4", .82], ["Белкина", "5,0", 1]].map((r, i) => `<p style="--i:${i};--v:${r[2]}"${r[3] ? ' class="yl-lo"' : ""}><span>${r[0]}</span><i></i><b>${r[1]}</b></p>`).join("")}</div>`,
+      plan: `<div class="lp-tw lp-tw-p">${["пт", "сб", "пн", "вт"].map((d, i) => `<span style="--i:${i}"><i>${YES}</i>${d}</span>`).join("")}<b style="--i:4">ср<small>контрольная</small></b></div>` };
+    /* в залитых кнопках — только белый знак, без своей подложки (владелец 22.12) */
+    const GLY = { MAX: '<svg viewBox="100 100 300 300" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M253.223 398.85c-29.441 0-43.123-4.298-66.905-21.49-15.043 19.341-62.679 34.456-64.756 8.596 0-19.412-4.298-35.816-9.17-53.725C106.59 310.168 100 285.598 100 249.997 100 164.968 169.771 101 252.435 101c82.736 0 147.564 67.12 147.564 149.784.278 81.386-65.391 147.632-146.776 148.066m1.218-224.355c-40.258-2.077-71.633 25.788-78.582 69.484-5.73 36.175 4.442 80.229 13.109 82.522 4.155 1.002 14.613-7.45 21.132-13.969a74.5 74.5 0 0 0 36.39 12.966c41.713 2.006 77.356-29.75 80.157-71.418 1.63-41.756-30.487-77.123-72.206-79.513z"/></svg>', Telegram: '<svg viewBox="50 64 132 132" aria-hidden="true"><path fill="currentColor" d="M129.362 93.057q-16.659 6.93-66.588 28.682-8.107 3.225-8.494 6.308c-.436 3.475 3.916 4.844 9.842 6.707l.12.038q1.155.361 2.377.756c5.83 1.895 13.672 4.113 17.749 4.201q5.547.12 12.382-4.574 46.65-31.491 48.162-31.833c.711-.162 1.696-.365 2.364.228.668.594.602 1.718.531 2.019-.431 1.838-17.512 17.718-26.351 25.936l-.074.068c-2.717 2.526-4.64 4.315-5.037 4.726-.894.93-1.807 1.81-2.684 2.655-5.415 5.221-9.477 9.136.226 15.53 4.649 3.064 8.373 5.6 12.085 8.128l.031.02c4.064 2.768 8.119 5.53 13.365 8.968 1.336.876 2.613 1.787 3.856 2.673 4.731 3.372 8.981 6.402 14.232 5.919 3.051-.281 6.202-3.149 7.803-11.706 3.782-20.221 11.218-64.035 12.936-82.09.15-1.582-.039-3.606-.191-4.495-.152-.888-.47-2.155-1.625-3.092-1.368-1.11-3.48-1.344-4.424-1.328-4.295.076-10.884 2.367-42.593 15.556"/></svg>' };
+    const chp = CHANNELS.slice().reverse().map(c => `<a class="lp-chb" href="${c[1]}" target="_blank" rel="noopener">${GLY[c[0]] || ""}<span>${c[0]}</span></a>`).join("");
+    const chl = t => `<p class="lp-chp"><span>${t}</span>${chp}</p>`;
+    const theses = `<section class="lp-sec lp-w lp-tz" id="lp-why" aria-label="Главное о Ядре"><div class="lp-tg">` +
+      THESES.map((t, k) => `<div class="lp-tc lp-sp lp-rv" style="--i:${k}"><div aria-hidden="true">${TW[t[0]]}</div><b>${t[1]}</b><p>${t[2]}</p></div>`).join("") + `</div></section>`;
+    const admin = `<section class="lp-sec lp-w" id="lp-admin"><div class="lp-adm"><div class="lp-adh lp-rv"><p class="lp-adk">Директору, завучу, классному руководителю</p><h2>Что меняется для школы</h2>` +
+      `<p>Меньше ручной работы с первого дня. Данные хранятся на серверах в России, аккаунты выдаёт только школа.</p><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button>${chl("О запуске пишем здесь:")}</div>` +
+      `<ul class="lp-adl">${ADMIN.map((a, i) => `<li class="lp-rv" style="--i:${i}"><s>${a[0]}</s><b>${a[1]}</b><span>${a[2]}</span></li>`).join("")}</ul></div></section>`;
+    /* картинки к шагам: маленькие макеты экранов, без анимации-сценария */
+    const ZV = {
+      inv: `<div class="lp-zc"><p class="lp-zh">Приглашение</p><div class="lp-zinv"><span class="lp-zqr" aria-hidden="true">${QR}</span><div><b>8 «А» класс</b><span>Школа №1 · 26 учеников</span><em>yadro-ed.ru/i/8a</em></div></div>` +
+        `<ol class="lp-zl"><li class="yl-ok"><i></i>Анкета: имя и почта</li><li class="yl-ok"><i></i>Школа подтвердила</li><li><i></i>Вход по Face ID</li></ol></div>`,
+      jr: `<div class="lp-zc"><p class="lp-zh">Журнал · Алгебра, 8 «А»</p><table class="lp-zj"><thead><tr><th></th><th>14.10</th><th>15.10</th><th>Ср.</th></tr></thead><tbody>` +
+        [["Абрамов Т.", "4", "5", "4,5"], ["Белкина С.", "5", "5", "5,0"], ["Воронин Д.", "3", "", "3,2", 1], ["Климов М.", "4", "5", "4,6", 0, 1]].map(r => `<tr${r[4] ? ' class="yl-warn"' : ""}><td>${r[0]}</td><td>${r[1]}</td><td${r[5] ? ' class="yl-new"' : ""}>${r[2]}</td><td><b>${r[3]}</b></td></tr>`).join("") +
+        `</tbody></table><p class="lp-zf"><i></i>Нужно внимание: Воронин Д.</p></div>`,
+      nt: `<div class="lp-zc lp-zn3">` + [["Учитель", "Поставил 5", "Алгебра, контрольная"], ["Ученик", "Новая оценка · 5", "Алгебра, контрольная"], ["Родитель", "Миша получил 5", "♥ Отметить"]].map((n, i) => `<div class="lp-znt" style="--i:${i}"><span class="lp-zat">${ATOM}</span><div><small>${n[0]} · сейчас</small><b>${n[1]}</b><span>${n[2]}</span></div></div>`).join("") + `</div>`,
+      ai: `<div class="lp-zc"><div class="lp-zt2"><span>Физика, контрольная<em>21 октября</em></span><b>через 5 дней</b></div><span class="lp-zbtn">✦ Подготовиться с помощником</span>` +
+        `<ol class="lp-zd">${[["пт", "Три закона Ньютона"], ["сб", "Сила трения: 3 задачи"], ["пн", "Формулы и единицы"], ["вт", "Тест из 5 вопросов"]].map(d => `<li><b>${d[0]}</b>${d[1]}</li>`).join("")}</ol></div>`
+    };
+    const zsteps = `<section class="lp-sec lp-w" id="lp-how"><div class="lp-sh lp-rv"><h2>Как это работает</h2><p>От приглашения до контрольной. Нажмите на любую картинку, чтобы увидеть шаг в движении.</p></div><ol class="lp-zz">` +
+      ZSTEPS.map((s, i) => `<li class="lp-zs${i % 2 ? " lp-zr" : ""}"><div class="lp-zx lp-rv"><span class="lp-znum">${String(i + 1).padStart(2, "0")}</span><h3>${s[0]}</h3><p>${s[1]}</p><button type="button" class="lp-tx" data-lp="${s[2][0]}">${s[2][1]}<span aria-hidden="true"> →</span></button></div><div class="lp-zv lp-rv" role="button" tabindex="0" data-lp="md:${s[3]}" aria-label="Как это работает: ${s[0]}"><div class="lp-zp${s[3] === "nt" ? " yl-n" : ""}">${ZV[s[3]]}</div><span class="lp-zplay" aria-hidden="true"><i>▶</i>Посмотреть, как это работает</span></div></li>`).join("") +
+      `</ol></section>`;
     const qa = FAQ.map((f, i) => `<div class="lp-q"><button type="button" data-lp="faq:${i}" aria-expanded="false"><span>${f[0]}</span>${CHEV}</button><div class="lp-qw"><div><p>${f[1]}</p>${f[2] ? `<button type="button" class="lp-btn yl-gh yl-sm" data-lp="${f[2][0]}">${f[2][1]}</button>` : ""}</div></div></div>`), half = Math.ceil(qa.length / 2);
     const faq = `<div class="lp-sp lp-rv">${qa.slice(0, half).join("")}</div><div class="lp-sp lp-rv">${qa.slice(half).join("")}</div>`;
     const cl = CONTACTS.map(c => `<span>${c[0]}: <a href="${c[1]}" target="_blank" rel="noopener">${c[2]}</a></span>`).join("");
     const chn = CHANNELS.map(c => `<a class="lp-chn" href="${c[1]}" target="_blank" rel="noopener"><span class="lp-chl">${c[2]}</span><span class="lp-cht"><b>${c[0]}</b><small>Канал Ядра</small></span>${ic(I.go, 16)}</a>`).join("");
     const roles = [["st", "Ученик"], ["pa", "Родитель"], ["te", "Учитель"]].map((r, k) => `<button type="button" data-lp="role:${r[0]}" aria-pressed="${!k}"${k ? "" : ' class="yl-on"'}>${r[1]}</button>`).join("");
-    /* «Помощник к контрольной»: ученик нажимает одну кнопку, помощник пишет план и проверяет ответ; шаги включает flow() */
-    const how = `<section class="lp-sec lp-w" id="lp-how"><div class="lp-sh lp-rv"><h2>Помощник к контрольной</h2><p>За несколько дней до контрольной ученик нажимает одну кнопку. Помощник составляет план по дням, даёт короткий тест и проверяет ответы.</p></div>` +
-      `<div class="lp-xf" role="img" aria-label="Ученик видит, что через 5 дней контрольная по физике, и нажимает «Подготовиться с помощником». Помощник составляет план на 5 дней и задаёт первый вопрос теста, ученик отвечает, помощник подтверждает, что ответ верный, и объясняет почему.">` +
-      `<div class="lp-xp lp-xs1 lp-sp lp-rv" aria-hidden="true"><p class="lp-xh"><i>Ученик</i>Главное</p>` +
-      `<div class="lp-xt"><span>Физика, контрольная<em>21 октября, «Законы Ньютона»</em></span><b>через 5 дней</b></div>` +
-      `<span class="lp-xbtn"><i>✦</i>Подготовиться с помощником</span>` +
-      `<p class="lp-xk">План подготовки</p><ol class="lp-xd">${[["пт", "§ 9–10: три закона Ньютона"], ["сб", "Сила трения: 3 задачи"], ["пн", "Формулы и единицы измерения"], ["вт", "Тест из 5 вопросов"], ["ср", "Контрольная"]].map((d, i) => `<li style="--i:${i}"><b>${d[0]}</b>${d[1]}</li>`).join("")}</ol></div>` +
-      `<div class="lp-xp lp-xs2 lp-sp lp-rv" aria-hidden="true"><p class="lp-xh"><i>Помощник</i>учебный чат</p><div class="lp-xm">` +
-      `<p class="lp-xu lp-x1">Помоги подготовиться к контрольной по физике: законы Ньютона</p>` +
-      `<p class="lp-xb lp-xty"><i></i><i></i><i></i></p>` +
-      `<p class="lp-xb lp-x2">Составил план на 5 дней, он уже на главной. Начнём с теста. Вопрос 1 из 5: почему пассажиров качает вперёд, когда автобус тормозит?</p>` +
-      `<p class="lp-xu lp-x3">Автобус останавливается, а пассажиры по инерции продолжают двигаться</p>` +
-      `<p class="lp-xb lp-x4"><b>Верно.</b> Это первый закон Ньютона: тело сохраняет скорость, пока на него не подействует сила. Вопрос 2 из 5 →</p></div>` +
-      `<div class="lp-xq"><span>Тест</span><i><i></i></i><b>1 из 5</b></div></div></div>` +
-      `<p class="lp-xnote lp-rv">Готовых ответов помощник не даёт: объясняет тему, разбирает похожий пример и показывает, где ошибка.</p>` +
-      `<div class="lp-xbt lp-rv"><button type="button" class="lp-btn yl-gh" data-lp="show:test">Попробовать в примере</button></div></section>`;
-    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button>` +
-      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-ic" data-lp="theme" data-tp="b"></button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></header>` +
-      `<main><section class="lp-hero" id="lp-top"><i class="lp-dots" aria-hidden="true"></i><div class="lp-ht"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Подключение других школ</button><h1><span class="lp-h1n">Ядро</span><span class="lp-h1s">электронный дневник школы</span></h1>` +
-      `<p class="lp-ld">Ученики смотрят здесь оценки, расписание и домашку. Учителя ведут журнал. Родители видят, как дела у ребёнка.</p>` +
-      `</div>` +
-      /* пример дневника: на экране ноутбука (фото владельца) и рядом в телефоне; на узких экранах телефон прячется */
-      `<div class="lp-dw" id="lp-demo"><div class="dm-cap" id="lp-win"><div class="dm-roles" role="group" aria-label="Чьими глазами смотреть">${roles}</div><span>Всё нажимается. Класс и люди выдуманы</span></div>` +
-      `<div class="lp-duo"><div class="lp-mac"><div class="lp-mac-v">${dmHtml("Экраны дневника", "")}</div><img class="lp-mac-f" src="images/landing/macbook-frame.webp" alt="" width="1118" height="676" decoding="async" draggable="false"></div>` +
-      (PHONE ? `<div class="lp-ph" id="lp-phone"><div class="lp-ph-s">${dmHtml("Дневник ученика на телефоне", SB)}</div><img class="lp-ph-f" src="images/landing/phone-frame.webp" alt="" width="330" height="650" decoding="async" draggable="false"></div>` : "") +
-      `</div></div></section>` +
-      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-sh lp-rv"><h2>Как войти</h2><p>Аккаунты создаёт школа. Весь путь — четыре шага.</p></div><ol class="lp-flow lp-rv">${steps}</ol>` +
-      `<div class="lp-acc2"><div class="lp-slot" id="lp-login"></div></div></section>` + how +
-      /* «Сделано для учёбы» — отдельный раздел (владелец 03.12) */
-      `<section class="lp-sec lp-w" id="lp-study"><div class="lp-stud lp-rv"><div class="lp-stud-t"><span class="lp-stud-k"><i>✓</i>Главное в Ядре</span><h2>Сделано для учёбы</h2>` +
-      `<p>Здесь всё работает на то, чтобы учиться было проще: разобраться в теме, вовремя заметить, где проседает, и не потерять задания.</p></div>` +
-      `<div class="lp-stu">${STUDY.map((x, i) => `<button type="button" class="lp-sp lp-tl lp-rv" style="--i:${i}" data-lp="${x[3]}"><span class="lp-stu-i">${ic(MI_[x[0]] || I[x[0]], 22)}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div></div></section>` +
-      `<section class="lp-sec lp-w" id="lp-about"><div class="lp-sh lp-rv"><h2>Что внутри</h2><p>Нажмите на карточку, и ниже откроется нужный экран.</p></div><div class="lp-fx">${feats}</div></section>` +
-      numsHtml() +
+    return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-hrow"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button>` +
+      `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></div></header>` +
+      `<main><section class="lp-hero" id="lp-top"><i class="lp-dots" aria-hidden="true"></i><div class="lp-ht"><button type="button" class="lp-badge" data-lp="to:schools"><i>Скоро</i>Записываем школы на подключение</button><h1 aria-label="Ядро, электронный дневник школы"><span class="lp-h1n"><span class="lp-wm">${[..."Ядро"].map((c, i) => `<i style="--i:${i}">${c}</i>`).join("")}` +
+      `<svg class="lp-pen" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M5 20C58 7 104 28 168 16S292 9 395 19"/></svg>` +
+      `<svg class="lp-five" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M55 9C28 5 9 26 10 52c1 26 21 41 45 39 25-2 39-22 36-46C88 22 70 8 44 12"/><path pathLength="1" d="M65 30 43 31 39 50c11-7 27-3 27 11 0 15-19 18-30 8"/></svg></span></span><span class="lp-h1s">электронный дневник школы</span></h1>` +
+      `<p class="lp-ld">Класс подключается по одной ссылке. Родитель видит оценку сразу, а к контрольной ученика готовит помощник.</p>` +
+      `<div class="lp-hca"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button><button type="button" class="lp-btn yl-gh" data-lp="to:try">Попробовать дневник</button></div>` +
+      chl("О запуске пишем здесь:") + `</div>` +
+      /* наклейки дневника вокруг заголовка: у каждой своя глубина (--k) */
+      `<div class="lp-stk" aria-hidden="true"><div class="lp-sk yl-1"><div><b>5</b><span>Алгебра<small>контрольная</small></span></div></div>` +
+      `<div class="lp-sk yl-2"><div><small>Замена, 5 урок</small><span><s>Физкультура</s> Литература</span></div></div>` +
+      `<div class="lp-sk yl-3"><div><small>Домашка на завтра</small><span class="lp-stc">${YES}№ 204–206</span></div></div>` +
+      `<div class="lp-sk yl-4"><div><i>♥</i><span>Мама отметила оценку<small>Алгебра, 5</small></span></div></div></div></section>` + theses + zsteps + admin +
+      /* живой пример: ноутбук и рядом телефон; на узких экранах телефон прячется */
+      `<section class="lp-sec lp-w lp-trys" id="lp-try"><div class="lp-sh lp-rv"><h2>Попробуйте сами</h2><p>Посмотрите глазами ученика, родителя или учителя. Всё нажимается, класс и люди выдуманы.</p></div>` +
+      `<div class="lp-dw" id="lp-demo"><div class="dm-cap" id="lp-win"><div class="dm-roles" role="group" aria-label="Чьими глазами смотреть">${roles}</div><span>Выберите, чьими глазами смотреть</span></div>` +
+      `<div class="lp-duo"><div class="lp-mac lp-rv"><div class="lp-mac-v">${dmHtml("Экраны дневника", "")}</div><img class="lp-mac-f" src="images/landing/macbook-frame.webp" alt="" width="1118" height="676" decoding="async" draggable="false"></div>` +
+      (PHONE ? `<div class="lp-ph lp-rv" id="lp-phone"><div class="lp-ph-s">${dmHtml("Дневник ученика на телефоне", SB)}</div><img class="lp-ph-f" src="images/landing/phone-frame.webp" alt="" width="330" height="650" decoding="async" draggable="false"></div>` : "") +
+      `</div></div><p class="lp-inl lp-rv">Хотите так же в своей школе? <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку от школы<span aria-hidden="true"> →</span></button></p></section>` +
+      plansHtml() +
+      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-duo2 lp-rv">` +
+      `<div class="lp-d2 lp-d2s lp-band" id="lp-schools"><span class="lp-d2k">Школам</span><h3>Запишите школу на подключение</h3><p>Оставьте почту и название школы. Когда откроем подключение, напишем и поможем завести классы.</p>` +
+      `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div>${chl("О запуске пишем здесь:")}</div>` +
+      `<div class="lp-d2 lp-ib"><span class="lp-d2k">Ученикам и родителям</span><div class="lp-ibt"><h2>Уже есть приглашение?</h2><p>Войдите по коду из письма или Face ID. Если приглашения ещё нет, его выдаёт школа.</p></div>` +
+      `<div class="lp-slot" id="lp-login"></div></div></div></section>` +
       `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh lp-rv"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
       `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
-      `<section class="lp-sec lp-w"><div class="lp-two lp-cta lp-sp lp-rv"><div id="lp-schools"><h2>Другим школам</h2>` +
-      `<p>Подключение новых школ откроется позже. Оставьте заявку, и мы напишем, когда можно будет начать.</p>` +
-      `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button></div></div>` +
-      `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом или позвоним, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
+      `<section class="lp-sec lp-w"><div class="lp-one lp-cta lp-sp lp-rv">` +
+      `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
       `<div class="lp-acts"><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div>` +
       `${chn ? `<div class="lp-chs"><span>Новости Ядра</span><div>${chn}</div></div>` : ""}</div></div></section></main>` +
       `<footer class="lp-w"><div class="lp-fc"><div class="lp-fb"><span class="lp-fl">${ATOM}<span>Ядро</span></span><p>Электронный дневник для учеников, родителей и учителей.</p></div>` +
-      `<div><b>Платформа</b><button type="button" data-lp="to:about">Что внутри</button><button type="button" data-lp="to:demo">Попробовать</button><button type="button" data-lp="to:start">Как получить доступ</button></div>` +
+      `<div><b>Платформа</b><button type="button" data-lp="to:how">Как это работает</button><button type="button" data-lp="to:try">Попробовать</button><button type="button" data-lp="to:plans">Тарифы</button></div>` +
       `<div><b>Помощь</b><button type="button" data-lp="to:faq">Вопросы</button><button type="button" data-lp="form:login">Не получается войти?</button><button type="button" data-lp="form:contact">Написать нам</button></div>` +
       `<div><b>Школам</b><button type="button" data-lp="form:school">Оставить заявку</button><button type="button" data-lp="to:login">Войти</button></div></div>` +
       `<div class="lp-ft"><span>© ${new Date().getFullYear()} Ядро</span><button type="button" class="lp-tx" data-lp="to:top">Наверх</button></div></footer>`;
+  }
+
+  /* ---------- окна шагов: кадры. data-s — появляется на кадре N, data-h — исчезает на кадре N, data-f — «нажимается» на кадре N ---------- */
+  function mdStage(k){
+    const card = (cls, inner, s, i) => `<div class="lp-md-cd${cls ? " " + cls : ""}"${s ? ` data-s="${s}"` : ""}${i ? ` style="--i:${i}"` : ""}>${inner}</div>`;
+    const nt = (who, t, b, s, i, ex) => card("lp-md-nt", `<span class="lp-md-at">${ATOM}</span><div><small>${who} · сейчас</small><b>${t}</b><span>${b}</span>${ex || ""}</div>`, s, i);
+    if(k === "inv") return `<div class="lp-md-col">` + card("", `<p class="lp-md-h">Школа · 8 «А» класс</p><div class="lp-md-qr" data-s="1">${QR}<i></i></div><p class="lp-md-ln" data-s="1">yadro-ed.ru/i/8a</p>`) + `</div>` +
+      `<div class="lp-md-col">` + card("", `<p class="lp-md-h">Анкета</p><label class="lp-md-in" data-s="2"><small>Имя</small><span class="lp-md-ty">Миша Климов</span></label><label class="lp-md-in" data-s="2" style="--i:2"><small>Почта</small><span class="lp-md-ty" style="--i:2">misha@mail.ru</span></label>` +
+      `<p class="lp-md-ok" data-s="3"><i>✓</i>Школа подтвердила</p><span class="lp-md-bt" data-s="4" data-f="4">${ic(I.kid, 16)}Войти по Face ID</span><p class="lp-md-wl" data-s="4" style="--i:3">Добро пожаловать, Миша!</p>`) + `</div>`;
+    if(k === "jr") return `<div class="lp-md-col lp-md-wide">` + card("", `<p class="lp-md-h">Журнал · Алгебра, 8 «А»</p><table class="lp-md-jt"><thead><tr><th></th><th>14.10</th><th>15.10</th><th data-s="2">16.10</th><th>Ср.</th></tr></thead><tbody>` +
+      [["Абрамов Т.", "4", "5", "", "4,5"], ["Белкина С.", "5", "5", "", "5,0"], ["Воронин Д.", "3", "", "", "3,2"], ["Климов М.", "4", "4", "5", "4,1", "4,4"]].map((r, i) => `<tr${i === 2 ? ' class="lp-md-wr" data-f="4"' : ""}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3] ? `<b class="lp-md-new" data-s="2">${r[3]}</b>` : ""}</td><td>${r[5] ? `<span class="lp-md-sw"><b data-h="3">${r[4]}</b><b class="lp-md-up" data-s="3">${r[5]}</b></span>` : `<b>${r[4]}</b>`}</td></tr>`).join("") +
+      `</tbody></table><p class="lp-md-fl" data-s="4"><i></i>Нужно внимание: Воронин Д., средний 3,2</p>`) + `</div>`;
+    if(k === "nt") return `<div class="lp-md-col">` + card("lp-md-te", `<p class="lp-md-h">Учитель · журнал</p><p class="lp-md-big"><b data-s="1">5</b></p><p class="lp-md-sub">Алгебра, контрольная<br>Климов Миша</p>`) + `</div>` +
+      `<div class="lp-md-col">` + nt("Ученику", "Новая оценка · Алгебра", "5 за контрольную", 2) + nt("Родителю", "Миша получил 5", "Алгебра, контрольная", 2, 2, `<em class="lp-md-hr" data-f="3">♥ Отметить</em>`) + nt("Ученику", "Мама отметила оценку ♥", "Алгебра, 5", 4) + `</div>`;
+    return `<div class="lp-md-col">` + card("", `<div class="lp-md-tt" data-s="1"><span>Физика, контрольная<em>21 октября</em></span><b>через 5 дней</b></div><span class="lp-md-bt lp-md-bto" data-s="1" data-f="2">✦ Подготовиться с помощником</span>` +
+      `<ol class="lp-md-pl">${[["пт", "Три закона Ньютона"], ["сб", "Сила трения: 3 задачи"], ["пн", "Формулы и единицы"], ["вт", "Тест из 5 вопросов"]].map((d, i) => `<li data-s="2" style="--i:${i}"><b>${d[0]}</b>${d[1]}</li>`).join("")}</ol>`) + `</div>` +
+      `<div class="lp-md-col">` + card("lp-md-ch", `<p class="lp-md-h">Помощник · тест 1 из 5</p><p class="lp-md-b" data-s="3">Почему пассажиров качает вперёд, когда автобус тормозит?</p><p class="lp-md-u" data-s="3" style="--i:3">Автобус останавливается, а пассажиры по инерции едут дальше</p><p class="lp-md-b lp-md-ri" data-s="4"><b>Верно.</b> Это первый закон Ньютона: тело сохраняет скорость, пока на него не подействует сила.</p>`) + `</div>`;
+  }
+  function mdHtml(k){
+    const i = ZSTEPS.findIndex(s => s[3] === k), s = ZSTEPS[i], m = MDS[k];
+    return `<div class="lp-md-bg" data-lp="mdx"></div><div class="lp-md-c"><button type="button" class="lp-md-x" data-lp="mdx" aria-label="Закрыть">×</button>` +
+      `<p class="lp-md-k">Шаг ${i + 1} из 4</p><h3 id="lp-md-h">${s[0]}</h3><div class="lp-md-st" aria-hidden="true">${mdStage(k)}</div>` +
+      `<ol class="lp-md-cap">${m[0].map((c, n) => `<li><button type="button" data-lp="mds:${n + 1}"><i>${n + 1}</i><span>${c}</span></button></li>`).join("")}</ol>` +
+      `<div class="lp-md-a"><button type="button" class="lp-btn yl-gh" data-lp="mdr">Ещё раз</button><button type="button" class="lp-btn" data-lp="${m[1][0]}">${m[1][1]}</button></div></div>`;
   }
 
   /* ---------- живой пример ---------- */
@@ -21991,21 +22515,6 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     return { act, show, visible, el: dm, dark: on => dm.classList.toggle("yl-dk", on) };
   }
 
-  /* ---------- «Помощник к контрольной»: шаги по кругу, пока раздел на экране ---------- */
-  function flow(root, still){
-    const f = root.querySelector(".lp-xf"); if(!f) return;
-    const K = ["yl-a1", "yl-a2", "yl-a3", "yl-a4", "yl-a5", "yl-a6"], T = [500, 1000, 1600, 2700, 4300, 5500];
-    const all = () => K.forEach(k => f.classList.add(k));
-    if(still || !("IntersectionObserver" in window)){ all(); return; }
-    let ts = [], on = false;
-    const clear = () => { ts.forEach(clearTimeout); ts = []; };
-    const play = () => {
-      clear(); f.classList.remove("yl-out"); K.forEach(k => f.classList.remove(k)); void f.offsetWidth;
-      K.forEach((k, i) => ts.push(setTimeout(() => f.classList.add(k), T[i])));
-      ts.push(setTimeout(() => { f.classList.add("yl-out"); ts.push(setTimeout(() => { if(on && root.isConnected) play(); }, 700)); }, 10500));
-    };
-    new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting; if(v && !on){ on = true; play(); } else if(!v && on){ on = false; clear(); f.classList.remove("yl-out"); all(); } }, { root, threshold: 0.3 }).observe(f);
-  }
   /* разделы появляются при прокрутке; при выключенных анимациях всё видно сразу */
   function reveal(root, still){
     if(still || !("IntersectionObserver" in window)) return;
@@ -22018,99 +22527,47 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
   /* свет за курсором: мягкое пятно на фоне, подсветка карточки под мышью, точки на первом экране, наклон телефона. Только мышь и только с анимациями */
   function light(root, still){
     if(still || !(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) || !window.requestAnimationFrame) return;
-    const dots = root.querySelector(".lp-dots"), ph = root.querySelector(".lp-ph");
-    let ev = null, raf = 0;
+    const dots = root.querySelector(".lp-dots"), ph = root.querySelector(".lp-ph"), hero = root.querySelector(".lp-hero");
+    let ev = null, raf = 0, tl = null;
+    const flat = () => { if(tl){ tl.style.removeProperty("--rx"); tl.style.removeProperty("--ry"); tl = null; } };
     const paint = () => {
       raf = 0; const e = ev; if(!e) return;
       root.style.setProperty("--cx", e.clientX + "px"); root.style.setProperty("--cy", e.clientY + "px"); root.classList.add("yl-lon");
       const c = e.target && e.target.closest ? e.target.closest(".lp-sp") : null;
       if(c && root.contains(c)){ const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; c.style.setProperty("--mx", x + "px"); c.style.setProperty("--my", y + "px");
         }
+      /* картинка шага наклоняется за мышью; наклейки первого экрана сдвигаются каждая на свою глубину */
+      const z = e.target && e.target.closest ? e.target.closest(".lp-zv") : null;
+      if(z !== tl) flat();
+      if(z){ const r = z.getBoundingClientRect(); tl = z; z.style.setProperty("--ry", ((e.clientX - r.left) / r.width * 14 - 7).toFixed(2) + "deg"); z.style.setProperty("--rx", (5 - (e.clientY - r.top) / r.height * 10).toFixed(2) + "deg"); }
+      if(hero && root.scrollTop < hero.offsetHeight){ hero.style.setProperty("--px", (e.clientX / (innerWidth || 1) - .5).toFixed(3)); hero.style.setProperty("--py", (e.clientY / (innerHeight || 1) - .5).toFixed(3)); }
       if(dots){ const r = dots.getBoundingClientRect(); if(r.bottom > 0){ dots.style.setProperty("--hx", (e.clientX - r.left) + "px"); dots.style.setProperty("--hy", (e.clientY - r.top) + "px"); } }
       if(ph && ph.offsetWidth){ const r = ph.getBoundingClientRect(), w = innerWidth || 1, h = innerHeight || 1;
         if(r.bottom > 0 && r.top < h){ ph.style.setProperty("--ry", ((e.clientX - r.left - r.width / 2) / w * 9).toFixed(2) + "deg"); ph.style.setProperty("--rx", (-(e.clientY - r.top - r.height / 2) / h * 7).toFixed(2) + "deg"); } }
     };
     root.addEventListener("pointermove", e => { if(e.pointerType && e.pointerType !== "mouse") return; ev = e; if(!raf) raf = requestAnimationFrame(paint); }, { passive: true });
     document.addEventListener("pointerleave", () => root.classList.remove("yl-lon"));
-    document.documentElement.addEventListener("mouseleave", () => { root.classList.remove("yl-lon"); if(ph){ ph.style.removeProperty("--rx"); ph.style.removeProperty("--ry"); } });
+    document.documentElement.addEventListener("mouseleave", () => { root.classList.remove("yl-lon"); flat(); if(ph){ ph.style.removeProperty("--rx"); ph.style.removeProperty("--ry"); } });
   }
 
-  /* ---------- «Чем Ядро отличается»: виджеты про саму платформу, каждый ведёт к нужному месту ---------- */
-  /* только то, чего в обычных электронных дневниках правда нет (владелец 04.12: средний и домашка там тоже есть — не врать) */
-  const DIFF = [
-    ["Вход", "логин и пароль", "Face ID или код", "to:login", "id"],
-    ["Контрольная", "ищешь, что учить", "план от помощника", "show:test", "ai"],
-    ["Слабый предмет", "ищешь в списке", "первым в списке", "show:avg", "dn"],
-    ["Хорошая оценка", "просто цифра", "сердечко родителя", "show:par", "hr"],
-    ["Регистрация", "логины на бумажках", "ссылка или QR-код", "to:start", "qr"]
-  ];
-  /* значки строк «Обычно и в Ядре» (сборка 709, владелец: «много места — иконки, текст крупнее») */
-  const DI_ = {
-    id: '<path d="M7.5 4.5h-2a1 1 0 0 0-1 1v2M16.5 4.5h2a1 1 0 0 1 1 1v2M7.5 19.5h-2a1 1 0 0 1-1-1v-2M16.5 19.5h2a1 1 0 0 0 1-1v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.2 3.6 1.2 5 0"/>',
-    ai: '<path d="M12 3.5l1.6 4.2 4.2 1.6-4.2 1.6L12 15.1l-1.6-4.2-4.2-1.6 4.2-1.6z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
-    dn: '<path d="M4 6.5l5.5 5.5 3.5-3 7 7.5"/><path d="M15.5 16.5H20V12"/>',
-    hr: '<path d="M12 19.5s-7.5-4.4-7.5-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6z"/>',
-    qr: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><path d="M13.5 13.5h2.5v2.5M19.5 13.5v.01M13.5 19.5h.01M17 19.5h2.5V17"/>' };
-  /* «Сделано для учёбы»: [значок, заголовок, пояснение, что открыть в примере] */
-  const STUDY = [
-    ["ai", "Помощник учит, а не решает", "объясняет тему и проверяет ответ, готовых решений не даёт", "show:test"],
-    ["gr", "Слабое место видно сразу", "предмет, где средний падает, поднимается наверх", "show:avg"],
-    ["jr", "Учитель видит, кто отстаёт", "в журнале — список «Нужно внимание»", "show:jr"],
-    ["kid", "Родитель видит прогресс", "все оценки и задания, а не только двойки", "show:par"]
-  ];
-  /* разделы платформы для «Всё в одном»: [подпись, значок] */
-  /* [подпись, значок, пояснение, что открыть в примере] */
-  const MODS = [
-    ["Расписание", "sc", "Неделя по дням: у каждого урока кабинет, учитель и домашка. Замены и отмены видны сразу.", "show:sc"],
-    ["Оценки", "gr", "Все оценки по предметам, средний и линия за четверть. Слабые предметы видно сразу.", "show:avg"],
-    ["Домашка", "hw", "Задания со сроками и галочкой «сделано». Просроченное поднимается наверх.", "show:hw"],
-    ["Журнал", "jr", "Учитель ставит оценку в клетку, средний и итог за четверть считаются сами.", "show:jr"],
-    ["Помощник к контрольной", "ai", "План подготовки по дням и короткий тест. Объясняет тему, но не решает за ученика.", "show:test"],
-    ["Чаты", "chat", "Переписка класса, учителей и родителей внутри платформы, без сторонних мессенджеров. Там же помощник по учёбе.", ""],
-    ["Календарь", "cal", "Контрольные и события школы на одном календаре.", ""],
-    ["Онлайн-уроки", "cam", "Дистанционные занятия собраны в одном разделе.", ""],
-    ["Библиотека", "lib", "Учебники и материалы в PDF открываются прямо на сайте.", ""],
-    ["Замены", "swap", "Завуч вносит замену, и она сразу появляется у класса в расписании.", "show:sub"]
-  ];
-  /* значки разделов для «Всё в одном» */
-  const MI_ = { sc: I.sc, gr: I.gr, hw: I.hw, jr: I.jr,
-    ai: '<path d="M12 3.5l1.6 4.2 4.2 1.6-4.2 1.6L12 15.1l-1.6-4.2-4.2-1.6 4.2-1.6z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
-    chat: '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5h0.5a2 2 0 0 1-2-2z"/>',
-    cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-    cam: '<rect x="3.5" y="6.5" width="12" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>',
-    lib: '<path d="M5 4.5h4v15H5zM10 4.5h4v15h-4zM15 5.5l3.6-.9 2.5 14.5-3.6.9z"/>',
-    swap: '<path d="M5 8.5h13l-3.5-3.5M19 15.5H6l3.5 3.5"/>' };
   const NO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>', YES = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.9 2.9L12.5 5"/></svg>';
-  function numsHtml(){
-    const rows = DIFF.map((r, i) => `<button type="button" class="lp-dr" data-lp="${r[3]}" style="--i:${i}"><i class="lp-dic">${ic(DI_[r[4]], 20)}</i><b>${r[0]}</b><span class="lp-dn">${NO}${r[1]}</span><span class="lp-dy">${YES}${r[2]}</span>${ic(I.go, 14)}</button>`).join("");
-    const wg = (act, cls, inner) => `<button type="button" class="lp-wg lp-sp lp-tl lp-rv${cls ? " " + cls : ""}" data-lp="${act}">${inner}${ic(I.go, 15)}</button>`;
-    return `<section class="lp-sec lp-w" id="lp-nums"><div class="lp-sh lp-rv"><h2>Чем Ядро отличается</h2><p>Коротко о главном: что здесь устроено иначе, чем в привычных электронных дневниках. Нажмите на любую карточку.</p></div>` +
-      `<div class="lp-nb">` +
-      `<div class="lp-wg lp-wall lp-rv"><div class="lp-wat"><p class="lp-wh">Главное — всё в одном</p><b class="lp-wbig">Расписание, оценки, домашка, помощник к контрольным и чаты — в одном месте</b><span class="lp-wd">Не нужно держать пять приложений и общий чат в мессенджере. Каждый раздел продуман под учёбу: что задали, к чему готовиться, как идут дела.</span>` +
-      `<p class="lp-mdesc" aria-live="polite"><b>Нажмите на раздел справа</b>, чтобы узнать, что в нём есть.</p><button type="button" class="lp-btn yl-sm" data-lp="to:win">Посмотреть пример</button></div>` +
-      `<div class="lp-mods">${MODS.map((m, i) => `<button type="button" style="--i:${i}" data-lp="mod:${i}" aria-pressed="false">${ic(MI_[m[1]], 20)}${m[0]}</button>`).join("")}</div></div>` +
-      `<div class="lp-wg lp-wa lp-rv"><p class="lp-wh">Обычно и в Ядре</p><div class="lp-dh"><span></span><span>Обычный дневник</span><span>Ядро</span></div><div class="lp-drs">${rows}</div></div>` +
-      wg("to:start", "lp-wq", `<p class="lp-wh">Весь класс — одной ссылкой</p><span class="lp-wqr">${QR}<i></i></span><span class="lp-wd">Ученики открывают ссылку или наводят камеру на QR-код. Анкету проверяет администратор.</span>`) +
-      wg("show:test", "lp-wai", `<p class="lp-wh">Помощник к контрольной</p><div class="lp-chat"><p class="lp-cu">Через 5 дней контрольная по физике</p><p class="lp-cb">План на 5 дней: законы Ньютона, сила трения, формулы. В среду — тест из 5 вопросов, я проверю.</p><p class="lp-cb lp-ct"><i></i><i></i><i></i></p></div>`) +
-      /* «Одна оценка — сразу у троих»: каждый из троих нажимается и показывает своё уведомление (владелец 04.12) */
-      `<div class="lp-wg lp-sp lp-tl lp-rv lp-wb lp-wnt"><p class="lp-wh">Одна оценка — сразу у троих</p><div class="lp-w3">` +
-      `<button type="button" data-lp="nt:te"><i>Учитель</i><b>5</b>ставит в журнал</button><em></em>` +
-      `<button type="button" data-lp="nt:st"><i>Ученик</i><b>5</b>видит сразу</button><em></em>` +
-      `<button type="button" data-lp="nt:pa"><i>Родитель</i><b class="lp-w3h">♥</b>отмечает</button></div>` +
-      `<div class="lp-wslot"><span class="lp-wd">Нажмите на любого — покажем его уведомление</span></div></div>` +
-      wg("fq:3", "lp-wfull lp-wsafe", `<div class="lp-shd" aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M24 3 5 10v15c0 13 8.2 23.4 19 28 10.8-4.6 19-15 19-28V10z"/><path class="lp-shk" d="M16.5 28.5l5.2 5.2L32 23.4"/></svg></div>` +
-        `<div class="lp-sf"><p class="lp-wh">Данные под защитой<em class="lp-on"><i></i>защищено</em></p><div class="lp-wsec">` +
-        `<span class="lp-wru"><i class="lp-ru" aria-hidden="true"></i><b>Россия</b>все данные хранятся на серверах в России</span><span><b>Только своё</b>каждый видит лишь свои данные</span>` +
-        `<span><b>Только от школы</b>аккаунт выдаёт школа, чужой не войдёт</span><span><b>Без паролей</b>код из письма или Face ID</span></div></div>`) +
-      `</div></section>`;
+  /* тарифы (сборка 720, макет подписки 16.12): [название, кому, ₽ в месяц, ₽ в год, что входит]. Платные тарифы ещё не запущены */
+  const PLANS = [
+    ["Free", "для старта", 0, 0, ["Расписание и замены", "Оценки и домашка", "Журнал, чаты, библиотека", "Помощник: 5 запросов в месяц"]],
+    ["Pro", "для ученика", 99, 990, ["Всё из Free", "Напоминания о домашке и контрольных", "Разбор задания по фото", "Тесты и карточки для повторения", "Помощник: 100 запросов в месяц"]],
+    ["Ultra", "для родителя", 199, 1990, ["Всё из Pro", "До 3 детей в аккаунте", "Аналитика по предметам и прогноз итога", "Проверка сочинений", "Помощник: 1 000 запросов в месяц"]],
+    ["Family", "для всей семьи", 299, 2990, ["Всё из Ultra для каждого ребёнка", "Сколько угодно детей", "Второй родитель в аккаунте", "Общий календарь контрольных"]]
+  ];
+  const rub = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+  function plansHtml(){
+    /* сборка 730 (владелец 22.12): тарифы ещё не объявлены — карточки размыты и без настоящих названий и цен, поверх плашка «Скоро» */
+    const cards = [0, 1, 2, 3].map(i => `<div class="lp-pc${i === 2 ? " lp-pc-on" : ""}"><p class="lp-pn"><b>Тариф</b><span>скоро</span></p>` +
+      `<p class="lp-pp"><b>··· ₽</b><span>в месяц</span></p><p class="lp-py">или ··· ₽ в год</p>` +
+      `<ul>${[0, 1, 2].map(() => `<li>${YES}Возможность тарифа</li>`).join("")}</ul></div>`).join("");
+    return `<section class="lp-sec lp-w" id="lp-plans"><div class="lp-sh lp-rv"><h2>Дневник бесплатный</h2><p>Пока все функции дневника доступны бесплатно: ученикам, родителям и учителям.</p></div>` +
+      `<div class="lp-soon lp-rv"><div class="lp-pg" aria-hidden="true" inert>${cards}</div>` +
+      `<div class="lp-soon-c"><i>Скоро</i><h3>Тарифы готовим</h3><p>Расписание, оценки и домашка останутся бесплатными. Платные возможности появятся позже, будут по желанию и недорого. Заранее напишем, что в них войдёт.</p></div></div></section>`;
   }
-  /* виджеты оживают, когда видны */
-  function nums(root, still){
-    const w = root.querySelector(".lp-nb"); if(!w) return;
-    if(still || !("IntersectionObserver" in window)){ w.classList.add("yl-on"); return; }
-    new IntersectionObserver((es, o) => { if(es[es.length - 1].isIntersecting){ w.classList.add("yl-on"); o.disconnect(); } }, { root, threshold: 0.15 }).observe(w);
-  }
-
   /* ---------- сборка страницы вокруг карточки входа ---------- */
   /* витрина на отдельном адресе (решение владельца 04.12): вход, приглашения и регистрация — на сайте платформы */
   const goCard = site => {
@@ -22157,50 +22614,56 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       paintTheme();
       const faq = k => qs.forEach((el, i) => { const on = i === k && !el.classList.contains("yl-open"); el.classList.toggle("yl-open", on); el.querySelector("button").setAttribute("aria-expanded", on); });
       /* «Ввести код приглашения»: открываем этот шаг в настоящей карточке входа */
-      /* уведомления: так их увидят ученик и родитель (в примере — сверху экрана, на сервер ничего не уходит) */
-      const NT = {
-        te: { w: "Ученику и родителю", t: "Новая оценка · Алгебра", b: "5 за контрольную" },
-        st: { w: "Ученику", t: 'Мама отметила оценку <i class="lp-nt-hr">♥</i>', b: "Алгебра, 5" },
-        pa: { w: "Родителю", t: "Миша получил 5", b: "Алгебра, контрольная", ac: true }
-      };
-      /* уведомление появляется в самой карточке, под тремя кнопками: ничего не закрывает */
-      const ntSlot = () => root.querySelector(".lp-wnt .lp-wslot");
-      const ntOff = t => { const sl = t.parentElement; clearTimeout(t._h); t.classList.remove("yl-in"); t.classList.add("yl-out"); setTimeout(() => { t.remove(); if(sl && !sl.querySelector(".lp-nt")) sl.classList.remove("yl-has"); }, 260); };
-      function ntf(k){
-        const n = NT[k], sl = ntSlot(); if(!n || !sl) return;
-        sl.querySelectorAll(".lp-nt").forEach(x => { clearTimeout(x._h); x.remove(); });
-        const t = document.createElement("div"); t.className = "lp-nt"; t.setAttribute("data-k", k); t.setAttribute("role", "status");
-        t.innerHTML = `<div class="lp-nt-c"><span class="lp-nt-a">${ATOM}</span><div class="lp-nt-m"><p class="lp-nt-h"><span>${n.w}</span><span>сейчас</span></p><b class="lp-nt-t">${n.t}</b><span class="lp-nt-b">${n.b}</span>` +
-          (n.ac ? `<span class="lp-nt-ac"><button type="button" data-lp="nth">♥ Отметить</button><button type="button" data-lp="see:pa">Открыть</button></span>` : "") +
-          `</div><button type="button" class="lp-nt-x" data-lp="ntx" aria-label="Закрыть уведомление">×</button></div>`;
-        sl.classList.add("yl-has"); sl.appendChild(t); void t.offsetWidth; t.classList.add("yl-in");
-        const hold = () => { clearTimeout(t._h); t._h = setTimeout(() => ntOff(t), n.ac ? 9000 : 6000); };
-        hold(); t.addEventListener("pointerenter", () => clearTimeout(t._h)); t.addEventListener("pointerleave", hold);
-      }
+      /* окна шагов «Как это работает»: кадры по очереди; без анимаций — сразу последний кадр */
+      let md = null, mdT = [], mdBack = null;
+      const mdClear = () => { mdT.forEach(clearTimeout); mdT = []; };
+      const mdGo = n => { if(!md) return;
+        md.querySelectorAll("[data-s]").forEach(e => e.classList.toggle("yl-on", +e.dataset.s <= n));
+        md.querySelectorAll("[data-h]").forEach(e => e.classList.toggle("yl-off", +e.dataset.h <= n));
+        md.querySelectorAll("[data-f]").forEach(e => e.classList.toggle("yl-f", +e.dataset.f <= n));
+        md.querySelectorAll(".lp-md-cap li").forEach((li, i) => { li.classList.toggle("yl-on", i + 1 === n); li.classList.toggle("yl-done", i + 1 < n); }); };
+      const mdPlay = () => { mdClear(); if(still){ mdGo(4); return; } mdGo(0); [1, 2, 3, 4].forEach(n => mdT.push(setTimeout(() => mdGo(n), 350 + (n - 1) * 1900))); };
+      const mdClose = quick => { if(!md) return; mdClear(); const w = md; md = null; root.classList.remove("yl-mdo"); w.classList.remove("yl-open"); setTimeout(() => w.remove(), quick || still ? 0 : 260); if(mdBack && mdBack.isConnected) try { mdBack.focus({ preventScroll: true }); } catch(e) {} };
+      const mdOpen = k => { if(!MDS[k]) return; mdClose(true); mdBack = document.activeElement;
+        const w = document.createElement("div"); w.className = "lp-md"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "lp-md-h"); w.setAttribute("data-k", k); w.innerHTML = mdHtml(k);
+        root.appendChild(w); md = w; root.classList.add("yl-mdo"); void w.offsetWidth; w.classList.add("yl-open"); try { w.querySelector(".lp-md-x").focus({ preventScroll: true }); } catch(e) {} mdPlay(); };
+      root.addEventListener("keydown", e => {
+        if(md && e.key === "Escape"){ e.preventDefault(); mdClose(); return; }
+        if(md && e.key === "Tab"){ const f = [...md.querySelectorAll("button")], a = f[0], z = f[f.length - 1]; if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } return; }
+        const z = e.target && e.target.closest && e.target.closest('.lp-zv[data-lp^="md:"]'); if(z && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); mdOpen(z.getAttribute("data-lp").slice(3)); } });
       const open = u => { try { window.open(u, "_blank", "noopener"); } catch(e) { location.href = u; } };
       const invite = () => { if(SITE){ open(SITE + "/?invite=1"); return; } const a = card.querySelector("#yd-inv"); go("login"); if(a) a.click(); else focusIn("input, button"); flash(); };
       root.addEventListener("click", e => {
         const b = e.target.closest && e.target.closest("[data-lp]"); if(!b || !root.contains(b)) return;
         const p = b.getAttribute("data-lp"), i = p.indexOf(":"), a = i < 0 ? p : p.slice(0, i), v = i < 0 ? "" : p.slice(i + 1);
-        if(a === "to"){ if(SITE && v === "login") open(SITE); else go(v); }
+        if(md && md.contains(b) && !/^md[xrs]$/.test(a)) mdClose(true);   /* кнопка внизу окна: закрываем окно и делаем действие */
+        if(a === "md") mdOpen(v);
+        else if(a === "mdx") mdClose();
+        else if(a === "mdr") mdPlay();
+        else if(a === "mds"){ mdClear(); mdGo(+v); }
+        else if(a === "to"){ if(SITE && v === "login") open(SITE); else go(v); }
         else if(a === "form"){ if(typeof window.ydSupport === "function") window.ydSupport(v === "login" ? { topic: "Не могу войти" } : { mode: v }); }
         else if(a === "theme") flipTheme();
         else if(a === "faq") faq(+v);
-        else if(a === "mod"){ const m = MODS[+v], d = root.querySelector(".lp-mdesc"); root.querySelectorAll(".lp-mods button").forEach((x, k) => { x.setAttribute("aria-pressed", k === +v); x.classList.toggle("yl-on", k === +v); });
-          d.innerHTML = `<b>${m[0]}.</b> ${m[2]}` + (m[3] ? ` <button type="button" class="lp-tx" data-lp="${m[3]}">Открыть в примере</button>` : ""); d.classList.remove("yl-in"); void d.offsetWidth; d.classList.add("yl-in"); }
         else if(a === "fq"){ go("faq"); if(qs[+v] && !qs[+v].classList.contains("yl-open")) faq(+v); }
         else if(a === "inv") invite();
         else if(a === "see"){ D.act("role", v); go("win"); }
-        else if(a === "nt") ntf(v);
-        else if(a === "ntx"){ const t = b.closest(".lp-nt"); if(t) ntOff(t); }
-        else if(a === "nth"){ const t = b.closest(".lp-nt"); if(t){ t.querySelector(".lp-nt-t").textContent = "Отмечено ♥"; t.querySelector(".lp-nt-b").textContent = "Миша увидит"; const x = t.querySelector(".lp-nt-ac"); if(x) x.remove(); setTimeout(() => { ntOff(t); ntf("st"); }, 1100); } }
-        else if(a === "show"){ if(v === "pk") go("login"); else if(v === "inv") go("start"); else { D.show(v); go("win"); } }
+        else if(a === "show"){ if(v === "pk" || v === "inv") go("login"); else { D.show(v); go("win"); } }
         else (P && P.el.contains(b) ? P : D).act(a, v, b);
       });
       /* шапка: линия после прокрутки и подсветка раздела, до которого дошли */
+      const hero = root.querySelector(".lp-hero"), zz = root.querySelector(".lp-zz"), zs = [...root.querySelectorAll(".lp-zs")];
+      /* «Как это работает»: шаг у середины экрана активный, линия слева заполняется по мере чтения */
+      const story = () => {
+        const vh = root.clientHeight, t0 = root.getBoundingClientRect().top, y = root.scrollTop;
+        if(!still && y < hero.offsetHeight) hero.style.setProperty("--sy", Math.round(y));
+        const r = zz.getBoundingClientRect(), a = r.top - t0; if(a > vh || a + r.height < 0) return;
+        zz.style.setProperty("--p", Math.max(0, Math.min(1, (vh * .5 - a) / r.height)).toFixed(3));
+        zs.forEach(s => { const q = s.getBoundingClientRect(), b = q.top - t0; s.classList.toggle("yl-act", b <= vh * .5 && b + q.height > vh * .5); if(b < vh * .72) s.classList.add("yl-seen"); });
+      };
       const onScroll = () => {
-        tk = false; const top = root.getBoundingClientRect().top, y = root.scrollTop, n = ids.length; let cur = -1;
-        hd.classList.toggle("yl-sc", y > 6);
+        tk = false; story(); const top = root.getBoundingClientRect().top, y = root.scrollTop, n = ids.length; let cur = -1;
+        hd.classList.toggle("yl-sc", y > 6); hd.style.setProperty("--pg", (root.scrollHeight > root.clientHeight ? Math.min(1, y / (root.scrollHeight - root.clientHeight)) : 0).toFixed(4));
         const tops = ids.map(id => { const s = root.querySelector("#lp-" + id); return s ? s.getBoundingClientRect().top - top : 1e9; }), side = Math.abs(tops[n - 1] - tops[n - 2]) < 80;
         tops.forEach((t, k) => { if(t < hh() + 140 && !(k === n - 1 && side)) cur = k; });
         if(root.scrollHeight - y - root.clientHeight < 40 && root.scrollHeight > root.clientHeight + 200) cur = side ? n - 2 : n - 1;
@@ -22214,7 +22677,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       if("IntersectionObserver" in window) new IntersectionObserver(es => { const en = es[es.length - 1], vh = en.rootBounds ? en.rootBounds.height : root.clientHeight; D.visible(en.isIntersecting, en.intersectionRect.height >= Math.min(en.boundingClientRect.height * 0.5, vh * 0.55)); }, { root, threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] }).observe(D.el);
       if(P){ if("IntersectionObserver" in window) new IntersectionObserver(es => { const en = es[es.length - 1]; P.visible(en.isIntersecting, en.intersectionRatio >= 0.6); }, { root, threshold: [0, 0.3, 0.6, 0.9] }).observe(P.el); else P.visible(true, false); }
       else D.visible(true, false);
-      flow(root, still); nums(root, still); reveal(root, still); light(root, still);
+      reveal(root, still); light(root, still);
       if(!still) root.classList.add("yl-go");   /* первый экран появляется один раз */
       /* карточка входа на странице — не окно поверх: заголовок «Вход» вторым уровнем */
       const h1 = card.querySelector("#yd-h"), c = card.querySelector(".c");
