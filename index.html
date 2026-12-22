@@ -17069,7 +17069,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "729";
+const BUILD = "730";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -21851,6 +21851,31 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 @media(min-width:1241px) and (max-height:820px){#yd-land .lp-duo{--k:.7}}
 @media(min-width:1241px) and (min-height:961px){#yd-land .lp-duo{--k:.86}}
 @media(min-width:861px) and (max-width:1240px){#yd-land .lp-duo .lp-mac{flex:none;width:min(100%,1000px);margin:0 auto}}
+/* сборка 730: размытые тарифы с плашкой «Скоро»; заявка школы и вход по приглашению — один блок из двух половин */
+#yd-land .lp-soon{position:relative;margin-top:28px;padding:14px;margin-left:-14px;margin-right:-14px;overflow:hidden;border-radius:28px}
+#yd-land .lp-soon .lp-pg{margin-top:0;filter:blur(9px) saturate(.8);opacity:.55;user-select:none;pointer-events:none}
+#yd-land .lp-soon-c{position:absolute;left:50%;top:50%;width:min(520px,calc(100% - 32px));translate:-50% -50%;padding:28px 30px 26px;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 30px 70px -40px rgba(60,30,10,.45);text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#yd-land .lp-soon-c i{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--pen);color:#fff;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+#yd-land .lp-soon-c h3{margin:14px 0 0;font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#yd-land .lp-soon-c p{margin:8px auto 0;max-width:30em;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+#yd-land #lp-start .lp-duo2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border:1px solid var(--line);border-radius:28px;overflow:hidden;background:var(--card)}
+#yd-land #lp-start .lp-d2{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;margin:0;padding:clamp(24px,3vw,36px);border:0;border-radius:0;box-shadow:none;text-align:left}
+#yd-land #lp-start .lp-d2s{background:radial-gradient(90% 120% at 0% 0%,var(--glow),transparent 65%)}
+#yd-land #lp-start .lp-d2+.lp-d2{border-left:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,var(--bg))}
+#yd-land #lp-start .lp-d2k{font-size:14px;font-weight:600;color:var(--pen-t)}
+#yd-land #lp-start .lp-d2 h2,#yd-land #lp-start .lp-d2 h3{margin:10px 0 0;font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;line-height:1.2;color:var(--ink)}
+#yd-land #lp-start .lp-d2 p{max-width:34em;margin:8px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+#yd-land #lp-start .lp-d2 .lp-acts{margin-top:20px}
+#yd-land #lp-start .lp-d2 .lp-chp{margin-top:auto;padding-top:20px}
+#yd-land #lp-start .lp-d2 .lp-ibt{text-align:left}
+#yd-land #lp-start .lp-d2 .lp-slot{width:100%;max-width:none;margin:auto 0 0;padding-top:20px}
+#yd-land #lp-start .lp-d2 .lp-go{justify-content:flex-start}
+@media(max-width:860px){
+  #yd-land #lp-start .lp-duo2{grid-template-columns:minmax(0,1fr)}
+  #yd-land #lp-start .lp-d2+.lp-d2{border-left:0;border-top:1px solid var(--line)}
+  #yd-land .lp-soon .lp-pg{max-height:520px;overflow:hidden}
+  #yd-land .lp-soon-c{padding:22px 18px}
+}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21910,7 +21935,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     ["Что видит родитель?", "Оценки, расписание и домашние задания своего ребёнка. Если в школе учатся двое или трое детей, все они в одном аккаунте."],
     ["Не получается войти. Что делать?", "Напишите в поддержку: что нажимали и что увидели на экране. Ответим письмом.", ["form:login", "Написать в поддержку"]],
     ["Как подключить свою школу?", "Оставьте заявку: школа, город и сколько классов. Подключение новых школ откроется позже, мы напишем и поможем завести классы. Если есть вопросы, напишите нам.", ["form:school", "Оставить заявку"]],
-    ["Сколько это стоит?", "Дневник, расписание, оценки и домашка бесплатны. Платные тарифы появятся позже: они добавят напоминания, подготовку к контрольным и аналитику для родителей.", ["to:plans", "Посмотреть тарифы"]]
+    ["Сколько это стоит?", "Пока все функции дневника бесплатны. Расписание, оценки и домашка такими и останутся. Платные возможности появятся позже и будут по желанию.", ["to:plans", "Посмотреть тарифы"]]
   ];
 
   /* ---------- значки ---------- */
@@ -22092,9 +22117,12 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<div class="lp-duo"><div class="lp-mac lp-rv"><div class="lp-mac-v">${dmHtml("Экраны дневника", "")}</div><img class="lp-mac-f" src="images/landing/macbook-frame.webp" alt="" width="1118" height="676" decoding="async" draggable="false"></div>` +
       (PHONE ? `<div class="lp-ph lp-rv" id="lp-phone"><div class="lp-ph-s">${dmHtml("Дневник ученика на телефоне", SB)}</div><img class="lp-ph-f" src="images/landing/phone-frame.webp" alt="" width="330" height="650" decoding="async" draggable="false"></div>` : "") +
       `</div></div><p class="lp-inl lp-rv">Хотите так же в своей школе? <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку от школы<span aria-hidden="true"> →</span></button></p></section>` +
-      plansHtml(chl("О запуске пишем здесь:")) +
-      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-ib lp-rv"><div class="lp-ibt"><h2>Уже есть приглашение?</h2><p>Войдите по коду из письма или Face ID. Если приглашения ещё нет, его выдаёт школа.</p></div>` +
-      `<div class="lp-slot" id="lp-login"></div></div></section>` +
+      plansHtml() +
+      `<section class="lp-sec lp-w" id="lp-start"><div class="lp-duo2 lp-rv">` +
+      `<div class="lp-d2 lp-d2s lp-band"><span class="lp-d2k">Школам</span><h3>Запишите школу на подключение</h3><p>Оставьте почту и название школы. Когда откроем подключение, напишем и поможем завести классы.</p>` +
+      `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div>${chl("О запуске пишем здесь:")}</div>` +
+      `<div class="lp-d2 lp-ib"><span class="lp-d2k">Ученикам и родителям</span><div class="lp-ibt"><h2>Уже есть приглашение?</h2><p>Войдите по коду из письма или Face ID. Если приглашения ещё нет, его выдаёт школа.</p></div>` +
+      `<div class="lp-slot" id="lp-login"></div></div></div></section>` +
       `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh lp-rv"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
       `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
       `<section class="lp-sec lp-w"><div class="lp-two lp-cta lp-sp lp-rv"><div id="lp-schools"><h2>Подключить школу</h2>` +
@@ -22529,15 +22557,14 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     ["Family", "для всей семьи", 299, 2990, ["Всё из Ultra для каждого ребёнка", "Сколько угодно детей", "Второй родитель в аккаунте", "Общий календарь контрольных"]]
   ];
   const rub = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
-  function plansHtml(ch){
-    const cards = PLANS.map((p, i) => `<div class="lp-pc lp-sp lp-rv${i === 2 ? " lp-pc-on" : ""}" style="--i:${i}"><p class="lp-pn"><b>${p[0]}</b><span>${p[1]}</span></p>` +
-      `<p class="lp-pp"><b>${p[2] ? rub(p[2]) + " ₽" : "0 ₽"}</b>${p[2] ? "<span>в месяц</span>" : "<span>навсегда</span>"}</p>` +
-      `<p class="lp-py">${p[3] ? "или " + rub(p[3]) + " ₽ в год" : "без оплаты"}</p>` +
-      `<ul>${p[4].map(x => `<li>${YES}${x}</li>`).join("")}</ul></div>`).join("");
-    return `<section class="lp-sec lp-w" id="lp-plans"><div class="lp-sh lp-rv"><h2>Дневник бесплатный</h2><p>Расписание, оценки и домашка стоят 0 ₽. Платные тарифы для учеников и семей появятся позже, и они по желанию.</p></div>` +
-      `<div class="lp-pg">${cards}</div><p class="lp-pnote lp-rv"><i>Скоро</i>Платные тарифы появятся позже, цены могут измениться.</p>` +
-      `<div class="lp-band lp-cta lp-rv"><div><h3>Запишите школу на подключение</h3><p>Оставьте почту и название школы. Когда откроем подключение, напишем и поможем завести классы.</p>${ch}</div>` +
-      `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div></div></section>`;
+  function plansHtml(){
+    /* сборка 730 (владелец 22.12): тарифы ещё не объявлены — карточки размыты и без настоящих названий и цен, поверх плашка «Скоро» */
+    const cards = [0, 1, 2, 3].map(i => `<div class="lp-pc${i === 2 ? " lp-pc-on" : ""}"><p class="lp-pn"><b>Тариф</b><span>скоро</span></p>` +
+      `<p class="lp-pp"><b>··· ₽</b><span>в месяц</span></p><p class="lp-py">или ··· ₽ в год</p>` +
+      `<ul>${[0, 1, 2].map(() => `<li>${YES}Возможность тарифа</li>`).join("")}</ul></div>`).join("");
+    return `<section class="lp-sec lp-w" id="lp-plans"><div class="lp-sh lp-rv"><h2>Дневник бесплатный</h2><p>Пока все функции дневника доступны бесплатно: ученикам, родителям и учителям.</p></div>` +
+      `<div class="lp-soon lp-rv"><div class="lp-pg" aria-hidden="true" inert>${cards}</div>` +
+      `<div class="lp-soon-c"><i>Скоро</i><h3>Тарифы готовим</h3><p>Расписание, оценки и домашка останутся бесплатными. Платные возможности появятся позже, будут по желанию и недорого. Заранее напишем, что в них войдёт.</p></div></div></section>`;
   }
   /* ---------- сборка страницы вокруг карточки входа ---------- */
   /* витрина на отдельном адресе (решение владельца 04.12): вход, приглашения и регистрация — на сайте платформы */

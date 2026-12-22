@@ -67,7 +67,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
         r.push(await p.evaluate(() => { const m = document.querySelector("#yd-land .lp-md"); return m ? [m.querySelectorAll(".lp-md-cap li").length, m.querySelectorAll(".lp-md-st [data-s]:not(.yl-on)").length, document.activeElement === m.querySelector(".lp-md-x")].join("/") : "нет"; }));
         await p.keyboard.press("Escape"); await p.waitForTimeout(100); }
       ok("окна шагов: открываются по нажатию, 4 кадра, без анимаций сразу итог, Esc закрывает", r.every(x => x === "4/0/true") && await cnt(p, "#yd-land .lp-md") === 0, r); }
-    ok("ссылки на Telegram и MAX: первый экран, блок для школы, заявка, контакты", await p.evaluate(() => ["#lp-top", "#lp-admin", ".lp-band", "#lp-contacts"].every(s => ["t.me/Yadro_Ed", "max.ru/channel_yadro_ed"].every(u => document.querySelector("#yd-land " + s + ' a[href*="' + u + '"]')))));
+    ok("ссылки на Telegram и MAX: первый экран, блок для школы, заявка, контакты", await p.evaluate(() => ["#lp-top", "#lp-admin", "#lp-start .lp-band", "#lp-contacts"].every(s => ["t.me/Yadro_Ed", "max.ru/channel_yadro_ed"].every(u => document.querySelector("#yd-land " + s + ' a[href*="' + u + '"]')))));
     await p.click('#yd-land .lp-zv[data-lp="md:jr"]'); await p.waitForTimeout(250); await p.click('#yd-land .lp-md .lp-md-a .lp-btn:last-child'); await p.waitForTimeout(500);
     ok("кнопка внизу окна закрывает окно и открывает журнал в примере", await cnt(p, "#yd-land .lp-md") === 0 && (await st(p)).tab === "Журнал");
     await p.click('#yd-land .lp-zx [data-lp="show:jr"]'); await p.waitForTimeout(500); ok("шаг «Учитель ставит оценку» открывает журнал в примере", (await st(p)).tab === "Журнал", await st(p));
