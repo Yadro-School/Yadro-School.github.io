@@ -11918,7 +11918,7 @@ const gnLikeDocs = () => { const me = ME_INFO && ME_INFO.id; return [GN.uid ? "l
 async function gnLikesLoad(){
   if(!DB) return;
   for(const path of gnLikeDocs()){
-    try { const d = await DB.doc(path).get(); if(d.exists){ GN.likes = Object.assign({}, (d.data() || {}).m || {}); GN.likeAt = path; break; } if(!GN.likeAt) GN.likeAt = path; } catch(e) {}
+    try { const d = await DB.doc(path).get(); if(d.exists){ GN.likes = Object.assign({}, (d.data() || {}).m || {}); GN.cm = Object.assign({}, (d.data() || {}).c || {}); GN.likeAt = path; break; } if(!GN.likeAt) GN.likeAt = path; } catch(e) {}
   }
   try { renderOverview(); } catch(e) {}
 }
@@ -11926,7 +11926,7 @@ async function gnLike(key){
   if(ME_ROLE !== "parent") return;
   const on = !GN.likes[key]; if(on) GN.likes[key] = Date.now(); else delete GN.likes[key];
   try { renderOverview(); } catch(e) {}
-  const data = { m: GN.likes, by: (ME_INFO && ME_INFO.name) || "Родитель", t: Date.now() };
+  const data = { m: GN.likes, c: GN.cm || {}, by: (ME_INFO && ME_INFO.name) || "Родитель", t: Date.now() };
   for(const path of gnLikeDocs()){
     try { await DB.doc(path).set(data); GN.likeAt = path; return; } catch(e) {}
   }
@@ -16836,7 +16836,7 @@ function renderClosed(id){
 /* разделы в нижнем меню зависят от роли: сотрудникам школы — журнал и чаты, ученику и родителю — оценки и домашка */
 const BN_STAFF = ["teacher", "methodist", "zavuch", "deputy", "director", "controller"];
 let ME_ROLE = "";
-const bnMain = () => BN_STAFF.includes(VA.role || ME_ROLE) ? ["overview", "journal", "schedule", "chats"] : ["overview", "schedule", "grades", "homework"];
+const bnMain = () => BN_STAFF.includes(VA.role || ME_ROLE) ? ["overview", "journal", "schedule", "chats"] : (VA.role || ME_ROLE) === "parent" && typeof p4On === "function" && p4On() ? ["overview", "schedule", "grades", "chats"] : ["overview", "schedule", "grades", "homework"];
 const BN_SHORT = { overview: "Главное", schedule: "Расписание", grades: "Оценки", homework: "Домашка", journal: "Журнал", chats: "Чаты" };
 let SHEET_OPEN = false;
 const bnIcon = t => { const sv = t && t.querySelector(".ti-a"); return sv ? sv.outerHTML.replace('class="ti ti-a"', 'class="bn-ic"') : ""; };
@@ -16844,8 +16844,9 @@ function buildBnav(){
   const el = document.getElementById("bnav"); if(!el) return;
   lgOff();   // стекло держит свои слои внутри панели: снять его до перерисовки, lgBnav() наденет заново
   el.innerHTML = `<span class="bnav-pill" aria-hidden="true"></span>` +
-    bnMain().filter(id => vaOk(id) && (id !== "journal" || jrCan())).map(id => `<button class="bnb ${CLOSED[id] ? "is-closed" : ""}" data-bn="${id}" aria-label="${BN_SHORT[id]}${CLOSED[id] ? ", скоро" : ""}">${bnIcon(document.getElementById("tab-" + id))}<span>${BN_SHORT[id]}</span></button>`).join("");
-  const mo = document.getElementById("bnav-more"); if(mo) mo.innerHTML = `<button class="bnb" data-bn="more" aria-haspopup="dialog" aria-expanded="false" aria-label="Ещё разделы"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>`;
+    bnMain().filter(id => vaOk(id) && (id !== "journal" || jrCan())).map(id => `<button class="bnb ${CLOSED[id] ? "is-closed" : ""}" data-bn="${id}" aria-label="${BN_SHORT[id]}${CLOSED[id] ? ", скоро" : ""}">${(typeof p4On === "function" && p4On() && p4Icon(id)) || bnIcon(document.getElementById("tab-" + id))}<span>${BN_SHORT[id]}</span></button>`).join("");
+  const moreB = `<button class="bnb" data-bn="more" aria-haspopup="dialog" aria-expanded="false" aria-label="Ещё разделы"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>`;
+  const mo = document.getElementById("bnav-more"); if(typeof p4On === "function" && p4On()){ if(mo) mo.innerHTML = ""; el.insertAdjacentHTML("beforeend", moreB); } else if(mo) mo.innerHTML = moreB;
   syncBnav(true); lgBnav();
 }
 /* Liquid Glass (github.com/millkivey/liquid-glass, MIT) — только поверхности, которые плавают поверх контента.
@@ -16919,7 +16920,7 @@ function syncBnav(instant){
   const el = document.getElementById("bnav"); if(!el || !el.offsetWidth) return;
   const tb = state.tab === "mtd" ? "schedule" : state.tab, cur = bnMain().includes(tb) ? tb : "more";   // сборка 690: «Замены» — внутри «Расписания»
   el.querySelectorAll(".bnb").forEach(b => { const on = b.dataset.bn === cur; b.classList.toggle("is-on", on); if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  const more = document.querySelector('#bnav-more [data-bn="more"]'); if(more){ more.classList.toggle("is-open", SHEET_OPEN); more.classList.toggle("is-on", cur === "more"); more.setAttribute("aria-expanded", String(SHEET_OPEN)); }
+  const more = document.querySelector('#bnav [data-bn="more"]') || document.querySelector('#bnav-more [data-bn="more"]'); if(more){ more.classList.toggle("is-open", SHEET_OPEN); more.classList.toggle("is-on", cur === "more"); more.setAttribute("aria-expanded", String(SHEET_OPEN)); }
   { const h = el.getBoundingClientRect().height; if(h) document.documentElement.style.setProperty("--bn-h", h + "px"); }
   const b = el.querySelector(`[data-bn="${cur}"]`), pill = el.querySelector(".bnav-pill"); if(!pill) return;
   if(!b){ pill.style.opacity = "0"; return; } pill.style.opacity = "";
@@ -17069,7 +17070,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "731";
+const BUILD = "732";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26198,4 +26199,577 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   .t7-p .panel-head .aside{display:none}
 }
 </style>
+<style id="pv4-css">
+/* сборка 732: компактные экраны телефона (макеты v4). Всё под html.pv4, классы с приставкой p4- */
+html.pv4[data-view=overview] header.top,html.pv4[data-view=schedule] header.top,html.pv4[data-view=homework] header.top,html.pv4[data-view=grades] header.top,html.pv4[data-view=overview] #nowbar,html.pv4[data-view=schedule] #nowbar,html.pv4[data-view=homework] #nowbar,html.pv4[data-view=grades] #nowbar{display:none}
+.p4{color:var(--ink);font-size:15px;line-height:1.3;padding:0 2px 96px}
+.p4 *{box-sizing:border-box}
+.p4 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.p4 button:focus-visible,.p4 select:focus-visible,.p4 input:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.p4 .p4-m{color:var(--muted)}.p4 .p4-p{color:var(--pen)}.p4-ink{color:var(--ink)}.p4-sm{font-size:13px}
+.p4-el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block}
+.p4-mid{min-width:0;flex:1;display:block}
+.p4-mid>.p4-s,.p4-mid>.p4-x,.p4-mid>.p4-m{display:block}
+.p4 .p4-r{margin-left:auto}
+.p4-lnk{font-size:13px}
+.p4-empty{color:var(--muted);text-align:center;padding:28px 0;margin:0}
+/* шапка */
+.p4-hd{display:flex;align-items:center;gap:8px;min-height:56px}
+.p4-hd .brand-logo{width:38px!important;height:38px!important;margin:0 -2px 0 -6px!important;flex:none}
+.p4-hd h1{margin:0;font-size:20px;line-height:24px;letter-spacing:-.015em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variation-settings:"wght" 480}
+.p4-hd h1 small{display:block;font-size:12.5px;line-height:16px;letter-spacing:0;color:var(--muted);font-variation-settings:"wght" 340;overflow:hidden;text-overflow:ellipsis}
+.p4 .p4-ic{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.p4-ic svg{width:17px;height:17px;display:block}
+.p4-avg{font-size:13px;white-space:nowrap}.p4-avg b{font-size:17px;font-variation-settings:"wght" 540}
+/* переключатель День / Неделя */
+.p4-sg{display:flex;height:32px;padding:2px;border-radius:16px;background:var(--pick);flex:none}
+.p4 .p4-sg button{height:28px;padding:0 11px;border-radius:14px;font-size:13px;color:var(--muted);font-variation-settings:"wght" 460}
+.p4 .p4-sg button.on{background:var(--surface);color:var(--pen);box-shadow:0 1px 3px rgba(35,33,30,.14)}
+[data-theme=dark] .p4 .p4-sg button.on{background:#45403a;color:var(--ink)}
+/* неделя в одну строку */
+.p4-wk{display:grid;grid-template-columns:24px repeat(7,minmax(0,1fr)) 24px;align-items:center;margin:0 -6px 8px}
+.p4 .p4-wk>button{height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px;position:relative}
+.p4-wk svg{width:16px;height:16px;color:var(--muted)}
+.p4-wk .w{font-size:11.5px;line-height:13px;color:var(--muted)}
+.p4-wk .n{font-size:16px;line-height:20px;font-variant-numeric:tabular-nums;font-variation-settings:"wght" 460}
+.p4 .p4-wk .on{background:var(--pen-soft)}.p4-wk .on .w,.p4-wk .on .n{color:var(--pen)}.p4-wk .on .n{font-variation-settings:"wght" 560}
+.p4-wk .off .n{color:var(--muted);opacity:.65}
+.p4-wk .td:not(.on) .n{color:var(--pen)}
+.p4-wk .kr{position:absolute;top:5px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--bad)}
+/* заголовок секции */
+.p4-sh{display:flex;align-items:baseline;gap:8px;min-height:32px;padding-top:6px}
+.p4-sh b{font-size:16px;letter-spacing:-.01em;font-variation-settings:"wght" 540}
+.p4-sh .p4-m{font-size:13px}.p4-sh.bad b{color:var(--bad)}
+/* урок */
+.p4 .p4-ls{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:10px;align-items:start;width:calc(100% + 20px);padding:7px 10px;margin:0 -10px;border-radius:14px}
+.p4-t{font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;font-variation-settings:"wght" 460}
+.p4-t i{display:block;font-style:normal;font-size:12.5px;line-height:17px;color:var(--muted);font-variation-settings:"wght" 340}
+.p4-s{font-size:15.5px;line-height:20px;font-variation-settings:"wght" 460}
+.p4-x{font-size:13px;line-height:17px;color:var(--muted)}
+.p4-h{font-size:13px;line-height:18px;margin-top:2px;display:flex;gap:6px;align-items:center}
+.p4-h svg{width:14px;height:14px;flex:none;color:var(--pen)}
+.p4-h.ok{color:var(--muted)}.p4-h.ok svg{color:var(--good)}
+.p4-g{font-size:16px;line-height:20px;font-variant-numeric:tabular-nums;font-variation-settings:"wght" 540}
+.p4-dz{font-size:13px;line-height:20px;color:var(--pen);font-variation-settings:"wght" 460}
+.p4-chev svg{width:16px;height:16px;color:var(--muted);display:block;margin-top:2px}.p4-chev.up svg{transform:rotate(180deg)}
+.p4-ls.past .p4-t,.p4-ls.past .p4-s{color:var(--muted);font-variation-settings:"wght" 340}
+.p4 .p4-ls.now{background:var(--pen-soft)}.p4-ls.now .p4-t{color:var(--pen)}
+.p4-left{font-size:13px;line-height:20px;color:var(--pen);font-variation-settings:"wght" 460;white-space:nowrap}
+.p4-pr{display:block;grid-column:1/-1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--pen) 18%,transparent);margin-top:7px;overflow:hidden}
+.p4-pr i{display:block;height:100%;background:var(--pen);border-radius:2px}
+.p4-airy .p4-ls{padding-top:10px;padding-bottom:10px}
+.p4-one .p4-ls{padding:0 10px;min-height:34px;align-items:center}
+.p4 .p4-one .p4-ls.cur{background:var(--pen-soft)}.p4-one .p4-ls.cur .p4-t,.p4-one .p4-ls.cur .p4-s{color:var(--pen)}
+.p4-cd .p4-one .p4-ls{margin:0 -8px;width:calc(100% + 16px);padding:0 8px}
+/* раскрытый урок */
+.p4-op{margin:2px -10px;border-radius:16px;background:var(--pick);padding-bottom:12px}
+[data-theme=dark] .p4-op{background:var(--surface)}
+.p4 .p4-op .p4-ls{margin:0;width:100%}
+.p4-op dl{margin:4px 10px 0 64px;display:grid;gap:8px}
+.p4-op dt{font-size:12.5px;color:var(--muted);line-height:16px}.p4-op dd{margin:0;font-size:14.5px;line-height:19px}
+.p4-dd-hw{display:flex;gap:9px;align-items:flex-start;margin-top:3px}
+.p4-dim{opacity:.5}
+.p4-ac{display:flex;flex-wrap:wrap;gap:8px;margin:10px 10px 0 64px}
+.p4 .p4-bt{height:30px;border-radius:15px;padding:0 11px;font-size:13px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);white-space:nowrap;font-variation-settings:"wght" 460}
+[data-theme=dark] .p4 .p4-bt{background:none;border-color:#45403a}
+.p4-bt svg{width:14px;height:14px}
+.p4 .p4-bt.f,.p4-pm .p4-bt.f{background:var(--pen);border-color:var(--pen);color:#fff}
+[data-theme=dark] .p4 .p4-bt.f,[data-theme=dark] .p4-pm .p4-bt.f{color:#1d120d}
+.p4-nt{display:flex;gap:10px;align-items:flex-start;margin:10px 10px 0 64px;padding:8px 11px;border-radius:12px;background:#FFF4D6;border:1px solid #F0DFA8}
+[data-theme=dark] .p4-nt{background:#3A3220;border-color:#55482A}
+.p4-nti{width:16px;height:16px;flex:none;margin-top:2px;color:#9A7A1E}[data-theme=dark] .p4-nti{color:#E3C46E}.p4-nti svg{width:16px;height:16px;display:block}
+.p4-ntl{display:block;font-size:12px;line-height:15px;color:#8A6D16;font-variation-settings:"wght" 460}[data-theme=dark] .p4-ntl{color:#E3C46E}
+.p4-ntv{display:block;font-size:14px;line-height:19px}
+.p4-ta{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+/* галочка и домашка */
+.p4 .p4-ck{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--muted);flex:none;display:grid;place-items:center}
+.p4 .p4-ck.on{background:var(--good);border-color:var(--good);color:#fff}.p4-ck svg{width:12px;height:12px}
+.p4-hk{display:grid;grid-template-columns:21px minmax(0,1fr) auto;column-gap:12px;padding:7px 0;align-items:start}
+.p4-hk .p4-s{font-size:15px}.p4-hk .p4-x{display:block;font-size:13.5px;line-height:18px}
+.p4 .p4-ai{width:28px;height:36px;display:grid;place-items:center;color:var(--pen)}.p4-ai svg{width:17px;height:17px}
+.p4-hk.dn{opacity:.45}
+.p4-kt{font-size:11.5px;line-height:17px;color:var(--bad);background:var(--bad-soft);border-radius:6px;padding:0 6px;white-space:nowrap;display:inline-block;font-style:normal;font-variation-settings:"wght" 560}
+.p4-kt.sm{font-size:10.5px;line-height:15px;padding:0 4px}
+/* карточки главной */
+.p4 .p4-cd{display:block;width:100%;border:1px solid var(--line);border-radius:20px;padding:10px 14px 8px;margin-bottom:10px;background:var(--surface)}
+.p4-ch{display:flex;align-items:baseline;gap:8px;min-height:26px;font-size:13px}.p4-ch b{font-size:15.5px;font-variation-settings:"wght" 500}
+.p4 .p4-now{background:var(--pen-soft);border-color:transparent}
+.p4-nw{display:flex;align-items:baseline;gap:8px;margin-top:2px;min-width:0}.p4-nw .p4-s{font-size:20px;line-height:26px;flex:none}.p4-nw .p4-m{font-size:13px}
+.p4-now .p4-pr{margin:8px 0 6px}.p4-nx{font-size:13.5px;line-height:20px;padding-bottom:2px}
+.p4 .p4-kr1{display:flex;align-items:center;gap:10px;padding:10px 14px}.p4-kr1 .p4-r{flex:none}
+.p4 .p4-cd.p4-bad{border-color:var(--bad);border-width:1.5px}
+.p4 .p4-pan{display:flex;align-items:center;gap:11px}
+.p4-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none;font-variation-settings:"wght" 560}
+.p4-dot{width:8px;height:8px;border-radius:50%;background:var(--pen);flex:none}
+/* неделя: разворот дневника */
+.p4-nav1{display:flex;align-items:center;min-height:32px;margin-bottom:4px;font-size:14px;font-variation-settings:"wght" 460}
+.p4 .p4-nav1 button{width:28px;height:32px;display:grid;place-items:center}.p4-nav1 svg{width:16px;height:16px;color:var(--muted)}
+.p4-nav1 .p4-r{font-size:13px;color:var(--muted);font-variation-settings:"wght" 400}
+.p4-dot1{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pen);margin:0 6px 2px 0;text-decoration:none}
+.p4-sp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.p4 .p4-d{display:block;border:1px solid var(--line);border-radius:16px;padding:9px 11px 7px;background:var(--surface);min-width:0}
+.p4 .p4-d.td{background:var(--pen-soft);border-color:transparent}
+.p4-dh{display:flex;align-items:baseline;gap:5px;white-space:nowrap;overflow:hidden;font-size:13.5px;line-height:20px;margin-bottom:4px}.p4-dh b{font-variation-settings:"wght" 540}.p4-dh span{margin-left:auto;font-size:12px;color:var(--muted)}
+.p4-d.td .p4-dh b{color:var(--pen)}
+.p4-l{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:4px;height:24px;font-size:13.5px}
+.p4-l>i{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.p4-l u{width:6px;height:6px;border-radius:50%;background:var(--pen);text-decoration:none}.p4-l u.dn{background:var(--muted);opacity:.5}
+.p4-dx{border-style:dashed}.p4-dxi{display:block;font-size:13px;line-height:17px;margin:4px 0}.p4-dxi small{display:block;color:var(--muted);font-size:12px}
+/* домашка: фильтр */
+.p4-flt{display:flex;gap:6px;margin:0 0 4px}
+.p4 .p4-flt button{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);font-size:13px;color:var(--muted);font-variation-settings:"wght" 460}
+.p4 .p4-flt button.on{background:var(--pen-soft);border-color:transparent;color:var(--pen)}
+/* оценки */
+.p4-fl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;margin-bottom:6px}
+.p4-fsel,.p4-csel{position:relative;display:flex;align-items:center}
+.p4-fsel select,.p4-csel select{appearance:none;-webkit-appearance:none;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:17px;height:34px;padding:0 30px 0 12px;font-size:13px;font-variation-settings:"wght" 460;max-width:100%}
+.p4-fsel svg,.p4-csel svg{position:absolute;right:10px;width:13px;height:13px;color:var(--muted);pointer-events:none}
+.p4-fq{display:flex;align-items:center;gap:6px;height:34px;border-radius:17px;border:1px solid var(--line);padding:0 12px;min-width:0}
+.p4-fq svg{width:14px;height:14px;color:var(--muted);flex:none}
+.p4-fq input{font:inherit;font-size:13px;color:var(--ink);background:none;border:0;outline:0;min-width:0;flex:1;padding:0}
+.p4 .p4-gx{display:grid;grid-template-columns:minmax(0,1fr) 60px 40px 26px;column-gap:10px;align-items:center;width:100%;padding:8px 0;border-top:1px solid var(--line)}
+.p4-sh+.p4-gx,.p4-sh+.p4-gxo>.p4-gx{border-top:0}
+.p4-gx .p4-s{font-size:15px}.p4-gx .p4-a{text-align:right;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}.p4-gx .p4-f{text-align:right;font-size:19px;font-variation-settings:"wght" 540}
+.p4-gx.lo .p4-f{color:#B85F0E}[data-theme=dark] .p4-gx.lo .p4-f{color:#E89A4C}
+.p4-gs{display:flex;gap:10px;font-size:14px;line-height:19px;margin-top:2px;font-variant-numeric:tabular-nums}
+.p4 sub{font-size:10px;line-height:0;vertical-align:baseline;position:relative;top:3px;color:var(--ink);margin-left:0}
+.p4-sv svg{width:60px;height:22px;display:block;overflow:visible}
+.p4-gxo{margin:0 -10px;padding:0 10px 12px;border-radius:18px;background:var(--pick)}[data-theme=dark] .p4-gxo{background:var(--surface)}
+.p4-gxo>.p4-gx{border-top:0}
+.p4-gch{margin-top:6px;color:var(--muted)}.p4-gch svg{width:100%;height:96px;display:block;overflow:visible}
+.p4-gcx{display:flex;justify-content:space-between;font-size:11.5px;margin-top:2px}
+.p4-gsx{display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;text-align:center}.p4-gsx b{display:block;font-size:19px;line-height:24px;font-variation-settings:"wght" 520}.p4-gsx .p4-m{font-size:11.5px}
+.p4-up{color:var(--good)}.p4-dn{color:#B85F0E}
+.p4-gdh{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:19px}.p4-gdh svg{width:16px;height:16px;color:var(--good);flex:none;margin-top:1px}
+.p4-glast{margin-top:10px;display:grid;gap:4px}.p4-glast>div{display:grid;grid-template-columns:30px 1fr auto;gap:6px;font-size:14px;align-items:baseline}.p4-glast b{font-size:16px;font-variation-settings:"wght" 520}.p4-glast .p4-m{font-size:12.5px}
+.p4-gnext{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}.p4-gnext .p4-m{margin-left:auto;font-size:12.5px;white-space:nowrap}
+/* калькулятор */
+.p4-calc{margin-top:14px}
+.p4-cfl{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line)}.p4-cfl>.p4-m{font-size:13px}
+.p4-csel select{width:100%;border-radius:10px;border:0;background:var(--pick);font-size:14.5px;font-variation-settings:"wght" 400}
+.p4-ctw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.p4-ctw>div{display:grid;justify-items:center;gap:1px;padding:8px 0;border-radius:12px;background:var(--pick)}.p4-ctw b{font-size:22px;line-height:26px;font-variation-settings:"wght" 560}.p4-ctw .p4-m{font-size:12px}.p4-ctw .on{background:var(--pen-soft)}.p4-ctw .on b{color:var(--pen)}
+.p4-cseg{display:grid;grid-template-columns:repeat(6,1fr);height:32px;padding:2px;border-radius:10px;background:var(--pick)}.p4-cseg.c2{grid-template-columns:1fr 1fr}
+.p4 .p4-cseg button{display:grid;place-items:center;border-radius:8px;font-size:14.5px;text-align:center}
+.p4 .p4-cseg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);font-variation-settings:"wght" 600}
+[data-theme=dark] .p4 .p4-cseg button.on{background:#4a443e}
+.p4-cadd{display:flex;flex-wrap:wrap;gap:6px;padding:5px 0}
+.p4-cg{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 11px;border-radius:14px;background:var(--pick);font-size:15px;font-variation-settings:"wght" 500}
+.p4 .p4-cg button{width:22px;height:22px;display:grid;place-items:center;color:var(--muted)}.p4-cg svg{width:12px;height:12px}
+.p4 .p4-cbtn{width:100%;justify-content:center;height:40px;margin:6px 0 4px;border-radius:12px;font-size:14.5px}
+/* родитель */
+.p4-pg{display:flex;align-items:center;gap:12px;padding:6px 0}.p4-pg+.p4-pg,.p4-qc+.p4-pg{border-top:1px solid var(--line)}
+.p4-pgv{width:28px;font-size:20px;text-align:center;flex:none;font-variation-settings:"wght" 560}.p4-pgv.lo{color:#B85F0E}
+.p4 .p4-pgb{display:block}
+.p4-cm{display:block;font-size:13px;color:var(--pen);margin-top:1px}
+.p4-glast .p4-cm{display:inline}
+.p4 .p4-hrt{width:34px;height:34px;display:grid;place-items:center;border-radius:17px;color:var(--muted);flex:none}.p4-hrt svg{width:19px;height:19px}
+.p4-hrt.on{color:#D9475B}.p4-hrt.on svg{fill:#D9475B}
+.p4-hrt.sm{display:inline-grid;width:16px;height:16px;vertical-align:-3px}.p4-hrt.sm svg{width:14px;height:14px}
+.p4-qc{margin:0 0 8px 40px;padding:8px 10px;border-radius:12px;background:var(--pick)}.p4-qcl{font-size:12px;margin-bottom:6px}
+.p4-qcc{display:flex;flex-wrap:wrap;gap:6px}
+.p4 .p4-qcc button{height:30px;display:inline-flex;align-items:center;gap:4px;padding:0 12px;border-radius:15px;background:var(--surface);font-size:13.5px;box-shadow:inset 0 0 0 1px var(--line)}
+.p4 .p4-qcc button.on{background:var(--pen);color:#fff;box-shadow:none}[data-theme=dark] .p4 .p4-qcc button.on{color:#1d120d}
+.p4 .p4-qcc .p4-qcp{color:var(--pen)}.p4-qcp svg{width:13px;height:13px}
+.p4-qcs{margin-top:8px;font-size:13px}
+.p4-pdl{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:14.5px}.p4-pdl.dn{opacity:.5}
+.p4-pdk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}.p4-pdl.dn .p4-pdk{background:var(--good);border-color:transparent;color:#fff}.p4-pdk svg{width:11px;height:11px}
+.p4 .p4-kc{padding:0;overflow:hidden}
+.p4 .p4-kh{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px}
+.p4-kh .p4-av{width:40px;height:40px;font-size:16px}.p4-kh b{display:block;font-size:17px;font-variation-settings:"wght" 520}.p4-kh .p4-n{font-variation-settings:"wght" 400}.p4-kh .p4-sm:not(.p4-n){display:block}
+.p4-go{font-size:22px}
+.p4-ktl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:10px 14px 0}.p4-ktl i{height:6px;border-radius:3px;background:var(--line)}
+.p4-ktl2{display:flex;justify-content:space-between;font-size:11px;padding:3px 14px 0}
+.p4-kt3{display:grid;grid-template-columns:1fr 1.15fr 1.1fr;gap:6px;padding:10px 10px 12px}
+.p4-kt3>div{display:grid;align-content:center;justify-items:center;gap:1px;min-height:66px;border-radius:12px;background:var(--pick);text-align:center;padding:4px 2px}
+.p4-kt3 .p4-m,.p4-kt3 .p4-up,.p4-kt3 .p4-dn{font-size:11.5px}.p4-kt3 b{font-size:19px;line-height:23px;font-variation-settings:"wght" 580}
+.p4-kgv{display:flex;gap:7px}.p4-kgv .gh{color:var(--good)}.p4-kgv .gl{color:#B85F0E}
+.p4-kt3 .p4-khw{grid-auto-flow:column;gap:6px}.p4-khw>span{display:grid;justify-items:start}
+.p4-kkr{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:0 10px 12px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--bad) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 35%,transparent)}
+/* окно объявления платформы */
+.p4-pm{position:fixed;inset:0;z-index:9000;background:rgba(20,18,16,.42);display:grid;place-items:center;padding:24px}
+.p4-pmc{width:100%;max-width:320px;border-radius:24px;background:var(--surface);padding:22px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);color:var(--ink)}
+[data-theme=dark] .p4-pmc{background:#22211F}
+.p4-pmc .brand-logo{width:46px!important;height:46px!important;margin:0 auto 6px!important;display:block}
+.p4-pmk{display:inline-block;font-size:12px;line-height:20px;padding:0 9px;border-radius:10px;background:var(--pen-soft);color:var(--pen);font-variation-settings:"wght" 460}
+.p4-pmc h2{font-size:20px;margin:8px 0 6px;font-variation-settings:"wght" 500}.p4-pmc p{font-size:14.5px;line-height:20px;margin:0 0 16px;color:var(--muted)}
+.p4-pm .p4-bt{width:100%;justify-content:center;height:42px;font-size:15px;border-radius:21px;display:flex;align-items:center;border:0;font:inherit;cursor:pointer;margin-bottom:10px}
+/* нижнее меню: одна панель, пять одинаковых кнопок */
+html.pv4 #bnav-more{display:none!important}
+html.pv4 #bnav{left:50%!important;right:auto!important;transform:translateX(-50%);width:378px;max-width:calc(100vw - 12px);grid-template-columns:repeat(5,minmax(0,1fr))!important;padding-left:4px;padding-right:4px}
+html.pv4 #bnav .bnb{font-size:9px;padding-left:2px;padding-right:2px;min-width:0}
+html.pv4 #bnav .bnb span{letter-spacing:0;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.pv4 #bnav .bnb.is-open{color:var(--pen)}
+/* «Ещё»: окошко над кнопкой вместо листа */
+html.pv4 .bsheet-in{left:auto!important;right:12px!important;bottom:calc(var(--bn-h,64px) + 22px + env(safe-area-inset-bottom,0px))!important;width:236px!important;max-height:70vh;border-radius:20px!important;padding:6px!important}
+/* чаты: на всю высоту, без рамки */
+html.pv4 #chats .panel{border:0;box-shadow:none;background:none}
+html.pv4 #bnav .bnb.is-open .bn-ic{transform:none}
+</style>
+<script id="pv4">
+/* ================================================================
+   Сборка 732: компактные экраны телефона (макеты v4, владелец 22.12).
+   Только телефон (до 600px), только ученик и родитель. Компьютер и сотрудники — как было.
+   Главная, расписание (день и неделя), домашка и оценки рисуются заново из тех же данных
+   (HW, TESTS, STATS, ALLG, lessonsFor). Родитель: один ребёнок — экран про него,
+   двое и больше — «Мои дети». Быстрый комментарий к оценке хранится рядом с сердечками.
+   ================================================================ */
+const P4 = { keep: new Set(), mon: 0, day: null, view: "day", open: null, gOpen: null, q: "", calc: { sid: null, v: null, w: 1, add: [] }, hw: "open", hwWeek: 0, com: null };
+const P4MQ = matchMedia("(max-width:600px)");
+function p4Role(){ try { return VA.role || ME_ROLE || ""; } catch(_) { return ""; } }
+function p4On(){
+  if(!P4MQ.matches) return false;
+  try { if(typeof stfOn === "function" && stfOn()) return false; } catch(_) {}
+  const r = p4Role(); return !r || r === "student" || r === "parent";
+}
+function p4Sync(){
+  const on = p4On(); document.documentElement.classList.toggle("pv4", on);
+  const bar = document.getElementById("bnav"), inBar = !!(bar && bar.querySelector('[data-bn="more"]'));
+  const want = on ? JSON.stringify(bnMain()) : "";
+  if(bar && (inBar !== on || (on && bar.dataset.p4 !== want))){ bar.dataset.p4 = want; try { buildBnav(); } catch(_) {} }
+}
+const p4S = (p, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P4I = {
+  l: p4S('<path d="m14.5 6-6 6 6 6"/>', 2), r: p4S('<path d="m9.5 6 6 6-6 6"/>', 2), d: p4S('<path d="m6 9.5 6 6 6-6"/>', 2.2),
+  ok: p4S('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 3), bk: p4S('<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),
+  s: p4S('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 2), x: p4S('<path d="M6 6l12 12M18 6 6 18"/>', 2),
+  pen: p4S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'), msg: p4S('<path d="M4 5.5h16v11H9l-5 4z"/>'),
+  u: p4S('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
+  heart: p4S('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>'),
+  spark: p4S('<path d="M12 3.5 13.8 10 20.5 12l-6.7 2L12 20.5 10.2 14 3.5 12l6.7-2z"/>', 1.6),
+  info: p4S('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', 2)
+};
+const p4T = d => hhmm(d);
+const p4Min = x => { const q = hhmm(x).split(":"); return q.length === 2 ? +q[0] * 60 + +q[1] : null; };
+const p4Now = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+const p4Logo = () => { const b = document.querySelector(".brand-logo"); return b ? b.outerHTML : ""; };
+function p4Hd(title, right){ return `<div class="p4-hd">${p4Logo()}<h1>${title}</h1>${right || ""}<button type="button" class="p4-ic" data-go="profile" aria-label="Профиль">${P4I.u}</button></div>`; }
+const p4Seg = (a, b, on, attr) => `<div class="p4-sg" role="tablist"><button type="button" role="tab" class="${on ? "" : "on"}" aria-selected="${!on}" data-${attr}="0">${a}</button><button type="button" role="tab" class="${on ? "on" : ""}" aria-selected="${!!on}" data-${attr}="1">${b}</button></div>`;
+const p4Wd = d => WD[d.getDay()];
+const p4Plural = (n, f) => n + " " + plural(n, f);
+function p4NextDay(from){ for(let i = 1; i < 40; i++){ const d = addDays(from, i); if(!holidayOf(d) && lessonsFor(d).length) return d; } return null; }
+function p4Rel(d){ const n = diff(d); return n === 0 ? "сегодня" : n === 1 ? "завтра" : n === 2 ? "послезавтра" : n > 0 ? "через " + p4Plural(n, ["день", "дня", "дней"]) : ""; }
+const p4Tag = t => `<span class="p4-kt">${esc(String(t.type || "контрольная").split(" ")[0].toLowerCase())}</span>`;
+function p4Gr(g){ return `${dv(g.v)}${(g.w || 1) > 1 ? `<sub>${g.w}</sub>` : ""}`; }
+
+/* ---------- урок ---------- */
+function p4Lesson(L, o){
+  o = o || {};
+  const a = p4T(L.time[0]), b = p4T(L.time[1]), I = lessonInfo(L);
+  const room = roomShort(L.room), place = [room && /^\d/.test(room) ? "каб. " + room : room, L.teacher].filter(Boolean).join(" · ");
+  const hw = I.hw[0], hwDone = hw && isDone(hw), test = I.today;
+  const st = o.st || "", now = st === "now", k = L.k + "|" + L.i, isOpen = P4.open === k && !o.short;
+  const right = now && o.left ? `<span class="p4-left">ещё ${o.left} мин</span>` : (L.grades && L.grades.length) ? `<span class="p4-g">${L.grades.map(g => dv(g.v)).join(" ")}</span>` : test ? p4Tag(test) : (o.short && hw) ? `<span class="p4-dz">ДЗ</span>` : isOpen ? `<span class="p4-chev up">${P4I.d}</span>` : "";
+  const sub = o.short && !now ? "" : `<span class="p4-x p4-el">${esc(place)}</span>`;
+  const hwLine = !o.short && hw && !isOpen ? `<span class="p4-h ${hwDone ? "ok" : ""}">${hwDone ? P4I.ok : P4I.bk}<span class="p4-el">${esc(hw.text)}</span></span>` : "";
+  const prog = now && o.prog != null ? `<span class="p4-pr"><i style="width:${o.prog}%"></i></span>` : "";
+  const row = `<button type="button" class="p4-ls ${st}" ${o.short ? `data-go="schedule"` : `data-p4-les="${esc(k)}"`} aria-expanded="${isOpen}"><span class="p4-t">${a}${o.short ? "" : `<i>${b}</i>`}</span><span class="p4-mid"><span class="p4-s p4-el">${esc(L.sub.name)}</span>${sub}${hwLine}</span><span class="p4-rt">${right}</span>${prog}</button>`;
+  if(!isOpen) return row;
+  const tch = String(L.teacher || "").split("/").map(x => x.trim()).filter(Boolean)[0];
+  const note = p4NoteGet(L);
+  const hwHtml = I.hw.length ? I.hw.map(h => `<div class="p4-dd-hw"><button type="button" class="p4-ck ${isDone(h) ? "on" : ""}" data-p4-done="${esc(h.id)}" aria-pressed="${isDone(h)}" aria-label="${isDone(h) ? "Отметить невыполненным" : "Отметить выполненным"}">${isDone(h) ? P4I.ok : ""}</button><span class="${isDone(h) ? "p4-dim" : ""}">${esc(h.text)}</span></div>`).join("") : `<span class="p4-m">Не задано</span>`;
+  return `<div class="p4-op">${row}<dl><div><dt>Домашнее задание</dt><dd>${hwHtml}</dd></div>${test ? `<div><dt>${esc(test.type)}</dt><dd>${esc(test.topic || "")}</dd></div>` : ""}</dl>
+    ${note ? `<div class="p4-nt"><span class="p4-nti">${P4I.pen}</span><span><span class="p4-ntl">Моя заметка</span><span class="p4-ntv">${esc(note)}</span></span></div>` : ""}
+    <div class="p4-ac">${p4Role() === "parent" ? "" : `<button type="button" class="p4-bt f" data-ai="${esc(L.sub.name)}" data-ai-t="${esc(hw ? hw.text : "")}" data-ai-q="${esc("Помоги подготовиться к уроку «" + L.sub.name + "»" + (hw ? ". Задание: " + hw.text : "") + ". Объясни главное простыми словами, решение за меня не пиши.")}">${P4I.spark}Подготовиться</button>`}${tch ? `<button type="button" class="p4-bt" data-tch="${esc(tch)}">${P4I.msg}Написать учителю</button>` : ""}<button type="button" class="p4-bt" data-p4-note="${esc(L.k + "|" + L.sid)}">${P4I.pen}${note ? "Заметка" : "Заметка"}</button></div></div>`;
+}
+/* заметка к уроку: хранится на этом устройстве */
+function p4Notes(){ try { return JSON.parse(localStorage.getItem("yadro-p4-notes") || "{}"); } catch(_) { return {}; } }
+function p4NoteGet(L){ return p4Notes()[L.k + "|" + L.sid] || ""; }
+function p4NoteEdit(id){
+  const N = p4Notes(), cur = N[id] || "";
+  const o = tgModal("Заметка к уроку", `<textarea class="p4-ta" id="p4-note-ta" rows="3" maxlength="300" placeholder="Например: взять калькулятор">${esc(cur)}</textarea>`, `<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-p4-note-ok="${esc(id)}">Сохранить</button>`);
+  setTimeout(() => { const t = document.getElementById("p4-note-ta"); if(t) t.focus(); }, 60);
+  return o;
+}
+
+/* ---------- главная ученика ---------- */
+function p4TodayState(){
+  const hol = holidayOf(TODAY), L = hol ? [] : lessonsFor(TODAY), m = p4Now();
+  let cur = null, next = null;
+  L.forEach(l => { const a = p4Min(l.time[0]), b = p4Min(l.time[1]); if(a == null || b == null) return; if(m >= a && m < b) cur = { l, a, b }; else if(m < a && !next) next = l; });
+  const end = L.length ? p4Min(L[L.length - 1].time[1]) : null;
+  return { L, cur, next, over: !!L.length && end != null && m >= end, hol };
+}
+function p4NowCard(S, who){
+  if(S.cur){
+    const left = S.cur.b - p4Now(), prog = Math.round((p4Now() - S.cur.a) / Math.max(1, S.cur.b - S.cur.a) * 100), l = S.cur.l;
+    const room = roomShort(l.room), place = [room && /^\d/.test(room) ? "каб. " + room : room, who ? "" : l.teacher].filter(Boolean).join(" · ");
+    return `<section class="p4-cd p4-now"><div class="p4-ch"><b>${who ? "Сейчас" : "Сейчас"}</b><span class="p4-m">${l.num ? l.num + " урок, " : ""}${p4T(l.time[0])}–${p4T(l.time[1])}</span><span class="p4-r p4-p">ещё ${left} мин</span></div><div class="p4-nw"><span class="p4-s">${esc(l.sub.name)}</span><span class="p4-m p4-el">${esc(place)}</span></div><span class="p4-pr"><i style="width:${prog}%"></i></span>${S.next ? `<div class="p4-nx p4-m">Дальше <span class="p4-ink">${esc(S.next.sub.name)}</span> в ${p4T(S.next.time[0])}${roomShort(S.next.room) ? ", каб. " + esc(roomShort(S.next.room)) : ""}</div>` : `<div class="p4-nx p4-m">Это последний урок</div>`}</section>`;
+  }
+  if(S.next && !S.over){ const l = S.next, mins = p4Min(l.time[0]) - p4Now();
+    return `<section class="p4-cd p4-now"><div class="p4-ch"><b>Скоро</b><span class="p4-r p4-p">через ${mins} мин</span></div><div class="p4-nw"><span class="p4-s">${esc(l.sub.name)}</span><span class="p4-m">${p4T(l.time[0])}${roomShort(l.room) ? " · каб. " + esc(roomShort(l.room)) : ""}</span></div></section>`; }
+  const nd = p4NextDay(TODAY); if(!nd) return "";
+  const f = lessonsFor(nd)[0];
+  return `<section class="p4-cd p4-now"><div class="p4-ch"><b>${S.over ? "Уроки закончились" : S.hol ? "Каникулы" : "Сегодня уроков нет"}</b></div><div class="p4-nx">${diff(nd) === 1 ? "Завтра" : WDL[nd.getDay()]} первый урок <span class="p4-ink">${esc(f.sub.name)}</span> в ${p4T(f.time[0])}</div></section>`;
+}
+function p4DayCard(S, title){
+  const L = S.L.length && !S.over ? S.L : (() => { const nd = p4NextDay(TODAY); return nd ? lessonsFor(nd) : []; })();
+  if(!L.length) return "";
+  const isToday = S.L.length && !S.over, m = p4Now();
+  const rows = L.map(l => { const a = p4Min(l.time[0]), b = p4Min(l.time[1]); const st = !isToday ? "" : (b != null && m >= b) ? "past" : (a != null && m >= a && m < b) ? "cur" : ""; return p4Lesson(l, { short: true, st }); }).join("");
+  const last = L[L.length - 1];
+  return `<section class="p4-cd"><div class="p4-ch"><b>${title || (isToday ? "Уроки" : "Уроки завтра")}</b><span class="p4-m">${p4Plural(L.length, ["урок", "урока", "уроков"])}, до ${p4T(last.time[1])}</span><button type="button" class="p4-r p4-p p4-lnk" data-p4-week>Неделя</button></div><div class="p4-one">${rows}</div></section>`;
+}
+function p4HwCard(title){
+  const nd = p4NextDay(TODAY) || addDays(TODAY, 1), H = HW.filter(h => key(h.dueD) === key(nd));
+  if(!H.length) return "";
+  const open = H.filter(h => !isDone(h)).length;
+  return `<section class="p4-cd"><div class="p4-ch"><b>${title || "На завтра"}</b><span class="p4-m">${open ? p4Plural(open, ["задание", "задания", "заданий"]) : "всё сделано"}</span><button type="button" class="p4-r p4-p p4-lnk" data-go="homework">Вся домашка</button></div>${H.map(p4HwRow).join("")}</section>`;
+}
+function p4HwRow(h){
+  const done = isDone(h), test = TESTS.find(t => t.s === h.s && +t.d === +h.dueD), par = p4Role() === "parent";
+  return `<div class="p4-hk ${done ? "dn" : ""}">${par ? `<span class="p4-ck ${done ? "on" : ""}" aria-label="${done ? "Сделано" : "Не сделано"}">${done ? P4I.ok : ""}</span>` : `<button type="button" class="p4-ck ${done ? "on" : ""}" data-p4-done="${esc(h.id)}" aria-pressed="${done}" aria-label="${done ? "Отметить невыполненным" : "Отметить выполненным"}">${done ? P4I.ok : ""}</button>`}<span class="p4-mid"><span class="p4-s">${esc(subjName(h.s))}</span>${test ? " " + p4Tag(test) : ""}<span class="p4-x">${esc(h.text)}</span></span>${par ? "" : `<button type="button" class="p4-ai" data-ai="${esc(subjName(h.s))}" data-ai-t="${esc(h.text)}" data-ai-q="${esc("Объясни тему этого задания по предмету «" + subjName(h.s) + "» простыми словами, с коротким примером. Задание: " + h.text + ". Решение за меня не пиши.")}" aria-label="Помощник объяснит тему">${P4I.spark}</button>`}</div>`;
+}
+function p4TestCard(){
+  const t = TESTS.find(x => diff(x.d) >= 0); if(!t) return "";
+  return `<button type="button" class="p4-cd p4-kr1 p4-bad" data-cal-test="${isoDate(t.d)}">${p4Tag(t)}<span class="p4-mid"><span class="p4-s">${esc(subjName(t.s))}</span><span class="p4-m p4-sm">${WD[t.d.getDay()]}, ${t.d.getDate()} ${MS[t.d.getMonth()]}${t.topic ? " · " + esc(t.topic) : ""}</span></span><span class="p4-r p4-p p4-sm">${p4Rel(t.d)}</span></button>`;
+}
+function p4AnnCard(forKid){
+  let an = null; try { const msgs = (typeof chatMsgs === "function" ? chatMsgs("klass") : []) || []; an = msgs.slice().reverse().find(m => m.f === "them" && m.x); } catch(_) {}
+  if(!an) return "";
+  const who = an.who || "Классный руководитель", ini = who.split(/\s+/).map(x => x[0] || "").join("").slice(0, 2).toUpperCase();
+  const t = String(an.x).split(/(?<=[.!?])\s/)[0].slice(0, 90);
+  return `<button type="button" class="p4-cd p4-pan" data-go="chats"><span class="p4-av" style="background:#2F74C4">${esc(ini)}</span><span class="p4-mid"><span class="p4-s p4-el">${esc(t)}</span><span class="p4-m p4-sm">${esc(who)}${forKid ? " · для " + esc(forKid) : ""}${an.t && typeof fmtWhen === "function" ? " · " + esc(fmtWhen(an.t) || "") : ""}</span></span><span class="p4-dot"></span></button>`;
+}
+function p4HomeStudent(){
+  const S = p4TodayState(), left = diff(CUR.e);
+  const sub = CUR.finals ? `${CUR.name} завершена` : left > 0 ? `${CUR.name}, до конца ${p4Plural(left, ["день", "дня", "дней"])}` : CUR.name;
+  return `<div class="p4">${p4Hd(`${WDL[TODAY.getDay()]}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}<small>${esc(sub)}</small>`)}${p4NowCard(S)}${p4DayCard(S)}${p4HwCard()}${p4TestCard()}${p4AnnCard()}</div>`;
+}
+
+/* ---------- платформа: окно объявления, один раз после публикации ---------- */
+function p4PlatAnn(){
+  if(!p4On() || document.querySelector(".p4-pm")) return;
+  let o = null; try { const role = p4Role(); o = annAll().find(x => annLive(x, role)); } catch(_) {}
+  if(!o) return;
+  const id = o.id || o.t; let seen = []; try { seen = JSON.parse(localStorage.getItem("yadro-ann-seen") || "[]"); } catch(_) {}
+  if(seen.includes(id)) return;
+  const d = document.createElement("div"); d.className = "p4-pm"; d.innerHTML = `<div class="p4-pmc" role="dialog" aria-modal="true" aria-label="Объявление платформы">${p4Logo()}<span class="p4-pmk">Внимание</span><h2>${esc(o.t)}</h2>${o.x ? `<p>${esc(o.x)}</p>` : ""}<button type="button" class="p4-bt f" data-p4-ann-ok="${esc(id)}">Хорошо</button><span class="p4-m p4-sm">Команда Ядра</span></div>`;
+  document.body.appendChild(d); const b = d.querySelector("button"); if(b) b.focus();
+}
+
+/* ---------- родитель ---------- */
+function p4KidStatus(){
+  const S = p4TodayState();
+  if(S.cur) return { on: true, t: `На уроке · ${S.cur.l.sub.name} до ${p4T(S.cur.l.time[1])}`, S };
+  if(S.next && !S.over) return { on: false, t: `Уроки с ${p4T(S.next.time[0])}`, S };
+  if(S.over) return { on: false, t: `Уроки закончились в ${p4T(S.L[S.L.length - 1].time[1])}`, S };
+  return { on: false, t: S.hol ? "Каникулы" : "Сегодня уроков нет", S };
+}
+function p4ComText(key){ return (GN.cm || {})[key] || ""; }
+function p4NewGrades(kidName){
+  const wk = addDays(TODAY, -3), L = gnKeys().filter(x => x.g.date >= wk).sort((a, b) => b.g.date - a.g.date).slice(0, 4);
+  if(!L.length) return `<section class="p4-cd"><div class="p4-ch"><b>Новые оценки</b><button type="button" class="p4-r p4-p p4-lnk" data-go="grades">Все</button></div><p class="p4-m p4-sm" style="margin:4px 0 8px">За 3 дня оценок нет.</p></section>`;
+  const par = p4Role() === "parent";
+  const QC = ["Молодец!", "Горжусь", "Так держать", "Уважение"];
+  const row = x => { const liked = !!GN.likes[x.key], c = p4ComText(x.key), open = P4.com === x.key;
+    return `<div class="p4-pg"><span class="p4-pgv ${x.g.v <= 4 ? "lo" : ""}">${p4Gr(x.g)}</span><button type="button" class="p4-mid p4-pgb" ${par ? `data-p4-com="${esc(x.key)}" aria-expanded="${open}"` : ""}><span class="p4-s">${esc(subjName(x.sid))}</span><span class="p4-m p4-sm">${esc([x.g.label, p4Rel(x.g.date) || x.g.date.getDate() + " " + MS[x.g.date.getMonth()]].filter(Boolean).join(" · "))}</span>${c && !open ? `<span class="p4-cm">«${esc(c)}»</span>` : ""}</button>${par ? `<button type="button" class="p4-hrt ${liked ? "on" : ""}" data-gn-like="${esc(x.key)}" aria-pressed="${liked}" aria-label="${liked ? "Убрать сердечко" : "Поставить сердечко"}">${P4I.heart}</button>` : liked ? `<span class="p4-hrt on">${P4I.heart}</span>` : ""}</div>${open ? `<div class="p4-qc"><div class="p4-qcl p4-m">Быстрый комментарий</div><div class="p4-qcc">${QC.map(q => `<button type="button" class="${c === q ? "on" : ""}" data-p4-qc="${esc(q)}">${q}</button>`).join("")}<button type="button" class="p4-qcp" data-p4-qc-own>${P4I.pen}Свой</button></div>${c ? `<div class="p4-qcs"><span class="p4-m">Вы:</span> ${esc(c)} <span class="p4-m">· ${esc(kidName || "ребёнок")} увидит под оценкой</span> <button type="button" class="p4-lnk p4-p" data-p4-qc="">Убрать</button></div>` : ""}</div>` : ""}`; };
+  return `<section class="p4-cd"><div class="p4-ch"><b>Новые оценки</b><span class="p4-m">за 3 дня</span><button type="button" class="p4-r p4-p p4-lnk" data-go="grades">Все</button></div>${L.map(row).join("")}</section>`;
+}
+function p4HomeParentOne(k){
+  const nm = parFirst(k.name) || DATA.studentName || "Ребёнок", S = p4TodayState(), last = S.L.length ? S.L[S.L.length - 1] : null;
+  const nd = p4NextDay(TODAY) || addDays(TODAY, 1), H = HW.filter(h => key(h.dueD) === key(nd)), dn = H.filter(isDone).length;
+  const hw = H.length ? `<section class="p4-cd"><div class="p4-ch"><b>Домашка на завтра</b><span class="p4-m">сделано ${dn} из ${H.length}</span><button type="button" class="p4-r p4-p p4-lnk" data-go="homework">Вся</button></div><span class="p4-pr" style="margin:2px 0 8px"><i style="width:${Math.round(dn / H.length * 100)}%"></i></span>${H.map(h => `<div class="p4-pdl ${isDone(h) ? "dn" : ""}"><span class="p4-pdk">${isDone(h) ? P4I.ok : ""}</span>${esc(subjName(h.s))}</div>`).join("")}</section>` : "";
+  const sub = `${k.cls ? esc(k.cls) + " · " : ""}${S.L.length ? "сегодня " + p4Plural(S.L.length, ["урок", "урока", "уроков"]) + ", до " + p4T(last.time[1]) : "сегодня уроков нет"}`;
+  const back = parKids().length > 1 ? `<button type="button" class="p4-ic" data-par-back aria-label="Все дети">${P4I.l}</button>` : "";
+  return `<div class="p4">${back ? `<div class="p4-hd">${back}<h1>${esc(nm)}<small>${sub}</small></h1><button type="button" class="p4-ic" data-go="profile" aria-label="Профиль">${P4I.u}</button></div>` : p4Hd(`${esc(nm)}<small>${sub}</small>`)}${p4NowCard(S, nm)}${p4NewGrades(nm)}${hw}${p4TestCard()}${p4AnnCard()}</div>`;
+}
+const P4_COL = ["#2E8B57", "#B0558F", "#2F74C4", "#B8741A"];
+function p4Ring(d, n, col){ const r = 11, C = 2 * Math.PI * r; return `<svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="17" cy="17" r="${r}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${n ? C * d / n : 0} ${C}" transform="rotate(-90 17 17)"/></svg>`; }
+function p4HomeParentMany(KS){
+  const wk = addDays(TODAY, -2), qs = CUR && CUR.s ? CUR.s : addDays(TODAY, -90), mineL = () => [].concat(...Object.keys(ALLG).map(id => (ALLG[id] || []).map(g => ({ ...g, sid: id }))));
+  const cards = KS.map((k, i) => {
+    const mine = i === PK.i, col = P4_COL[i % P4_COL.length], soft = col + "1A";
+    const L = mine && Object.keys(ALLG).some(id => (ALLG[id] || []).length) ? mineL() : ((PARD[k.id] || {}).L || []);
+    const q = L.filter(g => g.date >= qs), wkL = L.filter(g => g.date >= addDays(TODAY, -7) && g.date < wk), nw = L.filter(g => g.date >= wk).sort((a, b) => b.date - a.date).slice(0, 4);
+    const avg = ppAvg(q), avgPrev = ppAvg(q.filter(g => g.date < addDays(TODAY, -7))), tr = avg != null && avgPrev != null ? avg - avgPrev : null;
+    const st = mine ? p4KidStatus() : null;
+    let tl = "";
+    if(mine && st.S.L.length){ const m = p4Now(); tl = `<div class="p4-ktl">${st.S.L.map(l => { const a = p4Min(l.time[0]), b = p4Min(l.time[1]); return `<i style="${b != null && m >= b ? `background:${col}` : a != null && m >= a ? `background:${col};opacity:.45` : ""}"></i>`; }).join("")}</div><div class="p4-ktl2 p4-m"><span>${p4T(st.S.L[0].time[0])}</span><span>${p4Plural(st.S.L.length, ["урок", "урока", "уроков"])}</span><span>${p4T(st.S.L[st.S.L.length - 1].time[1])}</span></div>`; }
+    let hwT = ""; if(mine){ const nd = p4NextDay(TODAY) || addDays(TODAY, 1), H = HW.filter(h => key(h.dueD) === key(nd)), dn = H.filter(isDone).length; hwT = H.length ? `<div class="p4-khw">${p4Ring(dn, H.length, col)}<span><b>${dn}/${H.length}</b><span class="p4-m">домашка</span></span></div>` : `<div><span class="p4-m">Домашка</span><b>—</b><span class="p4-m">на завтра</span></div>`; }
+    else { const N = ((PARD[k.id] || {}).N || []).filter(g => g.date >= addDays(TODAY, -7)).length; hwT = `<div><span class="p4-m">Пропуски</span><b>${N}</b><span class="p4-m">за неделю</span></div>`; }
+    const t = mine ? TESTS.find(x => diff(x.d) >= 0 && diff(x.d) <= 7) : null;
+    return `<section class="p4-cd p4-kc"><button type="button" class="p4-kh" style="background:${soft}" data-par-kid="${i}"><span class="p4-av" style="background:${col}">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="p4-mid"><b>${esc(parFirst(k.name))} <span class="p4-m p4-sm p4-n">${esc(k.cls || "")}</span></b><span class="p4-sm" style="color:${col}">${esc(st ? st.t : (PARD[k.id] ? "Откройте, чтобы увидеть день" : "Загружаем…"))}</span></span><span class="p4-m p4-go">›</span></button>${tl}
+      <div class="p4-kt3"><div><span class="p4-m">Средний</span><b>${avg != null ? daL(q) : "—"}</b>${tr != null && Math.abs(tr) >= 0.01 ? `<span class="${tr > 0 ? "p4-up" : "p4-dn"}">${tr > 0 ? "↑" : "↓"} ${Math.abs(tr).toFixed(2).replace(".", ",")}</span>` : `<span class="p4-m">за четверть</span>`}</div><div><span class="p4-m">Новые</span><span class="p4-kgv">${nw.length ? nw.map(g => `<b class="${g.v >= 8 ? "gh" : g.v <= 5 ? "gl" : ""}">${p4Gr(g)}</b>`).join("") : "<b>—</b>"}</span><span class="p4-m">за 2 дня</span></div>${hwT}</div>
+      ${t ? `<div class="p4-kkr">${p4Tag(t)}<span class="p4-mid">${esc(subjName(t.s))}, ${WD[t.d.getDay()]} ${t.d.getDate()} ${MS[t.d.getMonth()]}</span><span class="p4-p p4-sm">${p4Rel(t.d)}</span></div>` : ""}</section>`;
+  }).join("");
+  return `<div class="p4">${p4Hd(`Мои дети<small>${WDL[TODAY.getDay()].toLowerCase()}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}</small>`)}${cards}${p4AnnCard(parFirst((parKid() || {}).name))}</div>`;
+}
+
+/* ---------- расписание ---------- */
+function p4WeekStrip(mon, sel){
+  const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+  return `<div class="p4-wk"><button type="button" data-p4-wk="-1" aria-label="Прошлая неделя">${P4I.l}</button>${days.map(d => { const on = key(d) === key(sel), off = !lessonsFor(d).length || !!holidayOf(d), kr = TESTS.some(t => key(t.d) === key(d)); return `<button type="button" class="${on ? "on" : ""} ${off ? "off" : ""} ${diff(d) === 0 ? "td" : ""}" data-p4-day="${isoDate(d)}" aria-pressed="${on}" aria-label="${WDL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}"><span class="w">${WD[d.getDay()]}</span><span class="n">${d.getDate()}</span>${kr ? `<i class="kr"></i>` : ""}</button>`; }).join("")}<button type="button" data-p4-wk="1" aria-label="Следующая неделя">${P4I.r}</button></div>`;
+}
+function p4Schedule(){
+  const mon = addDays(mondayOf(TODAY), P4.mon * 7);
+  if(!P4.day || mondayOf(P4.day) - mon !== 0){ P4.day = P4.mon === 0 ? (lessonsFor(TODAY).length && !holidayOf(TODAY) ? TODAY : (p4NextDay(TODAY) && mondayOf(p4NextDay(TODAY)) - mon === 0 ? p4NextDay(TODAY) : mon)) : mon; }
+  const head = p4Hd("Расписание", p4Seg("День", "Неделя", P4.view === "week", "p4-view"));
+  if(P4.view === "week") return `<div class="p4">${head}${p4Week(mon)}</div>`;
+  const D = P4.day, hol = holidayOf(D), L = hol ? [] : lessonsFor(D), n = diff(D), m = p4Now();
+  const title = n === 0 ? "Сегодня" : n === 1 ? "Завтра" : n === -1 ? "Вчера" : WDL[D.getDay()];
+  const rows = L.map(l => { const a = p4Min(l.time[0]), b = p4Min(l.time[1]); let st = "", o = {}; if(n === 0 && a != null && b != null){ if(m >= b) st = "past"; else if(m >= a){ st = "now"; o.left = b - m; o.prog = Math.round((m - a) / Math.max(1, b - a) * 100); } } return p4Lesson(l, { ...o, st }); }).join("");
+  const nd = p4NextDay(D), ndL = nd ? lessonsFor(nd) : [], ndH = nd ? HW.filter(h => key(h.dueD) === key(nd)).length : 0;
+  const tm = nd && ndL.length ? `<button type="button" class="p4-cd p4-kr1" style="margin-top:12px" data-p4-day="${isoDate(nd)}"><span class="p4-mid"><span class="p4-s">${diff(nd) === 1 ? "Завтра" : WDL[nd.getDay()]} с ${p4T(ndL[0].time[0])} до ${p4T(ndL[ndL.length - 1].time[1])}</span><span class="p4-m p4-sm">первый урок ${esc(ndL[0].sub.name.toLowerCase())}${ndH ? ", задано " + p4Plural(ndH, ["задание", "задания", "заданий"]) : ""}</span></span><span class="p4-r p4-p p4-sm">Открыть</span></button>` : "";
+  const body = L.length ? rows : `<p class="p4-empty">${hol ? "Каникулы: " + esc(hol.name || "") : D.getDay() === 0 || D.getDay() === 6 ? "Выходной, уроков нет" : "Уроков нет"}</p>`;
+  return `<div class="p4 p4-airy">${head}${p4WeekStrip(mon, D)}<div class="p4-sh"><b>${title}</b><span class="p4-m">${L.length ? p4Plural(L.length, ["урок", "урока", "уроков"]) + ", до " + p4T(L[L.length - 1].time[1]) : D.getDate() + " " + MG[D.getMonth()]}</span></div>${body}${tm}</div>`;
+}
+function p4Week(mon){
+  const sun = addDays(mon, 6);
+  const label = mon.getMonth() === sun.getMonth() ? `${mon.getDate()}–${sun.getDate()} ${MG[sun.getMonth()]}` : `${mon.getDate()} ${MS[mon.getMonth()]} – ${sun.getDate()} ${MS[sun.getMonth()]}`;
+  const days = Array.from({ length: 6 }, (_, i) => addDays(mon, i)).filter((d, i) => i < 5 || lessonsFor(d).length);
+  const cell = d => { const hol = holidayOf(d), L = hol ? [] : lessonsFor(d), td = diff(d) === 0, last = L[L.length - 1];
+    return `<button type="button" class="p4-d ${td ? "td" : ""}" data-p4-day="${isoDate(d)}" data-p4-view="0"><span class="p4-dh"><b>${WDL[d.getDay()]}</b> ${d.getDate()}${last ? `<span>до ${p4T(last.time[1])}</span>` : ""}</span>${L.length ? L.map((l, i) => { const t = l.test; return `<span class="p4-l"><i>${l.num || i + 1}</i><span class="p4-el">${esc(l.sub.name)}</span>${t ? `<em class="p4-kt sm">к/р</em>` : l.hw && l.hw.length ? `<u class="${l.hw.every(isDone) ? "dn" : ""}"></u>` : ""}</span>`; }).join("") : `<span class="p4-m p4-sm">${hol ? esc(hol.name || "Каникулы") : "Уроков нет"}</span>`}</button>`; };
+  const T = TESTS.filter(t => t.d >= mon && t.d <= sun), hol = HOLIDAYS.find(h => h.a > sun && diff(h.a) <= 14) || HOLIDAYS.find(h => h.a >= mon && h.a <= sun);
+  const side = `<div class="p4-d p4-dx"><span class="p4-dh"><b>На неделе</b></span>${T.length ? T.map(t => `<span class="p4-dxi">${esc(t.type)} по ${esc(subjName(t.s).toLowerCase())}<small>${WD[t.d.getDay()]}, ${t.d.getDate()} ${MS[t.d.getMonth()]}</small></span>`).join("") : `<span class="p4-dxi p4-m">Контрольных нет</span>`}${hol ? `<span class="p4-dxi">${esc(hol.name || "Каникулы")}<small>с ${hol.a.getDate()} ${MG[hol.a.getMonth()]}</small></span>` : ""}</div>`;
+  return `<div class="p4-nav1"><button type="button" data-p4-wk="-1" aria-label="Прошлая неделя">${P4I.l}</button>${label}<button type="button" data-p4-wk="1" aria-label="Следующая неделя">${P4I.r}</button><span class="p4-r"><u class="p4-dot1"></u>есть домашка</span></div><div class="p4-sp">${days.map(cell).join("")}${days.length % 2 ? side : side}</div>`;
+}
+
+/* ---------- домашка ---------- */
+function p4Homework(){
+  const mon = addDays(mondayOf(TODAY), P4.hwWeek * 7), sun = addDays(mon, 6);
+  const all = HW.filter(h => P4.hw === "all" ? (h.dueD >= mon && h.dueD <= sun) : !isDone(h) || (h.dueD >= mon && h.dueD <= sun && P4.hw === "week"));
+  const list = P4.hw === "open" ? HW.filter(h => !isDone(h) || P4.keep.has(String(h.id))) : all;
+  const late = list.filter(h => !isDone(h) && isLate(h)), rest = list.filter(h => !late.includes(h)).sort((a, b) => a.dueD - b.dueD);
+  const groups = []; rest.forEach(h => { const k = key(h.dueD); let g = groups.find(x => x.k === k); if(!g) groups.push(g = { k, d: h.dueD, L: [] }); g.L.push(h); });
+  const open = HW.filter(h => !isDone(h)).length, wkAll = HW.filter(h => h.dueD >= mon && h.dueD <= sun), wkDone = wkAll.filter(isDone).length;
+  const label = mon.getMonth() === sun.getMonth() ? `${mon.getDate()}–${sun.getDate()} ${MG[sun.getMonth()]}` : `${mon.getDate()} ${MS[mon.getMonth()]} – ${sun.getDate()} ${MS[sun.getMonth()]}`;
+  const flt = `<div class="p4-flt" role="tablist">${[["open", "Не сделано" + (open ? " " + open : "")], ["all", "Неделя"]].map(([k, t]) => `<button type="button" role="tab" class="${P4.hw === k ? "on" : ""}" aria-selected="${P4.hw === k}" data-p4-hwf="${k}">${t}</button>`).join("")}</div>`;
+  const nav = P4.hw === "all" ? `<div class="p4-nav1"><button type="button" data-p4-hwwk="-1" aria-label="Прошлая неделя">${P4I.l}</button>${label}<button type="button" data-p4-hwwk="1" aria-label="Следующая неделя">${P4I.r}</button><span class="p4-r">сделано ${wkDone} из ${wkAll.length}</span></div>` : "";
+  const gh = (t, n, cls) => `<div class="p4-sh ${cls || ""}"><b>${t}</b><span class="p4-m">${n}</span></div>`;
+  const body = (late.length ? gh("Просрочено", p4Plural(late.length, ["задание", "задания", "заданий"]), "bad") + late.map(p4HwRow).join("") : "")
+    + groups.map(g => { const n = diff(g.d); return gh(n === 0 ? "Сегодня" : n === 1 ? "Завтра" : WDL[g.d.getDay()], `${g.d.getDate()} ${MG[g.d.getMonth()]}`) + g.L.map(p4HwRow).join(""); }).join("");
+  return `<div class="p4">${p4Hd("Домашка")}${flt}${nav}${body || `<p class="p4-empty">${P4.hw === "open" ? "Всё сделано" : "На эту неделю ничего не задано"}</p>`}</div>`;
+}
+
+/* ---------- оценки ---------- */
+function p4Spark(L, W, H, big){
+  const pts = L.slice(-8); if(pts.length < 2) return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"></svg>`;
+  const lo = Math.min(4, ...pts.map(g => g.v)), hi = TOP(), pad = big ? 14 : 3;
+  const x = i => pad + i * (W - 2 * pad) / (pts.length - 1), y = v => pad + (hi - v) * (H - 2 * pad) / Math.max(1, hi - lo);
+  const avg = ppAvg(L), col = avg != null && avg < TOP() * 0.75 ? "#B85F0E" : "var(--good)";
+  const d = pts.map((g, i) => `${x(i).toFixed(1)},${y(g.v).toFixed(1)}`).join(" ");
+  const dots = big ? pts.map((g, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(g.v).toFixed(1)}" r="3.5" fill="var(--surface)" stroke="${col}" stroke-width="2"/><text x="${x(i).toFixed(1)}" y="${(y(g.v) - 8).toFixed(1)}" text-anchor="middle" font-size="11" fill="currentColor">${dv(g.v)}</text>`).join("") : `<circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(pts[pts.length - 1].v).toFixed(1)}" r="2.5" fill="${col}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${d}" fill="none" stroke="${col}" stroke-width="${big ? 2 : 1.6}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+}
+function p4Grades(){
+  const per = PERIODS.find(p => p.id === state.gradePeriod) || CUR, ST2 = statsFor(per);
+  const q = P4.q.trim().toLowerCase(), list = ST2.filter(s => !q || s.name.toLowerCase().includes(q));
+  const good = TOP() * 0.75, low = list.filter(s => s.avg != null && s.avg < good), ok = list.filter(s => !(s.avg != null && s.avg < good));
+  const row = s => { const open = P4.gOpen === s.id, G = s.grades.slice().sort((a, b) => a.date - b.date);
+    const r = `<button type="button" class="p4-gx ${s.avg != null && s.avg < good ? "lo" : ""}" data-p4-g="${esc(s.id)}" aria-expanded="${open}"><span class="p4-mid"><span class="p4-s p4-el">${esc(s.name)}</span><span class="p4-gs">${G.length ? G.slice(-6).map(g => `<span>${p4Gr(g)}</span>`).join("") : `<span class="p4-m">нет оценок</span>`}</span></span><span class="p4-sv">${p4Spark(G, 60, 22)}</span><span class="p4-a">${s.avg != null ? daL(G) : ""}</span><span class="p4-f">${s.official != null ? dv(s.official) : s.att && s.avg != null ? fshow(s.final) : "–"}</span></button>`;
+    if(!open) return r;
+    const n = toNext(s), wkAgo = G.filter(g => g.date < addDays(TODAY, -7)), tr = s.avg != null && wkAgo.length ? s.avg - ppAvg(wkAgo) : null;
+    const t = TESTS.find(x => x.s === s.id && diff(x.d) >= 0), last = G.slice(-3).reverse();
+    const hint = s.avg == null ? "Оценок пока нет" : !s.att ? `Нужно ещё ${p4Plural((DATA.minGrades || 3) - G.length, ["оценка", "оценки", "оценок"])}, чтобы выйти в четверти` : n ? `Чтобы выйти на ${fshow(s.final) + 1}, нужно ещё ${p4Plural(n, ["оценка", "оценки", "оценок"])} «${TOP()}»` : `Итог «${fshow(s.final)}» — выше уже некуда`;
+    return `<div class="p4-gxo">${r}<div class="p4-gch">${p4Spark(G, 320, 96, true)}</div>${G.length ? `<div class="p4-gcx p4-m"><span>${G[Math.max(0, G.length - 8)].date.getDate()} ${MS[G[Math.max(0, G.length - 8)].date.getMonth()]}</span><span>${G[G.length - 1].date.getDate()} ${MS[G[G.length - 1].date.getMonth()]}</span></div>` : ""}
+      <div class="p4-gsx"><div><b>${s.avg != null ? daL(G) : "—"}</b><span class="p4-m">средний</span></div><div><b>${s.att && s.avg != null ? fshow(s.final) : "—"}</b><span class="p4-m">выходит</span></div><div><b>${G.length}</b><span class="p4-m">${plural(G.length, ["оценка", "оценки", "оценок"])}</span></div><div><b class="${tr != null && tr < 0 ? "p4-dn" : "p4-up"}">${tr != null ? (tr >= 0 ? "↑" : "↓") + Math.abs(tr).toFixed(2).replace(".", ",") : "—"}</b><span class="p4-m">за неделю</span></div></div>
+      <div class="p4-gdh">${P4I.ok}<span>${esc(hint)}</span></div>
+      ${last.length ? `<div class="p4-glast"><span class="p4-m p4-sm">Последние</span>${last.map(g => { const gk = gnKeys().find(x => x.sid === s.id && x.g === g) || gnKeys().find(x => x.sid === s.id && +x.g.date === +g.date && x.g.v === g.v); const c = gk ? p4ComText(gk.key) : "", lk = gk && GN.likes[gk.key]; return `<div><b>${p4Gr(g)}</b><span>${esc((KIND[g.k] || KIND[""]).label)}${c ? ` <span class="p4-cm">«${esc(c)}»</span>` : ""}${lk ? ` <span class="p4-hrt on sm">${P4I.heart}</span>` : ""}</span><span class="p4-m">${g.date.getDate()} ${MS[g.date.getMonth()]}</span></div>`; }).join("")}</div>` : ""}
+      ${t ? `<div class="p4-gnext">${p4Tag(t)}<span>${esc(t.topic || t.type)}</span><span class="p4-m">${WD[t.d.getDay()]}, ${t.d.getDate()} ${MS[t.d.getMonth()]}</span></div>` : ""}</div>`; };
+  const perSel = `<label class="p4-fsel"><select data-p4-per aria-label="Четверть">${PERIODS.filter(p => p.s <= TODAY).map(p => `<option value="${esc(p.id)}" ${p.id === per.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${P4I.d}</label>`;
+  const head = `<div class="p4-fl">${perSel}<label class="p4-fq">${P4I.s}<input type="search" data-p4-q placeholder="Найти предмет" value="${esc(P4.q)}" aria-label="Найти предмет"></label></div>`;
+  const graded = ST2.filter(s => s.avg != null), all = graded.length ? graded.reduce((a, s) => a + s.avg, 0) / graded.length : null;
+  return `<div class="p4">${p4Hd("Оценки", all != null ? `<span class="p4-avg"><span class="p4-m">средний</span> <b>${all.toFixed(2).replace(".", ",")}</b></span>` : "")}${head}
+    ${low.length ? `<div class="p4-sh"><b>Подтянуть</b><span class="p4-m">средний ниже ${String(good).replace(".", ",")}</span></div>${low.map(row).join("")}` : ""}
+    ${ok.length ? `<div class="p4-sh"><b>${low.length ? "Всё хорошо" : "Предметы"}</b><span class="p4-m">${ok.length}</span></div>${ok.map(row).join("")}` : ""}
+    ${!list.length ? `<p class="p4-empty">Ничего не нашлось</p>` : ""}${p4Calc(ST2)}</div>`;
+}
+function p4Calc(ST2){
+  const C = P4.calc, gr = ST2.filter(s => s.avg != null); if(!gr.length) return "";
+  if(!C.sid || !gr.find(s => s.id === C.sid)) C.sid = (gr.slice().sort((a, b) => a.avg - b.avg)[0] || gr[0]).id;
+  const s = gr.find(x => x.id === C.sid), top = TOP(), vals = Array.from({ length: 6 }, (_, i) => top - 5 + i).filter(v => v >= 1);
+  if(C.v == null) C.v = top;
+  const sum = s.sum + C.add.reduce((a, g) => a + g.v * g.w, 0), w = s.w + C.add.reduce((a, g) => a + g.w, 0), na = w ? sum / w : null;
+  const fmt = v => v.toFixed(2).replace(".", ",");
+  return `<section class="p4-cd p4-calc"><div class="p4-ch"><b>Калькулятор оценок</b></div>
+    <div class="p4-cfl"><span class="p4-m">Предмет</span><label class="p4-csel"><select data-p4-csid aria-label="Предмет">${gr.map(x => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>${P4I.d}</label></div>
+    <div class="p4-ctw"><div><span class="p4-m">Сейчас</span><b>${fmt(s.avg)}</b><span class="p4-m">выходит ${fshow(s.final)}</span></div><div class="on"><span class="p4-m">Станет</span><b>${na != null ? fmt(na) : "—"}</b><span class="p4-m">выходит ${na != null ? fshow(fin(na)) : "—"}</span></div></div>
+    <div class="p4-cfl"><span class="p4-m">Оценка</span><div class="p4-cseg" role="radiogroup" aria-label="Оценка">${vals.map(v => `<button type="button" role="radio" aria-checked="${C.v === v}" class="${C.v === v ? "on" : ""}" data-p4-cv="${v}">${dv(v)}</button>`).join("")}</div></div>
+    <div class="p4-cfl"><span class="p4-m">Вес</span><div class="p4-cseg c2" role="radiogroup" aria-label="Вес">${[1, 2].map(x => `<button type="button" role="radio" aria-checked="${C.w === x}" class="${C.w === x ? "on" : ""}" data-p4-cw="${x}">${x}</button>`).join("")}</div></div>
+    ${C.add.length ? `<div class="p4-cfl"><span class="p4-m">Добавлено</span><div class="p4-cadd">${C.add.map((g, i) => `<span class="p4-cg">${p4Gr(g)}<button type="button" data-p4-cdel="${i}" aria-label="Убрать оценку">${P4I.x}</button></span>`).join("")}</div></div>` : ""}
+    <button type="button" class="p4-bt f p4-cbtn" data-p4-cadd>Добавить оценку</button></section>`;
+}
+
+/* ---------- подмена отрисовки ---------- */
+const P4_ORIG = {};
+function p4Wrap(name, fn){
+  const orig = window[name]; if(typeof orig !== "function") return; P4_ORIG[name] = orig;
+  window[name] = function(){ p4Sync(); if(!p4On()) return orig.apply(this, arguments); try { return fn.apply(this, arguments); } catch(e) { try { console.error("pv4", name, e); } catch(_) {} document.documentElement.classList.remove("pv4"); return orig.apply(this, arguments); } };
+}
+p4Wrap("renderOverview", function(){
+  if(CLOSED.overview){ P4_ORIG.renderOverview(); return; }
+  const el = document.getElementById("overview"); if(!el) return;
+  let par = false; try { par = p4Role() === "parent"; } catch(_) {}
+  if(par){
+    try { document.documentElement.dataset.par = "1"; } catch(_) {}
+    const KS = parKids(), K = parKid() || { name: DATA.studentName || "", cls: "" };
+    if(KS.length > 1 && !PAR_V.kid && !VA.role){ parLoadAll(); el.innerHTML = p4HomeParentMany(KS); }
+    else el.innerHTML = p4HomeParentOne(K);
+  } else { try { delete document.documentElement.dataset.par; } catch(_) {} el.innerHTML = p4HomeStudent(); }
+  setTimeout(p4PlatAnn, 400);
+});
+p4Wrap("renderSchedule", function(){ const el = document.getElementById("schedule"); if(el) el.innerHTML = p4Schedule(); });
+p4Wrap("renderHomework", function(){ if(CLOSED.homework){ P4_ORIG.renderHomework(); return; } const el = document.getElementById("homework"); if(el) el.innerHTML = p4Homework(); });
+p4Wrap("renderGradesRaw", function(){ const el = document.getElementById("grades"); if(el) el.innerHTML = p4Grades(); });
+p4Wrap("renderGrades", function(){ const el = document.getElementById("grades"); if(el) el.innerHTML = p4Grades(); });
+function p4Re(t){ const f = { overview: renderOverview, schedule: renderSchedule, homework: renderHomework, grades: renderGrades }[t || state.tab]; if(f) f(); }
+function p4ReAll(){ ["overview", "schedule", "homework", "grades"].forEach(t => { try { p4Re(t); } catch(_) {} }); }
+P4MQ.addEventListener("change", () => { p4Sync(); try { buildBnav(); } catch(_) {} p4ReAll(); });
+
+/* ---------- события ---------- */
+document.addEventListener("click", e => {
+  if(!document.documentElement.classList.contains("pv4")) return;
+  let b;
+  if((b = e.target.closest("[data-p4-prof]"))){ showTab("profile", true); return; }
+  if((b = e.target.closest("[data-p4-view]")) && !b.dataset.p4Day){ P4.view = b.dataset.p4View === "1" ? "week" : "day"; P4.open = null; p4Re("schedule"); return; }
+  if((b = e.target.closest("[data-p4-week]"))){ P4.view = "week"; P4.mon = 0; showTab("schedule", true); p4Re("schedule"); return; }
+  if((b = e.target.closest("[data-p4-wk]"))){ P4.mon += +b.dataset.p4Wk; P4.day = null; P4.open = null; p4Re("schedule"); return; }
+  if((b = e.target.closest("[data-p4-day]"))){ const [y, m, d] = b.dataset.p4Day.split("-").map(Number); P4.day = new Date(y, m - 1, d); P4.mon = Math.round((mondayOf(P4.day) - mondayOf(TODAY)) / (7 * DAY)); P4.view = "day"; P4.open = null; if(state.tab !== "schedule") showTab("schedule", true); p4Re("schedule"); return; }
+  if((b = e.target.closest("[data-p4-les]"))){ if(e.target.closest("[data-tch],[data-ai]")) return; P4.open = P4.open === b.dataset.p4Les ? null : b.dataset.p4Les; p4Re("schedule"); return; }
+  if((b = e.target.closest("[data-p4-done]"))){ const id = b.dataset.p4Done, h = HW.find(x => String(x.id) === id); if(h){ setDone(h.id, !isDone(h)); if(isDone(h)) P4.keep.add(String(h.id)); } p4Re(); if(state.tab !== "overview") try { p4Re("overview"); } catch(_) {} return; }
+  if((b = e.target.closest("[data-p4-note]"))){ p4NoteEdit(b.dataset.p4Note); return; }
+  if((b = e.target.closest("[data-p4-note-ok]"))){ const t = document.getElementById("p4-note-ta"), N = p4Notes(), v = t ? t.value.trim() : ""; if(v) N[b.dataset.p4NoteOk] = v; else delete N[b.dataset.p4NoteOk]; try { localStorage.setItem("yadro-p4-notes", JSON.stringify(N)); } catch(_) {} tgModalClose(true); p4Re("schedule"); return; }
+  if((b = e.target.closest("[data-p4-hwf]"))){ P4.hw = b.dataset.p4Hwf; p4Re("homework"); return; }
+  if((b = e.target.closest("[data-p4-hwwk]"))){ P4.hwWeek += +b.dataset.p4Hwwk; p4Re("homework"); return; }
+  if((b = e.target.closest("[data-p4-g]"))){ P4.gOpen = P4.gOpen === b.dataset.p4G ? null : b.dataset.p4G; p4Re("grades"); return; }
+  if((b = e.target.closest("[data-p4-cv]"))){ P4.calc.v = +b.dataset.p4Cv; p4Re("grades"); return; }
+  if((b = e.target.closest("[data-p4-cw]"))){ P4.calc.w = +b.dataset.p4Cw; p4Re("grades"); return; }
+  if((b = e.target.closest("[data-p4-cadd]"))){ if(P4.calc.add.length < 8) P4.calc.add.push({ v: P4.calc.v, w: P4.calc.w }); p4Re("grades"); return; }
+  if((b = e.target.closest("[data-p4-cdel]"))){ P4.calc.add.splice(+b.dataset.p4Cdel, 1); p4Re("grades"); return; }
+  if((b = e.target.closest("[data-p4-com]"))){ P4.com = P4.com === b.dataset.p4Com ? null : b.dataset.p4Com; p4Re("overview"); return; }
+  if((b = e.target.closest("[data-p4-qc]"))){ if(P4.com) p4ComSet(P4.com, b.dataset.p4Qc); return; }
+  if((b = e.target.closest("[data-p4-qc-own]"))){ if(!P4.com) return; const k = P4.com; tgModal("Свой комментарий", `<input class="p4-ta" id="p4-qc-in" maxlength="60" placeholder="Например: умница!" value="${esc(p4ComText(k))}">`, `<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-p4-qc-ok>Отправить</button>`); setTimeout(() => { const i = document.getElementById("p4-qc-in"); if(i) i.focus(); }, 60); return; }
+  if((b = e.target.closest("[data-p4-qc-ok]"))){ const i = document.getElementById("p4-qc-in"); tgModalClose(true); if(P4.com && i) p4ComSet(P4.com, i.value.trim().slice(0, 60)); return; }
+  if((b = e.target.closest("[data-p4-ann-ok]"))){ let seen = []; try { seen = JSON.parse(localStorage.getItem("yadro-ann-seen") || "[]"); } catch(_) {} seen.push(b.dataset.p4AnnOk); try { localStorage.setItem("yadro-ann-seen", JSON.stringify(seen.slice(-30))); } catch(_) {} const pm = b.closest(".p4-pm"); if(pm) pm.remove(); return; }
+});
+document.addEventListener("change", e => {
+  if(!document.documentElement.classList.contains("pv4")) return;
+  const t = e.target;
+  if(t.matches("[data-p4-per]")){ state.gradePeriod = t.value; P4.gOpen = null; p4Re("grades"); }
+  if(t.matches("[data-p4-csid]")){ P4.calc.sid = t.value; P4.calc.add = []; p4Re("grades"); }
+});
+document.addEventListener("input", e => {
+  if(!document.documentElement.classList.contains("pv4") || !e.target.matches("[data-p4-q]")) return;
+  P4.q = e.target.value; const pos = e.target.selectionStart; p4Re("grades");
+  const i = document.querySelector("#grades [data-p4-q]"); if(i){ i.focus(); try { i.setSelectionRange(pos, pos); } catch(_) {} }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){ const pm = document.querySelector(".p4-pm"); if(pm){ const b = pm.querySelector("[data-p4-ann-ok]"); if(b) b.click(); } }
+});
+/* быстрый комментарий: тот же документ, что и сердечки (likes/<ученик>), поле c */
+async function p4ComSet(key, text){
+  if(p4Role() !== "parent") return;
+  GN.cm = GN.cm || {}; if(text) GN.cm[key] = text; else delete GN.cm[key];
+  if(text && !GN.likes[key]) GN.likes[key] = Date.now();
+  p4Re("overview");
+  const data = { m: GN.likes, c: GN.cm, by: (ME_INFO && ME_INFO.name) || "Родитель", t: Date.now() };
+  for(const path of gnLikeDocs()){ try { await DB.doc(path).set(data); GN.likeAt = path; if(text) tgToast("Комментарий отправлен"); return; } catch(_) {} }
+  tgToast("Не сохранилось: нет связи с сервером");
+}
+const P4_IC = { overview: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', schedule: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', grades: '<path d="M5 19.5V13M10 19.5V9M15 19.5v-4M20 19.5V5"/>', homework: '<path d="M12 6.5c-1.8-1.4-4.4-2-7.5-2v13.5c3.1 0 5.7.6 7.5 2 1.8-1.4 4.4-2 7.5-2V4.5c-3.1 0-5.7.6-7.5 2z"/><path d="M12 6.5V20"/>', chats: '<path d="M5 6.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3.5v-3.5H7a2 2 0 0 1-2-2z"/>' };
+function p4Icon(id){ return P4_IC[id] ? `<svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P4_IC[id]}</svg>` : ""; }
+p4Sync();
+setTimeout(() => { if(p4On()) p4ReAll(); }, 0);
+setInterval(() => { if(document.documentElement.classList.contains("pv4") && !document.hidden && state.tab === "overview" && !P4.com) try { p4Re("overview"); } catch(_) {} }, 60000);
+</script>
 </body></html>
