@@ -21852,7 +21852,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 @media(min-width:1241px) and (min-height:961px){#yd-land .lp-duo{--k:.86}}
 @media(min-width:861px) and (max-width:1240px){#yd-land .lp-duo .lp-mac{flex:none;width:min(100%,1000px);margin:0 auto}}
 /* сборка 730: размытые тарифы с плашкой «Скоро»; заявка школы и вход по приглашению — один блок из двух половин */
-#yd-land .lp-soon{position:relative;margin-top:28px;padding:14px;margin-left:-14px;margin-right:-14px;overflow:hidden;border-radius:28px}
+#yd-land .lp-soon{position:relative;margin-top:28px;overflow:clip;overflow-clip-margin:28px}
 #yd-land .lp-soon .lp-pg{margin-top:0;filter:blur(9px) saturate(.8);opacity:.55;user-select:none;pointer-events:none}
 #yd-land .lp-soon-c{position:absolute;left:50%;top:50%;width:min(520px,calc(100% - 32px));translate:-50% -50%;padding:28px 30px 26px;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 30px 70px -40px rgba(60,30,10,.45);text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #yd-land .lp-soon-c i{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--pen);color:#fff;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:.02em}
@@ -21873,9 +21873,13 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 @media(max-width:860px){
   #yd-land #lp-start .lp-duo2{grid-template-columns:minmax(0,1fr)}
   #yd-land #lp-start .lp-d2+.lp-d2{border-left:0;border-top:1px solid var(--line)}
+  #yd-land .lp-soon{overflow-clip-margin:14px}
   #yd-land .lp-soon .lp-pg{max-height:520px;overflow:hidden}
   #yd-land .lp-soon-c{padding:22px 18px}
 }
+#yd-land .lp-one #lp-contacts{max-width:760px;margin:0 auto;text-align:center}
+#yd-land .lp-one #lp-contacts p{max-width:30em;margin-left:auto;margin-right:auto;text-wrap:balance}
+#yd-land .lp-one #lp-contacts :is(.lp-acts,.lp-chs,.lp-chs>div){justify-content:center}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -21893,7 +21897,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
   const PHONE = true;
 
   /* ---------- тексты страницы ---------- */
-  const NAV = [["how", "Как это работает"], ["try", "Попробовать"], ["plans", "Тарифы"], ["faq", "Вопросы"], ["schools", "Школам"], ["contacts", "Контакты"]];
+  const NAV = [["how", "Как это работает"], ["try", "Попробовать"], ["plans", "Тарифы"], ["schools", "Школам"], ["faq", "Вопросы"], ["contacts", "Контакты"]];
   /* сборка 724 (владелец 20.12: «структура блоков та же — разбей понятнее, по шагам, тезисами, короче»):
      первый экран без примера → три тезиса → «Как это работает» в 4 шага зигзагом → живой пример → тарифы → вход → вопросы → школам */
   /* тезисы: [живая миниатюра, заголовок, одна строка]. Только то, чего нет в обычных дневниках (владелец 04.12) */
@@ -22119,15 +22123,13 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `</div></div><p class="lp-inl lp-rv">Хотите так же в своей школе? <button type="button" class="lp-tx" data-lp="form:school">Оставить заявку от школы<span aria-hidden="true"> →</span></button></p></section>` +
       plansHtml() +
       `<section class="lp-sec lp-w" id="lp-start"><div class="lp-duo2 lp-rv">` +
-      `<div class="lp-d2 lp-d2s lp-band"><span class="lp-d2k">Школам</span><h3>Запишите школу на подключение</h3><p>Оставьте почту и название школы. Когда откроем подключение, напишем и поможем завести классы.</p>` +
+      `<div class="lp-d2 lp-d2s lp-band" id="lp-schools"><span class="lp-d2k">Школам</span><h3>Запишите школу на подключение</h3><p>Оставьте почту и название школы. Когда откроем подключение, напишем и поможем завести классы.</p>` +
       `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку</button><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div>${chl("О запуске пишем здесь:")}</div>` +
       `<div class="lp-d2 lp-ib"><span class="lp-d2k">Ученикам и родителям</span><div class="lp-ibt"><h2>Уже есть приглашение?</h2><p>Войдите по коду из письма или Face ID. Если приглашения ещё нет, его выдаёт школа.</p></div>` +
       `<div class="lp-slot" id="lp-login"></div></div></div></section>` +
       `<section class="lp-sec lp-w" id="lp-faq"><div class="lp-sh lp-rv"><h2>Вопросы</h2><p>Если вашего вопроса тут нет, напишите нам.</p>` +
       `<button type="button" class="lp-btn yl-gh" data-lp="form:contact">Задать вопрос</button></div><div class="lp-qa">${faq}</div></section>` +
-      `<section class="lp-sec lp-w"><div class="lp-two lp-cta lp-sp lp-rv"><div id="lp-schools"><h2>Подключить школу</h2>` +
-      `<p>Подключение новых школ откроется позже. Оставьте заявку, и мы напишем, когда можно будет начать.</p><ol class="lp-sst">${[["Заявка", "школа, город и сколько классов"], ["Подключение", "напишем, когда откроется, и поможем завести классы"], ["Ссылки классам", "ученики и родители входят по ссылке или QR-коду"]].map((s, i) => `<li><i>${i + 1}</i><b>${s[0]}</b><span>${s[1]}</span></li>`).join("")}</ol>` +
-      `<div class="lp-acts"><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button></div></div>` +
+      `<section class="lp-sec lp-w"><div class="lp-one lp-cta lp-sp lp-rv">` +
       `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
       `<div class="lp-acts"><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div>` +
       `${chn ? `<div class="lp-chs"><span>Новости Ядра</span><div>${chn}</div></div>` : ""}</div></div></section></main>` +

@@ -49,7 +49,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     ok("страница собралась вокруг карточки входа", !!s && s.card, s);
     ok("заголовок: название и что это", s.h1 === "Ядроэлектронный дневник школы", s.h1);
     ok("разделы на месте", s.nav === 6 && s.feats === 0 && s.steps === 0 && s.faq === 10 && s.tz === 3 && s.zs === 4, [s.nav, s.feats, s.steps, s.faq]);
-    ok("заголовки разделов", s.h2.join("|") === "Как это работает|Что меняется для школы|Попробуйте сами|Дневник бесплатный|Уже есть приглашение?|Вход в дневник|Вопросы|Подключить школу|Контакты", s.h2);
+    ok("заголовки разделов", s.h2.join("|") === "Как это работает|Что меняется для школы|Попробуйте сами|Дневник бесплатный|Уже есть приглашение?|Вход в дневник|Вопросы|Контакты", s.h2);
     ok("нет подписей ЗАГЛАВНЫМИ", s.caps === 0, s.caps);
     ok("у кнопки темы есть подпись", /тему/.test(s.th || ""), s.th);
     ok("горизонтальной прокрутки нет", (await ox(p)).every(x => x <= 0), await ox(p));
@@ -204,8 +204,8 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await p.click("#yd-sup-x2");
     await lp(p, "theme"); t = await th(); ok("тема: обратно светлая", !t.root && !t.card && !t.dm && t.attr === "light" && t.ls === "light", t);
     /* шапка: переходы и подсветка раздела */
-    const nav = []; for(const id of ["how", "try", "plans", "faq", "schools", "contacts"]){ await lp(p, "to:" + id); await p.waitForTimeout(250); nav.push(await p.evaluate(() => { const R = document.getElementById("yd-land"), on = R.querySelector(".lp-nav .yl-on"); return [Math.round(R.scrollTop), on && on.textContent]; })); }
-    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Как это работает|Попробовать|Тарифы|Вопросы|Школам|Контакты", nav);
+    const nav = []; for(const id of ["how", "try", "plans", "schools", "faq", "contacts"]){ await lp(p, "to:" + id); await p.waitForTimeout(250); nav.push(await p.evaluate(() => { const R = document.getElementById("yd-land"), on = R.querySelector(".lp-nav .yl-on"); return [Math.round(R.scrollTop), on && on.textContent]; })); }
+    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Как это работает|Попробовать|Тарифы|Школам|Вопросы|Контакты", nav);
     await p.click(L + '.lp-hd [data-lp="to:login"]'); await p.waitForTimeout(200); ok("«Войти» в шапке → к карточке входа, фокус в ней", await p.evaluate(() => (() => { const c = document.querySelector("#yd-login .c").getBoundingClientRect(); return c.top >= 40 && c.top < 420; })() && document.getElementById("yd-login").contains(document.activeElement)));
     ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
