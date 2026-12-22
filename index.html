@@ -17069,7 +17069,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "730";
+const BUILD = "731";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -21879,7 +21879,16 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 }
 #yd-land .lp-one #lp-contacts{max-width:760px;margin:0 auto;text-align:center}
 #yd-land .lp-one #lp-contacts p{max-width:30em;margin-left:auto;margin-right:auto;text-wrap:balance}
-#yd-land .lp-one #lp-contacts :is(.lp-acts,.lp-chs,.lp-chs>div){justify-content:center}
+#yd-land .lp-one #lp-contacts :is(.lp-acts,.lp-chs,.lp-chs>div,.lp-chp){justify-content:center}
+#yd-land .lp-one #lp-contacts .lp-chp{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+/* сборка 731: «было» в тёмном блоке без зачёркивания; витрина без входа — блок школы на всю ширину */
+#yd-land .lp-adl em{display:flex;align-items:center;gap:8px;font-style:normal;font-size:15.5px;line-height:1.4;color:#D2CABD}
+#yd-land .lp-adl em i{flex:none;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);font-style:normal;font-size:12px;font-weight:600;color:#F0A57F}
+#yd-land .lp-hd .lp-hreq.yl-solo{display:inline-flex}
+#yd-land #lp-start .lp-duo2.yl-solo{grid-template-columns:minmax(0,1fr)}
+#yd-land #lp-start .yl-solo .lp-d2s{align-items:center;text-align:center}
+#yd-land #lp-start .yl-solo .lp-d2s :is(.lp-acts,.lp-chp){justify-content:center}
+#yd-land #lp-start .yl-solo .lp-d2s .lp-chp{margin-top:0}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -22082,7 +22091,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       THESES.map((t, k) => `<div class="lp-tc lp-sp lp-rv" style="--i:${k}"><div aria-hidden="true">${TW[t[0]]}</div><b>${t[1]}</b><p>${t[2]}</p></div>`).join("") + `</div></section>`;
     const admin = `<section class="lp-sec lp-w" id="lp-admin"><div class="lp-adm"><div class="lp-adh lp-rv"><p class="lp-adk">Директору, завучу, классному руководителю</p><h2>Что меняется для школы</h2>` +
       `<p>Меньше ручной работы с первого дня. Данные хранятся на серверах в России, аккаунты выдаёт только школа.</p><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button>${chl("О запуске пишем здесь:")}</div>` +
-      `<ul class="lp-adl">${ADMIN.map((a, i) => `<li class="lp-rv" style="--i:${i}"><s>${a[0]}</s><b>${a[1]}</b><span>${a[2]}</span></li>`).join("")}</ul></div></section>`;
+      `<ul class="lp-adl">${ADMIN.map((a, i) => `<li class="lp-rv" style="--i:${i}"><em><i>Было</i>${a[0]}</em><b>${a[1]}</b><span>${a[2]}</span></li>`).join("")}</ul></div></section>`;
     /* картинки к шагам: маленькие макеты экранов, без анимации-сценария */
     const ZV = {
       inv: `<div class="lp-zc"><p class="lp-zh">Приглашение</p><div class="lp-zinv"><span class="lp-zqr" aria-hidden="true">${QR}</span><div><b>8 «А» класс</b><span>Школа №1 · 26 учеников</span><em>yadro-ed.ru/i/8a</em></div></div>` +
@@ -22100,7 +22109,6 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     const qa = FAQ.map((f, i) => `<div class="lp-q"><button type="button" data-lp="faq:${i}" aria-expanded="false"><span>${f[0]}</span>${CHEV}</button><div class="lp-qw"><div><p>${f[1]}</p>${f[2] ? `<button type="button" class="lp-btn yl-gh yl-sm" data-lp="${f[2][0]}">${f[2][1]}</button>` : ""}</div></div></div>`), half = Math.ceil(qa.length / 2);
     const faq = `<div class="lp-sp lp-rv">${qa.slice(0, half).join("")}</div><div class="lp-sp lp-rv">${qa.slice(half).join("")}</div>`;
     const cl = CONTACTS.map(c => `<span>${c[0]}: <a href="${c[1]}" target="_blank" rel="noopener">${c[2]}</a></span>`).join("");
-    const chn = CHANNELS.map(c => `<a class="lp-chn" href="${c[1]}" target="_blank" rel="noopener"><span class="lp-chl">${c[2]}</span><span class="lp-cht"><b>${c[0]}</b><small>Канал Ядра</small></span>${ic(I.go, 16)}</a>`).join("");
     const roles = [["st", "Ученик"], ["pa", "Родитель"], ["te", "Учитель"]].map((r, k) => `<button type="button" data-lp="role:${r[0]}" aria-pressed="${!k}"${k ? "" : ' class="yl-on"'}>${r[1]}</button>`).join("");
     return `<div class="lp-lt" aria-hidden="true"></div><header class="lp-hd"><div class="lp-hrow"><div class="lp-w lp-hd-in"><button type="button" class="lp-logo" data-lp="to:top" aria-label="Ядро: наверх страницы">${ATOM}<span>Ядро</span></button><button type="button" class="lp-ic lp-thm" data-lp="theme" data-tp="b"></button>` +
       `<nav class="lp-nav" aria-label="Разделы страницы">${nav}</nav><button type="button" class="lp-btn yl-sm yl-gh lp-hreq" data-lp="form:school">Заявка от школы</button><button type="button" class="lp-btn yl-sm" data-lp="to:login">Войти</button></div></div></header>` +
@@ -22132,7 +22140,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       `<section class="lp-sec lp-w"><div class="lp-one lp-cta lp-sp lp-rv">` +
       `<div id="lp-contacts"><h2>Контакты</h2><p>Вопрос, идея или нашли ошибку? Напишите через форму. Ответим письмом, обычно в течение дня.</p>${cl ? `<p class="lp-cl">${cl}</p>` : ""}` +
       `<div class="lp-acts"><button type="button" class="lp-btn yl-gh" data-lp="form:contact">Написать нам</button><button type="button" class="lp-tx" data-lp="form:login">Не получается войти?</button></div>` +
-      `${chn ? `<div class="lp-chs"><span>Новости Ядра</span><div>${chn}</div></div>` : ""}</div></div></section></main>` +
+      `${chl("Новости Ядра:")}</div></div></section></main>` +
       `<footer class="lp-w"><div class="lp-fc"><div class="lp-fb"><span class="lp-fl">${ATOM}<span>Ядро</span></span><p>Электронный дневник для учеников, родителей и учителей.</p></div>` +
       `<div><b>Платформа</b><button type="button" data-lp="to:how">Как это работает</button><button type="button" data-lp="to:try">Попробовать</button><button type="button" data-lp="to:plans">Тарифы</button></div>` +
       `<div><b>Помощь</b><button type="button" data-lp="to:faq">Вопросы</button><button type="button" data-lp="form:login">Не получается войти?</button><button type="button" data-lp="form:contact">Написать нам</button></div>` +
@@ -22588,7 +22596,12 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     try {
       root.innerHTML = pageHtml();
       const slot = root.querySelector("#lp-login"), hd = root.querySelector(".lp-hd"), navs = root.querySelectorAll(".lp-nav button"), thb = root.querySelector('[data-lp="theme"]'), qs = root.querySelectorAll(".lp-q");
-      if(SITE){ slot.innerHTML = goCard(SITE); card = slot.firstElementChild; } else slot.appendChild(card);
+      if(SITE){ slot.innerHTML = goCard(SITE); card = slot.firstElementChild;
+        /* сборка 731 (владелец 22.12): витрина — только лендинг, без входа в дневник и приглашений */
+        root.querySelectorAll('[data-lp="to:login"], [data-lp="inv"]').forEach(e => e.remove());
+        const rq = root.querySelector(".lp-hd .lp-hreq"); if(rq){ rq.classList.remove("yl-gh"); rq.classList.add("yl-solo"); }
+        const ib = root.querySelector("#lp-start .lp-ib"); if(ib){ ib.remove(); const d2 = root.querySelector("#lp-start .lp-duo2"); if(d2) d2.classList.add("yl-solo"); }
+      } else slot.appendChild(card);
       document.body.appendChild(root);
       const D = demo(root, still, root.querySelector("#lp-demo .dm"), false), ph = root.querySelector("#lp-phone .dm"), P = ph ? demo(root, still, ph, true) : null;
       const hh = () => hd.offsetHeight || 60;
