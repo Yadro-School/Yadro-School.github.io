@@ -30,7 +30,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { const u = r.request().url();
       if(/fonts\.googleapis\.com/.test(u)) return FD && FI ? r.fulfill({ status: 200, contentType: "text/css", body: FCSS }) : r.abort();
       const m = u.match(/fonts\.gstatic\.com\/local\/([ui])\/(.+\.woff2)$/); if(m && FD && FI) return r.fulfill({ status: 200, contentType: "font/woff2", headers: { "Access-Control-Allow-Origin": "*" }, body: fs.readFileSync(path.join(m[1] === "u" ? FD : FI, m[2])) });
-      if(/d4emaagg63hplr8c38ok/.test(u)){ let b = {}; try { b = JSON.parse(r.request().postData() || "{}"); } catch(e) {} p.sent.push(b); return r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(b.a === "support_send" ? { ok: true, id: "x" } : { ok: false, error: "стенд" }) }); }
+      if(/d4emaagg63hplr8c38ok/.test(u)){ let b = {}; try { b = JSON.parse(r.request().postData() || "{}"); } catch(e) {} p.sent.push(b); return r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(b.a === "support_send" || b.a === "lead_send" ? { ok: true, id: "x" } : { ok: false, error: "стенд" }) }); }
       return r.abort(); });
     if(o.ls) await p.addInitScript(ls => { try { for(const k in ls) localStorage.setItem(k, ls[k]); } catch(e) {} }, o.ls);
     await p.goto(o.plain ? base + (o.q || "") : url + (o.q ? o.q.replace(/^\?/, "&") : "")); await p.waitForTimeout(o.wait || 1500); await p.evaluate(() => document.fonts.ready); return p; };
@@ -48,8 +48,8 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     const s = await p.evaluate(() => { const R = document.getElementById("yd-land"); return R ? { card: !!R.querySelector("#lp-login #yd-login .c #yd-body button"), h1: R.querySelector("h1").textContent, nav: R.querySelectorAll(".lp-nav button").length, feats: R.querySelectorAll(".lp-f").length, steps: R.querySelectorAll(".lp-flow li").length, faq: R.querySelectorAll(".lp-q").length, tz: R.querySelectorAll(".lp-tc").length, zs: R.querySelectorAll(".lp-zs").length, th: R.querySelector('[data-lp="theme"]').getAttribute("aria-label"), h2: [...R.querySelectorAll(".lp-sec h2")].map(x => x.textContent), caps: [...R.querySelectorAll("main *")].filter(e => getComputedStyle(e).textTransform === "uppercase" && e.children.length === 0 && e.textContent.trim()).length } : null; });
     ok("страница собралась вокруг карточки входа", !!s && s.card, s);
     ok("заголовок: название и что это", s.h1 === "Ядроэлектронный дневник школы", s.h1);
-    ok("разделы на месте", s.nav === 6 && s.feats === 0 && s.steps === 0 && s.faq === 8 && s.tz === 3 && s.zs === 4, [s.nav, s.feats, s.steps, s.faq]);
-    ok("заголовки разделов", s.h2.join("|") === "Как это работает|Попробуйте сами|Тарифы|Уже есть приглашение?|Вход в дневник|Вопросы|Подключить школу|Контакты", s.h2);
+    ok("разделы на месте", s.nav === 6 && s.feats === 0 && s.steps === 0 && s.faq === 10 && s.tz === 3 && s.zs === 4, [s.nav, s.feats, s.steps, s.faq]);
+    ok("заголовки разделов", s.h2.join("|") === "Как это работает|Что меняется для школы|Попробуйте сами|Дневник бесплатный|Уже есть приглашение?|Вход в дневник|Вопросы|Подключить школу|Контакты", s.h2);
     ok("нет подписей ЗАГЛАВНЫМИ", s.caps === 0, s.caps);
     ok("у кнопки темы есть подпись", /тему/.test(s.th || ""), s.th);
     ok("горизонтальной прокрутки нет", (await ox(p)).every(x => x <= 0), await ox(p));
@@ -67,6 +67,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
         r.push(await p.evaluate(() => { const m = document.querySelector("#yd-land .lp-md"); return m ? [m.querySelectorAll(".lp-md-cap li").length, m.querySelectorAll(".lp-md-st [data-s]:not(.yl-on)").length, document.activeElement === m.querySelector(".lp-md-x")].join("/") : "нет"; }));
         await p.keyboard.press("Escape"); await p.waitForTimeout(100); }
       ok("окна шагов: открываются по нажатию, 4 кадра, без анимаций сразу итог, Esc закрывает", r.every(x => x === "4/0/true") && await cnt(p, "#yd-land .lp-md") === 0, r); }
+    ok("ссылки на Telegram и MAX: первый экран, блок для школы, заявка, контакты", await p.evaluate(() => ["#lp-top", "#lp-admin", ".lp-band", "#lp-contacts"].every(s => ["t.me/Yadro_Ed", "max.ru/channel_yadro_ed"].every(u => document.querySelector("#yd-land " + s + ' a[href*="' + u + '"]')))));
     await p.click('#yd-land .lp-zv[data-lp="md:jr"]'); await p.waitForTimeout(250); await p.click('#yd-land .lp-md .lp-md-a .lp-btn:last-child'); await p.waitForTimeout(500);
     ok("кнопка внизу окна закрывает окно и открывает журнал в примере", await cnt(p, "#yd-land .lp-md") === 0 && (await st(p)).tab === "Журнал");
     await p.click('#yd-land .lp-zx [data-lp="show:jr"]'); await p.waitForTimeout(500); ok("шаг «Учитель ставит оценку» открывает журнал в примере", (await st(p)).tab === "Журнал", await st(p));
@@ -182,9 +183,9 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
   await run("page", async () => {
     const p = await open({ ls: { "bai-motion": "off" } });
     /* вопросы */
-    await lp(p, "faq:0"); await lp(p, "faq:1"); ok("вопросы: открыт только второй", await p.evaluate(() => [...document.querySelectorAll("#yd-land .lp-q")].map(q => q.classList.contains("yl-open") ? 1 : 0).join("")) === "010" + "00000");
+    await lp(p, "faq:0"); await lp(p, "faq:1"); ok("вопросы: открыт только второй", await p.evaluate(() => [...document.querySelectorAll("#yd-land .lp-q")].map(q => q.classList.contains("yl-open") ? 1 : 0).join("")) === "010" + "0000000");
     ok("закрытый ответ не ловит фокус", await p.evaluate(() => getComputedStyle(document.querySelector("#yd-land .lp-q:last-child .lp-qw>div")).visibility) === "hidden");
-    await lp(p, "faq:5"); await p.click(L + '.lp-q.yl-open [data-lp="form:login"]'); await p.waitForTimeout(200);
+    await lp(p, "faq:7"); await p.click(L + '.lp-q.yl-open [data-lp="form:login"]'); await p.waitForTimeout(200);
     ok("из ответа «Не получается войти» открывается поддержка с темой", await p.evaluate(() => { const s = document.getElementById("yd-sup"); return s && s.querySelector("h1").textContent + "/" + (s.querySelector('[aria-pressed="true"]') || {}).textContent; }) === "Поддержка/Не могу войти");
     await p.click("#yd-sup-x");
     /* код приглашения — шаг настоящей карточки */
@@ -199,12 +200,12 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await shot(p, "pc-dark-hero");
     await lp(p, "form:school"); await p.waitForTimeout(150); ok("форма заявки открылась тёмной", await p.evaluate(() => document.getElementById("yd-sup").classList.contains("dk")));
     await p.click("#yd-sup-go"); const e1 = await p.textContent("#yd-sup-e"); await p.fill("#yd-sup-s", "Гимназия № 5, Казань"); await p.fill("#yd-sup-c", "school@example.ru"); await p.click("#yd-sup-go"); await p.waitForTimeout(400);
-    const snt = p.sent.filter(x => x.a === "support_send")[0]; ok("заявка школы: проверка поля и отправка", /какая школа/.test(e1) && snt && /^Заявка от школы: Гимназия № 5, Казань\./.test(snt.text) && snt.topic === "Другое" && /Заявка получена/.test(await p.textContent("#yd-sup h1")), [e1, snt]);
+    const snt = p.sent.filter(x => x.a === "lead_send")[0]; ok("заявка школы: проверка поля и отправка", /какая школа/.test(e1) && snt && snt.org === "Гимназия № 5, Казань" && snt.contact === "school@example.ru" && /Заявка получена/.test(await p.textContent("#yd-sup h1")), [e1, snt]);
     await p.click("#yd-sup-x2");
     await lp(p, "theme"); t = await th(); ok("тема: обратно светлая", !t.root && !t.card && !t.dm && t.attr === "light" && t.ls === "light", t);
     /* шапка: переходы и подсветка раздела */
-    const nav = []; for(const id of ["demo", "roles", "start", "plans", "faq", "schools", "contacts"]){ await lp(p, "to:" + id); await p.waitForTimeout(250); nav.push(await p.evaluate(() => { const R = document.getElementById("yd-land"), on = R.querySelector(".lp-nav .yl-on"); return [Math.round(R.scrollTop), on && on.textContent]; })); }
-    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Попробовать|Кому что|Как начать|Тарифы|Вопросы|Школам|Контакты", nav);
+    const nav = []; for(const id of ["how", "try", "plans", "faq", "schools", "contacts"]){ await lp(p, "to:" + id); await p.waitForTimeout(250); nav.push(await p.evaluate(() => { const R = document.getElementById("yd-land"), on = R.querySelector(".lp-nav .yl-on"); return [Math.round(R.scrollTop), on && on.textContent]; })); }
+    ok("шапка: разделы по порядку, активный пункт совпадает", nav.every((x, i) => i === 0 || x[0] >= nav[i - 1][0]) && nav.map(x => x[1]).join("|") === "Как это работает|Попробовать|Тарифы|Вопросы|Школам|Контакты", nav);
     await p.click(L + '.lp-hd [data-lp="to:login"]'); await p.waitForTimeout(200); ok("«Войти» в шапке → к карточке входа, фокус в ней", await p.evaluate(() => (() => { const c = document.querySelector("#yd-login .c").getBoundingClientRect(); return c.top >= 40 && c.top < 420; })() && document.getElementById("yd-login").contains(document.activeElement)));
     ok("ошибок скриптов нет", p.errs.length === 0, p.errs); await p.context().close();
   });
