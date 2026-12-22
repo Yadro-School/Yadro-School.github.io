@@ -17069,7 +17069,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "728";
+const BUILD = "729";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -21834,6 +21834,23 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 #yd-land .lp-chp>span{margin-right:4px}
 @media(max-width:480px){#yd-land .lp-chp a.lp-chb{flex:1 1 0;min-width:0}}
 #yd-land .lp-adm .lp-chp>span{flex:1 1 100%;margin:0 0 2px}
+/* сборка 729 (владелец 22.12: «макеты в „Попробуйте сами“ кривые»): ноутбук и телефон — одна композиция,
+   влезает в экран по высоте, телефон стоит у края ноутбука и уменьшен в пропорции, роли по центру */
+#yd-land .lp-trys .dm-cap{justify-content:center}
+#yd-land .lp-trys .dm-cap>span{display:none}
+#yd-land .lp-ph-s::before{content:"";position:absolute;left:0;right:0;bottom:0;z-index:4;height:96px;background:linear-gradient(rgba(248,247,244,0),#F8F7F4 62%);pointer-events:none}
+#yd-land.yl-dk .lp-ph-s::before{background:linear-gradient(rgba(20,20,19,0),#141413 62%)}
+@keyframes lp-side{from{opacity:0;translate:70px 0;rotate:6deg}}
+@media(min-width:1241px){
+  #yd-land .lp-trys .lp-dw{max-width:none}
+  #yd-land .lp-duo{--k:.8;--lw:min(1080px,calc((100vh - 250px) * 1.654),calc(100vw - 420px));position:relative;gap:0;width:auto;margin-left:0}
+  #yd-land .lp-duo::before{content:"";position:absolute;left:12%;right:12%;bottom:-34px;z-index:-1;height:70px;background:radial-gradient(closest-side,rgba(40,25,10,.16),transparent);pointer-events:none}
+  #yd-land .lp-duo .lp-mac{flex:none;width:var(--lw);max-width:none}
+  #yd-land .lp-duo .lp-ph{flex:none;z-index:7;scale:var(--k);transform-origin:0 100%;margin:calc(650px * (var(--k) - 1)) calc(330px * (var(--k) - 1)) 0 -40px}
+}
+@media(min-width:1241px) and (max-height:820px){#yd-land .lp-duo{--k:.7}}
+@media(min-width:1241px) and (min-height:961px){#yd-land .lp-duo{--k:.86}}
+@media(min-width:861px) and (max-width:1240px){#yd-land .lp-duo .lp-mac{flex:none;width:min(100%,1000px);margin:0 auto}}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
