@@ -17069,7 +17069,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "730";
+const BUILD = "731";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -21880,6 +21880,14 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
 #yd-land .lp-one #lp-contacts{max-width:760px;margin:0 auto;text-align:center}
 #yd-land .lp-one #lp-contacts p{max-width:30em;margin-left:auto;margin-right:auto;text-wrap:balance}
 #yd-land .lp-one #lp-contacts :is(.lp-acts,.lp-chs,.lp-chs>div){justify-content:center}
+/* сборка 731: «было» в тёмном блоке без зачёркивания; витрина без входа — блок школы на всю ширину */
+#yd-land .lp-adl em{display:flex;align-items:center;gap:8px;font-style:normal;font-size:15.5px;line-height:1.4;color:#D2CABD}
+#yd-land .lp-adl em i{flex:none;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);font-style:normal;font-size:12px;font-weight:600;color:#F0A57F}
+#yd-land .lp-hd .lp-hreq.yl-solo{display:inline-flex}
+#yd-land #lp-start .lp-duo2.yl-solo{grid-template-columns:minmax(0,1fr)}
+#yd-land #lp-start .yl-solo .lp-d2s{align-items:center;text-align:center}
+#yd-land #lp-start .yl-solo .lp-d2s :is(.lp-acts,.lp-chp){justify-content:center}
+#yd-land #lp-start .yl-solo .lp-d2s .lp-chp{margin-top:0}
 </style>
 <script id="landing">
 /* Сборка 679, переписано в 681: экран входа — страница о платформе.
@@ -22082,7 +22090,7 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
       THESES.map((t, k) => `<div class="lp-tc lp-sp lp-rv" style="--i:${k}"><div aria-hidden="true">${TW[t[0]]}</div><b>${t[1]}</b><p>${t[2]}</p></div>`).join("") + `</div></section>`;
     const admin = `<section class="lp-sec lp-w" id="lp-admin"><div class="lp-adm"><div class="lp-adh lp-rv"><p class="lp-adk">Директору, завучу, классному руководителю</p><h2>Что меняется для школы</h2>` +
       `<p>Меньше ручной работы с первого дня. Данные хранятся на серверах в России, аккаунты выдаёт только школа.</p><button type="button" class="lp-btn" data-lp="form:school">Оставить заявку от школы</button>${chl("О запуске пишем здесь:")}</div>` +
-      `<ul class="lp-adl">${ADMIN.map((a, i) => `<li class="lp-rv" style="--i:${i}"><s>${a[0]}</s><b>${a[1]}</b><span>${a[2]}</span></li>`).join("")}</ul></div></section>`;
+      `<ul class="lp-adl">${ADMIN.map((a, i) => `<li class="lp-rv" style="--i:${i}"><em><i>Было</i>${a[0]}</em><b>${a[1]}</b><span>${a[2]}</span></li>`).join("")}</ul></div></section>`;
     /* картинки к шагам: маленькие макеты экранов, без анимации-сценария */
     const ZV = {
       inv: `<div class="lp-zc"><p class="lp-zh">Приглашение</p><div class="lp-zinv"><span class="lp-zqr" aria-hidden="true">${QR}</span><div><b>8 «А» класс</b><span>Школа №1 · 26 учеников</span><em>yadro-ed.ru/i/8a</em></div></div>` +
@@ -22588,7 +22596,12 @@ html[data-motion="off"] #yd-land *,html[data-motion="off"] #yd-land *::before,ht
     try {
       root.innerHTML = pageHtml();
       const slot = root.querySelector("#lp-login"), hd = root.querySelector(".lp-hd"), navs = root.querySelectorAll(".lp-nav button"), thb = root.querySelector('[data-lp="theme"]'), qs = root.querySelectorAll(".lp-q");
-      if(SITE){ slot.innerHTML = goCard(SITE); card = slot.firstElementChild; } else slot.appendChild(card);
+      if(SITE){ slot.innerHTML = goCard(SITE); card = slot.firstElementChild;
+        /* сборка 731 (владелец 22.12): витрина — только лендинг, без входа в дневник и приглашений */
+        root.querySelectorAll('[data-lp="to:login"], [data-lp="inv"]').forEach(e => e.remove());
+        const rq = root.querySelector(".lp-hd .lp-hreq"); if(rq){ rq.classList.remove("yl-gh"); rq.classList.add("yl-solo"); }
+        const ib = root.querySelector("#lp-start .lp-ib"); if(ib){ ib.remove(); const d2 = root.querySelector("#lp-start .lp-duo2"); if(d2) d2.classList.add("yl-solo"); }
+      } else slot.appendChild(card);
       document.body.appendChild(root);
       const D = demo(root, still, root.querySelector("#lp-demo .dm"), false), ph = root.querySelector("#lp-phone .dm"), P = ph ? demo(root, still, ph, true) : null;
       const hh = () => hd.offsetHeight || 60;
