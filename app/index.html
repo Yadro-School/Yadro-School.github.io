@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 3d306f3 2026-12-22 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 6922fae 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
 /* сборка 694: настоящие чаты */
 .rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
 .rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
@@ -17070,7 +17070,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "732";
+const BUILD = "733";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26419,7 +26419,7 @@ function p4Role(){ try { return VA.role || ME_ROLE || ""; } catch(_) { return ""
 function p4On(){
   if(!P4MQ.matches) return false;
   try { if(typeof stfOn === "function" && stfOn()) return false; } catch(_) {}
-  const r = p4Role(); return !r || r === "student" || r === "parent";
+  const r = p4Role(); return !r || r === "student" || r === "parent" || r === "admin";
 }
 function p4Sync(){
   const on = p4On(); document.documentElement.classList.toggle("pv4", on);

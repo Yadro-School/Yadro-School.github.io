@@ -17070,7 +17070,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "732";
+const BUILD = "733";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26419,7 +26419,7 @@ function p4Role(){ try { return VA.role || ME_ROLE || ""; } catch(_) { return ""
 function p4On(){
   if(!P4MQ.matches) return false;
   try { if(typeof stfOn === "function" && stfOn()) return false; } catch(_) {}
-  const r = p4Role(); return !r || r === "student" || r === "parent";
+  const r = p4Role(); return !r || r === "student" || r === "parent" || r === "admin";
 }
 function p4Sync(){
   const on = p4On(); document.documentElement.classList.toggle("pv4", on);
