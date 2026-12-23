@@ -17232,7 +17232,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "747";
+const BUILD = "748";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26143,6 +26143,7 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
     if(t.dataset.t5Topic){ store5["t|" + t.dataset.t5Topic] = t.value.trim(); if(!store5["t|" + t.dataset.t5Topic]) delete store5["t|" + t.dataset.t5Topic]; save5(); }
     else if(t.dataset.t5Note){ store5["n|" + t.dataset.t5Note] = t.value; if(!t.value.trim()) delete store5["n|" + t.dataset.t5Note]; save5(); }
   });
+  window.T5X = { T5, load: t5Load, loading: t5Loading, lessons: t5Lessons, day: t5Day, now: t5Now, range: tRange, tmin, key: lKey, store: store5, attn: t5Attn, col: t5Col, next: t5Next };   // для слоя rh (главная учителя)
   /* «Главное»: учителю — новое, руководителям — как было */
   const _sh = stfHomeHtml;
   stfHomeHtml = function(){ try { if(!stfLead()) return t5Home(); } catch(e) { try { console.warn("t5Home", e); } catch(_) {} } return _sh.apply(this, arguments); };
@@ -28448,6 +28449,320 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
   /* смена месяца — сетка въезжает с нужной стороны */
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#calendar [data-cal-n]"); if(b) document.documentElement.style.setProperty("--p4m-dx", (+b.dataset.calN > 0 ? 24 : -24) + "px"); }, true);
   if(document.getElementById("calendar") && document.querySelector("#calendar .cal-wrap") && calOn()) try { renderCalendar(); } catch(_) {}
+})();
+</script>
+<style id="rh-css">
+/* сборка 748: главная родителя и учителя на компьютере. --rh-up поднимает экран к логотипу, --rh-tr освобождает место справа в строке заголовка */
+.rh{--grn:#2E8B57;--blu:#2F74C4;--amb:#B8741A;--vio:#7C62D6;color:var(--ink);font-size:14.5px;line-height:1.38;container:rh/inline-size}
+.rh *{box-sizing:border-box;min-width:0;font-variation-settings:normal}
+.rh button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+.rh :is(h1,h2,h3,p){margin:0;padding:0}.rh b{font-weight:500}.rh small{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.rh svg{width:18px;height:18px;display:block;flex:none}.rh sub{font-size:.68em;line-height:0;vertical-align:-.25em;margin-left:1px}
+.rh button:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:12px}
+.rh-mu{color:var(--muted)}.rh-pen{color:var(--pen)}.rh-ok{color:var(--good)}.rh-er{color:var(--bad)}.rh-wa{color:var(--warn)}
+.rh-el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:44px;margin-bottom:18px;padding-right:var(--rh-tr,0px)}
+.rh-tb{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.rh-top h1{font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1.2}.rh-top>i{flex:1}
+@media(min-width:1000px){.rh{margin-top:var(--rh-up,0px)}}
+.rh .rh-bt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 15px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:13.5px;font-weight:500;white-space:nowrap;flex:none}
+.rh .rh-bt svg{width:16px;height:16px}.rh .rh-bt.k{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);min-height:40px}.rh .rh-bt.p{background:var(--pen);color:#fff;min-height:40px}[data-theme=dark] .rh .rh-bt.p{color:#1C1C1A}
+.rh .rh-bk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface);flex:none}
+/* сетка */
+.rh-g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}.rh-g.one{grid-template-columns:minmax(0,1fr)}
+.rh-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.rh-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:16px}.rh-2+.rh-2{margin-top:16px}
+.rh-col{display:flex;flex-direction:column;gap:16px}.rh-col>.gr{flex:1}
+@container rh (max-width:880px){.rh-g{grid-template-columns:minmax(0,1fr)}}
+/* карточки */
+.rh-c{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:17px 20px;box-shadow:0 1px 2px rgba(31,29,26,.04),0 4px 16px rgba(31,29,26,.04)}
+.rh-h{display:flex;align-items:baseline;gap:9px;margin-bottom:9px}.rh-h h2{font-size:16px;font-weight:500;white-space:nowrap}.rh-h>.rh-mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh .rh-lk{color:var(--pen);font-size:13.5px;font-weight:500;white-space:nowrap;margin-left:auto}
+.rh-w{background:color-mix(in srgb,var(--c) 9%,var(--surface));border-color:transparent;box-shadow:none}.rh-w .rh-h h2,.rh .rh-w .rh-lk,.rh-cc{color:color-mix(in srgb,var(--c) 72%,var(--ink))}
+.rh-sec{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.rh-sec h3{font-size:13px;font-weight:400;color:var(--muted);margin-bottom:4px}
+.rh-f{display:flex;align-items:center;gap:12px}.rh-f>.t{flex:1}
+.rh-bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden;display:block}.rh-bar i{display:block;height:100%;border-radius:9px;background:var(--b,var(--pen))}
+.rh-num{font-size:30px;font-weight:500;letter-spacing:-.025em;line-height:1.1}.rh .rh-num small{display:inline;font-size:14px;letter-spacing:0;font-weight:400}
+.rh-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:500;flex:none;background:var(--c)}
+.rh-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--pen);color:#fff;font-size:12px;font-weight:500;display:inline-grid;place-items:center;flex:none}[data-theme=dark] .rh-n{color:#1C1C1A}
+.rh .rh-ch{width:100%;overflow:visible}.rh-0{color:var(--muted);padding:4px 0}
+/* сейчас */
+.rh-now{background:color-mix(in srgb,var(--pen) 9%,var(--surface));border-color:transparent;box-shadow:none}
+.rh-now .r{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}.rh-now .r>:last-child:not(:first-child).rh-pen{margin-left:auto}.rh-now .big{font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1.25}
+.rh-now .rh-bar{margin:11px 0 12px;background:color-mix(in srgb,var(--pen) 18%,transparent)}.rh-now .rh-f{flex-wrap:wrap;gap:8px}.rh-now .rh-f>.t{flex:1 1 200px}
+.rh .rh-now .rh-bt{background:color-mix(in srgb,var(--surface) 82%,transparent)}
+.rh-day{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:13px 0 0}
+.rh-day>span{border-top:5px solid color-mix(in srgb,var(--pen) 18%,transparent);border-radius:3px;padding-top:7px;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.rh-day>.past{border-color:var(--pen);color:var(--muted)}.rh-day>.cur{border-color:color-mix(in srgb,var(--pen) 55%,transparent);color:var(--pen);font-weight:500}.rh-day i{font-style:normal;display:block}.rh-day>span>span{display:block}
+/* контрольная */
+.rh .rh-kr{display:block;width:100%;border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:var(--surface);border-style:solid;border-width:1px;padding:17px 20px;border-radius:20px}.rh-kr .n{display:block;font-size:18px;margin-top:9px}
+.rh-tag{display:inline-block;font-size:12.5px;font-weight:500;color:var(--bad);background:var(--bad-soft);border-radius:7px;padding:2px 8px}
+/* оценка с сердечком */
+.rh-gr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rh-h+.rh-gr{border-top:0;padding-top:0}
+.rh-gr>.v{font-size:22px;font-weight:500;letter-spacing:-.02em}.rh .rh-hrt{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}.rh .rh-hrt.on{color:var(--bad)}.rh .rh-hrt.on svg{fill:currentColor}
+.rh .rh-gb{display:block;width:100%;padding:2px 0}.rh-gb .q{display:block;font-size:13px;color:var(--pen)}
+.rh-qc{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 11px 44px}.rh .rh-qc button{min-height:32px;padding:0 12px;border-radius:99px;font-size:13px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.rh .rh-qc button.on{background:var(--pen-soft);color:var(--pen);font-weight:500}
+/* домашка квадратиками */
+.rh-sq{display:flex;flex-wrap:wrap;gap:6px}.rh-sq i{width:24px;height:24px;border-radius:8px;border:1.6px solid color-mix(in srgb,var(--c) 50%,transparent);display:grid;place-items:center;color:#fff}.rh-sq i.on{background:var(--c);border-color:var(--c)}.rh .rh-sq svg{width:15px;height:15px}
+.rh-dn{opacity:.55}
+/* карточка ребёнка */
+.rh-kid{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.rh .rh-kh{display:flex;align-items:center;gap:13px;width:100%;padding:15px 20px;background:color-mix(in srgb,var(--c) 10%,var(--surface))}.rh-kh .t{flex:1}.rh-kh .t>b{font-size:19px;letter-spacing:-.01em;display:block}.rh-kh .t>b span{font-size:14.5px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:6px}.rh .rh-kh small{font-size:14px}.rh .rh-kh .rh-av{width:46px;height:46px;font-size:18px}
+.rh-kb{padding:15px 20px 17px;display:flex;flex-direction:column;gap:15px;flex:1}
+.rh-ds{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.rh-ds i{height:6px;border-radius:9px;background:color-mix(in srgb,var(--c) 17%,transparent)}.rh-ds i.past{background:var(--c)}.rh-ds i.cur{background:color-mix(in srgb,var(--c) 55%,transparent)}
+.rh-dl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:5px}
+.rh-t2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}.rh .rh-t{border-radius:15px;padding:12px 14px;background:color-mix(in srgb,var(--c) 9%,var(--surface));display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.rh-t .rh-num{margin:2px 0 8px}.rh-t small:last-child{margin-top:auto;padding-top:6px}
+.rh .rh-ng{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;width:100%}.rh-ng .x{text-align:center;font-size:13px;color:var(--muted)}.rh-ng .x b{display:block;font-size:22px;line-height:1.2;color:var(--ink);letter-spacing:-.02em}
+/* строки */
+.rh-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 80%,var(--ink))}
+.rh-r,.rh button.rh-r{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;border-top:1px solid var(--line)}.rh .rh-h+.rh-r{border-top:0;padding-top:2px}.rh .rh-r:last-child{padding-bottom:0}.rh-r>.t{flex:1}.rh-r .t>b{display:block}.rh .rh-w .rh-r{border-color:color-mix(in srgb,var(--c) 18%,transparent)}
+.rh-dt{width:44px;height:44px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.rh-dt b{font-size:17px}.rh-dt span{font-size:12px}
+.rh-2l{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rh .rh-lw{display:grid;grid-template-columns:minmax(0,1fr) 74px 44px;gap:12px;align-items:center;width:100%;padding:6px 0}.rh-lw b{text-align:right}
+/* учитель */
+.rh .rh-l{display:grid;grid-template-columns:44px 58px minmax(0,1fr) auto;gap:8px;align-items:center;width:calc(100% + 24px);padding:8.5px 12px;margin:0 -12px;border-radius:12px;font-variant-numeric:tabular-nums}.rh .rh-l.past{color:var(--muted)}.rh .rh-l.cur{background:var(--pen-soft);color:var(--pen)}.rh-l b{font-size:15px;white-space:nowrap}.rh-l .s{font-size:13px;white-space:nowrap}
+.rh .rh-k{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(50px,110px) 46px;gap:14px;align-items:center;width:100%;padding:8px 0;border-top:1px solid var(--line)}.rh .rh-h+.rh-k{border-top:0;padding-top:2px}.rh-k>b:first-child{font-size:16px;white-space:nowrap}.rh-k>.a{font-size:18px;font-weight:500;text-align:right;letter-spacing:-.01em}
+.rh button.rh-pl{display:block}.rh-pl .rh-f{gap:8px;margin-bottom:7px}.rh-pl .rh-f>:last-child{margin-left:auto;flex:none}.rh-pl small{margin-top:5px}
+@media(hover:hover){.rh .rh-l:hover:not(.cur),.rh .rh-bt:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}.rh .rh-bt.p:hover{background:color-mix(in srgb,var(--pen) 88%,var(--ink))}.rh .rh-lk:hover{text-decoration:underline}}
+/* ожидание данных */
+.rh-sk{min-height:210px;opacity:.6}.rh-sk::before{content:"";display:block;height:14px;width:38%;border-radius:7px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* окно «написать учителю» */
+.rh-m{display:grid;gap:12px}.rh-m>div>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.rh-m .chs{display:flex;flex-wrap:wrap;gap:6px}
+.rh-m .chs button{min-height:36px;padding:0 14px;border-radius:99px;border:0;font:inherit;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);cursor:pointer}.rh-m .chs button[aria-pressed=true]{background:var(--pen-soft);color:var(--pen)}
+.rh-m .chs button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}.rh-m .tx{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:14.5px;line-height:1.4;margin:0}
+@media(max-width:600px){.rh{display:none}}
+</style>
+<script id="rh">
+/* сборка 748: главная родителя и учителя на компьютере по макетам владельца от 23.12.
+   Данные те же, что у прежних экранов: лента day_feed, оценки, домашка, журнал, планы тем. Телефон не меняется.
+   Нет данных для блока — блока нет. При ошибке или без ленты остаётся прежний экран. Завуч, директор и другие роли — как было. */
+(function(){
+  if(typeof parHomeHtml !== "function" || typeof S43 === "undefined") return;
+  const wide = matchMedia("(min-width:601px)"), RH = { com: "", ktp: {}, busy: false, sig: "", wait: 0, id: 0 };
+  const E = s => esc(String(s == null ? "" : s));
+  const S = (d, w) => p4S(d, w || 1.8);
+  const I = { ok: P4I.ok, r: P4I.r, l: P4I.l, heart: P4I.heart, swap: S43_SW, no: S43_IC.abs, book: P4I.bk, pen: P4I.pen, end: S('<rect x="5" y="5" width="14" height="14" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'), plus: S('<path d="M12 5v14M5 12h14"/>', 2) };
+  const C = { blu: "var(--blu)", amb: "var(--amb)", vio: "var(--vio)", grn: "var(--grn)" };
+  const top = (h, m, r, back) => `<div class="rh-top">${back ? `<button type="button" class="rh-bk" data-par-back aria-label="Все дети">${I.l}</button>` : ""}<h1>${h}</h1><span class="rh-mu">${m}</span><i></i>${r ? `<span class="rh-tb">${r}</span>` : ""}</div>`;
+  const lk = (t, a) => `<button type="button" class="rh-lk" ${a}>${t}</button>`;
+  const card = (h, m, l, b, c, cls) => `<section class="rh-c ${c ? "rh-w" : ""} ${cls || ""}" ${c ? `style="--c:${c}"` : ""}><div class="rh-h"><h2>${h}</h2>${m ? `<span class="rh-mu">${m}</span>` : ""}${l || ""}</div>${b}</section>`;
+  const ic = (i, c) => `<span class="rh-ic" style="--c:${c}">${I[i]}</span>`;
+  const bar = (p, c) => `<span class="rh-bar"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%${c ? ";--b:" + c : ""}"></i></span>`;
+  const day = d => `${WDL[d.getDay()].toLowerCase()}, ${d.getDate()} ${MG[d.getMonth()]}`;
+  const grid = (cls, L) => { L = L.filter(Boolean); return L.length ? `<div class="${cls}">${L.join("")}</div>` : ""; };
+  const sq = (n, t) => `<div class="rh-sq" role="img" aria-label="Сделано ${n} из ${t}">${Array.from({ length: Math.min(t, 12) }, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? I.ok : ""}</i>`).join("")}</div>`;
+  /* линия с мягким градиентом внизу; тянется по ширине, толщина и точки не искажаются */
+  function line(v, h, c, dots){
+    if(!v || v.length < 2) return "";
+    const lo = Math.min(...v), hi = Math.max(...v), k = Math.max(hi - lo, .4), W = 100, p = dots ? 6 : 4, X = i => 1.5 + i * (W - 3) / (v.length - 1), Y = x => p + (hi - x) / k * (h - 2 * p - (dots ? 6 : 2));
+    const P = v.map((x, i) => X(i).toFixed(2) + " " + Y(x).toFixed(1)), g = "rhg" + (++RH.id), ns = 'vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"';
+    return `<svg class="rh-ch" style="height:${h}px" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="M${P.join("L")}L${X(v.length - 1)} ${h}L${X(0)} ${h}Z" fill="url(#${g})"/><path d="M${P.join("L")}" fill="none" stroke="${c}" stroke-width="2.2" ${ns}/><path d="${P.filter((_, i) => dots || i === v.length - 1).map(q => "M" + q + "h.001").join("")}" fill="none" stroke="${c}" stroke-width="7" ${ns}/></svg>`;
+  }
+  const val = L => SCALE === "s5" ? avg5(L) : ppAvg(L);
+  /* средний на конец каждого из n отрезков от первой оценки до сегодня */
+  function track(L, n){
+    if(L.length < 3) return []; const a = Math.min(...L.map(g => +g.date)), z = +TODAY, out = [];
+    for(let i = 1; i <= n; i++){ const t = a + (z - a) * i / n, q = L.filter(g => +g.date <= t); if(q.length) out.push(val(q)); }
+    return out;
+  }
+  const lowC = v => v / TOP() < .75 ? "var(--warn)" : "var(--good)";
+  const trend = L => { const P = L.filter(g => g.date < addDays(TODAY, -14)); return P.length && P.length < L.length ? { d: ppAvg(L) - ppAvg(P), d5: avg5(L) - avg5(P) } : null; };
+  const trT = (tr, tail) => { if(!tr) return ""; const s = dda(Math.abs(tr.d), tr.d5 == null ? null : Math.abs(tr.d5)); if(/^[0,.]+$/.test(s)) return ""; const up = dSgn(tr.d, tr.d5) > 0; return `<span class="${up ? "rh-ok" : "rh-wa"}">${up ? "↑" : "↓"} ${s}${tail || ""}</span>`; };
+
+  /* ---------- общие блоки ---------- */
+  function msgs(){
+    let L = [], n = 0;
+    if(RCH.on){ L = CHATS().filter(c => !c.bot && c.last && c.last.x).sort((a, b) => (b.unread > 0) - (a.unread > 0) || (b.last.t || 0) - (a.last.t || 0)); n = L.reduce((a, c) => a + (c.unread || 0), 0); }
+    if(!L.length) return "";
+    return card("Сообщения", n ? p4Plural(n, ["новое", "новых", "новых"]) : "", lk("Чаты", 'data-go="chats"'), L.slice(0, 3).map(c => `<button type="button" class="rh-r" data-rh-chat="${E(c.id)}"><span class="rh-av" style="--c:${E(c.avc)}">${E(c.av)}</span><span class="t"><b class="rh-el">${E(c.name)}</b><small class="rh-el">${c.last.by === RCH.me ? "Вы: " : ""}${E(String(c.last.x).slice(0, 120))}</small></span>${c.unread ? `<span class="rh-n" aria-label="Не прочитано: ${c.unread}">${c.unread > 99 ? "99+" : c.unread}</span>` : ""}</button>`).join(""), C.vio);
+  }
+  function ann(role){
+    let o = null; try { o = annAll().find(x => annLive(x, role)); } catch(_) {}
+    return o ? card("Объявление", "", "", `<b>${E(o.t)}</b>${o.x ? `<small style="margin-top:4px">${E(o.x)}</small>` : ""}`) : "";
+  }
+  const test = (t, who) => `<button type="button" class="rh-kr" data-cal-test="${isoDate(t.d)}"><span class="rh-f"><span class="rh-tag">${E(String(t.type || "контрольная").toLowerCase())}</span><b class="rh-er" style="margin-left:auto">${p4Rel(t.d)}</b></span><b class="n">${who ? E(who) + ", " + E(s43Low(subjName(t.s))) : E(subjName(t.s))}</b>${t.topic ? `<small>${E(t.topic)}</small>` : ""}</button>`;
+
+  /* ---------- родитель ---------- */
+  function lessons(F){
+    if(holidayOf(TODAY)) return []; const m = p4Now();
+    return (F.day || []).map(l => { const t = String(l.t).split("-"), a = p4Min(t[0]), b = p4Min(t[1]); return { s: l.s, n: s43Name(F, l.s), a, b, f: p4T(t[0]), e: p4T(t[1]), st: b != null && m >= b ? "past" : a != null && b != null && m >= a ? "cur" : "" }; }).filter(x => x.a != null && x.b != null).sort((x, y) => x.a - y.a);
+  }
+  const strip = L => `<div class="rh-day">${L.map(l => `<span class="${l.st || ""}"><i>${l.f}</i><span class="rh-el" title="${E(l.n)}">${E(SUBJ_SHORT[l.n] || l.n)}</span></span>`).join("")}</div>`;
+  const place = l => { const r = l && roomShort(l.room); return [r && /^\d/.test(r) ? "каб. " + r : r, l && l.teacher].filter(Boolean).join(", "); };
+  function nowKid(F, nm){
+    const L = lessons(F), m = p4Now(), cur = L.find(l => l.st === "cur"), nx = L.find(l => l.a > m), last = L[L.length - 1];
+    const wrap = (h, mu, r, big, sub, s) => `<section class="rh-c rh-now"><div class="r"><b>${h}</b>${mu ? `<span class="rh-mu">${mu}</span>` : ""}${r ? `<b class="rh-pen">${r}</b>` : ""}</div>${big ? `<div class="r" style="margin-top:4px"><span class="big">${E(big)}</span><span class="rh-mu">${E(sub)}</span></div>` : ""}${s || ""}</section>`;
+    const full = l => { try { return lessonsFor(TODAY).find(x => p4Min(x.time[0]) === l.a); } catch(_) { return null; } };
+    if(cur) return wrap(`${E(nm)} сейчас`, `${cur.f}–${cur.e}`, "ещё " + p4Dur(cur.b - m), cur.n, [place(full(cur)), "уроки до " + last.e].filter(Boolean).join(", "), strip(L));
+    if(nx) return wrap(L[0] === nx ? "Уроки ещё не начались" : "Перемена", "", "через " + p4Dur(nx.a - m), nx.n, [`в ${nx.f}`, place(full(nx)), "уроки до " + last.e].filter(Boolean).join(", "), strip(L));
+    const nd = p4NextDay(TODAY), N = nd ? lessonsFor(nd).filter(x => !x.off).map(x => ({ n: x.sub.name, f: p4T(x.time[0]), e: p4T(x.time[1]) })) : [];
+    const head = L.length ? "Уроки закончились" : holidayOf(TODAY) ? "Каникулы" : "Сегодня уроков нет"; if(!N.length) return wrap(head);
+    return wrap(head, L.length ? "в " + last.e : "", "", (diff(nd) === 1 ? "Завтра" : cap(day(nd))) + ` с ${N[0].f}`, `${p4Plural(N.length, ["урок", "урока", "уроков"])}, до ${N[N.length - 1].e}`, strip(N));
+  }
+  const QC = ["Молодец!", "Горжусь", "Так держать", "Уважение"];
+  function grade(x){
+    const on = !!GN.likes[x.key], c = p4ComText(x.key), open = RH.com === x.key, own = c && !QC.includes(c), n = diff(x.g.date), when = n === 0 ? "сегодня" : s43When(x.g.date);
+    return `<div class="rh-gr"><span class="v ${x.g.v <= 4 ? "rh-wa" : ""}">${p4Gr(x.g)}</span><button type="button" class="rh-gb" data-rh-com="${E(x.key)}" aria-expanded="${open}"><b>${E(subjName(x.sid))}</b><small>${E([x.g.label, when].filter(Boolean).join(", "))}</small>${c && !open ? `<span class="q">«${E(c)}»</span>` : ""}</button><button type="button" class="rh-hrt ${on ? "on" : ""}" data-gn-like="${E(x.key)}" aria-pressed="${on}" aria-label="${on ? "Убрать сердечко" : "Поставить сердечко"}">${I.heart}</button></div>${open ? `<div class="rh-qc">${QC.map(q => `<button type="button" class="${c === q ? "on" : ""}" aria-pressed="${c === q}" data-rh-qc="${c === q ? "" : E(q)}">${q}</button>`).join("")}<button type="button" class="${own ? "on" : ""}" data-rh-own>${own ? E(c) : "Свой ответ"}</button></div>` : ""}`;
+  }
+  function gradesCard(F, i){
+    const K = i === PK.i ? gnKeys().filter(x => x.g.date <= TODAY).sort((a, b) => b.g.date - a.g.date) : [], N = K.filter(x => x.g.date >= addDays(TODAY, -2)), L = (N.length ? N.slice(0, 4) : K.slice(0, 3));
+    if(!L.length) return "";
+
+    return card(N.length ? "Новые оценки" : "Последние оценки", N.length ? "за три дня" : "", lk("Все оценки", `data-s43-go="grades" data-s43-kid="${i}"`), L.map(grade).join(""));
+  }
+  function hwCard(F, i){
+    const u = s43Due(F); if(!u.n) return "";
+    const txt = s => { const h = i === PK.i && HW.find(x => x.s === s && isoDate(x.dueD) === F.due.d); return h ? h.text : ""; };
+    return card("Домашка на " + E(u.w), "", lk("Вся домашка", `data-s43-go="homework" data-s43-kid="${i}"`), `<div class="rh-f" style="margin:2px 0 11px;justify-content:space-between"><span class="rh-num">${u.d} <small>из ${u.n} сделано</small></span>${sq(u.d, u.n)}</div>` + u.L.slice(0, 5).map(x => `<div class="rh-r ${x.done ? "rh-dn" : ""}"><span class="t"><b>${E(s43Name(F, x.s))}</b>${txt(x.s) ? `<small class="rh-2l">${E(txt(x.s))}</small>` : ""}</span>${x.done ? `<span class="rh-ok">сделано</span>` : ""}</div>`).join("") + (u.L.length > 5 ? `<div class="rh-r rh-mu">и ещё ${u.L.length - 5}</div>` : ""), C.blu);
+  }
+  function avgCard(k, F, i){
+    const St = s43Stats(k, i), G = [].concat(...St.map(s => s.grades)); if(!G.length) return "";
+    const T = track(G, 7), L = St.slice(0, 3), weak = L.some(s => s.avg / TOP() < .75), a = new Date(Math.min(...G.map(g => +g.date)));
+    return card("Средний балл", E(CUR.name), "", `<div class="rh-f" style="align-items:baseline;gap:9px;margin-bottom:8px"><span class="rh-num">${daL(G)}</span>${trT(trend(G), " за две недели")}</div>${T.length > 1 ? line(T, 84, "var(--good)", 1) + `<div class="rh-dl"><span>${a.getDate()} ${MS[a.getMonth()]}</span><span>${TODAY.getDate()} ${MS[TODAY.getMonth()]}</span></div>` : ""}<div class="rh-sec"><h3>${weak ? "Стоит подтянуть" : "Ниже остальных"}</h3>${L.map(s => `<button type="button" class="rh-lw" data-s43-go="grades" data-s43-kid="${i}" title="${E(s43Hint(s))}"><span class="rh-el">${E(s.name)}</span><span>${line(track(s.grades, 5), 24, lowC(s.avg))}</span><b>${da(s.avg, s.avg5)}</b></button>`).join("")}</div>`, "", "gr");
+  }
+  /* замены и пропуски; причину родитель пишет учителю в чат, отдельного поля для неё на сервере нет */
+  function changes(L){
+    const out = [], many = L.length > 1;
+    L.forEach(({ k, F, i }) => { const nm = many ? parFirst(k.name) + ", " : "";
+      F.ch.filter(c => diff(s43D(c.d)) >= 0).slice(0, 3).forEach(c => { const n = s43Name(F, c.s), same = c.was && c.was.toLowerCase().startsWith(n.toLowerCase()), low = s43Low(n);
+        out.push(`<button type="button" class="rh-r" data-s43-go="schedule" data-s43-kid="${i}">${ic("swap", C.amb)}<span class="t"><b>${c.off ? "Урок отменён" : !c.was ? "Новый урок" : same ? "Другой учитель или кабинет" : "Замена"}</b><small>${E(nm + [s43When(s43D(c.d)), c.n ? c.n + " урок" : ""].filter(Boolean).join(", ") + ": " + (c.was && !same ? low + " вместо «" + c.was + "»" : low + (same && (c.teacher || c.room) ? ", " + [c.teacher, c.room].filter(Boolean).join(", ") : "")))}</small></span></button>`); });
+      const by = {}; F.abs.forEach(a => (by[a.d] = by[a.d] || []).push(s43Low(s43Name(F, a.s))));
+      Object.keys(by).sort().reverse().slice(0, 2).forEach(d => out.push(`<div class="rh-r">${ic("no", C.amb)}<span class="t"><b>Пропуск</b><small>${E(nm + s43When(s43D(d)) + ": " + [...new Set(by[d])].join(", "))}</small></span>${canDm() ? `<button type="button" class="rh-bt" data-rh-write="why|${i}|${d}">Написать причину</button>` : ""}</div>`)); });
+    return out.length ? card("Изменения", "", lk("Расписание", `data-s43-go="schedule" data-s43-kid="${L[0].i}"`), out.slice(0, 5).join(""), C.amb) : "";
+  }
+  /* контрольные недели списком: дата плиткой, справа чей ребёнок */
+  function tests(L){
+    const T = TESTS.filter(x => diff(x.d) >= 0 && diff(x.d) <= 7).slice(0, 4); if(!T.length) return "";
+    const k = parKid() || {}, c = P4_COL[PK.i % P4_COL.length];
+    return card("Контрольные", "на этой неделе", lk("Календарь", 'data-go="calendar"'), T.map(t => `<button type="button" class="rh-r" data-cal-test="${isoDate(t.d)}"><span class="rh-ic rh-dt" style="--c:var(--bad)"><b>${t.d.getDate()}</b><span>${WD[t.d.getDay()].toLowerCase()}</span></span><span class="t"><b>${E(subjName(t.s))}</b><small>${E([t.topic || t.type, p4Rel(t.d)].filter(Boolean).join(", "))}</small></span>${L.length > 1 ? `<span class="rh-cc" style="--c:${c}">${E(parFirst(k.name))}</span>` : ""}</button>`).join(""), "var(--bad)");
+  }
+  const canDm = () => RCH.on && RCH.dm && RCH.write;
+  const btns = i => canDm() ? `<button type="button" class="rh-bt k" data-rh-write="abs|${i}">Сообщить об отсутствии</button>` + (i < 0 ? "" : `<button type="button" class="rh-bt k" data-rh-write="msg|${i}">Написать учителю</button>`) : "";
+  function kidPage(k, i, back){
+    const F = s43Of(k.id), nm = parFirst(k.name), t = i === PK.i && TESTS.find(x => diff(x.d) >= 0 && diff(x.d) <= 7);
+    const side = [t ? test(t) : "", avgCard(k, F, i)].filter(Boolean).join("");
+    return `<div class="rh">${top(E(nm), [k.cls ? E(k.cls) : "", day(TODAY)].filter(Boolean).join(", "), btns(i), back)}${ovAlertHtml()}<div class="rh-g ${side ? "" : "one"}"><div class="rh-col">${nowKid(F, nm)}${grid("rh-2 gr", [gradesCard(F, i), hwCard(F, i)])}</div>${side ? `<div class="rh-col">${side}</div>` : ""}</div>${grid("rh-3", [changes([{ k, F, i }]), msgs(), ann("parent")])}</div>`;
+  }
+  function kidCard(k, i){
+    const F = s43Of(k.id), c = P4_COL[i % P4_COL.length], St = s43Stats(k, i), G = [].concat(...St.map(s => s.grades)), L = lessons(F), u = s43Due(F), low = St[0], T = track(G, 7), last = L[L.length - 1], cur = L.find(l => l.st === "cur");
+    const ng = F.grades.filter(g => g.day >= isoDate(addDays(TODAY, -1))).slice(0, 5);
+    const st = cur ? `На уроке: ${s43Low(cur.n)} до ${cur.e}` : s43DayT(k, F, i);
+    return `<section class="rh-c rh-kid" style="--c:${c}"><button type="button" class="rh-kh" data-par-kid="${i}"><span class="rh-av">${E((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="t"><b>${E(parFirst(k.name))}<span>${E(k.cls || "")}</span></b><small class="rh-cc rh-el">${E(st)}</small></span><span class="rh-mu">${I.r}</span></button><div class="rh-kb">
+      ${L.length ? `<div><div class="rh-ds" aria-hidden="true">${L.map(l => `<i class="${l.st}"></i>`).join("")}</div><div class="rh-dl"><span>${L[0].f}</span><span>${p4Plural(L.length, ["урок", "урока", "уроков"])}</span><span>${last.e}</span></div></div>` : ""}
+      <div class="rh-t2"><button type="button" class="rh-t" data-s43-go="grades" data-s43-kid="${i}"><span class="rh-cc">Средний балл</span><span class="rh-f" style="align-items:baseline;gap:8px"><span class="rh-num">${G.length ? daL(G) : "—"}</span>${trT(trend(G))}</span>${line(T, 46, c, 1)}<small>${low ? "ниже всего: " + E(s43Low(low.name)) + ", " + da(low.avg, low.avg5) : "оценок пока нет"}</small></button>
+      <button type="button" class="rh-t" style="--c:var(--blu)" data-s43-go="homework" data-s43-kid="${i}"><span class="rh-cc">Домашка на ${u.n ? E(u.w) : "завтра"}</span>${u.n ? `<span class="rh-num">${u.d} <small>из ${u.n}</small></span>${sq(u.d, u.n)}<small>${u.d === u.n ? "всё сделано" : u.d ? "осталось " + p4Plural(u.n - u.d, ["задание", "задания", "заданий"]) : "ещё не начато"}</small>` : `<small>не задано</small>`}</button></div>
+      ${ng.length ? `<button type="button" class="rh-ng" data-par-kid="${i}"><span class="rh-mu">Новые<br>оценки</span>${ng.map(g => `<span class="x"><b>${p4Gr({ v: g.v, w: (KIND[g.k] || KIND[""]).w })}</b>${E(s43Low(s43Name(F, g.s)).split(" ")[0].slice(0, 12))}</span>`).join("")}</button>` : `<span class="rh-mu">Новых оценок за два дня нет</span>`}</div></section>`;
+  }
+  function manyPage(KS){
+    const L = KS.map((k, i) => ({ k, i, F: s43Of(k.id) }));
+    return `<div class="rh">${top("Мои дети", day(TODAY), btns(-1))}${ovAlertHtml()}<div class="rh-2">${KS.map(kidCard).join("")}</div>${grid("rh-2", [tests(L), changes(L), msgs(), ann("parent")])}</div>`;
+  }
+  /* пока лента в пути, показываем заготовку, а не прежний экран: иначе он мелькает при каждом входе */
+  function skel(){
+    clearTimeout(RH.wait); RH.wait = setTimeout(function w(){ if(S43.busy){ RH.wait = setTimeout(w, 300); return; } if(!S43.j && state.tab === "overview") renderOverview(); }, 300);
+    return `<div class="rh" aria-busy="true">${top("Главная", day(TODAY))}<div class="rh-2"><section class="rh-c rh-sk"></section><section class="rh-c rh-sk"></section></div></div>`;
+  }
+  const parent = () => { try { return ME_ROLE === "parent" && !VA.role; } catch(_) { return false; } };
+  { const was = parHomeHtml; parHomeHtml = function(KS){
+    if(wide.matches && parent()) try { s43Load(); if(!S43.j && S43.busy) return skel(); if(s43On() && KS.length && KS.every(k => s43Of(k.id))) return KS.length > 1 ? manyPage(KS) : kidPage(KS[0], 0); } catch(e) { console.warn("главная родителя", e); }
+    return was.apply(this, arguments); }; }
+  { const was = parKidHtml; parKidHtml = function(){
+    if(wide.matches && parent()) try { s43Load(); if(!S43.j && S43.busy) return skel(); const k = parKid(); if(k && s43Of(k.id)) return kidPage(k, PK.i, parKids().length > 1); } catch(e) { console.warn("страница ребёнка", e); }
+    return was.apply(this, arguments); }; }
+
+  /* ---------- написать учителю: текст готовит окно, отправляет сам родитель в чате ---------- */
+  function write(mode, i, iso){
+    const KS = parKids(), st = { i: i < 0 ? (KS.length > 1 ? -1 : 0) : i, d: 0, r: mode === "why" ? "" : "болезнь", T: null, seq: 0 }, R = ["болезнь", "визит к врачу", "семейные обстоятельства"];
+    const nx = p4NextDay(TODAY), D = [TODAY, nx].filter(Boolean), dn = d => { const n = diff(d); return (n === 0 ? "сегодня" : n === 1 ? "завтра" : WDL[d.getDay()].toLowerCase()) + ", " + d.getDate() + " " + MG[d.getMonth()]; };
+    const text = () => { if(mode === "msg" || st.i < 0) return ""; const k = KS[st.i], who = [String(k.name || "").trim().split(/\s+/).slice(0, 2).join(" "), k.cls].filter(Boolean).join(", "), why = st.r ? `Причина: ${st.r}.` : "Причина: ";
+      return mode === "abs" ? `Здравствуйте! ${who}: ${dn(D[st.d])} не будет на уроках. ${why}` : `Здравствуйте! ${who}: пропуск ${s43D(iso).getDate()} ${MG[s43D(iso).getMonth()]}. ${why}`; };
+    const o = tgModal(mode === "abs" ? "Сообщить об отсутствии" : mode === "why" ? "Причина пропуска" : "Написать учителю", `<div class="rh-m"></div>`, ""); if(!o) return; const box = o.querySelector(".rh-m");
+    const chs = (t, L, on, a) => `<div><span>${t}</span><div class="chs">${L.map((x, j) => `<button type="button" data-rh-m="${a}|${j}" aria-pressed="${j === on}">${E(x)}</button>`).join("")}</div></div>`;
+    const draw = () => { box.innerHTML = (KS.length > 1 && mode === "abs" ? chs("Кто", KS.map(k => parFirst(k.name)), st.i, "k") : "") + (mode === "abs" ? chs("Когда", D.map(d => cap(dn(d))), st.d, "d") : "") + (mode === "msg" ? "" : chs("Причина", R.map(cap), R.indexOf(st.r), "r")) + (text() ? `<p class="tx">${E(text())}</p>` : "")
+      + `<div><span>${mode === "msg" ? "Кому написать" : "Кому отправить. Откроется чат с готовым текстом, проверьте его и отправьте"}</span>${st.i < 0 ? `<p class="rch-h">Сначала выберите ребёнка</p>` : st.T === null ? `<p class="rch-h">Загружаю учителей класса…</p>` : typeof st.T === "string" ? `<p class="rch-h">${E(st.T)}</p>` : `<div class="tgm-list">${st.T.map(p => `<button type="button" class="tgm-p go" data-rh-to="${E(p.id)}"><span class="tg-av" style="background:${rchColor(p.id)}">${E(nmInit(p.name))}</span><span>${E(p.name)}<small>${E(p.rl || "")}</small></span><span></span></button>`).join("")}</div>`}</div>`; };
+    const load = async () => { if(st.i < 0) return; const my = ++st.seq, k = KS[st.i], c = RCH.chats.find(x => x.kind === "c" && x.cls === k.cls); st.T = null;
+      let T; if(!c) T = "Чат класса ещё не создан, поэтому список учителей пуст. Найдите учителя во вкладке «Чаты»."; else try { const j = await rchApi("chat_get", { id: c.id, members: 1 }), hd = p => /классн|куратор/i.test(p.rl || ""); T = (j.members || []).filter(p => p.role !== "student" && p.role !== "parent").sort((a, b) => hd(b) - hd(a) || String(a.name).localeCompare(b.name, "ru")); if(!T.length) T = "Учителя этого класса ещё не вошли в Ядро."; } catch(e) { T = (e && e.message) || "Список учителей не загрузился"; }
+      if(my === st.seq && o.isConnected){ st.T = T; draw(); } };
+    load(); draw();
+    o.addEventListener("click", async e => { let b;
+      if((b = e.target.closest("[data-rh-m]"))){ const [a, j] = b.dataset.rhM.split("|"); if(a === "k"){ st.i = +j; load(); } else if(a === "d") st.d = +j; else st.r = R[+j]; draw(); const f = box.querySelector(`[data-rh-m="${a}|${j}"]`); if(f) f.focus(); return; }
+      if((b = e.target.closest("[data-rh-to]"))){ b.disabled = true; try { const j = await rchApi("chat_new", { to: b.dataset.rhTo }); if(!RCH.chats.some(c => c.id === j.chat.id)) RCH.chats.unshift(j.chat); const t = text(); tgModalClose(true); showTab("chats", true); tgOpenChat("s:" + j.chat.id); if(t){ CHAT.draft = t; CHAT.wantFocus = true; renderChats(true); } } catch(x) { b.disabled = false; tgToast((x && x.message) || "Чат не открылся"); } } });
+  }
+
+  /* ---------- учитель ---------- */
+  const X = window.T5X;
+  /* классы и предметы учителя по его расписанию на две недели */
+  function pairs(){ const M = new Map(); for(let i = 0; i < 14; i++) X.lessons(addDays(TODAY, i)).forEach(x => { if(x.sid) M.set(x.cls + "|" + x.sid, x); }); return [...M.values()]; }
+  function plans(){
+    if(!s45On()) return []; const P = pairs().slice(0, 6), need = P.filter(x => !RH.ktp[x.cls + "|" + x.sid] && !KT.P[s45K(x.cls, x.sid)]);
+    if(need.length && !RH.busy){ RH.busy = true; (async () => { for(const x of need){ RH.ktp[x.cls + "|" + x.sid] = 1; try { await s45Get(x.cls, x.sid); } catch(_) {} } RH.busy = false; again(); })(); }
+    return P.map(x => ({ x, p: (KT.P[s45K(x.cls, x.sid)] || {}).plan })).filter(o => o.p && o.p.stat && o.p.stat.total);
+  }
+  function topic(x){
+    const own = X.store["t|" + X.key(x)]; if(own) return own; if(!x.sid) return "";
+    try { const d = `${x.date.getDate()}.${x.date.getMonth() + 1}`, c = jroPeek(x.cls, x.sid).D.cols.find(q => q.d === d && q.topic); if(c) return c.topic; } catch(_) {}
+    const Q = KT.P[s45K(x.cls, x.sid)], P = Q && Q.plan; if(!P || key(x.date) !== key(TODAY)) return ""; const i = s45Pick(P, isoDate(x.date)); return i >= 0 && P.rows[i] ? P.rows[i].x : "";
+  }
+  const marksOf = (s, useS) => [].concat(...(useS || Object.keys(s.subj)).map(k => s.subj[k] ? s.subj[k].marks.map(m => ({ v: m.v, w: m.w, date: m.d })) : [])).sort((a, b) => a.date - b.date);
+  function teacher(){
+    X.load();
+    const S0 = stfScope(), me = S0.me, m = p4Now(), hol = holidayOf(TODAY), D0 = hol ? [] : X.day(TODAY), L = D0.filter(x => !x.win);
+    let nd = null; for(let i = 1; i < 21 && !nd; i++){ const d = addDays(TODAY, i); if(X.lessons(d).length) nd = d; }
+    const isT = L.length > 0, D = isT ? D0 : nd ? X.day(nd) : [], R = x => X.range(x.t), st = x => X.tmin(R(x)[0]), en = x => X.tmin(R(x)[1]) || st(x) + 40;
+    X.T5.home = D;   /* кнопки уроков ищут урок по номеру в этом списке */
+    const cur = L.find(x => X.now(x, m)), nx = L.find(x => st(x) > m), last = L[L.length - 1], at = x => D.indexOf(x), wn = d => diff(d) === 1 ? "завтра" : "в " + ["воскресенье", "понедельник", "вторник", "среду", "четверг", "пятницу", "субботу"][d.getDay()];
+    const les = n => p4Plural(n, ["урок", "урока", "уроков"]), stud = c => { const q = S0.cls.find(y => y.cls === c); return q && q.n ? p4Plural(q.n, ["ученик", "ученика", "учеников"]) : ""; }, room = x => x.room ? (/^\d/.test(x.room) ? "каб. " : "") + x.room : "";
+    const sub = isT ? `${les(L.length)}, до ${R(last)[1]}` : hol ? hol.name || "каникулы" : X.loading() ? "загружаю расписание" : "сегодня уроков нет";
+    const acts = x => `<button type="button" class="rh-bt" data-t5-act="att|${at(x)}">Отметить, кого нет</button><button type="button" class="rh-bt" data-t5-act="mark|${at(x)}">Оценки за урок</button><button type="button" class="rh-bt" data-t5-act="hw|${at(x)}">Домашка</button>`;
+    let now = ""; const F = cur || nx;
+    if(F){ const tp = topic(F), a = st(F), b = en(F);
+      now = `<section class="rh-c rh-now"><div class="r"><b>${cur ? "Сейчас" : L[0] === F ? "Первый урок" : "Следующий урок"}</b><span class="rh-mu">${F.num} урок, ${R(F).filter(Boolean).join("–")}</span><b class="rh-pen">${cur ? "ещё " + p4Dur(b - m) : "через " + p4Dur(a - m)}</b></div><div class="r" style="margin-top:4px"><span class="big">${E(F.cls)}, ${E(s43Low(F.name))}</span><span class="rh-mu">${E([room(F), stud(F.cls)].filter(Boolean).join(", "))}</span></div>${cur ? bar((m - a) / Math.max(1, b - a) * 100) : `<div style="height:12px"></div>`}<div class="rh-f"><button type="button" class="t rh-el" data-t5-l="${at(F)}"><span class="rh-mu">Тема</span> <b>${tp ? E(tp) : `<span class="rh-pen">указать</span>`}</b></button>${cur ? acts(F) : `<button type="button" class="rh-bt" data-t5-act="jr|${at(F)}">Открыть журнал</button>`}</div></section>`; }
+    else if(nd){ const N = X.lessons(nd); now = `<section class="rh-c rh-now"><div class="r"><b>${isT ? "Уроки закончились" : hol ? "Каникулы" : "Сегодня уроков нет"}</b></div><div class="r" style="margin-top:4px"><span class="big">${cap(wn(nd))} с ${R(N[0])[0]}</span><span class="rh-mu">${les(N.length)}, первый: ${E(N[0].cls)}, ${E(s43Low(N[0].name))}</span></div></section>`; }
+    const info = new Map(L.map(x => [x, X.col(x)])), noMk = x => { const c = info.get(x); return c && !c.mk.length; };
+    const row = x => { const i = at(x), r = R(x);
+      if(x.win) return `<button type="button" class="rh-l rh-mu" data-t5-l="${i}"><span>${r[0] || x.num + "-й"}</span><span>окно</span><span></span><span></span></button>`;
+      const past = isT && en(x) <= m, on = x === cur, s = on ? "идёт" : !past ? E(room(x)) : noMk(x) ? `<span class="rh-wa">нет оценок</span>` : info.get(x) ? `<span class="rh-ok">оценки стоят</span>` : "";
+      return `<button type="button" class="rh-l ${past ? "past" : on ? "cur" : ""}" data-t5-l="${i}"><span>${r[0]}</span><b>${E(x.cls)}</b><span class="rh-el">${E(topic(x) || SUBJ_SHORT[x.name] || x.name)}</span><span class="s">${s}</span></button>`; };
+    const N = nd && isT ? X.lessons(nd) : [];
+    const lesC = D.length ? card(isT ? "Мои уроки" : "Уроки " + wn(nd), "", lk("Неделя", 'data-go="schedule"'), D.map(row).join("") + (N.length ? `<div class="rh-sec rh-mu">${cap(wn(nd))} ${les(N.length)}, первый в ${R(N[0])[0]}, ${E(N[0].cls)}</div>` : "")) : X.loading() ? card("Мои уроки", "", "", `<p class="rh-0">Загружаю расписание классов…</p>`) : "";
+    /* дела: только то, что видно по журналу и домашке */
+    const A = X.attn(S0), todo = [], add = (i, c, n, t, b, a) => todo.push(`<div class="rh-r">${ic(i, c)}<span class="t"><b>${n}</b><small>${E(t)}</small></span><button type="button" class="rh-bt" ${a}>${b}</button></div>`);
+    L.filter(x => en(x) <= m && x !== cur && noMk(x)).slice(0, 2).forEach(x => add("pen", C.amb, `Оценки за ${x.num} урок`, `${x.cls}, ${s43Low(x.name)}`, "Поставить", `data-t5-act="mark|${at(x)}"`));
+    L.filter(x => st(x) <= m).map(x => ({ x, n: X.next(x) })).filter(o => o.n && !S0.hw.some(h => h.cl === o.x.cls && (!o.x.sid || h.s === o.x.sid) && key(h.dueD) === key(o.n.date))).slice(0, 2).forEach(o => add("book", C.blu, "Домашка на " + E(s43When(o.n.date)), `${o.x.cls}, ещё не задана`, "Задать", `data-t5-act="hw|${at(o.x)}"`));
+    if(A.abs.length){ const o = A.abs[0]; add("no", C.vio, "Много пропусков", `${jroNm(o.s.nm)}, ${o.cls}: ${jroPl(o.t, ["пропуск", "пропуска", "пропусков"])} за неделю${A.abs.length > 1 ? " и ещё " + jroPl(A.abs.length - 1, ["ученик", "ученика", "учеников"]) : ""}`, "Журнал", `data-stf-cls="${E(o.cls)}"`); }
+    const left = diff(CUR.e); if(left >= 0 && left <= 10 && me.classes.length) add("end", C.grn, "Итоги четверти", left === 0 ? "сегодня последний день" : `до ${CUR.e.getDate()} ${MG[CUR.e.getMonth()]}`, "Журнал", 'data-go="journal"');
+    const todoC = todo.length ? card("Нужно сделать", p4Plural(todo.length, ["дело", "дела", "дел"]), "", todo.join("")) : "";
+    /* кому помочь: средний по предметам учителя сейчас и две недели назад */
+    const cut = addDays(TODAY, -14), help = [];
+    S0.cls.forEach(q => q.C.list.forEach(s => { const G = marksOf(s, S0.useS), P = G.filter(g => g.date < cut); if(P.length < 2 || P.length === G.length) return; const d = val(G) - val(P), k = SCALE === "s5" ? .3 : .5; if(d <= -k) help.push({ s, cls: q.cls, G, P, d }); })); help.sort((a, b) => a.d - b.d);
+    const cols = ["#C25E3A", "#7C62D6", "#2F74C4", "#1C8A5A"], none = A.none.slice(0, 3);
+    const noneH = none.length ? `<h3>Без оценок две недели</h3>${none.map(o => `<b>${E(jroNm(o.s.nm))}</b>, ${E(o.cls)}`).join("<br>")}${A.none.length > 3 ? `<br><span class="rh-mu">и ещё ${A.none.length - 3}</span>` : ""}` : "";
+    const helpC = help.length || none.length ? card("Кому помочь", help.length ? "средний снизился" : "", "", help.slice(0, 4).map((o, i) => `<button type="button" class="rh-r" data-stf-cls="${E(o.cls)}"><span class="rh-av" style="--c:${cols[i]}">${E(jroIni(o.s.nm))}</span><span class="t"><b class="rh-el">${E(jroNm(o.s.nm))}</b><small>${E(o.cls)}, с ${daL(o.P)} до ${daL(o.G)}</small></span><span style="width:62px">${line(track(o.G, 5), 28, "var(--warn)")}</span></button>`).join("") + (noneH ? `<div class="${help.length ? "rh-sec" : ""}">${noneH}</div>` : ""), "", "gr") : "";
+    const t = me.classes.includes("8 «А»") && TESTS.find(x => diff(x.d) >= 0 && diff(x.d) <= 7 && (!S0.useS || S0.useS.includes(x.s)));
+    const side = [t ? test(t, "8 «А»") : "", helpC].filter(Boolean).join("");
+    const nmS = c => [...new Set(PR.filter(x => x.cls === c).map(x => s43Low(x.name)))].join(", "), PR = pairs();
+    const clsC = S0.cls.some(q => q.n) ? card("Мои классы", "средний за четверть", lk("Журнал", 'data-go="journal"'), S0.cls.slice(0, 6).map(q => { const T = track([].concat(...q.C.list.map(s => marksOf(s, S0.useS))), 6); return `<button type="button" class="rh-k" data-stf-cls="${E(q.cls)}"><b>${E(q.cls)}</b><small class="rh-el">${E(nmS(q.cls) || stud(q.cls))}</small><span>${line(T, 30, q.avg == null ? "var(--muted)" : lowC(q.avg))}</span><span class="a">${jroNum(q.avg, q.avg5)}</span></button>`; }).join("")) : "";
+    const PL = plans(), multi = c => PL.filter(o => o.x.cls === c).length > 1, planC = PL.length ? card("План тем", "пройдено уроков", "", PL.slice(0, 5).map(({ x, p }) => { const q = p.stat, nod = (p.d || []).every(y => !y); return `<button type="button" class="rh-r rh-pl" data-rh-plan="${E(x.cls)}|${E(x.sid)}"><span class="rh-f"><b class="rh-el">${E(x.cls)}${multi(x.cls) ? ", " + E(s43Low(x.name)) : ""}</b><span class="rh-mu">${q.done} из ${q.total}</span></span>${bar(q.done / q.total * 100, C.blu)}${nod ? "" : `<small class="${q.lag > 0 ? "rh-er" : ""}">${q.lag > 0 ? "отставание " + les(q.lag) : q.lag < 0 ? "с опережением" : "по плану"}</small>`}</button>`; }).join(""), C.blu) : "";
+    return `<div class="rh">${top(cap(day(TODAY)), E(sub), `<button type="button" class="rh-bt k" data-stf-hw>${I.plus}Задать домашку</button>${me.classes.length ? `<button type="button" class="rh-bt p" ${cur ? `data-t5-act="mark|${at(cur)}"` : `data-stf-cls="${E(me.classes[0])}"`}>${I.pen}Поставить оценки</button>` : ""}`)}<div class="rh-g ${side ? "" : "one"}"><div class="rh-col">${now}${grid("rh-2 gr", [lesC, todoC])}</div>${side ? `<div class="rh-col">${side}</div>` : ""}</div>${grid("rh-3", [clsC, planC, msgs(), ann("teacher")])}</div>`;
+  }
+  if(X){ const was = stfHomeHtml; stfHomeHtml = function(){ if(wide.matches && !stfLead()) try { return teacher(); } catch(e) { console.warn("главная учителя", e); } return was.apply(this, arguments); }; }
+
+  /* ---------- события и обновление ---------- */
+  const shown = () => state.tab === "overview" && !!document.querySelector("#overview .rh");
+  const again = () => { if(shown() && !document.getElementById("tgm")) try { renderOverview(); } catch(_) {} };
+  const refocus = q => { const b = document.querySelector("#overview " + q); if(b) b.focus({ preventScroll: true }); };
+  document.addEventListener("click", e => {
+    const g = s => e.target.closest && e.target.closest(s); let b;
+    if((b = g("[data-rh-chat]"))){ showTab("chats", true); tgOpenChat(b.dataset.rhChat); return; }
+    if((b = g("[data-rh-write]"))){ const [a, i, d] = b.dataset.rhWrite.split("|"); write(a, +i, d); return; }
+    if((b = g("[data-rh-plan]"))){ const [c, s] = b.dataset.rhPlan.split("|"); JR.cls = c; jrSetCls(c); JR.subj = s; KT.v = "plan"; showTab("journal", true); try { renderJournal(); } catch(_) {} return; }
+    if((b = g("[data-rh-com]"))){ const k = b.dataset.rhCom; RH.com = RH.com === k ? "" : k; renderOverview(); refocus(`[data-rh-com="${CSS.escape(k)}"]`); return; }
+    if((b = g("[data-rh-qc]"))){ if(RH.com) p4ComSet(RH.com, b.dataset.rhQc); return; }
+    if(g("[data-rh-own]")){ const k = RH.com; if(!k) return; const c = p4ComText(k), o = tgModal("Свой ответ", `<input class="tgm-in" id="rh-own" maxlength="60" placeholder="Например: умница!" value="${E(QC.includes(c) ? "" : c)}" aria-label="Ответ ребёнку">`, `<button type="button" class="tgm-btn" data-cf-no>Отмена</button><button type="button" class="tgm-btn pri" data-rh-send>Отправить</button>`); if(!o) return;
+      const inp = o.querySelector("#rh-own"), go = () => { const v = inp.value.trim().slice(0, 60); tgModalClose(true); p4ComSet(k, v); }; o.querySelector("[data-cf-no]").addEventListener("click", () => tgModalClose()); o.querySelector("[data-rh-send]").addEventListener("click", go); inp.addEventListener("keydown", x => { if(x.key === "Enter"){ x.preventDefault(); go(); } }); setTimeout(() => inp.focus(), 60); }
+  });
+  if(typeof rchPaint === "function"){ const was = rchPaint; rchPaint = function(){ const r = was.apply(this, arguments), s = JSON.stringify([RCH.on, RCH.dm, RCH.chats.map(c => [c.id, c.v, c.unread])]); if(s !== RH.sig){ RH.sig = s; again(); } return r; }; }
+  setInterval(() => { if(!document.hidden && !RH.com) again(); }, 60000);
+  wide.addEventListener("change", () => { if(state.tab === "overview") try { renderOverview(); } catch(_) {} });
 })();
 </script>
 </body></html>
