@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 01365a7 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 909ad7a 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
 /* сборка 694: настоящие чаты */
 .rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
 .rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
@@ -1707,6 +1707,10 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--pick);padding:1p
 @media (prefers-color-scheme:light){:root.lg-on:not([data-theme="dark"]){--paper:#FFFFFF}}
 :root.lg-on [data-lg-ui].lg-host{border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;--glass-accent:var(--pen)}
 :root.lg-on .bsheet-in.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 62%,transparent);--glass-blur:6;--glass-depth:34;--glass-bezel:30;--glass-shine:.45;--glass-rim:1.3;--glass-rainbow:.2}
+/* сборка 741 (владелец 23.12, настройка в каталоге стекла): окно «Ещё» на телефоне — подложка 0%, размытие 5, глубина 9, край 11, увеличение 1,03,
+   радуга 0,2, блик 0,25, кромка 1,3, тень 0,04, насыщенность 1,25. В Safari стекло — снимок фона, он готов не сразу: до него размывает сам браузер */
+:root.lg-on.pv4 .bsheet-in.lg-host{--glass-tint:transparent;--glass-blur:5;--glass-depth:9;--glass-bezel:11;--glass-zoom:1.03;--glass-rainbow:.2;--glass-shine:.25;--glass-rim:1.3;--glass-shade:.04;--glass-saturate:1.25}
+:root.lg-on.lg-copy .bsheet-in.lg-host{-webkit-backdrop-filter:blur(5px) saturate(1.25)!important;backdrop-filter:blur(5px) saturate(1.25)!important}
 :root.lg-on :is(.mm-list,.dp-m,.cfm-w).lg-host{--glass-tint:color-mix(in srgb,var(--surface) 70%,transparent);--glass-blur:6;--glass-depth:30;--glass-bezel:24;--glass-shine:.45;--glass-rim:1.3;--glass-rainbow:.2}
 :root.lg-on .to-top.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 28%,transparent);--glass-blur:.5;--glass-depth:30;--glass-bezel:20;--glass-shine:.5;--glass-rim:1.4;--glass-rainbow:.3}
 /* адаптивный контраст (WCAG, худший случай — под панелью яркая картинка или оранжевая кнопка): подписи 90% основного цвета
@@ -17001,6 +17005,7 @@ function lgBnav(){
 }
 /* остальное стекло ставится атрибутом data-glass: библиотека сама надевает его на новые узлы и снимает с удалённых.
    Свои метки помечаем data-lg-ui, чтобы снять только их. Стекло в стекле не ставим (вложенный backdrop-filter не работает) */
+try { if(!(/Chrom(e|ium)\//.test(navigator.userAgent) && CSS.supports("backdrop-filter", "url(#a)"))) document.documentElement.classList.add("lg-copy"); } catch(_) {}   // сборка 741
 function lgMark(){
   LG_RQ = 0;
   if(/\byd-(out|boot)\b/.test(document.documentElement.className)) return;
@@ -17032,7 +17037,7 @@ function lgUI(){
 lgUI();
 function syncBnav(instant){
   const el = document.getElementById("bnav"); if(!el || !el.offsetWidth) return;
-  const tb = state.tab === "mtd" ? "schedule" : state.tab, cur = bnMain().includes(tb) ? tb : "more";   // сборка 690: «Замены» — внутри «Расписания»
+  const tb = state.tab === "mtd" ? "schedule" : state.tab, cur = SHEET_OPEN ? "more" : bnMain().includes(tb) ? tb : "more";   // сборка 741: пока «Ещё» открыто, капля стоит на нём и не прыгает назад   // сборка 690: «Замены» — внутри «Расписания»
   el.querySelectorAll(".bnb").forEach(b => { const on = b.dataset.bn === cur; b.classList.toggle("is-on", on); if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const more = document.querySelector('#bnav [data-bn="more"]') || document.querySelector('#bnav-more [data-bn="more"]'); if(more){ more.classList.toggle("is-open", SHEET_OPEN); more.classList.toggle("is-on", cur === "more"); more.setAttribute("aria-expanded", String(SHEET_OPEN)); }
   { const h = el.getBoundingClientRect().height; if(h) document.documentElement.style.setProperty("--bn-h", h + "px"); }
@@ -17189,7 +17194,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "740";
+const BUILD = "741";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -27574,5 +27579,416 @@ document.addEventListener("click", async e => {
   if((x = g("[data-s45-redo]"))){ const cls = s45Cls(), s = JR.subj, P = KT.P[s45K(cls, s)].plan; x.disabled = true; try { delete KT.S[cls]; const d = s45Dates(await s45Sch(cls), s, P.rows.length); await window.yadroApi("ktp_save", { s, file: P.file, rows: P.rows.map(r => ({ x: r.x, sec: r.sec, hw: r.hw, rz: !!r.rz })), items: [{ cls, d, keep: true }] }); await s45Get(cls, s, true); KT.list = null; s45Plan(); tgToast("Даты пересчитаны по расписанию"); } catch(z) { x.disabled = false; tgToast(z && z.message || "Не удалось пересчитать"); } }
 });
 document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#journal tr[tabindex]")){ e.preventDefault(); e.target.click(); } });
+</script>
+<style id="pf3-css">
+/* сборка 741: новый профиль и настройки ученика (макет v2, владелец 23.12). Цвета и шрифты сайта */
+.pf3{color:var(--ink);font-size:14.5px;line-height:1.35;container-type:inline-size}
+.pf3 *{box-sizing:border-box;min-width:0}
+.pf3 button,.pf3 input,.pf3 select,.pf3 textarea{font:inherit;color:inherit}
+.pf3 button{background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+.pf3 h1,.pf3 h2,.pf3 h3,.pf3 p,.pf3 ul,.pf3 ol,.pf3 dl,.pf3 dd{margin:0;padding:0;list-style:none}
+.pf3 b{font-weight:500}
+.pf3 :is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.pf3-m{color:var(--muted)}
+.pf3 .pf3-c{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 1px 2px rgba(31,29,26,.04),0 4px 16px rgba(31,29,26,.04)}
+.pf3-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:28px}
+.pf3-h h2{font-size:16px;font-weight:500;flex:1;letter-spacing:-.005em}
+.pf3 .pf3-l{color:var(--pen);font-size:13.5px;font-weight:500;padding:5px 0;white-space:nowrap}
+.pf3 .pf3-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 15px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:13.5px;font-weight:500;white-space:nowrap;flex:none;transition:background-color .15s}
+.pf3 .pf3-b:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.pf3 .pf3-b.pri{background:var(--pen);color:#fff}[data-theme=dark] .pf3 .pf3-b.pri{color:#1C1C1A}
+.pf3 .pf3-b.soft{background:var(--pen-soft);color:var(--pen)}
+.pf3 .pf3-b.s{height:32px;padding:0 13px;font-size:13px}
+.pf3-b svg,.pf3-ic svg{width:17px;height:17px;display:block;flex:none}
+.pf3 .pf3-ava{position:relative;width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:29px;font-weight:500;background:var(--av,#C25E3A) center/cover}
+/* сетка: два столбца одной ширины во всех рядах */
+.pf3-g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch}
+.pf3-g.eq{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf3-col{display:flex;flex-direction:column;gap:16px}.pf3-col>.gr{flex:1}
+/* шапка профиля */
+.pf3-hero{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.pf3-id{flex:1}.pf3-id h1{font-size:23px;font-weight:500;letter-spacing:-.015em;line-height:1.2}
+.pf3-id p{margin-top:3px;color:var(--muted)}.pf3-id p.ab{color:var(--ink);margin-top:7px}
+.pf3-id .ph{display:none}
+.pf3-cls{font:600 32px/1 var(--f-display),sans-serif;font-family:"Unbounded",sans-serif;letter-spacing:-.02em;margin-right:10px;white-space:nowrap}
+.pf3-act{display:flex;gap:8px}
+/* средний балл */
+.pf3-seg{display:inline-flex;gap:2px;padding:2px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);flex:none}
+.pf3 .pf3-seg button{height:28px;padding:0 12px;border-radius:99px;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap}
+.pf3 .pf3-seg button[aria-checked=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pf3-av{display:flex;align-items:baseline;gap:10px}.pf3-av b{font-size:38px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pf3-av .up{color:var(--good)}
+.pf3-ch{display:block;width:100%;height:132px;margin:10px 0 12px;overflow:visible}
+.pf3-ch text{font:400 12px var(--f-body);fill:var(--muted)}.pf3-ch .gl{stroke:var(--line);fill:none}.pf3-ch .ln{stroke:var(--pen);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}.pf3-ch .ar{fill:var(--pen-soft)}.pf3-ch .pt{fill:var(--pen);stroke:var(--surface);stroke-width:2.5}
+.pf3-bw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;border-top:1px solid var(--line);padding-top:14px}
+.pf3-bw h3{font-size:13px;font-weight:400;color:var(--muted);margin-bottom:4px}
+.pf3 .pf3-sr{display:flex;justify-content:space-between;gap:12px;width:100%;padding:6px 0}
+.pf3-sr b{font-variant-numeric:tabular-nums}.pf3 .pf3-sr:hover span{color:var(--pen)}
+/* мониторинги */
+.pf3-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;height:138px}
+.pf3 .pf3-bars button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%;color:var(--muted);font-size:12.5px;border-radius:10px}
+.pf3-bars i{display:block;width:100%;max-width:64px;border-radius:8px 8px 4px 4px;background:color-mix(in srgb,var(--pen) 24%,var(--surface));transition:background-color .15s}
+.pf3-bars button:hover i{background:color-mix(in srgb,var(--pen) 42%,var(--surface))}
+.pf3-bars [aria-pressed=true] i{background:var(--pen)}.pf3-bars [aria-pressed=true]{color:var(--ink)!important}
+.pf3-bars b{font-size:13.5px;color:var(--ink)}
+.pf3-one{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.pf3-one>span{flex:1}.pf3-one small,.pf3-r small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+/* контрольные */
+.pf3-t{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}.pf3-t:first-child{border-top:0;padding-top:0}
+.pf3-t time{width:46px;height:46px;border-radius:14px;background:var(--pick);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-size:11.5px;line-height:1.1;color:var(--muted)}
+.pf3-t time b{font-size:18px;color:var(--ink)}.pf3-t time.hot{background:var(--pen-soft);color:var(--pen)}.pf3-t time.hot b{color:var(--pen)}
+.pf3-t>span{flex:1}.pf3-t small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.pf3-t .gr5{font-size:20px;font-weight:500;flex:none;width:32px;text-align:center}
+.pf3-sub+.pf3-t{border-top:0;padding-top:0}.pf3-sub{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:14px 0 10px;margin-top:3px!important}
+/* цель */
+.pf3-goal b.t{font-size:18px;display:block;letter-spacing:-.01em}
+.pf3-pr{height:8px;border-radius:9px;background:var(--pick);margin:12px 0 8px;overflow:hidden}.pf3-pr i{display:block;height:100%;border-radius:9px;background:var(--pen)}
+.pf3-pl{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px!important}
+.pf3-ge{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-bottom:12px}
+/* строки */
+.pf3 .pf3-r{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}
+.pf3-rs>.pf3-r:first-child{border-top:0}.pf3-r>span:not(.pf3-ic):not(.pf3-tm):not(.pf3-seg):not(.pf3-bk){flex:1}.pf3-r>b{text-align:right}
+.pf3-ic{width:34px;height:34px;border-radius:11px;background:var(--pick);display:grid;place-items:center;flex:none}
+.pf3-r>svg{width:15px;height:15px;color:var(--muted);flex:none}
+.pf3 button.pf3-r:hover>span:not(.pf3-ic){color:var(--pen)}
+.pf3-ok{color:var(--good)!important}
+/* настройки */
+.pf3-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;min-height:40px}.pf3-top h1{font-size:23px;font-weight:500;letter-spacing:-.015em}
+.pf3 .pf3-back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}.pf3-back svg{width:17px;height:17px}
+.pf3-anc{display:none}
+.pf3-ph{display:flex;align-items:center;gap:16px;margin-bottom:16px}.pf3-ph>div{flex:1;display:flex;flex-direction:column;gap:10px}.pf3-ph .bs{display:flex;gap:8px;flex-wrap:wrap}
+.pf3-cl{display:flex;gap:8px}.pf3 .pf3-cl button{width:26px;height:26px;border-radius:50%;background:var(--c)}.pf3 .pf3-cl button[aria-checked=true]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
+.pf3-f{display:block}.pf3-f>span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.pf3-in{width:100%;height:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:0 13px;font-size:14.5px!important;appearance:none}
+textarea.pf3-in{height:88px;padding:10px 13px;resize:none;display:block;line-height:1.4!important}
+select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.500 6 8l3.500-3.500'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:28px}
+.pf3 .pf3-in:focus{border-color:var(--pen);outline:0;box-shadow:0 0 0 3px var(--pen-soft)}
+.pf3-fs{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.pf3-fs .w{grid-column:1/-1}
+.pf3-chs{display:flex;flex-wrap:wrap;gap:6px}.pf3 .pf3-chs button{height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--line);font-size:13px}.pf3 .pf3-chs button[aria-pressed=true]{background:var(--pen-soft);border-color:transparent;color:var(--pen);font-weight:500}
+.pf3-lock{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:14px;background:var(--pick);margin-bottom:14px;font-size:13.5px}.pf3-lock span{flex:1}.pf3-lock small{display:block;color:var(--muted);font-size:13px}
+.pf3-save{display:flex;gap:8px;align-items:center;margin-top:16px}.pf3-save span{flex:1;color:var(--muted);font-size:13px}
+.pf3 .pf3-b[disabled]{opacity:.45;cursor:default}
+.pf3-tm{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}.pf3-tm .pf3-in{width:82px;height:34px;border-radius:11px;padding:0 22px 0 10px;font-size:13px!important;background-position:right 8px center;color:var(--ink)}
+.pf3-dev{background:var(--pick);border-radius:14px;padding:2px 14px;margin:0 0 10px}.pf3-dev .pf3-r{border-color:color-mix(in srgb,var(--ink) 9%,transparent)}.pf3-dev .pf3-b{background:var(--surface)}
+.pf3 .pf3-out{color:var(--bad);font-weight:500;padding:12px 0 0}
+#pf3-toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:99px;font:500 13.5px var(--f-body);transition:.2s;z-index:9999;max-width:calc(100vw - 32px)}
+#pf3-toast.on{opacity:1;transform:translate(-50%,0)}
+@container (max-width:860px){.pf3-g,.pf3-g.eq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ 
+ .pf3{padding:10px 0 96px}.pf3 .pf3-c{padding:15px 16px}.pf3-g,.pf3-col{gap:12px}
+ .pf3-hero{flex-wrap:wrap;gap:14px;margin-bottom:12px}.pf3-cls{display:none}.pf3-id .ph{display:inline}.pf3 .pf3-ava{width:60px;height:60px;font-size:25px}.pf3-id h1{font-size:20px}
+ .pf3-id p.ab{display:none}.pf3-act{width:100%}.pf3-act .pf3-b{flex:1;height:40px}
+ .pf3-bw{gap:0 22px}.pf3-bars{gap:7px}
+ .pf3-one{flex-wrap:wrap}.pf3-one>span{flex-basis:100%}.pf3-one .pf3-b{flex:1;height:38px}
+ .pf3-t{gap:11px}.pf3-top{margin-bottom:10px}.pf3-top h1{font-size:20px}
+ .pf3-anc{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 16px 10px;margin:0 -16px 2px;scrollbar-width:none}.pf3-anc::-webkit-scrollbar{display:none}
+ .pf3 .pf3-anc button{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;white-space:nowrap;flex:none}
+ .pf3 .pf3-c[id]{scroll-margin-top:60px}
+ .pf3-in{font-size:16px!important}.pf3-r.stk>span:first-child{flex:0 0 100%!important}.pf3-r.stk .pf3-tm{flex:1!important}.pf3-r.stk .pf3-seg{width:100%}.pf3-r.stk .pf3-seg button{flex:1;text-align:center;height:32px}
+ .pf3 .pf3-l{padding:9px 0}#pf3-toast{bottom:96px;white-space:nowrap}
+}
+.pf3-r.stk{flex-wrap:wrap}.pf3-r.stk>.pf3-chs{flex-basis:100%;padding-bottom:4px}
+@media(min-width:601px){.pf3-r.stk:has(.pf3-chs)>span:first-child{flex:0 0 100%!important}}
+/* v2 */
+.pf3-bk{width:34px;height:44px;border-radius:5px 9px 9px 5px;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px;background:var(--c);box-shadow:inset 3px 0 0 rgba(0,0,0,.18)}
+.pf3-ph b.nm{font-size:16px}.pf3-ph>div>.pf3-m{font-size:13.5px;margin-top:-6px}
+.pf3 .pf3-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0 0 16px}.pf3-dl dt{font-size:13px;color:var(--muted)}.pf3-dl dd{margin:1px 0 0;overflow-wrap:anywhere}
+.pf3 .pf3-wide{width:100%;height:40px}
+.pf3-note{font-size:13px;color:var(--muted);margin-top:14px!important}
+.pf3-tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.pf3-tl{display:flex;flex-direction:column;gap:10px;padding:13px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.pf3-th{display:flex;align-items:center;gap:10px}.pf3-th small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.pf3-ti{width:36px;height:36px;border-radius:11px;background:var(--surface);display:grid;place-items:center;flex:none}.pf3-ti svg{width:20px;height:20px}
+.pf3-tl .pf3-b{background:var(--surface);align-self:flex-start}
+.pf3 .pf3-b.dngs{color:var(--bad);background:var(--bad-soft);margin-top:12px}.pf3 .pf3-b.dng{background:var(--bad);color:#fff}
+.pf3-oq{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bad-soft)}.pf3-oq span{flex:1;min-width:160px}
+.pf3-cl{flex-wrap:wrap}.pf3 .pf3-cl button{width:30px;height:30px}
+.pf3-r.stk>.pf3-cl{flex-basis:100%;padding-bottom:4px}
+@media(min-width:601px){.pf3-r.stk:has(.pf3-cl)>span:first-child{flex:1 1 auto!important}.pf3-r.stk>.pf3-cl{flex-basis:auto;padding:0}}
+@media(max-width:600px){.pf3-fs{grid-template-columns:minmax(0,1fr)}.pf3-tg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pf3-tl{padding:11px}.pf3-th{flex-direction:column;align-items:flex-start;gap:8px}}
+.pf3-mon{display:flex;flex-direction:column}.pf3-mon .pf3-bars{flex:1;min-height:138px}
+@media(max-width:600px){.pf3-g.eq>.pf3-col{display:contents}#pf3-s-me{order:1}#pf3-s-acc{order:2}#pf3-s-nt{order:3}#pf3-s-view{order:4}}
+@media(max-width:600px){.pf3-g:not(.eq)>.pf3-col{display:contents}.pf3 .o1{order:1}.pf3 .o2{order:2}.pf3 .o3{order:3}.pf3 .o4{order:4}.pf3 .o5{order:5}}
+.pf3 .pf3-sub+.pf3-t{padding-top:8px}
+.pf3-lk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);min-height:32px}.pf3-lk svg{width:13px;height:13px;flex:none}
+
+.pf3 .pf3-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.pf3 .pf3-ava{background:var(--pen)}
+[data-theme=dark] .pf3 .pf3-ava{color:#1C1C1A}
+.pf3-empty{color:var(--muted);font-size:14px;padding:4px 0 8px}
+/* переключатели: без стекла — свои; со стеклом (телефон) кружок и каплю рисует библиотека */
+.pf3 .pf3-sw{position:relative;display:block;width:44px;height:26px;border-radius:99px;flex:none;cursor:pointer;--glass-accent:var(--pen)}
+.pf3 .pf3-sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.pf3 .pf3-sw:not(.lg-host){background:color-mix(in srgb,var(--ink) 18%,transparent);transition:background-color .2s}
+.pf3 .pf3-sw:not(.lg-host)::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s;pointer-events:none}
+.pf3 .pf3-sw:not(.lg-host):has(input:checked){background:var(--pen)}
+.pf3 .pf3-sw:not(.lg-host):has(input:checked)::after{transform:translateX(18px)}
+.pf3 .pf3-sw:not(.lg-host):has(input:focus-visible){outline:2px solid var(--pen);outline-offset:2px}
+.pf3 .pf3-sw.lg-host{width:54px;height:28px}
+.pf3 .pf3-seg[role=tablist] button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pf3 .pf3-seg.lg-host{--glass-accent:var(--ink)}
+.pf3 .pf3-seg.lg-host button[aria-selected=true]{background:none;box-shadow:none}
+.pf3 .pf3-seg.lg-host button{position:relative;z-index:1}
+.pf3-more{font-size:13px;color:var(--muted);margin-top:10px!important}.pf3-more button{color:var(--pen);font-weight:500}
+@media (prefers-reduced-motion:reduce){.pf3 *{transition:none!important}}
+</style>
+<script id="pf3">
+/* ================================================================
+   Сборка 741: новый профиль и настройки ученика (макет v2 на холсте, владелец 23.12).
+   Только свой профиль ученика (и администратора, который видит экран ученика). Родитель, сотрудники
+   и «смотреть глазами» — как было (старый renderProfile). Данные те же: PED (bai-profile-ed), STATS/ALLG,
+   MON, TESTS, LBS, NT (bai-notif), PREF (bai-theme, bai-accent, bai-scale, bai-sched, bai-motion), USER.
+   Настройки меняются на месте, без перерисовки экрана: стекло и анимации не сбрасываются.
+   ================================================================ */
+(function(){
+  const S = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    pen: S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'), r: S('<path d="m9.5 6 6 6-6 6"/>', 2), l: S('<path d="m14.5 6-6 6 6 6"/>', 2),
+    set: S('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>'),
+    fid: S('<path d="M7 3.5H5.5a2 2 0 0 0-2 2V7M17 3.5h1.5a2 2 0 0 1 2 2V7M7 20.5H5.5a2 2 0 0 1-2-2V17M17 20.5h1.5a2 2 0 0 0 2-2V17M9 9v1.2M15 9v1.2M12 9v4h-1M9.2 15.5a4 4 0 0 0 5.6 0"/>', 1.7),
+    mail: S('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/>'),
+    dev: S('<rect x="3" y="4.5" width="13" height="10" rx="1.8"/><path d="M6.5 18.5h6M9.5 14.5v4"/><rect x="17.5" y="8" width="4" height="10.5" rx="1.2"/>'),
+    help: S('<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 0 1 4.6 1c0 1.6-2.3 2-2.3 3.5M12 17v.01"/>'),
+    out: S('<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16l-4-4 4-4M6 12h9"/>'),
+    lock: S('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 2)
+  };
+  const PF = { view: "profile", per: "q", mon: null, goalEd: false, out: false, meOpen: false, dirty: false };
+  let DR = null, HOLD = false;
+  /* applySetting в конце перерисовывает все экраны: свои настройки при этом не трогаем, они уже поменялись на месте */
+  const apply = (k, v) => { HOLD = true; try { applySetting(k, v); } catch(_) {} finally { HOLD = false; } };
+  const SHOW_K = "yd-pf-show";
+  const SH = (() => { const d = { mon: 1, goal: 1, lib: 1, avg: 1, about: 1 }; try { return { ...d, ...(JSON.parse(localStorage.getItem(SHOW_K) || "{}") || {}) }; } catch(_) { return d; } })();
+  const shSave = () => { try { localStorage.setItem(SHOW_K, JSON.stringify(SH)); } catch(_) {} };
+  const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const n1 = (v, k = 1) => (+v).toFixed(k).replace(".", ",");
+  const toast = t => { try { tgToast(t); } catch(_) {} };
+
+  /* кому новый профиль: свой профиль ученика; администратор видит экран ученика */
+  function on(){
+    try { if(typeof stfOn === "function" && stfOn()) return false; } catch(_) {}
+    try { if(typeof VA !== "undefined" && VA && VA.role) return false; } catch(_) {}
+    let r = ""; try { r = typeof p4Role === "function" ? p4Role() : (typeof ME_ROLE !== "undefined" ? ME_ROLE : ""); } catch(_) {}
+    return !r || r === "student" || r === "admin";
+  }
+  const lyc = () => { try { return MON.length > 0; } catch(_) { return false; } };
+  const U = () => window.__ydUser || null;
+  const pv = () => (typeof PED !== "undefined" && PED.v) || {};
+  const nameOf = () => pv().name || DATA.studentName || (typeof PROF !== "undefined" && PROF.me && PROF.me.name) || (U() && U().name) || "Ученик";
+  const clsOf = () => { try { return myCls(); } catch(_) { return ""; } };
+  const avaOk = () => window.__ydAva && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(window.__ydAva);
+  const ava = (x = "") => `<span class="pf3-ava" ${x}>${avaOk() ? `<img alt="" src="${window.__ydAva}">` : E((nameOf()[0] || "У").toUpperCase())}</span>`;
+  const row = (a, t, s, ic) => `<button type="button" class="pf3-r" ${a}>${ic ? `<span class="pf3-ic">${ic}</span>` : ""}<span>${t}${s ? `<small>${s}</small>` : ""}</span>${I.r}</button>`;
+  const line = (t, s, r, c = "") => `<div class="pf3-r ${c}"><span>${t}${s ? `<small>${s}</small>` : ""}</span>${r}</div>`;
+  /* сегмент: на телефоне со стеклом выбранная пилюля — стеклянная капля (data-glass="tabs") */
+  const seg = (k, o, cur, l, glass) => `<span class="pf3-seg" role="tablist" aria-label="${l}" ${glass ? 'data-glass="tabs"' : ""}>${o.map(([v, t]) => `<button type="button" role="tab" aria-selected="${v === cur}" data-pf3="${k}" data-v="${v}">${t}</button>`).join("")}</span>`;
+  const sw = (k, val, l) => `<label class="pf3-sw" data-glass="switch"><input type="checkbox" role="switch" data-pf3="${k}" ${val ? "checked" : ""} aria-label="${l}"></label>`;
+  const dLong = d => `${d.getDate()} ${MG[d.getMonth()]}`;
+
+  /* ---------- данные ---------- */
+  const graded = per => statsFor(per).filter(x => x.avg != null);
+  const YEAR = () => ({ s: PERIODS[0].s, e: PERIODS[PERIODS.length - 1].e });
+  const perOf = () => PF.per === "y" ? YEAR() : CUR;
+  /* средний после каждой оценки по дате; точки — не больше 24 */
+  function series(per){
+    const g = Object.values(ALLG).flat().filter(x => x.date >= per.s && x.date <= per.e && x.date <= TODAY).sort((a, b) => a.date - b.date);
+    if(g.length < 2) return null;
+    let sw = 0, sv = 0, s5 = 0; const pts = g.map(x => { sw += x.w; sv += x.v * x.w; s5 += g5(x.v) * x.w; return { a: sv / sw, a5: s5 / sw, d: x.date }; });
+    const P = pts.length > 8 ? pts.slice(4) : pts, k = Math.max(1, Math.ceil(P.length / 24)); return P.filter((_, i) => i % k === 0 || i === pts.length - 1);
+  }
+  function goalOf(){
+    const rows = graded(CUR); if(!rows.length) return null;
+    const v = pv(), top = TOP();
+    let r = rows.find(x => x.id === v.goalS);
+    if(!r){ const w = rows.filter(x => x.avg < top - .5).sort((a, b) => a.avg - b.avg); r = w[0] || rows[0]; }
+    const g = Math.min(top, Math.max(1, +v.goalG || Math.min(top, Math.floor(r.avg) + 1))), need = g - .5;
+    let k = 0; while((r.sum + k * top) / (r.w + k) < need && k < 12) k++;
+    const after = (r.sum + k * top) / (r.w + k), one = top === 10 ? "десятки" : top === 5 ? "пятёрки" : `оценки «${top}»`, many = top === 10 ? "десяток" : top === 5 ? "пятёрок" : `оценок «${top}»`;
+    const num = ["", "одной", "двух", "трёх", "четырёх", "пяти", "шести", "семи", "восьми", "девяти", "десяти", "одиннадцати"][k];
+    const t = k === 0 ? "Цель уже выполнена, осталось удержать." : k > 11 ? "За эту четверть не успеть. Лучше взять цель поближе." : `Хватит ${num} ${k === 1 ? one : many}: средний станет ${n1(Math.floor(after * 10 + 1e-9) / 10)}.`;
+    return { r, g, need, k, t, rows };
+  }
+  const monTitle = m => /m-/.test(m.c) ? "Итоговый тест" : (m.c.match(/p(\d+)/) ? "Тест " + m.c.match(/p(\d+)/)[1] : "Тест");
+  /* библиотека живёт внутри своего блока: читаем её хранилище (yadro-lib-v1) напрямую */
+  const LBX = () => { try { return JSON.parse(localStorage.getItem("yadro-lib-v1") || "{}") || {}; } catch(_) { return {}; } };
+  const books = () => { const X = LBX(); let L = [{ id: "mat-alg8", title: "Алгебра · Квадратные уравнения", subj: "Алгебра", by: "Материал платформы" }, ...(X.books || [])]; const last = X.last && L.find(b => b.id === X.last.id); if(last) L = [last, ...L.filter(b => b !== last)]; return L.slice(0, 3); };
+  const head = () => { try { const c = CHATS().find(x => !x.bot && x.kind !== "group" && /классн|руковод/i.test(x.sub || "")); return c ? c.name : ""; } catch(_) { return ""; } };
+
+  /* ---------- профиль ---------- */
+  function mon(){
+    const L = MON.slice(-6), i = PF.mon == null ? L.length - 1 : Math.min(PF.mon, L.length - 1), m = L[i], mx = Math.max(30, ...L.map(x => x.b));
+    return `<section class="pf3-c gr pf3-mon o1"><div class="pf3-h"><h2>Мониторинги по математике</h2><button type="button" class="pf3-l" data-go="monitoring">Все результаты</button></div>
+    <div class="pf3-bars" style="grid-template-columns:repeat(${L.length},minmax(0,1fr))">${L.map((x, j) => `<button type="button" aria-pressed="${j === i}" aria-label="${E(monTitle(x))}, ${dLong(x.date)}: ${x.b} из ${mx}" data-pf3="mon" data-v="${j}"><b>${x.b}</b><i style="flex:0 0 ${Math.round(x.b / mx * 72)}%"></i>${x.date.getDate()} ${MS[x.date.getMonth()]}</button>`).join("")}</div>
+    <div class="pf3-one"><span><b>${E(monTitle(m))}, ${dLong(m.date)}</b><small>${m.b} из ${mx} баллов, оценка ${dv(m.v)}</small></span><button type="button" class="pf3-b s" data-mon-res="${E(m.c)}">Посмотреть</button><button type="button" class="pf3-b s soft" data-askbot="${E(`Разбери со мной мониторинг от ${dLong(m.date)}: ${m.b} из ${mx}, оценка ${dv(m.v)}. Где я теряю баллы и что повторить?`)}">Разобрать ошибки</button></div></section>`;
+  }
+  function tests(){
+    const up = TESTS.filter(t => diff(t.d) >= 0).slice(0, 2), past = TESTS.filter(t => diff(t.d) < 0).slice(-2).reverse();
+    const when = d => { const k = diff(d); return k === 0 ? "сегодня" : k === 1 ? "завтра" : `через ${k} ${plural(k, ["день", "дня", "дней"])}`; };
+    const gr = t => { const g = (ALLG[t.s] || []).find(x => +x.date === +t.d || (x.date.getFullYear() === t.d.getFullYear() && x.date.getMonth() === t.d.getMonth() && x.date.getDate() === t.d.getDate())); return g ? dv(g.v) : ""; };
+    const tm = (t, hot) => `<time class="${hot ? "hot" : ""}"><b>${t.d.getDate()}</b>${MS[t.d.getMonth()]}</time>`;
+    return `<section class="pf3-c gr o1"><div class="pf3-h"><h2>Контрольные</h2><button type="button" class="pf3-l" data-go="tests">Все контрольные</button></div>
+    ${up.length ? up.map((t, i) => `<div class="pf3-t">${tm(t, i === 0 && diff(t.d) <= 2)}<span><b>${E(subjName(t.s))}</b><small>${E(t.topic || t.type)}, ${when(t.d)}</small></span><button type="button" class="pf3-b s ${i === 0 ? "soft" : ""}" data-askbot="${E(`Помоги подготовиться: ${subjName(t.s)}, ${String(t.type).toLowerCase()}${t.topic ? " «" + t.topic + "»" : ""}, ${when(t.d)}. Составь план на каждый день.`)}">Подготовиться</button></div>`).join("") : `<p class="pf3-empty">Впереди контрольных нет.</p>`}
+    ${past.length ? `<p class="pf3-sub">Последние результаты</p>${past.map(t => `<div class="pf3-t">${tm(t)}<span><b>${E(subjName(t.s))}</b><small>${E(t.topic || t.type)}</small></span><b class="gr5">${gr(t)}</b></div>`).join("")}` : ""}</section>`;
+  }
+  function profile(){
+    const sch = DATA.school || "", cls = clsOf(), g = goalOf(), v = pv(), per = perOf(), rows = graded(per), pts = series(per);
+    const sorted = rows.slice().sort((a, b) => avK(b) - avK(a)), best = sorted.slice(0, 3), weak = sorted.slice(3).slice(-3).reverse();
+    const last = pts && pts[pts.length - 1], first = pts && pts[0], up = last ? (SCALE === "s5" ? last.a5 - first.a5 : last.a - first.a) : 0;
+    const sr = x => `<button type="button" class="pf3-sr" data-go="grades"><span>${E(x.name)}</span><b>${da(x.avg, x.avg5)}</b></button>`;
+    const avg = SH.avg ? `<section class="pf3-c o4"><div class="pf3-h"><h2>Средний балл</h2>${seg("per", [["q", "Четверть"], ["y", "Год"]], PF.per, "Период")}</div>
+      ${last ? `<div class="pf3-av"><b>${da(last.a, last.a5)}</b>${Math.abs(up) >= .005 ? `<span class="${up > 0 ? "up" : ""}" style="${up < 0 ? "color:var(--bad)" : ""}">${up > 0 ? "+" : "−"}${n1(Math.abs(up), 2)} ${PF.per === "y" ? "с сентября" : "с начала четверти"}</span>` : ""}</div><svg class="pf3-ch" role="img" aria-label="Средний балл: от ${da(first.a, first.a5)} до ${da(last.a, last.a5)}"></svg>` : `<p class="pf3-empty">Оценок пока мало, график появится позже.</p>`}
+      ${best.length ? `<div class="pf3-bw"><div><h3>Лучше всего</h3>${best.map(sr).join("")}</div>${weak.length ? `<div><h3>Стоит подтянуть</h3>${weak.map(sr).join("")}</div>` : ""}</div>` : ""}</section>` : "";
+    const B = books(), PAL = ["#3F7FC9", "#2F9468", "#C25E3A"];
+    const lib = SH.lib && B.length ? `<section class="pf3-c o3"><div class="pf3-h"><h2>Библиотека</h2><button type="button" class="pf3-l" data-go="library">Все учебники</button></div><div class="pf3-rs">
+      ${B.map((b, i) => { const X = LBX(), p = (X.prog || {})[b.id], cont = X.last && X.last.id === b.id; return `<button type="button" class="pf3-r" data-go="library"><span class="pf3-bk" style="--c:${PAL[i % 3]}">${E((b.subj || b.title || "У")[0])}</span><span>${E(b.title)}<small>${cont ? "продолжить чтение" : p ? "уже открывали" : E(b.by || "ещё не открывали")}</small></span>${I.r}</button>`; }).join("")}</div></section>` : "";
+    const hd = head(), U0 = U() || {};
+    const goal = SH.goal && g ? `<section class="pf3-c pf3-goal o2"><div class="pf3-h"><h2>Моя цель</h2><button type="button" class="pf3-l" data-pf3="goalEd">${PF.goalEd ? "Готово" : "Изменить"}</button></div>
+      ${PF.goalEd ? `<div class="pf3-ge"><select class="pf3-in" id="pf3-gs" aria-label="Предмет">${g.rows.map(x => `<option value="${E(x.id)}" ${x.id === g.r.id ? "selected" : ""}>${E(x.name)}</option>`).join("")}</select><select class="pf3-in" id="pf3-gg" aria-label="Оценка">${Array.from({ length: TOP() === 10 ? 5 : 3 }, (_, i) => TOP() - i).reverse().map(x => `<option ${x === g.g ? "selected" : ""}>${x}</option>`).join("")}</select></div>` : `<b class="t">${E(g.r.name)} на ${g.g}</b>`}
+      <div class="pf3-pr"><i style="width:${Math.min(100, g.r.avg / g.need * 100).toFixed(1)}%"></i></div><p class="pf3-pl"><span>сейчас ${n1(g.r.avg)}</span><span>нужно ${n1(g.need)}</span></p><p>${g.t}</p></section>` : "";
+    const about = SH.about ? `<section class="pf3-c gr o5"><div class="pf3-h"><h2>Обо мне</h2><button type="button" class="pf3-l" data-pf3="edit">Изменить</button></div><div class="pf3-rs">
+      ${line("Любимые предметы", E((v.fav || []).join(", ")) || "не выбраны", "")}
+      ${hd ? line("Классный руководитель", E(hd), `<button type="button" class="pf3-b s" data-tch="${E(hd)}">Написать</button>`) : ""}
+      ${U0.role === "student" ? row('data-s42="me"', "Скачать оценки", "оценки, расписание и домашка файлом") + row('data-s41="home"', "Для семьи", "отчёт, темы и общий календарь") : ""}</div></section>` : "";
+    return `<section class="pf3-c pf3-hero">${ava()}<div class="pf3-id"><h1>${E(nameOf())}</h1><p>${cls ? `<span class="ph">${E(cls)}${sch ? ", " : ""}</span>` : ""}${E(sch)}</p>${v.about ? `<p class="ab">${E(v.about)}</p>` : ""}</div>${cls ? `<b class="pf3-cls" aria-label="Класс ${E(cls)}">${E(cls)}</b>` : ""}
+      <div class="pf3-act"><button type="button" class="pf3-b" data-pf3="edit">${I.pen}Изменить</button><button type="button" class="pf3-b" data-pf3="go" data-v="settings">${I.set}Настройки</button></div></section>
+    <div class="pf3-g"><div class="pf3-col">${SH.mon ? (lyc() ? mon() : tests()) : ""}${avg}</div><div class="pf3-col">${goal}${lib}${about}</div></div>`;
+  }
+
+  /* ---------- настройки ---------- */
+  const NTL = [["grade", "Новые оценки", "сразу, как поставил учитель"], ["hw", "Домашка", "новое задание и напоминание за день"], ["test", "Контрольные", "за 3 дня и накануне"], ["sched", "Замены в расписании", "отмены и переносы уроков"], ["chat", "Сообщения", "ответы вам и новые чаты"]];
+  const SEC = [["me", "Обо мне"], ["acc", "Аккаунт"], ["nt", "Уведомления"], ["view", "Вид"]];
+  const ACC = [["orange", "#C25E3A", "Оранжевый"], ["rose", "#D0457A", "Розовый"], ["violet", "#7D58E0", "Фиолетовый"], ["blue", "#2F6BFF", "Синий"], ["green", "#16966A", "Зелёный"]];
+  const LK = `<span class="pf3-lk">${I.lock}меняется через поддержку</span>`;
+  const tile = (ic, t, s, ok, b, attr = "") => `<div class="pf3-tl" ${attr}><div class="pf3-th"><span class="pf3-ti">${ic}</span><span><b>${t}</b><small class="${ok ? "pf3-ok" : ""}">${s}</small></span></div>${b}</div>`;
+  const subjList = () => Object.values(DATA.subjects).filter(x => x.graded !== false).map(x => x.name).sort((a, b) => a.localeCompare(b, "ru"));
+  const bdText = v => { if(!v) return "не указан"; const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${+m[3]} ${MG[+m[2] - 1]} ${m[1]}` : E(v); };
+  function account(){
+    const u = U() || {}, nm = typeof window.__ydFidName === "string" ? window.__ydFidName : (/iPhone|iPad/.test(navigator.userAgent) ? "Face ID" : "Вход по ключу");
+    const fid = u.hasPasskey ? tile(I.fid, nm, "подключено", 1, LK) : tile(I.fid, nm, "не подключено", 0, `<button type="button" class="pf3-b s pri" data-yd-pk="new">Подключить</button>`, "data-acr-pk");
+    const mx = `<img src="images/max.svg" alt="" width="36" height="36" style="display:block;border-radius:11px">`;
+    const max = u.max ? tile(mx, "MAX", "привязан", 1, LK) : tile(mx, "MAX", "не привязан", 0, `<button type="button" class="pf3-b s pri" data-yd-mx="on">Привязать</button><p class="acr-e" role="alert" hidden></p>`, "data-acr-mx");
+    const mail = u.email ? tile(I.mail, "Почта", E(u.email), 0, LK) : tile(I.mail, "Почта", "не указана", 0, `<button type="button" class="pf3-b s" data-yd-ways="m">Указать</button>`);
+    const dev = tile(I.dev, "Устройства", "где вы вошли", 0, `<button type="button" class="pf3-b s" data-yd-dev="">Показать</button>`);
+    return `<section class="pf3-c" id="pf3-s-acc"><div class="pf3-h"><h2>Аккаунт</h2></div><p class="pf3-note" style="margin:-6px 0 12px!important">Способ входа и почта задаются один раз. Поменять их можно только через поддержку. Устройствами управляете сами.</p>
+      <div class="pf3-tg">${fid}${max}${mail}${dev}</div>
+      <div class="pf3-rs">${row('data-yd-help="Сменить способ входа или почту"', "Написать в поддержку", "сменить способ входа или почту, ошибка, вопрос", I.help)}</div>
+      ${PF.out ? `<div class="pf3-oq"><span>Выйти из аккаунта на этом устройстве?</span><button type="button" class="pf3-b s" data-pf3="out">Остаться</button><button type="button" class="pf3-b s dng" data-yd-out>Выйти</button></div>` : `<button type="button" class="pf3-b pf3-wide dngs" data-pf3="out">${I.out}Выйти из аккаунта</button>`}</section>`;
+  }
+  function settings(){
+    const v = pv(), p = DR = DR || { phone: v.phone || "", tg: v.tg || "", about: v.about || "", fav: [...(v.fav || [])] }, cls = clsOf(), sch = DATA.school || "";
+    const f = (k, l, t, ph) => `<label class="pf3-f"><span>${l}</span><input class="pf3-in" id="pf3-${k}" data-f="${k}" type="${t}" value="${E(p[k])}" placeholder="${ph}" autocomplete="off"></label>`;
+    const me = PF.meOpen ? `
+        <div class="pf3-ph">${ava()}<div><b>${E(nameOf())}</b><span class="pf3-m">${E([cls, sch].filter(Boolean).join(", "))}</span></div></div>
+        <div class="pf3-fs">${f("phone", "Телефон", "tel", "+7")}${f("tg", "Telegram", "text", "@имя")}<label class="pf3-f w"><span>О себе</span><textarea class="pf3-in" id="pf3-about" data-f="about" maxlength="240" placeholder="Коротко: увлечения, чем гордитесь">${E(p.about)}</textarea></label>
+          <div class="pf3-f w"><span>Любимые предметы</span><div class="pf3-chs">${subjList().map(s => `<button type="button" aria-pressed="${p.fav.includes(s)}" data-pf3="fav" data-v="${E(s)}">${E(s)}</button>`).join("")}</div></div></div>
+        <p class="pf3-note">Имя, класс и дату рождения меняет школа. Телефон и Telegram видят только учителя и администрация.</p>
+        <div class="pf3-save"><button type="button" class="pf3-b" data-pf3="cancel">${PF.dirty ? "Отменить" : "Свернуть"}</button><button type="button" class="pf3-b pri" data-pf3="save" ${PF.dirty ? "" : "disabled"}>Сохранить</button></div>`
+      : `<div class="pf3-ph">${ava()}<div><b class="nm">${E(nameOf())}</b><span class="pf3-m">${E([cls, sch].filter(Boolean).join(", "))}</span></div></div>
+        <dl class="pf3-dl"><div><dt>Телефон</dt><dd>${E(v.phone) || "не указан"}</dd></div><div><dt>Telegram</dt><dd>${E(v.tg) || "не указан"}</dd></div><div><dt>День рождения</dt><dd>${bdText(v.bd)}</dd></div><div><dt>Любимые предметы</dt><dd>${E((v.fav || []).join(", ")) || "не выбраны"}</dd></div></dl>
+        <button type="button" class="pf3-b pf3-wide" data-pf3="meOpen">${I.pen}Изменить профиль</button>`;
+    let th = "light", ac = "orange", sc = "orig", sv = "compact", mo = "on";
+    try { th = PREF.theme; ac = PREF.accent; sc = SCALE; sv = SCHED_VIEW; mo = PREF.motion; } catch(_) {}
+    const adm = (U() || {}).role === "admin";
+    const Q1 = ["20:00", "21:00", "22:00", "23:00"], Q2 = ["06:00", "07:00", "08:00"];
+    return `<div class="pf3-top"><button type="button" class="pf3-back" data-pf3="go" data-v="profile" aria-label="Назад в профиль">${I.l}</button><h1>Настройки</h1></div>
+    <div class="pf3-anc">${SEC.map(([k, t]) => `<button type="button" data-pf3="anc" data-v="${k}">${t}</button>`).join("")}</div>
+    <div class="pf3-g eq"><div class="pf3-col">
+      <section class="pf3-c" id="pf3-s-me"><div class="pf3-h"><h2>Обо мне</h2></div>${me}</section>
+      <section class="pf3-c gr" id="pf3-s-view"><div class="pf3-h" style="margin-bottom:4px"><h2>Вид</h2></div><div class="pf3-rs">
+        ${line("Тема", "", seg("theme", [["light", "Светлая"], ["dark", "Тёмная"], ["system", "Авто"]], th, "Тема", 1), "stk")}
+        <div class="pf3-r stk"><span>Цвет приложения<small>кнопки, ссылки и выделение</small></span><div class="pf3-cl" role="radiogroup" aria-label="Цвет приложения">${ACC.map(([k, c, t]) => `<button type="button" role="radio" aria-checked="${k === ac}" aria-label="${t}" data-pf3="accent" data-v="${k}" style="--c:${c}"></button>`).join("")}</div></div>
+        ${lyc() ? line("Шкала оценок", "", seg("scale", [["orig", "10 баллов"], ["s5", "5 баллов"]], sc === "s5" ? "s5" : "orig", "Шкала оценок", 1), "stk") : ""}
+        ${line("Расписание открывать", "", seg("sched", [["compact", "По дням"], ["week", "Всю неделю"]], sv, "Расписание", 1), "stk")}
+        ${line("Анимации", "плавные переходы и появление окон", sw("motion", mo !== "off", "Анимации"))}
+        <div class="pf3-r stk"><span>Что показывать в профиле<small>скрытое можно вернуть здесь же</small></span><div class="pf3-chs">${[["mon", lyc() ? "Мониторинги" : "Контрольные"], ["goal", "Моя цель"], ["lib", "Библиотека"], ["avg", "Средний балл"], ["about", "Обо мне"]].map(([k, t]) => `<button type="button" aria-pressed="${!!SH[k]}" data-pf3="show" data-v="${k}">${t}</button>`).join("")}</div></div></div>
+        ${adm ? `<p class="pf3-more">Для администратора: <button type="button" data-go="settings">все настройки</button></p>` : ""}</section>
+      </div><div class="pf3-col">
+      ${account()}
+      <section class="pf3-c gr" id="pf3-s-nt"><div class="pf3-h" style="margin-bottom:4px"><h2>Уведомления</h2></div><div class="pf3-rs">${NTL.map(([k, t, s]) => line(t, s, sw("nt.ev." + k, NT.ev[k], t))).join("")}
+        ${line("Не беспокоить ночью", "", `<span class="pf3-tm" style="flex:none" ${NT.quiet ? "" : "hidden"}>с <select class="pf3-in" id="pf3-q1" aria-label="Начало">${Q1.map(t => `<option ${t === NT.qf ? "selected" : ""}>${t}</option>`).join("")}</select> до <select class="pf3-in" id="pf3-q2" aria-label="Конец">${Q2.map(t => `<option ${t === NT.qt ? "selected" : ""}>${t}</option>`).join("")}</select></span>` + sw("nt.quiet", NT.quiet, "Не беспокоить ночью"), "stk")}</div></section>
+      </div></div>`;
+  }
+
+  /* ---------- рисование ---------- */
+  function chart(){
+    const e = document.querySelector("#profile .pf3-ch"); if(!e) return;
+    const pts = series(perOf()); if(!pts) return;
+    const a = pts.map(x => SCALE === "s5" ? x.a5 : x.a), W = e.clientWidth, H = e.clientHeight; if(!W) return;
+    const mn = Math.min(...a), mx = Math.max(...a), pd = Math.max(.1, (mx - mn) * .25), lo = mn - pd, hi = mx + pd, L = 6, R = W - 10, B = H - 24;
+    const xy = a.map((v, i) => [L + i / (a.length - 1) * (R - L), 8 + (1 - (v - lo) / (hi - lo)) * (B - 8)]);
+    let d = `M${xy[0][0].toFixed(1)} ${xy[0][1].toFixed(1)}`; for(let i = 1; i < xy.length; i++){ const [x0, y0] = xy[i - 1], [x1, y1] = xy[i], c = ((x0 + x1) / 2).toFixed(1); d += `C${c} ${y0.toFixed(1)} ${c} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+    const z = xy[xy.length - 1], mid = pts[Math.floor(pts.length / 2)].d;
+    e.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    e.innerHTML = `<path class="gl" d="M0 ${B}H${W}"/><path class="ar" d="${d}L${z[0].toFixed(1)} ${B}L${L} ${B}Z"/><path class="ln" d="${d}"/><circle class="pt" cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="6"/><text x="0" y="${H - 5}">${dLong(pts[0].d)}</text><text x="${W / 2}" y="${H - 5}" text-anchor="middle">${dLong(mid)}</text><text x="${W}" y="${H - 5}" text-anchor="end">сегодня</text>`;
+  }
+  function render(top){
+    const el = document.getElementById("profile"); if(!el) return;
+    const ae = document.activeElement, key = ae && ae.dataset && ae.dataset.pf3 ? `[data-pf3="${ae.dataset.pf3}"]` + (ae.dataset.v ? `[data-v="${CSS.escape(ae.dataset.v)}"]` : "") : ae && ae.id && el.contains(ae) ? "#" + ae.id : "";
+    const hd = el.querySelector(":scope > .view-head");
+    el.innerHTML = `<div class="pf3">${PF.view === "settings" ? settings() : profile()}</div>`;
+    if(hd && PF.view === "profile") el.prepend(hd);
+    requestAnimationFrame(chart);
+    if(key && !top){ const f = el.querySelector(key); if(f) try { f.focus({ preventScroll: true }); } catch(_) {} }
+    if(top) scrollTo(0, 0);
+  }
+  const dirty = () => { if(PF.dirty) return; PF.dirty = true; const s = document.querySelector('#profile [data-pf3="save"]'), c = document.querySelector('#profile [data-pf3="cancel"]'); if(s) s.disabled = false; if(c) c.textContent = "Отменить"; };
+  /* выбор в сегменте — на месте: библиотека стекла двигает каплю по aria-selected */
+  const segPick = b => b.parentElement.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  function act(k, v, b){
+    if(k === "anc"){ const s = document.getElementById("pf3-s-" + v); if(s) s.scrollIntoView({ behavior: document.documentElement.dataset.motion === "off" ? "auto" : "smooth" }); return; }
+    if(k === "go" || k === "edit"){ PF.view = k === "edit" ? "settings" : v; PF.meOpen = k === "edit"; PF.out = false; if(PF.view === "profile"){ DR = null; PF.dirty = false; } render(true); if(k === "edit" && innerWidth > 600){ const a = document.getElementById("pf3-about"); if(a) a.focus({ preventScroll: true }); } return; }
+    /* настройки вида: меняем на месте */
+    if(k === "theme" || k === "scale" || k === "sched"){ segPick(b); apply(k, v); return; }
+    if(k === "accent"){ document.querySelectorAll('#profile [data-pf3="accent"]').forEach(x => x.setAttribute("aria-checked", String(x === b))); apply("accent", v); return; }
+    if(k === "show"){ SH[v] = SH[v] ? 0 : 1; shSave(); b.setAttribute("aria-pressed", String(!!SH[v])); return; }
+    if(k === "fav"){ DR.fav = DR.fav.includes(v) ? DR.fav.filter(x => x !== v) : [...DR.fav, v]; b.setAttribute("aria-pressed", String(DR.fav.includes(v))); dirty(); return; }
+    if(k === "per"){ PF.per = v; }
+    else if(k === "mon") PF.mon = +v;
+    else if(k === "goalEd") PF.goalEd = !PF.goalEd;
+    else if(k === "out") PF.out = !PF.out;
+    else if(k === "meOpen") PF.meOpen = true;
+    else if(k === "save"){ PED.v = { ...PED.v, phone: DR.phone.trim(), tg: DR.tg.trim(), about: DR.about.trim(), fav: DR.fav }; pedSave(); DR = null; PF.dirty = false; PF.meOpen = false; toast("Профиль сохранён"); }
+    else if(k === "cancel"){ DR = null; PF.dirty = false; PF.meOpen = false; }
+    else return;
+    render();
+  }
+  function onSwitch(k, val){
+    if(k === "motion"){ apply("motion", val ? "on" : "off"); return; }
+    if(k === "nt.quiet"){ if(!!NT.quiet !== val) apply("nt", "quiet"); const t = document.querySelector("#profile .pf3-tm"); if(t) t.hidden = !NT.quiet; return; }
+    if(k.startsWith("nt.ev.")){ const e = k.slice(6); if(!!NT.ev[e] !== val) apply("nt", "ev." + e); }
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#profile .pf3 [data-pf3]"); if(!b || b.matches("input")) return;
+    e.stopPropagation(); act(b.dataset.pf3, b.dataset.v, b);
+  });
+  document.addEventListener("change", e => {
+    const t = e.target; if(!t.closest || !t.closest("#profile .pf3")) return;
+    if(t.matches('input[type=checkbox][data-pf3]')) return onSwitch(t.dataset.pf3, t.checked);
+    if(t.id === "pf3-gs" || t.id === "pf3-gg"){ const g = goalOf(); PED.v = { ...PED.v, goalS: t.id === "pf3-gs" ? t.value : (g ? g.r.id : ""), goalG: t.id === "pf3-gg" ? +t.value : (g ? g.g : 0) }; if(t.id === "pf3-gs") delete PED.v.goalG; pedSave(); render(); return; }
+    if(t.id === "pf3-q1"){ NT.qf = t.value; ntSave(); } if(t.id === "pf3-q2"){ NT.qt = t.value; ntSave(); }
+  });
+  /* стекло: перетаскивание капли по сегменту тоже выбирает */
+  document.addEventListener("glass:change", e => { const it = e.detail && e.detail.item; if(!it || !it.closest || !it.closest("#profile .pf3-seg") || it.getAttribute("aria-selected") === "true") return; act(it.dataset.pf3, it.dataset.v, it); });
+  document.addEventListener("input", e => { const f = e.target.dataset && e.target.dataset.f; if(f && DR && e.target.closest("#profile .pf3")){ DR[f] = e.target.value; dirty(); } });
+  addEventListener("resize", () => { if(state.tab === "profile" && PF.view === "profile") chart(); });
+
+  const _rp = renderProfile;
+  renderProfile = function(){
+    if(!on()) return _rp.apply(this, arguments);
+    if(HOLD && PF.view === "settings" && document.querySelector("#profile .pf3")) return;
+    try { render(); } catch(err) { try { console.warn("pf3", err); } catch(_) {} return _rp.apply(this, arguments); }
+  };
+  /* «Профиль» в меню, кнопка в шапке и аватар на главной всегда ведут на первую страницу профиля */
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest('#tab-profile, .bnav [data-tab="profile"], [data-bn="profile"], [data-bs="profile"], .hd-prof, [data-go="profile"]');
+    if(t && !t.closest("#profile .pf3")){ PF.view = "profile"; PF.out = false; }
+  }, true);
+  window.__pf3 = { PF, render, on };
+  /* профиль рисуется при запуске, до этого блока, и при переходе на вкладку не перерисовывается: рисуем сами */
+  const _st = showTab;
+  showTab = function(t){ const r = _st.apply(this, arguments); try { if(t === "profile" && on()) render(true); } catch(_) {} return r; };
+  try { if(on()) render(); } catch(_) {}
+})();
 </script>
 </body></html>
