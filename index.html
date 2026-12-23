@@ -6058,7 +6058,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
   window.yadroIcs = API + "?ics=";
-  window.yadroApi = function(a, b){ return /^(data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(day_feed$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -17085,7 +17085,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "736";
+const BUILD = "737";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26606,7 +26606,9 @@ function p4TestCard(){
   return `<button type="button" class="p4-cd p4-kr1 p4-bad" data-cal-test="${isoDate(t.d)}">${p4Tag(t)}<span class="p4-mid"><span class="p4-s">${esc(subjName(t.s))}</span><span class="p4-m p4-sm">${WD[t.d.getDay()]}, ${t.d.getDate()} ${MS[t.d.getMonth()]}${t.topic ? " · " + esc(t.topic) : ""}</span></span><span class="p4-r p4-p p4-sm">${p4Rel(t.d)}</span></button>`;
 }
 function p4AnnCard(forKid){
-  let an = null; try { const msgs = (typeof chatMsgs === "function" ? chatMsgs("klass") : []) || []; an = msgs.slice().reverse().find(m => m.f === "them" && m.x); } catch(_) {}
+  if(typeof s43On === "function" && s43On()) return "";   // сообщения уже стоят в ленте
+  let an = null; try { if(rchLive()){ const c = RCH.chats.find(x => x.kind === "c" && x.last && x.last.by !== RCH.me); if(!c) return ""; an = { f: "them", x: c.last.x, who: c.last.nm, t: c.last.t }; } } catch(_) {}
+  if(!an) try { const msgs = (typeof chatMsgs === "function" ? chatMsgs("klass") : []) || []; an = msgs.slice().reverse().find(m => m.f === "them" && m.x); } catch(_) {}
   if(!an) return "";
   const who = an.who || "Классный руководитель", ini = who.split(/\s+/).map(x => x[0] || "").join("").slice(0, 2).toUpperCase();
   const t = String(an.x).split(/(?<=[.!?])\s/)[0].slice(0, 90);
@@ -26641,11 +26643,14 @@ function p4ComText(key){ return (GN.cm || {})[key] || ""; }
 function p4NewGrades(kidName){
   const wk = addDays(TODAY, -3), L = gnKeys().filter(x => x.g.date >= wk).sort((a, b) => b.g.date - a.g.date).slice(0, 4);
   if(!L.length) return `<section class="p4-cd"><div class="p4-ch"><b>Новые оценки</b><button type="button" class="p4-r p4-p p4-lnk" data-go="grades">Все</button></div><p class="p4-m p4-sm" style="margin:4px 0 8px">За 3 дня оценок нет.</p></section>`;
+  return `<section class="p4-cd"><div class="p4-ch"><b>Новые оценки</b><span class="p4-m">за 3 дня</span><button type="button" class="p4-r p4-p p4-lnk" data-go="grades">Все</button></div>${L.map(x => p4GradeRow(x, kidName)).join("")}</section>`;
+}
+/* оценка с сердечком и быстрым комментарием родителя */
+function p4GradeRow(x, kidName){
   const par = p4Role() === "parent";
   const QC = ["Молодец!", "Горжусь", "Так держать", "Уважение"];
-  const row = x => { const liked = !!GN.likes[x.key], c = p4ComText(x.key), open = P4.com === x.key;
-    return `<div class="p4-pg"><span class="p4-pgv ${x.g.v <= 4 ? "lo" : ""}">${p4Gr(x.g)}</span><button type="button" class="p4-mid p4-pgb" ${par ? `data-p4-com="${esc(x.key)}" aria-expanded="${open}"` : ""}><span class="p4-s">${esc(subjName(x.sid))}</span><span class="p4-m p4-sm">${esc([x.g.label, p4Rel(x.g.date) || x.g.date.getDate() + " " + MS[x.g.date.getMonth()]].filter(Boolean).join(" · "))}</span>${c && !open ? `<span class="p4-cm">«${esc(c)}»</span>` : ""}</button>${par ? `<button type="button" class="p4-hrt ${liked ? "on" : ""}" data-gn-like="${esc(x.key)}" aria-pressed="${liked}" aria-label="${liked ? "Убрать сердечко" : "Поставить сердечко"}">${P4I.heart}</button>` : liked ? `<span class="p4-hrt on">${P4I.heart}</span>` : ""}</div>${open ? `<div class="p4-qc"><div class="p4-qcl p4-m">Быстрый комментарий</div><div class="p4-qcc">${QC.map(q => `<button type="button" class="${c === q ? "on" : ""}" data-p4-qc="${esc(q)}">${q}</button>`).join("")}<button type="button" class="p4-qcp" data-p4-qc-own>${P4I.pen}Свой</button></div>${c ? `<div class="p4-qcs"><span class="p4-m">Вы:</span> ${esc(c)} <span class="p4-m">· ${esc(kidName || "ребёнок")} увидит под оценкой</span> <button type="button" class="p4-lnk p4-p" data-p4-qc="">Убрать</button></div>` : ""}</div>` : ""}`; };
-  return `<section class="p4-cd"><div class="p4-ch"><b>Новые оценки</b><span class="p4-m">за 3 дня</span><button type="button" class="p4-r p4-p p4-lnk" data-go="grades">Все</button></div>${L.map(row).join("")}</section>`;
+  const liked = !!GN.likes[x.key], c = p4ComText(x.key), open = P4.com === x.key;
+  return `<div class="p4-pg"><span class="p4-pgv ${x.g.v <= 4 ? "lo" : ""}">${p4Gr(x.g)}</span><button type="button" class="p4-mid p4-pgb" ${par ? `data-p4-com="${esc(x.key)}" aria-expanded="${open}"` : ""}><span class="p4-s">${esc(subjName(x.sid))}</span><span class="p4-m p4-sm">${esc([x.g.label, p4Rel(x.g.date) || x.g.date.getDate() + " " + MS[x.g.date.getMonth()]].filter(Boolean).join(" · "))}</span>${c && !open ? `<span class="p4-cm">«${esc(c)}»</span>` : ""}</button>${par ? `<button type="button" class="p4-hrt ${liked ? "on" : ""}" data-gn-like="${esc(x.key)}" aria-pressed="${liked}" aria-label="${liked ? "Убрать сердечко" : "Поставить сердечко"}">${P4I.heart}</button>` : liked ? `<span class="p4-hrt on">${P4I.heart}</span>` : ""}</div>${open ? `<div class="p4-qc"><div class="p4-qcl p4-m">Быстрый комментарий</div><div class="p4-qcc">${QC.map(q => `<button type="button" class="${c === q ? "on" : ""}" data-p4-qc="${esc(q)}">${q}</button>`).join("")}<button type="button" class="p4-qcp" data-p4-qc-own>${P4I.pen}Свой</button></div>${c ? `<div class="p4-qcs"><span class="p4-m">Вы:</span> ${esc(c)} <span class="p4-m">· ${esc(kidName || "ребёнок")} увидит под оценкой</span> <button type="button" class="p4-lnk p4-p" data-p4-qc="">Убрать</button></div>` : ""}</div>` : ""}`;
 }
 function p4HomeParentOne(k){
   const nm = parFirst(k.name) || DATA.studentName || "Ребёнок", S = p4TodayState(), last = S.L.length ? S.L[S.L.length - 1] : null;
@@ -26670,9 +26675,9 @@ function p4HomeParentMany(KS){
     let hwT = ""; if(mine){ const nd = p4NextDay(TODAY) || addDays(TODAY, 1), H = HW.filter(h => key(h.dueD) === key(nd)), dn = H.filter(isDone).length; hwT = H.length ? `<div class="p4-khw">${p4Ring(dn, H.length, col)}<span><b>${dn}/${H.length}</b><span class="p4-m">домашка</span></span></div>` : `<div><span class="p4-m">Домашка</span><b>—</b><span class="p4-m">на завтра</span></div>`; }
     else { const N = ((PARD[k.id] || {}).N || []).filter(g => g.date >= addDays(TODAY, -7)).length; hwT = `<div><span class="p4-m">Пропуски</span><b>${N}</b><span class="p4-m">за неделю</span></div>`; }
     const t = mine ? TESTS.find(x => diff(x.d) >= 0 && diff(x.d) <= 7) : null;
-    return `<section class="p4-cd p4-kc"><button type="button" class="p4-kh" style="background:${soft}" data-par-kid="${i}"><span class="p4-av" style="background:${col}">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="p4-mid"><b>${esc(parFirst(k.name))} <span class="p4-m p4-sm p4-n">${esc(k.cls || "")}</span></b><span class="p4-sm" style="color:${col}">${esc(st ? st.t : (PARD[k.id] ? "Откройте, чтобы увидеть день" : "Загружаем…"))}</span></span><span class="p4-m p4-go">›</span></button>${tl}
+    return `<section class="p4-cd p4-kc"><button type="button" class="p4-kh" style="background:${soft}" data-par-kid="${i}"><span class="p4-av" style="background:${col}">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="p4-mid"><b>${esc(parFirst(k.name))} <span class="p4-m p4-sm p4-n">${esc(k.cls || "")}</span></b><span class="p4-sm" style="color:${col}">${esc(st ? st.t : ((typeof s43New === "function" && s43New(k.id)) ? s43New(k.id) : PARD[k.id] ? "Откройте, чтобы увидеть день" : "Загружаем…"))}</span></span><span class="p4-m p4-go">›</span></button>${tl}
       <div class="p4-kt3"><div><span class="p4-m">Средний</span><b>${avg != null ? daL(q) : "—"}</b>${tr != null && Math.abs(tr) >= 0.01 ? `<span class="${tr > 0 ? "p4-up" : "p4-dn"}">${tr > 0 ? "↑" : "↓"} ${Math.abs(tr).toFixed(2).replace(".", ",")}</span>` : `<span class="p4-m">за четверть</span>`}</div><div><span class="p4-m">Новые</span><span class="p4-kgv">${nw.length ? nw.map(g => `<b class="${g.v >= 8 ? "gh" : g.v <= 5 ? "gl" : ""}">${p4Gr(g)}</b>`).join("") : "<b>—</b>"}</span><span class="p4-m">за 2 дня</span></div>${hwT}</div>
-      ${t ? `<div class="p4-kkr">${p4Tag(t)}<span class="p4-mid">${esc(subjName(t.s))}, ${WD[t.d.getDay()]} ${t.d.getDate()} ${MS[t.d.getMonth()]}</span><span class="p4-p p4-sm">${p4Rel(t.d)}</span></div>` : ""}</section>`;
+      ${t ? `<div class="p4-kkr">${p4Tag(t)}<span class="p4-mid">${esc(subjName(t.s))}, ${WD[t.d.getDay()]} ${t.d.getDate()} ${MS[t.d.getMonth()]}</span><span class="p4-p p4-sm">${p4Rel(t.d)}</span></div>` : ""}${typeof s43Kid === "function" ? s43Kid(k, i) : ""}</section>`;
   }).join("");
   return `<div class="p4">${p4Hd(`Мои дети<small>${WDL[TODAY.getDay()].toLowerCase()}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}</small>`)}${cards}${p4AnnCard(parFirst((parKid() || {}).name))}</div>`;
 }
@@ -27002,6 +27007,131 @@ document.addEventListener("click", async e => {
   if((b = g("[data-s42-get]"))) return s42Get(b.dataset.s42Get); if((b = g("[data-s42-go]"))) return s42Go(b);
   if((b = g("[data-s42]"))){ const a = b.dataset.s42, u = window.__ydUser || {}; if(a === "in") return s42In(); if(a === "out") return s42Out({ cls: s40Cls() }, s40Cls()); if(a === "me") return s42Out({ child: u.id }, u.name || "Мои данные"); if(a === "kid"){ const k = parKid() || {}; return s42Out({ child: k.id }, k.name || "Ребёнок"); }
     if(a === "esia"){ b.disabled = true; try { if(u.esia){ await window.yadroApi("esia_unbind"); u.esia = false; tgToast("Госуслуги отвязаны"); b.textContent = "Привязать"; b.disabled = false; } else window.yadroEsia(true); } catch(x) { b.disabled = false; tgToast(x.message); } } }
+});
+</script>
+<style id="s43-css">
+.s43-d{font-size:12.5px;color:var(--muted);margin:8px 0 0}.s43-d:first-child{margin-top:0}
+.s43-i,.p4 .s43-i{display:flex;align-items:center;gap:12px;width:100%;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.s43-i+.s43-i,.p4-pg+.s43-i,.s43-i+.p4-pg,.p4-qc+.s43-i,.s43-r+.s43-r,.p4 .s43-i+.s43-i,.p4 .p4-pg+.s43-i,.p4 .p4-qc+.s43-i,.p4 .s43-r+.s43-r{border-top:1px solid var(--line)}
+.s43-g{width:28px;flex:none;display:grid;place-items:center;font-size:20px;line-height:24px;color:var(--ink);font-variation-settings:"wght" 560}
+.s43-g.lo{color:#B85F0E}[data-theme=dark] .s43-g.lo,[data-theme=dark] .p4-pgv.lo{color:#E89A4C}.s43-g.n{color:var(--bad)}.s43-g.ic{color:var(--pen)}
+.s43-g svg{width:20px;height:20px}.s43-g span{display:inline-block}.s43-g sub{font-size:11px;vertical-align:-3px}
+.s43-t{min-width:0;flex:1}.s43-t b{display:block;font-size:15px;line-height:20px;font-weight:inherit;font-variation-settings:"wght" 460}
+.s43-t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:17px;color:var(--muted);overflow-wrap:anywhere}
+.s43-dot{width:8px;height:8px;border-radius:50%;background:var(--pen);flex:none}
+.s43-0{margin:4px 0 6px;font-size:14px;color:var(--muted)}
+.s43-r,.p4 .s43-r{display:grid;grid-template-columns:minmax(0,1fr) 56px auto;column-gap:10px;align-items:center;width:100%;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.s43-a{min-width:46px;text-align:right;font-size:16px;line-height:19px;font-variant-numeric:tabular-nums;font-variation-settings:"wght" 540}
+.s43-a small{display:block;font-size:11.5px;line-height:14px;font-variation-settings:"wght" 400}.s43-up{color:var(--good)}.s43-dn{color:#B85F0E}[data-theme=dark] .s43-dn{color:#E89A4C}
+.s43-m,.p4 .s43-m{display:block;margin:4px auto 2px;padding:6px 14px;border:0;background:none;color:var(--pen);font:inherit;font-size:13.5px;cursor:pointer;border-radius:14px}
+.s43-k{padding:0 14px 8px}.s43-k .s43-d{margin:0}
+.s43-i:focus-visible,.s43-r:focus-visible,.s43-m:focus-visible,.s43-h:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:10px}
+.s43-p{padding:16px 20px}.s43-h{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0 0 12px}
+.s43-h b{display:block;font-size:18px;font-weight:inherit;font-variation-settings:"wght" 540}.s43-h small{color:var(--muted);font-size:13.5px}.s43-h>i{margin-left:auto;font-style:normal;color:var(--muted);font-size:22px}
+.s43-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.s43-c h3{margin:0 0 2px;font-size:14.5px;font-weight:inherit;font-variation-settings:"wght" 540}.s43-c h3:not(:first-child){margin-top:14px}
+@media(max-width:820px){.s43-c{grid-template-columns:1fr;gap:16px}}
+</style>
+<script id="s43">
+/* сборка 737: главный экран родителя — лента «что нового сегодня» по каждому ребёнку (сервер v43, day_feed), рядом средний, динамика и подсказка до порога.
+   Пока сервер ленту не отдал, остаётся прежний экран. Рейтинга в классе нет */
+const S43 = { j: null, at: 0, sig: "", busy: false, off: false, all: "" };
+const s43On = () => { try { return !!S43.j && ME_ROLE === "parent" && !VA.role; } catch(_) { return false; } };
+async function s43Load(){
+  try { if(ME_ROLE !== "parent" || VA.role || S43.off || S43.busy || Date.now() - S43.at < 110000 || typeof window.yadroApi !== "function") return; } catch(_) { return; }
+  S43.busy = true; S43.at = Date.now();
+  try { const j = await window.yadroApi("day_feed", {}), sig = JSON.stringify(j); if(sig !== S43.sig){ S43.sig = sig; S43.j = j; if(document.getElementById("overview")) renderOverview(); } }
+  catch(e) { if(/Неизвестное действие/.test(String(e && e.message))) S43.off = true; }
+  S43.busy = false;
+}
+setInterval(() => { if(!document.hidden && state.tab === "overview") s43Load(); }, 120000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden && state.tab === "overview") s43Load(); });
+
+const S43_SW = p4S('<path d="M5 8.5h13M14.5 5 18 8.5l-3.5 3.5M19 15.5H6M9.5 12 6 15.5 9.5 19"/>');
+const s43D = iso => { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, m - 1, d); };
+const s43When = d => { const n = diff(d); return n === -1 ? "вчера" : (n >= 0 && n <= 2 ? p4Rel(d) : d.getDate() + " " + MS[d.getMonth()]); };
+const s43Name = (F, s) => (DATA.subjects[s] && DATA.subjects[s].name) || (F && F.names && F.names[s]) || subjName(s);
+const s43Low = t => t.charAt(0).toLowerCase() + t.slice(1);
+const s43Of = id => (s43On() && S43.j.kids.find(k => k.id === id)) || null;
+const s43Row = (g, cls, t, s, i, go, dot) => `<button type="button" class="s43-i" data-s43-go="${go}" data-s43-kid="${i}"><span class="s43-g ${cls}"><span>${g}</span></span><span class="s43-t"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span>${dot ? `<span class="s43-dot" role="img" aria-label="Не прочитано"></span>` : ""}</button>`;
+function s43Msg(x, i){ return { day: x.day, o: 5, h: s43Row(P4I.msg, "ic", x.cls ? "Чат класса " + x.cls : x.from || "Сообщение", (x.cls && x.nm ? x.nm.split(/\s+/).slice(0, 2).join(" ") + ": " : "") + x.x, i, "chats", x.unread) }; }
+/* записи ленты одного ребёнка; live — экран одного ребёнка на телефоне: у оценок есть сердечко и быстрый комментарий */
+function s43Items(F, i, live){
+  const out = [], used = new Set(), G = live && i === PK.i ? gnKeys() : [], nm = parFirst((parKids()[i] || {}).name);
+  F.abs.forEach(a => out.push({ day: a.day, o: 1, h: s43Row("н", "n", s43Name(F, a.s), a.d === a.day ? "Пропуск" : "Пропуск, " + s43When(s43D(a.d)), i, "grades") }));
+  F.grades.forEach(g => {
+    const x = G.find(y => y.sid === g.s && isoDate(y.g.date) === g.d && (y.g.k || "") === g.k && y.g.v === g.v && !used.has(y.key)), kd = KIND[g.k] || KIND[""];
+    if(x){ used.add(x.key); out.push({ day: g.day, o: 2, h: p4GradeRow(x, nm) }); return; }
+    out.push({ day: g.day, o: 2, h: s43Row(p4Gr({ v: g.v, w: kd.w }), g.v <= 4 ? "lo" : "", s43Name(F, g.s), [kd.label, g.topic, g.d === g.day ? "" : s43When(s43D(g.d))].filter(Boolean).join(" · "), i, "grades") });
+  });
+  F.ch.forEach(c => {
+    const n = s43Name(F, c.s), same = c.was && c.was.toLowerCase().startsWith(n.toLowerCase()), when = [s43When(s43D(c.d)), c.n ? c.n + " урок" : c.t].filter(Boolean).join(", "), now = [c.teacher, c.room].filter(Boolean).join(", ");
+    out.push({ day: c.day, o: 3, h: s43Row(S43_SW, "ic", c.off ? n + ": урок отменён" : !c.was ? n + ": новый урок" : same ? n + ": другой учитель или кабинет" : n + ": замена", c.off || !c.was ? when : when + (same ? (now ? ". " + now : "") : ". Было: " + c.was), i, "schedule") });
+  });
+  const H = {}; F.hw.forEach(h => (H[h.day] = H[h.day] || []).push(h));
+  Object.keys(H).forEach(d => { const L = H[d], S = [...new Set(L.map(h => s43Low(s43Name(F, h.s))))];
+    out.push({ day: d, o: 4, h: s43Row(P4I.bk, "ic", L.length === 1 ? "Задали: " + S[0] : `Задали ${p4Plural(L.length, ["задание", "задания", "заданий"])}`, L.length === 1 ? L[0].text + (L[0].due ? ". На " + s43When(s43D(L[0].due)) : "") : S.join(", "), i, "homework") }); });
+  const one = parKids().length < 2;
+  S43.j.msgs.forEach(x => { if(one || (x.cls && x.cls === F.cls)) out.push(s43Msg(x, i)); });
+  return out.sort((a, b) => b.day.localeCompare(a.day) || a.o - b.o);
+}
+const s43Day = d => { const n = diff(s43D(d)), x = s43D(d); return n === -1 ? "Вчера" : `${WDL[x.getDay()]}, ${x.getDate()} ${MG[x.getMonth()]}`; };
+function s43List(I, past){
+  const T = I.filter(x => x.day === S43.j.today); let h = T.length ? T.map(x => x.h).join("") : `<p class="s43-0">Сегодня пока ничего нового.</p>`;
+  if(past){ const lim = isoDate(addDays(s43D(S43.j.today), -3)); let d = ""; I.filter(x => x.day < S43.j.today && x.day >= lim).slice(0, 8).forEach(x => { if(x.day !== d){ d = x.day; h += `<p class="s43-d">${s43Day(d)}</p>`; } h += x.h; }); }
+  return h;
+}
+
+/* предметы четверти: средневзвешенный, как изменился за 2 недели, что нужно до следующей оценки. Считается по оценкам самого ребёнка */
+function s43Stats(k, i){
+  const by = {}, mine = i === PK.i && Object.keys(ALLG).some(s => (ALLG[s] || []).length);
+  if(mine) Object.keys(ALLG).forEach(s => { by[s] = ALLG[s] || []; }); else ((PARD[k.id] || {}).L || []).forEach(g => { (by[g.sid] = by[g.sid] || []).push(g); });
+  const F = s43Of(k.id), old = addDays(TODAY, -14);
+  return Object.keys(by).filter(s => !DATA.subjects[s] || DATA.subjects[s].graded !== false).map(s => {
+    const grades = by[s].filter(g => g.date >= CUR.s && g.date <= CUR.e).sort((a, b) => a.date - b.date); if(!grades.length) return null;
+    const sum = grades.reduce((a, g) => a + g.v * g.w, 0), w = grades.reduce((a, g) => a + g.w, 0), avg = sum / w, a5 = avg5(grades), P = grades.filter(g => g.date < old);
+    return { id: s, name: s43Name(F, s), grades, sum, w, avg, avg5: a5, att: grades.length >= MIN_GRADES, final: finS(avg, a5), tr: P.length && P.length < grades.length ? { d: avg - ppAvg(P), d5: a5 - avg5(P) } : null };
+  }).filter(Boolean).sort((a, b) => avK(a) - avK(b));
+}
+const s43Sh = v => SCALE === "s100" ? v * 10 : v;
+function s43Hint(st){
+  const p = planUp(st); if(!p) return "Выше уже некуда"; const t = "до «" + s43Sh(p.target) + "» ";
+  return cap(p.k === 1 ? t + (p.min <= (SCALE === "s5" ? 2 : 1) ? "хватит любой оценки" : "нужна оценка от " + s43Sh(p.min)) : p.k ? t + "нужно " + p4Plural(p.k, ["оценка", "оценки", "оценок"]) + " от " + s43Sh(p.min) : t + "больше пяти высших оценок подряд");
+}
+const s43Tr = tr => { if(!tr) return ""; const s = dda(Math.abs(tr.d), tr.d5 == null ? null : Math.abs(tr.d5)), up = dSgn(tr.d, tr.d5) > 0; return /^[0,.]+$/.test(s) ? "" : `<small class="${up ? "s43-up" : "s43-dn"}" aria-label="${up ? "вырос" : "снизился"} за 2 недели на ${s}">${up ? "↑" : "↓"} ${s}</small>`; };
+function s43Subj(k, i, n){
+  const S = s43Stats(k, i), all = S43.all === k.id; if(!S.length) return `<p class="s43-0">${i === PK.i || PARD[k.id] ? "В этой четверти оценок пока нет." : "Загружаем…"}</p>`;
+  return (all ? S : S.slice(0, n)).map(s => `<button type="button" class="s43-r" data-s43-go="grades" data-s43-kid="${i}"><span class="s43-t"><b>${esc(s.name)}</b><small>${esc(s43Hint(s))}</small></span>${p4Spark(s.grades, 56, 22)}<span class="s43-a">${da(s.avg, s.avg5)}${s43Tr(s.tr)}</span></button>`).join("") + (S.length > n ? `<button type="button" class="s43-m" data-s43-all="${esc(k.id)}" aria-expanded="${all}">${all ? "Свернуть" : "Все предметы: " + S.length}</button>` : "");
+}
+/* пробелы по темам приходят, только если их даёт тариф: иначе просто ничего нет */
+const s43Gaps = F => (F.gaps || []).map(g => `<div class="s43-r" style="cursor:default"><span class="s43-t"><b>${esc(g.topic)}</b><small>${esc(s43Name(F, g.s))}, ${p4Plural(g.n, ["оценка", "оценки", "оценок"])}</small></span><span></span><span class="s43-a">${da(g.avg, null)}</span></div>`).join("");
+
+/* телефон, экран одного ребёнка: лента и предметы вместо карточки «Новые оценки» */
+{ const was = p4NewGrades; p4NewGrades = function(nm){
+  s43Load(); const k = parKid(), F = k && p4Role() === "parent" && s43Of(k.id); if(!F) return was.apply(this, arguments);
+  const i = Math.max(0, parKids().indexOf(k)), card = (t, x, h) => `<section class="p4-cd"><div class="p4-ch"><b>${t}</b>${x}</div>${h}</section>`, gaps = s43Gaps(F);
+  return card("Что нового", `<span class="p4-m">сегодня</span>`, s43List(s43Items(F, i, true), true))
+    + card("Предметы", `<span class="p4-m">средний за четверть</span><button type="button" class="p4-r p4-p p4-lnk" data-go="grades">Оценки</button>`, s43Subj(k, i, 4)) + (gaps ? card("Повторить темы", "", gaps) : ""); }; }
+/* телефон, «Мои дети»: сегодняшнее каждого ребёнка внутри его карточки */
+function s43Kid(k, i){
+  s43Load(); const F = s43Of(k.id); if(!F) return ""; const T = s43Items(F, i).filter(x => x.day === S43.j.today), S = s43Stats(k, i).map(s => ({ s, p: planUp(s) })).filter(x => x.p && x.p.k === 1).sort((a, b) => a.p.gap - b.p.gap)[0];
+  return `<div class="s43-k"><p class="s43-d">Что нового сегодня</p>${T.length ? T.slice(0, 4).map(x => x.h).join("") : `<p class="s43-0">Пока ничего.</p>`}${T.length > 4 ? `<button type="button" class="s43-m" data-par-kid="${i}">Ещё ${T.length - 4}</button>` : ""}${S ? `<p class="s43-d" style="margin:6px 0 4px">Ближе всего к порогу: ${esc(s43Low(S.s.name))}, ${da(S.s.avg, S.s.avg5)}. ${esc(s43Hint(S.s))}.</p>` : ""}</div>`;
+}
+const s43New = id => { const F = s43Of(id), n = F ? s43Items(F, -1).filter(x => x.day === S43.j.today).length : 0; return !F ? "" : n ? "Новостей сегодня: " + n : "Сегодня пока без новостей"; };
+function s43Dm(){ const M = s43On() && parKids().length > 1 ? S43.j.msgs.filter(x => !x.cls || !S43.j.kids.some(k => k.cls === x.cls)) : []; return M.map(x => s43Msg(x, PK.i).h).join(""); }
+{ const was = p4HomeParentMany; p4HomeParentMany = function(){ const h = was.apply(this, arguments), m = s43Dm(), i = h.lastIndexOf("</div>"); return m ? h.slice(0, i) + `<section class="p4-cd"><div class="p4-ch"><b>Личные сообщения</b></div>${m}</section>` + h.slice(i) : h; }; }
+
+/* компьютер: у каждого ребёнка слева лента, справа предметы */
+{ const was = parHomeHtml; parHomeHtml = function(KS, ann){
+  s43Load(); if(!s43On() || !KS.length || !KS.every(k => s43Of(k.id))) return was.apply(this, arguments);
+  const dm = s43Dm();
+  return `${ovAlertHtml()}<div class="par-home">${KS.map((k, i) => { const F = s43Of(k.id), gaps = s43Gaps(F), P = [].concat(...s43Stats(k, i).map(s => s.grades));
+    return `<section class="panel s43-p"><button type="button" class="s43-h" data-par-kid="${i}"><span class="prof-ava pp-ka" aria-hidden="true">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span><b>${esc(ppShort(k.name) || "Ребёнок")}</b><small>${[k.cls, P.length ? "средний за четверть " + daL(P) : ""].filter(Boolean).map(esc).join(" · ")}</small></span><i aria-hidden="true">›</i></button>
+      <div class="s43-c"><div><h3>Что нового сегодня</h3>${s43List(s43Items(F, i), true)}</div><div><h3>Предметы</h3>${s43Subj(k, i, 5)}${gaps ? `<h3>Повторить темы</h3>${gaps}` : ""}</div></div></section>`; }).join("")}${dm ? `<section class="panel s43-p"><div class="s43-c" style="display:block"><h3>Личные сообщения</h3>${dm}</div></section>` : ""}${annGet().on ? ann || "" : ""}</div>`; }; }
+
+document.addEventListener("click", e => {
+  const g = s => e.target.closest && e.target.closest(s); let b;
+  if((b = g("[data-s43-all]"))){ S43.all = S43.all === b.dataset.s43All ? "" : b.dataset.s43All; renderOverview(); return; }
+  if((b = g("[data-s43-go]"))){ const i = +b.dataset.s43Kid; if(i !== PK.i) parPick(i); showTab(b.dataset.s43Go, true); }
 });
 </script>
 </body></html>
