@@ -252,18 +252,21 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
       const p = await open({ plain: true, w, ls: { "bai-theme": th } }), k = w + " " + th + ": ";
       const s = await p.evaluate(() => { const C = document.getElementById("yd-login"), wh = C && C.querySelector("a.wh"), c = C && C.querySelector(".c");
         return { land: !!document.getElementById("yd-land"), card: !!C && C.parentNode === document.body, v1: !!c && c.classList.contains("v1"), h: C && C.querySelector("#yd-h").textContent,
-          fld: !!C && !C.querySelector("#yd-em0") && !!C.querySelector("#yd-pk") && !!C.querySelector("#yd-mx"), wh: wh && wh.getAttribute("href"), inv: C && (C.querySelector("#yd-inv") || {}).textContent,
-          br: !!C && !!C.querySelector(":scope > .br + .c") && /Ядро/.test(C.querySelector(".br").textContent) && !!C.querySelector(".br svg"), ya: !!C && /Яндекс/.test(C.textContent), whBtn: !!wh && !!wh.querySelector("i svg") && wh.getBoundingClientRect().height >= 40,
+          fld: !!C && !C.querySelector("#yd-em0") && !!C.querySelector("#yd-pk") && !!C.querySelector("#yd-mx"), wh: wh && wh.getAttribute("href"), inv: C && (C.querySelector("#yd-na") || {}).textContent, big: !!C && parseFloat(getComputedStyle(C.querySelector(".br")).fontSize) >= 46,
+          br: !!C && !!C.querySelector(":scope > .br + .v4bs + .c") && /Ядро/.test(C.querySelector(".br").textContent) && !!C.querySelector(".br svg"), ya: !!C && /Яндекс/.test(C.textContent), whBtn: !!wh && wh.textContent === "О платформе" && wh.getBoundingClientRect().height >= 40,
           sub: C && getComputedStyle(C.querySelector("#yd-sub")).display, over: document.documentElement.scrollWidth > innerWidth + 1, dk: !!C && C.classList.contains("dk") }; });
       ok(k + "страницы о платформе нет, окно входа по центру", !s.land && s.card, s);
       ok(k + "«Вход в дневник»: Face ID и MAX, поля почты нет (сборка 701), без серого подзаголовка", s.v1 && s.h === "Вход в дневник" && s.fld === true && s.sub === "none", s);
-      ok(k + "внизу «Ввести код приглашения», под окном «Что такое Ядро» → about.yadro-ed.ru", s.inv === "Ввести код приглашения" && s.wh === "https://about.yadro-ed.ru", s);
-      ok(k + "над окном знак и «Ядро», Яндекс ID нет, «Что такое Ядро» — кнопка", s.br && !s.ya && s.whBtn, s);
+      ok(k + "внизу «Нет аккаунта?», вверху «О платформе» → about.yadro-ed.ru (сборка 744)", s.inv === "Нет аккаунта?" && s.wh === "https://about.yadro-ed.ru", s);
+      ok(k + "«Ядро» крупно по центру, Яндекс ID нет (сборка 744)", s.br && s.big && !s.ya && s.whBtn, s);
       ok(k + "тема и ширина", s.dk === (th === "dark") && !s.over, s);
       if(w === 1300){
         await shot(p, "yadro-login");
+        await p.click("#yd-na"); await p.waitForTimeout(200);
+        ok("«Нет аккаунта?» → четыре шага и вход по коду из письма", await cnt(p, "#yd-login .v4rl li") === 4 && await cnt(p, "#yd-inv") === 1);
+        await shot(p, "yadro-noacc");
         await p.click("#yd-inv"); await p.waitForTimeout(200);
-        ok("«Ввести код приглашения» → поле кода, заголовок шага в окне, знак «Ядро» над окном", await cnt(p, "#yd-login #yd-iv") === 1 && await p.evaluate(() => { const C = document.querySelector("#yd-login"), sub = C.querySelector("#yd-sub"); return getComputedStyle(C.querySelector("#yd-h")).display === "none" && /код/i.test(sub.textContent) && parseFloat(getComputedStyle(sub).fontSize) >= 20 && !!C.querySelector(".br"); }));
+        ok("«У меня есть код из письма» → поле кода, заголовок шага в окне, знак «Ядро» над окном", await cnt(p, "#yd-login #yd-iv") === 1 && await p.evaluate(() => { const C = document.querySelector("#yd-login"), sub = C.querySelector("#yd-sub"); return getComputedStyle(C.querySelector("#yd-h")).display === "none" && /код/i.test(sub.textContent) && parseFloat(getComputedStyle(sub).fontSize) >= 20 && !!C.querySelector(".br"); }));
         await shot(p, "yadro-invite");
         await p.click("#yd-back"); await p.waitForTimeout(200);
         await p.click("#yd-mlt"); await p.waitForSelector("input#yd-em"); await p.fill("input#yd-em", "anna@yandex.ru"); await p.click("#yd-go"); await p.waitForTimeout(500);
