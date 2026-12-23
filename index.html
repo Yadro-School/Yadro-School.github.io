@@ -6058,7 +6058,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
   window.yadroIcs = API + "?ics=";
-  window.yadroApi = function(a, b){ return /^(plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -6143,6 +6143,10 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     if(document.body) show(); else document.addEventListener("DOMContentLoaded", show);
   }
   var YA_ID = "38704efbddc840edaaa1cbce336da23c", YA_REDIR = "https://yadro-ed.ru/";
+  /* Госуслуги (ЕСИА): ссылку с подписью даёт сервер. Кнопка есть, только когда вход подключён */
+  function esiaStart(bind){ return call("esia_begin", bind ? { bind: true } : {}).then(function(j){ try { sessionStorage.setItem("yd-es", j.state); if(bind) sessionStorage.setItem("yd-eb", "1"); } catch(e) {} location.href = j.url; }); }
+  window.yadroEsia = function(bind){ return esiaStart(bind).catch(function(e){ if(typeof tgToast === "function") tgToast(e.message); }); };
+  function esiaBack(qs){ var s = ""; try { s = sessionStorage.getItem("yd-es") || ""; sessionStorage.removeItem("yd-es"); } catch(e) {} return s && qs.get("state") === s && qs.get("code") ? { code: qs.get("code"), state: s } : null; }
   function yaStart(){
     var rb = new Uint8Array(16); crypto.getRandomValues(rb); var st = Array.prototype.map.call(rb, function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
     try { sessionStorage.setItem("yd-ys", st); } catch(e) {}
@@ -6264,6 +6268,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       h2.onclick = hlp; h2.onkeydown = function(e){ if(e.key === "Enter") hlp(); };
       body.querySelector("#yd-mx").onclick = function(){ stepMax(); };
       maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on && sl){ sl.hidden = true; if(MAX_OFF){ var nt = document.createElement("p"); nt.style.cssText = "margin:8px 0 0;font-size:12.5px;opacity:.7;text-align:center"; nt.textContent = "Вход через MAX временно недоступен: платформа в разработке."; sl.parentNode.insertBefore(nt, sl); } } });   // MAX выключен на сервере — кнопки нет
+      call("esia_cfg").then(function(j){ var sl = body.querySelector("#yd-mxs"); if(!j.on || !sl) return; var x = document.createElement("button"); x.type = "button"; x.className = "g"; x.id = "yd-es"; x.textContent = "Войти через Госуслуги"; x.onclick = function(){ x.disabled = true; esiaStart(false).catch(function(e){ x.disabled = false; err(human(e, "Госуслуги не ответили")); }); }; sl.parentNode.insertBefore(x, sl.nextSibling); }).catch(function(){});
       if(note) err(note);
     }
     /* сборка 697: вход через MAX — почта уже введена, сайт показывает QR (доска 26). Код на почту — запасной путь */
@@ -6434,7 +6439,8 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var qs = new URLSearchParams(location.search), qc = qs.get("code"), qst = qs.get("state"), want = "", note = "", mail0 = "";
     try { want = sessionStorage.getItem("yd-ys") || ""; note = sessionStorage.getItem("yd-note") || ""; sessionStorage.removeItem("yd-note"); mail0 = sessionStorage.getItem("yd-mail") || ""; } catch(e) {}
     if(qc || qs.get("error")){ try { history.replaceState(null, "", location.pathname); sessionStorage.removeItem("yd-ys"); } catch(e) {} }
-    if(qs.get("error")) note = "Вход через Яндекс отменён";
+    if(qs.get("error")) note = "Вход отменён";
+    var eb = esiaBack(qs); if(eb){ sub.textContent = "Входим через Госуслуги…"; body.innerHTML = E + '<p class="s">Секунду…</p>'; call("esia_login", eb).then(function(j){ done(j, "esia"); }).catch(function(e){ stepStart(human(e, "Не получилось войти через Госуслуги")); }); return; }
     if(qc && qst && want && qst === want){
       sub.textContent = "Входим через Яндекс…"; body.innerHTML = E + '<p class="s">Секунду…</p>';
       call("ya_login", { code: qc }).then(function(j){ done(j, "ya"); }).catch(function(e){ stepStart(human(e, "Не получилось войти через Яндекс")); });
@@ -6670,6 +6676,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   (function(){ var qs = new URLSearchParams(location.search), qc = qs.get("code"), qst = qs.get("state"), want = "", yb = "";
     try { want = sessionStorage.getItem("yd-ys") || ""; yb = sessionStorage.getItem("yd-yb") || ""; } catch(e) {}
     if(!qc) return; try { history.replaceState(null, "", location.pathname); sessionStorage.removeItem("yd-ys"); sessionStorage.removeItem("yd-yb"); } catch(e) {}
+    var eb = esiaBack(qs); if(eb){ var bn = ""; try { bn = sessionStorage.getItem("yd-eb") || ""; sessionStorage.removeItem("yd-eb"); } catch(e) {} if(bn){ eb.bind = true; call("esia_login", eb).then(function(){ window.__ydMsg = "Госуслуги привязаны"; if(typeof tgToast === "function") tgToast(window.__ydMsg); }).catch(function(e){ if(typeof tgToast === "function") tgToast(e.message); }); } return; }
     if(yb && qst && qst === want) call("ya_login", { code: qc, bind: true }).then(function(){ window.__ydMsg = "Яндекс ID привязан"; }).catch(function(e){ window.__ydMsg = e.message || "Не получилось привязать Яндекс ID"; });
   })();
 
@@ -6679,7 +6686,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       if(!j.user && j.setup){ var gs = function(){ loginUI({ setup: j.setup, name: j.name }); }; if(document.body) gs(); else document.addEventListener("DOMContentLoaded", gs); return new Promise(function(){}); }
       if(!j.user && j.need2){ var go = function(){ loginUI({ need2: j.need2, name: j.name }); }; if(document.body) go(); else document.addEventListener("DOMContentLoaded", go); return new Promise(function(){}); }
       if(!j.user){ try { sessionStorage.setItem("yd-note", "Сеанс закончился. Войдите снова"); } catch(e) {} logout(); return new Promise(function(){}); }
-      USER = j.user; window.__ydUser = USER; window.__ydWeak2 = !!j.weak2; try { var ta = document.getElementById("tab-auth"); if(ta && USER) ta.hidden = true; } catch(x) {} return USER; }, function(e){ meP = null; throw e; }); return meP; }
+      USER = j.user; window.__ydUser = USER; window.__esiaOn = !!j.esiaOn; window.__ydWeak2 = !!j.weak2; try { var ta = document.getElementById("tab-auth"); if(ta && USER) ta.hidden = true; } catch(x) {} return USER; }, function(e){ meP = null; throw e; }); return meP; }
 
   function mkDb(){
     function docRef(path){
@@ -6726,6 +6733,8 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     var acc = '<section class="panel acc" aria-label="Аккаунт">' + (set ? "" : '<div class="acc-h"><h2>Аккаунт и вход</h2></div>') + mail +
       row("Устройства и сеансы", "где вы вошли · выйти на всех", b('data-yd-dev=""', "Открыть")) +
       (u.role === "parent" || u.role === "student" ? row("Тариф семьи", "что входит и что подключено", b('data-s41="home"', "Открыть")) : "") +
+      (u.role === "student" || (u.role === "parent" && (u.kids || []).length) ? row("Скачать данные", "оценки, расписание, домашка файлом", b('data-s42="' + (u.role === "student" ? "me" : "kid") + '"', "Открыть")) : "") +
+      (window.__esiaOn ? row("Госуслуги", "вход через учётную запись", b('data-s42="esia"', u.esia ? "Отвязать" : "Привязать")) : "") +
       (u.role === "parent" && (u.kids || []).length ? row("Данные ребёнка", "попросить школу удалить их", b('data-s40-erase=""', "Открыть")) : "") +
       (set ? "" : row("Поддержка", "не получается войти, ошибка в данных", b('data-yd-help=""', "Написать"))) +
       '<button type="button" class="acc-out" data-yd-out>Выйти из аккаунта</button></section>';
@@ -17076,7 +17085,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "735";
+const BUILD = "736";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26954,6 +26963,45 @@ document.addEventListener("click", async e => {
     if(a === "icsoff"){ await api("ics_off"); S41.me.ics = false; tgToast("Ссылка отключена"); return s41Show("ics"); }
     if(a === "save"){ const plan = val("s41-p"), max = (S41.set.plans.find(p => p.id === plan) || {}).kids || 0, kids = [...document.querySelectorAll("[data-s41-kid]:checked")].map(x => x.value); if(plan !== "free" && kids.length > max) throw new Error("В этом тарифе детей не больше " + max); await api("plan_set", Object.assign({ id: S41.set.id, plan, until: val("s41-u") }, plan === "free" ? {} : { kids })); tgModalClose(); tgToast("Тариф сохранён"); return; }
   } catch(x) { b.disabled = false; tgToast(x.message || "Не получилось"); }
+});
+</script>
+<style id="s42-css">.s42-r{margin:10px 0 0}.s42-r p{margin:0 0 6px}.s42-r ul{margin:0 0 8px;padding:0 0 0 18px}</style>
+<script id="s42">
+/* сборка 736: выгрузка и загрузка класса (JSON и CSV, сервер v42), привязка Госуслуг (видна, только когда вход подключён на сервере) */
+const S42 = { p: null, f: null };
+function s42File(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
+const s42Safe = t => String(t).replace(/[«»"']/g, "").replace(/[^\wа-яё-]+/gi, "_").replace(/^_|_$/g, "");
+async function s42Out(arg, name){
+  S42.p = null; const T = "Скачать данные"; tgModal(T, `<p class="muted">Загружаю…</p>`); let h;
+  try { const j = await window.yadroApi("data_export", arg); S42.p = { j, name: "Ядро_" + s42Safe(name) + "_" + isoDate(new Date()) };
+    h = `<p><b>${esc(name)}</b>: журналов ${j.data.journals.length}, заданий ${j.data.homework.length}, расписание ${j.data.schedule ? "есть" : "не загружено"}.</p><p class="muted">Полный файл подходит для переноса в другую школу на Ядре. Таблицы открываются в Excel и других дневниках.</p><div class="s41-b"><button type="button" class="tgm-btn pri" data-s42-get="json">Полный файл</button><button type="button" class="tgm-btn" data-s42-get="grades">Оценки</button><button type="button" class="tgm-btn" data-s42-get="schedule">Расписание</button><button type="button" class="tgm-btn" data-s42-get="homework">Домашка</button>${j.data.scope === "class" ? `<button type="button" class="tgm-btn" data-s42-get="students">Список класса</button>` : ""}</div><p class="muted s42-r">В файлах личные данные учеников. Храните их там, куда нет доступа посторонним.</p>`;
+  } catch(e) { h = s40Err(e); }
+  s41Open(T, h);
+}
+function s42Get(k){ const p = S42.p; if(!p) return; if(k === "json") s42File(p.name + ".json", JSON.stringify(p.j.data, null, 1), "application/json"); else s42File(p.name + "_" + { grades: "оценки", schedule: "расписание", homework: "домашка", students: "список" }[k] + ".csv", p.j.csv[k], "text/csv;charset=utf-8"); }
+function s42In(){
+  S42.f = null; tgModal("Загрузить данные, " + s40Cls(), `<div class="s41-w"><p>Подойдёт файл из Ядра (JSON) или таблица CSV: оценки, расписание, домашка, список класса. Excel сохраните как CSV.</p><p class="muted">Загрузка ничего не удаляет. Сначала покажу, что изменится.</p><div class="s41-f"><label>Класс<input id="s42-c" maxlength="10" value="${esc(s40Cls())}"></label><label>Файл<input id="s42-f" type="file" accept=".json,.csv,.txt"></label><label>Оценки в таблице<select id="s42-s"><option value="10">По шкале 10</option><option value="5">По шкале 5</option></select></label><label class="c"><input type="checkbox" id="s42-o">Если оценка отличается, взять из файла</label></div><div class="s42-r" id="s42-r" aria-live="polite"></div></div>`, `<button type="button" class="tgm-btn" data-s42-go="check">Проверить</button><button type="button" class="tgm-btn pri" data-s42-go="apply" disabled>Загрузить</button>`);
+}
+async function s42Read(f){ const b = await f.arrayBuffer(); try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch(_) { return new TextDecoder("windows-1251").decode(b); } }   // Excel в России часто сохраняет CSV в windows-1251
+async function s42Go(btn){
+  const g = id => document.getElementById(id), out = g("s42-r"), f = g("s42-f").files[0], ap = btn.dataset.s42Go === "apply"; if(!f){ out.innerHTML = `<p class="muted">Выберите файл.</p>`; return; }
+  if(f.size > 3e6){ out.innerHTML = `<p class="muted">Файл больше 3 МБ. Загружайте по одному классу.</p>`; return; }
+  const all = document.querySelectorAll("[data-s42-go]"); all.forEach(x => { x.disabled = true; }); out.innerHTML = `<p class="muted">${ap ? "Загружаю…" : "Проверяю…"}</p>`; let can = false;
+  try {
+    const t = await s42Read(f), b = { cls: g("s42-c").value.trim(), scale: +g("s42-s").value, over: g("s42-o").checked, apply: ap }; if(/^\s*\{/.test(t)){ try { b.data = JSON.parse(t); } catch(_) { throw new Error("Файл повреждён: не читается"); } } else b.csv = t;
+    const j = await window.yadroApi("data_import", b), s = j.sum, L = [["Учеников добавить", s.students.add], ["Оценок добавить", s.grades.add + s.finals.add], ["Уже есть", s.grades.same + s.finals.same + s.homework.same], ["Отличаются от журнала", s.grades.diff + s.finals.diff], ["Заданий добавить", s.homework.add], ["Уроков в обычной неделе", s.schedule.lessons], ["Недель расписания", s.schedule.weeks]].filter(x => x[1]);
+    can = !ap && L.length > 0;
+    out.innerHTML = `<p><b>${ap ? "Загружено, " : "Будет загружено, "}${esc(j.cls)}</b></p>${L.length ? `<ul>${L.map(x => `<li>${ap ? x[0].replace("добавить", "добавлено") : x[0]}: ${x[1]}</li>`).join("")}</ul>` : `<p class="muted">Нового в файле нет.</p>`}${j.bad ? `<p>Пропущено строк: ${j.bad}</p><ul>${j.errors.slice(0, 20).map(e => `<li>${e.row ? "Строка " + e.row + ": " : ""}${esc(e.text)}</li>`).join("")}</ul>` : ""}${ap ? `<p class="muted">Привяжите новых учеников к аккаунтам: «Ученики и аккаунты» в журнале. Обновите страницу, чтобы увидеть оценки.</p>` : ""}`;
+  } catch(e) { out.innerHTML = s40Err(e); }
+  all.forEach(x => { x.disabled = x.dataset.s42Go === "apply" && !can; });
+}
+{ const was = s40Bar; s40Bar = function(){ const h = was.apply(this, arguments); return h ? h.replace(/<\/div>$/, `<button type="button" class="tgm-btn" data-s42="out">Скачать данные</button>${CN.isAdmin ? `<button type="button" class="tgm-btn" data-s42="in">Загрузить данные</button>` : ""}</div>`) : h; }; }
+document.addEventListener("change", e => { if(e.target.closest && e.target.closest("#s42-c,#s42-f,#s42-s,#s42-o")){ const a = document.querySelector('[data-s42-go="apply"]'); if(a) a.disabled = true; } });   // поменяли файл или класс — сначала снова проверить
+document.addEventListener("click", async e => {
+  const g = s => e.target.closest && e.target.closest(s); let b;
+  if((b = g("[data-s42-get]"))) return s42Get(b.dataset.s42Get); if((b = g("[data-s42-go]"))) return s42Go(b);
+  if((b = g("[data-s42]"))){ const a = b.dataset.s42, u = window.__ydUser || {}; if(a === "in") return s42In(); if(a === "out") return s42Out({ cls: s40Cls() }, s40Cls()); if(a === "me") return s42Out({ child: u.id }, u.name || "Мои данные"); if(a === "kid"){ const k = parKid() || {}; return s42Out({ child: k.id }, k.name || "Ребёнок"); }
+    if(a === "esia"){ b.disabled = true; try { if(u.esia){ await window.yadroApi("esia_unbind"); u.esia = false; tgToast("Госуслуги отвязаны"); b.textContent = "Привязать"; b.disabled = false; } else window.yadroEsia(true); } catch(x) { b.disabled = false; tgToast(x.message); } } }
 });
 </script>
 </body></html>
