@@ -6,7 +6,8 @@
 .rch-h{color:var(--muted);font-size:13.5px;margin:8px 2px}
 .rch-pl{max-height:360px;overflow:auto;margin-top:8px}
 .rch-pi{display:flex;align-items:center;gap:12px;margin:4px 0 8px}.rch-pi small{display:block;color:var(--muted)}
-</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+</style><script>/* сборка 733: сайт в чужой рамке не показываем (кликджекинг); заголовок frame-ancestors GitHub Pages не даёт. Мини-приложение MAX — исключение */
+if(self!==top&&!/WebAppData/.test(location.hash+location.search)){var fr=1;try{fr=top.location.host!==location.host}catch(e){}if(fr)document.documentElement.style.display="none"}</script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://functions.yandexcloud.net https://login.yandex.ru https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* журнал: без пустого места — колонки выравнены по верху, виджеты по содержимому (ПК) */
 @media(min-width:1101px){
 .jr-u{align-items:start!important;align-content:start!important}
@@ -6056,7 +6057,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
-  window.yadroApi = function(a, b){ return /^(invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -6723,6 +6724,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
         '<div class="ydm-p" hidden><b>Почту меняет администратор</b><p>Напишите в поддержку, какую почту поставить. Администратор сменит её, а на новый адрес придёт письмо.</p><div><button type="button" class="acr-b pri" data-yd-help="Сменить почту">Написать в поддержку</button><button type="button" class="acr-b" data-ydm-t>Закрыть</button></div></div></div>';
     var acc = '<section class="panel acc" aria-label="Аккаунт">' + (set ? "" : '<div class="acc-h"><h2>Аккаунт и вход</h2></div>') + mail +
       row("Устройства и сеансы", "где вы вошли · выйти на всех", b('data-yd-dev=""', "Открыть")) +
+      (u.role === "parent" && (u.kids || []).length ? row("Данные ребёнка", "попросить школу удалить их", b('data-s40-erase=""', "Открыть")) : "") +
       (set ? "" : row("Поддержка", "не получается войти, ошибка в данных", b('data-yd-help=""', "Написать"))) +
       '<button type="button" class="acc-out" data-yd-out>Выйти из аккаунта</button></section>';
     return '<div class="ydacc">' + how + acc + '</div>';
@@ -12846,7 +12848,7 @@ function uzLoad(){
 }
 function renderAdmUsers(el){
   UZ.open = ""; UZ.role = "";
-  el.innerHTML = admHead("Пользователи") + mkWrap("usr2", `<div class="uz-cols">
+  el.innerHTML = admHead("Пользователи", `<button type="button" class="tgm-btn" data-s40-data>Данные учеников</button>`) + mkWrap("usr2", `<div class="uz-cols">
 <section class="uz-card uz-lc" aria-label="Список пользователей"><div class="uz-top"><div id="uz-head" class="uz-hd">${uzHeadHtml()}</div>
 <label class="uz-srch"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-uz-q aria-label="Поиск по пользователям" placeholder="Фамилия, класс, почта" value="${esc(UZ.q)}"></label></div>
 <div id="uz-list">${uzListHtml()}</div>
@@ -15081,7 +15083,7 @@ function renderJournal(){
       <thead><tr><th class="jr-nm">Ученик</th>${cols.map(head).join("")}<th class="jr-h jr-nwh"><button type="button" data-jr-newcol title="Новый урок: дата и тема" aria-label="Новый урок"><b class="jr-pl">+</b></button></th><th class="jr-av">Средний балл</th><th class="jr-fn">Итог</th></tr></thead>
       <tbody>${JR_STUD.map(([id, nm], i) => { const st = stats[id], me = id === "u1"; const hideR = JR.flt === "att" ? st.fin == null : JR.flt === "non" ? !(st.n < (DATA.minGrades || 3)) : JR.flt === "abs" ? !Object.values(D.marks[id] || {}).includes("н") : false; return `<tr class="${st.n < (DATA.minGrades || 3) ? "jr-low" : ""} ${hideR ? "jr-hide" : ""}"><td class="jr-nm"><span class="jr-i">${i + 1}</span><button type="button" class="jr-sn" data-jr-stu="${id}" title="${esc(nm)}: профиль">${jrNmHtml(nm)}</button>${me ? ` <em title="Есть в дневнике">●</em>` : ""}</td>${cols.map(c => { const v = (D.marks[id] || {})[c.id]; return `<td class="jr-d"><button type="button" class="jr-c ${v == null ? "empty" : ""}" data-jr-cell="${esc(id)}|${esc(c.id)}" aria-label="${esc(jrShort(nm))}, ${esc(c.d)}" title="${esc(c.d + " · " + jrLbl(c) + (c.topic ? " · " + c.topic : ""))}">${v == null ? "" : jrChip(v, jrW(c.k))}</button></td>`; }).join("")}<td class="jr-d jr-nwc"><button type="button" class="jr-c jr-pl" data-jr-new="${id}" aria-label="Новая оценка: ${esc(jrShort(nm))}" title="Поставить оценку за новый урок">+</button></td><td class="jr-av">${st.avg == null ? "–" : `<b>${da(st.avg, st.avg5)}</b>`}</td><td class="jr-fn"><button type="button" class="jr-fb ${st.ov ? "ov" : ""}" data-jr-fin="${id}" title="${st.ov ? "Итог выставлен вручную" : "Изменить итог"}">${st.fin != null ? `<span class="g g-final off ${band(st.fin)}">${dv(st.fin)}</span>` : (jrLate() && st.n ? `<span class="jr-na" title="Нужно ещё ${(DATA.minGrades || 3) - st.n} оценки для итога">н/а</span>` : "–")}</button></td></tr>`; }).join("")}</tbody>
     </table></div>${cols.length ? "" : `<p class="muted jr-e">Оценок в этой четверти пока нет. Нажмите «Добавить оценку», чтобы создать первую колонку.</p>`}${jrDist(D, cols, stats)}</div>${jrWidgets(D, stats)}</section>
-    <p class="jr-note">Данные журнала пока хранятся только в этом браузере.</p>`;
+    ${typeof s40Bar === "function" ? s40Bar() : ""}`;
   jrLayout(); requestAnimationFrame(jrLayout); setTimeout(jrLayout, 350); jrPill(true); requestAnimationFrame(() => requestAnimationFrame(() => jrPill(true)));
   jrFit(); requestAnimationFrame(() => { jrHBar(); requestAnimationFrame(jrHBar); }); setTimeout(jrHBar, 400);
   jrFind();
@@ -17070,7 +17072,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "732";
+const BUILD = "733";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26199,6 +26201,73 @@ header.top .brand-name{font-weight:600!important;letter-spacing:-.02em!important
   .t7-p .panel-head .aside{display:none}
 }
 </style>
+<style id="s40-css">.s40-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}.s40-bar p{margin:0;flex:1 1 220px}.s40-l{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}.s40-l li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}.s40-l li>b{flex:1 1 180px;font-weight:500}.s40-l li>span{flex:1 1 180px}.s40-l select{flex:1 1 180px;min-width:0;max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}.s40-h{margin:16px 0 4px}.s40-h:first-child{margin-top:0}.s40-ta{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}</style>
+<script id="s40">
+/* сборка 733: ученики и аккаунты (оценки по id, а не по ФИО), история оценок, запросы на удаление данных, основная школа */
+const S40 = { cls: "", rows: [], kids: [], left: null };
+const s40Cls = () => JR.cls || "8 «А»";
+const s40Key = () => JR.subj + "|" + jrP().id + (JR.cls && JR.cls !== "8 «А»" ? "|" + JR.cls : "");
+const s40Err = e => `<p class="muted">${esc((e && e.message) || "Не получилось")}</p>`;
+const s40Day = t => new Date(t).toLocaleString("ru", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function s40Bar(){
+  if(!window.yadroApi || !(CN.isAdmin || jrMeR())) return "";
+  if(S40.cls !== s40Cls()){ S40.cls = s40Cls(); S40.left = null; s40Load().catch(() => {}); }
+  return `<div class="s40-bar">${jrEdit() ? `<p class="muted" id="s40-n">${s40Note()}</p><button type="button" class="tgm-btn" data-s40-link>Ученики и аккаунты</button>` : ""}<button type="button" class="tgm-btn" data-s40-log>История оценок</button></div>`;
+}
+const s40Note = () => S40.left ? "Без аккаунта: " + S40.left + ". Их оценки ученики и родители не видят." : "";
+async function s40Load(){
+  const c = s40Cls(), j = await window.yadroApi("jlink_get", { cls: c }); if(c !== s40Cls()) return;
+  S40.rows = j.rows || []; S40.kids = j.kids || []; S40.left = S40.rows.filter(x => !x.uid).length;
+  const n = document.getElementById("s40-n"); if(n) n.textContent = s40Note();
+}
+function s40LinkHtml(){
+  if(!S40.rows.length) return `<p class="muted">В списке класса пока никого нет.</p>`;
+  return `<p class="muted">Выберите аккаунт для каждой строки. Совпавшие ФИО уже подставлены: проверьте их и сохраните.</p><ul class="s40-l">${S40.rows.map(x => { const v = x.uid || x.hint;
+    return `<li><b>${esc(x.name)}</b><select data-s40-row="${esc(x.id)}" aria-label="Аккаунт: ${esc(x.name)}"><option value="">Нет аккаунта</option>${S40.kids.map(k => `<option value="${esc(k.id)}" ${k.id === v ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select>${x.stale ? `<small class="muted">Имя или класс изменились, подтвердите снова</small>` : x.dup ? `<small class="muted">В классе двое с таким ФИО, выберите сами</small>` : x.hint ? `<small class="muted">Совпало ФИО</small>` : ""}</li>`; }).join("")}</ul>`;
+}
+async function s40Link(){
+  tgModal("Ученики и аккаунты, " + s40Cls(), `<p class="muted">Загружаю…</p>`);
+  let h; try { await s40Load(); h = s40LinkHtml(); } catch(e) { h = s40Err(e); }
+  if(document.getElementById("tgm")) tgModal("Ученики и аккаунты, " + s40Cls(), h, S40.rows.length ? `<button type="button" class="tgm-btn pri" data-s40-save>Сохранить</button>` : "");
+}
+async function s40Save(btn){
+  const links = {}; document.querySelectorAll("[data-s40-row]").forEach(s => { const x = S40.rows.find(r => r.id === s.dataset.s40Row); if(x && (s.value !== x.uid || x.stale)) links[x.id] = s.value; });
+  if(!Object.keys(links).length){ tgModalClose(); return; }
+  btn.disabled = true;
+  try { await window.yadroApi("jlink_set", { cls: s40Cls(), links }); await s40Load(); tgModalClose(); tgToast("Сохранено. Оценки отправлены ученикам"); } catch(e) { btn.disabled = false; tgToast(e.message || "Не сохранилось"); }
+}
+async function s40Log(){
+  const t = "История оценок, " + s40Cls(); tgModal(t, `<p class="muted">Загружаю…</p>`); let h;
+  try { const j = await window.yadroApi("grade_log", { key: s40Key() }), v = x => x === "" ? "пусто" : esc(String(x));
+    h = j.items.length ? `<ul class="s40-l">${j.items.slice(0, 200).map(x => `<li><b>${esc(x.name || (x.row ? "Ученик удалён из списка" : "Весь класс"))}</b><span>${x.d ? "за " + esc(x.d) : "Итог"}: ${v(x.was)} → ${v(x.now)}</span><small class="muted">${esc(x.by)}, ${esc(x.role)}, ${s40Day(x.t)}</small></li>`).join("")}</ul>` : `<p class="muted">Изменений пока не было.</p>`; } catch(e) { h = s40Err(e); }
+  if(document.getElementById("tgm")) tgModal(t, h);
+}
+async function s40Data(){
+  tgModal("Данные учеников", `<p class="muted">Загружаю…</p>`); const api = window.yadroApi, own = !!(window.__ydUser && window.__ydUser.owner); let h;
+  try {
+    const [er, gc, og] = await Promise.all([api("erase_list"), api("grades_check"), own ? api("org_list", { fresh: true }) : null]), nw = er.items.filter(x => x.status === "new");
+    S40.gc = gc.items;
+    h = `<h3 class="s40-h">Запросы на удаление</h3>${nw.length ? `<ul class="s40-l">${nw.map(x => `<li><b>${esc(x.name)}, ${esc(x.cls)}</b><span>${esc(x.note || "Без пояснения")}</span><button type="button" class="tgm-btn" data-s40-no="${esc(x.id)}">Отклонить</button><button type="button" class="tgm-btn bad" data-s40-yes="${esc(x.id)}">Удалить данные</button></li>`).join("")}</ul>` : `<p class="muted">Новых запросов нет.</p>`}
+      <h3 class="s40-h">Оценки не у того ученика</h3>${gc.items.length ? `<p class="muted">Эти оценки лежат у ученика, но его нет в журнале. После перевода в другой класс это нормально.</p><ul class="s40-l">${gc.items.slice(0, 100).map((x, i) => `<li><b>${esc(x.name)}, ${esc(x.cls)}</b><span>${esc(subjName(x.key.split("|")[0]))}, журнал ${esc(x.from)}</span><button type="button" class="tgm-btn bad" data-s40-gd="${i}">Убрать</button></li>`).join("")}</ul>` : `<p class="muted">Таких нет.</p>`}
+      ${og && !og.main && og.items.length ? `<h3 class="s40-h">Основная школа</h3><p class="muted">Чьи журналы уже есть на платформе? Выбрать можно один раз.</p><ul class="s40-l">${og.items.map(x => `<li><b>${esc(x.name)}, ${esc(x.city)}</b><button type="button" class="tgm-btn" data-s40-main="${esc(x.id)}">Сделать основной</button></li>`).join("")}</ul>` : ""}`;
+    S40.orgs = og ? og.items : [];
+  } catch(e) { h = s40Err(e); }
+  if(document.getElementById("tgm")) tgModal("Данные учеников", h);
+}
+document.addEventListener("click", async e => {
+  const g = s => e.target.closest && e.target.closest(s); let b;
+  if(g("[data-s40-link]")) return s40Link(); if(g("[data-s40-log]")) return s40Log(); if((b = g("[data-s40-save]"))) return s40Save(b); if(g("[data-s40-data]")) return s40Data();
+  if(g("[data-s40-erase]")){ const K = (window.__ydUser && window.__ydUser.kids) || [];
+    tgModal("Удалить данные ребёнка", `<p>Школа рассмотрит запрос. После согласия удалятся аккаунт ребёнка, его фото, сообщения, комментарии и копия оценок. Журнал класса остаётся у школы. Вернуть данные нельзя.</p><ul class="s40-l"><li><b>Ребёнок</b><select id="s40-k">${K.map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("")}</select></li></ul><textarea class="s40-ta" id="s40-t" rows="3" maxlength="500" placeholder="Причина, если хотите" aria-label="Причина"></textarea>`, `<button type="button" class="tgm-btn" data-cf-no data-tgm-x>Отмена</button><button type="button" class="tgm-btn bad" data-s40-ask>Отправить запрос</button>`); return; }
+  try {
+    if((b = g("[data-s40-ask]"))){ b.disabled = true; const j = await window.yadroApi("erase_request", { child: document.getElementById("s40-k").value, note: document.getElementById("s40-t").value }); tgModalClose(); tgToast(j.already ? "Запрос уже отправлен, ждём ответа школы" : "Запрос отправлен в школу"); return; }
+    if((b = g("[data-s40-no]"))){ b.disabled = true; await window.yadroApi("erase_decide", { id: b.dataset.s40No, ok: false }); return s40Data(); }
+    if((b = g("[data-s40-yes]"))){ if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Точно удалить? Вернуть нельзя"; return; } b.disabled = true; await window.yadroApi("erase_decide", { id: b.dataset.s40Yes, ok: true }); tgToast("Данные удалены"); return s40Data(); }
+    if((b = g("[data-s40-gd]"))){ const x = S40.gc[+b.dataset.s40Gd]; if(!x) return; b.disabled = true; await window.yadroApi("grades_check", { del: [{ uid: x.uid, key: x.key }] }); return s40Data(); }
+    if((b = g("[data-s40-main]"))){ if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Точно? Изменить нельзя"; return; } const x = S40.orgs.find(o => o.id === b.dataset.s40Main); b.disabled = true; await window.yadroApi("org_save", Object.assign({}, x, { main: 1 })); tgToast("Основная школа отмечена"); return s40Data(); }
+  } catch(x) { if(b) b.disabled = false; tgToast(x.message || "Не получилось"); }
+});
+</script>
 <style id="pv4-css">
 /* сборка 732: компактные экраны телефона (макеты v4). Всё под html.pv4, классы с приставкой p4- */
 html.pv4[data-view=overview] header.top,html.pv4[data-view=schedule] header.top,html.pv4[data-view=homework] header.top,html.pv4[data-view=grades] header.top,html.pv4[data-view=overview] #nowbar,html.pv4[data-view=schedule] #nowbar,html.pv4[data-view=homework] #nowbar,html.pv4[data-view=grades] #nowbar{display:none}
