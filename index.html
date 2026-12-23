@@ -26488,7 +26488,7 @@ function p4Role(){ try { return VA.role || ME_ROLE || ""; } catch(_) { return ""
 function p4On(){
   if(!P4MQ.matches) return false;
   try { if(typeof stfOn === "function" && stfOn()) return false; } catch(_) {}
-  const r = p4Role(); return !r || r === "student" || r === "parent";
+  const r = p4Role(); return !r || r === "student" || r === "parent" || r === "admin";
 }
 function p4Sync(){
   const on = p4On(); document.documentElement.classList.toggle("pv4", on);
