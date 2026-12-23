@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 874f4b8 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 01365a7 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
 /* сборка 694: настоящие чаты */
 .rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
 .rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
@@ -6063,7 +6063,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
   window.yadroIcs = API + "?ics=";
-  window.yadroApi = function(a, b){ return /^(day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(ktp_(get|save|mark|del|list)$|load_(get|set)$|day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -17189,7 +17189,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "739";
+const BUILD = "740";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -27300,5 +27300,279 @@ document.addEventListener("click", e => {
   if((b = g("[data-s43-all]"))){ S43.all = S43.all === b.dataset.s43All ? "" : b.dataset.s43All; renderOverview(); return; }
   if((b = g("[data-s43-go]"))){ const i = +b.dataset.s43Kid; if(i !== PK.i) parPick(i); showTab(b.dataset.s43Go, true); }
 });
+</script>
+<style id="s45-css">
+.s45-tb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.s45-tb .s45-r{margin-left:auto}
+.s45-sg{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.s45-sg button{appearance:none;border:0;background:none;height:32px;padding:0 15px;border-radius:99px;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.s45-sg button[aria-pressed=true]{background:var(--surface);color:var(--pen);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.s45-b{appearance:none;border:0;height:36px;padding:0 16px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}.s45-b.pri{background:var(--pen);color:#fff}[data-theme=dark] .s45-b.pri{color:#1b1411}
+.s45-c{padding:16px 18px;margin:0 0 14px}.s45-c p{margin:0;font-size:13.5px;line-height:19px;color:var(--muted)}.s45-c .h{font-size:15.5px;color:var(--ink);font-variation-settings:"wght" 520}
+.s45-sm{display:none}@media(max-width:700px){.s45-sm{display:inline!important}}.s45-l{color:var(--bad)!important}.s45-ok{color:var(--good)}
+.s45-p{position:relative;height:8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin:11px 0}.s45-p b{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--pen)}.s45-p i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.s45-t{width:100%;border-collapse:collapse;font-size:14px}.s45-w{padding:6px 10px;overflow-x:auto}
+.s45-t th{font:inherit;font-size:13px;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.s45-t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:20px;overflow-wrap:anywhere}.s45-t tr:last-child td{border-bottom:0}
+.s45-pt td:first-child:not([colspan]){white-space:nowrap;overflow-wrap:normal}.s45-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.s45-t tr.s45-dn td{color:var(--muted)}.s45-t tr.s45-cu td{background:var(--pick)}
+.s45-t tr.sec td{padding-top:16px;font-variation-settings:"wght" 540}.s45-t tr[data-s45-row],.s45-t tr[data-s45-open],.s45-t tr[data-s45-who]{cursor:pointer}.s45-t tr[tabindex]:hover td{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.s45-t tr:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}.s45-nt{margin:12px 2px;font-size:13.5px;line-height:19px;color:var(--muted)}
+.s45-v select,.s45-ln select,.s45-m select.tgm-in{padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:11px!important}[data-theme=dark] .s45-sg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.s45-e{padding:28px 20px;text-align:center}.s45-e b{display:block;font-size:17px;font-weight:inherit;font-variation-settings:"wght" 540}.s45-e p{max-width:460px;margin:8px auto 16px;color:var(--muted);font-size:14px;line-height:20px}
+.s45-m .tgm-w{width:min(600px,calc(100vw - 24px))}.s45-m .tgm-b{grid-template-columns:minmax(0,1fr)}.s45-m select{width:100%}.s45-m .tgm-b>.s45-b{justify-self:start}
+.s45-v{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.s45-v table{font-size:13px}.s45-v select,.s45-ln select{appearance:none;max-width:150px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:5px 8px}
+.s45-ck{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:19px;cursor:pointer}.s45-ck input{width:18px;height:18px;margin:0;accent-color:var(--pen);flex:none}
+.s45-h{font-size:12.5px;line-height:17px;color:var(--pen)}.s45-ln{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 72px 36px;gap:6px;align-items:center;margin:0 0 6px}.s45-ln select{max-width:none}.s45-ln input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;padding:5px 8px;text-align:right}.s45-ln button{appearance:none;border:0;background:none;color:var(--muted);font-size:20px;height:36px;cursor:pointer}
+@media(max-width:700px){.s45-hw,.s45-hs{display:none}.s45-t th,.s45-t td{padding:9px 7px}.s45-w{padding:4px 6px}.s45-sg button{padding:0 11px}}
+</style>
+<script id="s45">
+/* сборка 740: планы тем (КТП) и нагрузка учителей (сервер v46). Учителю — вкладка «План тем» в журнале, завучу — «Планы тем» и «Нагрузка».
+   Даты по плану считаются здесь по расписанию класса и сохраняются вместе с планом */
+const KT = { v: "", P: {}, S: {}, list: null, load: null, par: "all", show: "bad", sub: "", err: "", back: false, all: false };
+const s45Role = () => { try { return VA.role ? "" : ME_ROLE; } catch(_) { return ""; } };
+const s45On = () => typeof window.yadroApi === "function" && ["teacher", "methodist", "zavuch", "deputy", "director", "controller", "admin"].includes(s45Role());
+const s45Lead = () => s45Role() !== "teacher", s45Cls = () => JR.cls || JR_CLS[0], s45K = (c, s) => c + "|" + s;
+const s45Dm = iso => iso ? iso.slice(8) + "." + iso.slice(5, 7) : "", s45Today = () => isoDate(TODAY), s45Lc = s => { s = String(s || ""); return /^[А-ЯЁ][а-яё]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s; };
+const s45Name = s => (DATA.subjects[s] && DATA.subjects[s].name) || (KT.nm && KT.nm[s] && KT.nm[s].name) || s;
+const s45Num = x => String(Math.round(x * 100) / 100).replace(".", ",");
+const s45H = n => jroPl(n, ["час", "часа", "часов"]);
+async function s45Get(cls, s, force){
+  const k = s45K(cls, s); if(KT.P[k] && !force) return KT.P[k];
+  const j = await window.yadroApi("ktp_get", { cls, s }); return KT.P[k] = { plan: j.plan, edit: j.edit };
+}
+async function s45Sch(cls){ if(!KT.S[cls]){ const r = await DB.doc(schKey(cls)).get(); KT.S[cls] = r.exists ? r.data() : {}; } return KT.S[cls]; }
+/* дни уроков предмета с начала года: по неделям из расписания, без каникул. Один день повторяется, если уроков несколько */
+function s45Days(S, s){
+  const out = [], a = PERIODS[0].s, z = PERIODS[PERIODS.length - 1].e;
+  for(let d = new Date(a.getFullYear(), a.getMonth(), a.getDate(), 12); d <= z || isoDate(d) === isoDate(z); d = addDays(d, 1)){
+    const iso = isoDate(d); if(!PERIODS.some(p => iso >= isoDate(p.s) && iso <= isoDate(p.e))) continue;
+    const m = mondayOf(d), w = (S.weeks || {})[String(m.getDate()).padStart(2, "0") + "." + String(m.getMonth() + 1).padStart(2, "0")], L = (w && w[d.getDay()] !== undefined ? w[d.getDay()] : (S.timetable || {})[d.getDay()]) || [];
+    const n = new Set(L.filter(x => x && x.s === s && !x.off).map(x => x.n || x.t)).size; for(let i = 0; i < n; i++) out.push(iso);
+  }
+  return out;
+}
+const s45Dates = (S, s, n) => { const D = s45Days(S, s).slice(0, n); while(D.length < n) D.push(""); return D; };
+/* какой урок плана сейчас: отмеченный на эту дату, иначе первый непроведённый */
+function s45Pick(plan, iso){ const f = plan.f || {}, a = Object.keys(f).map(Number).sort((x, y) => x - y).filter(i => f[i] === iso).pop(); if(a !== undefined) return a; const i = plan.rows.findIndex((r, j) => f[j] === undefined); return i; }
+
+/* ---------- разбор таблицы ---------- */
+const S45_COL = [["", "не нужен"], ["sec", "Раздел"], ["x", "Тема"], ["h", "Часы"], ["hw", "Домашнее"]];
+function s45Grid(wb){
+  let best = [];
+  for(const n of wb.SheetNames){ const G = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: "", blankrows: false }).map(r => r.map(c => String(c == null ? "" : c).replace(/\s+/g, " ").trim())).filter(r => r.some(Boolean)); if(G.length > best.length) best = G; }
+  return best.slice(0, 1200);
+}
+function s45Guess(G){
+  const w = Math.max(...G.map(r => r.length)), C = Array(w).fill(""), hd = G.slice(0, 20).findIndex(r => r.filter(Boolean).length > 1 && r.some(c => /тем[аы]|содержание/i.test(c) && c.length < 80));
+  const put = (k, re, skip) => { if(hd < 0) return; const i = G[hd].findIndex((c, j) => !C[j] && re.test(c) && !(skip && skip.test(c))); if(i >= 0) C[i] = k; };
+  put("hw", /домаш|д\s*[\/.]\s*з|^дз$/i); put("sec", /^(раздел|глава|модуль|блок)/i); put("x", /тема|темы|содержание/i, /дата/i); put("h", /час|кол-во/i, /дата/i);
+  if(!C.includes("x")){ let bi = 0, bl = -1; for(let j = 0; j < w; j++){ if(C[j]) continue; const l = G.reduce((a, r) => a + (/[а-яёa-z]/i.test(r[j] || "") ? r[j].length : 0), 0); if(l > bl){ bl = l; bi = j; } } C[bi] = "x"; }
+  return { C, from: hd + 1 };
+}
+function s45Rows(G, C, from){
+  const at = k => C.indexOf(k), ix = at("x"), is = at("sec"), ih = at("h"), iw = at("hw"), out = []; let sec = "", used = "";
+  if(ix < 0) return out;
+  for(const r of G.slice(from)){
+    const x = r[ix] || "", full = r.filter(Boolean); if(is >= 0 && r[is]) sec = r[is];
+    if(/^(итого|всего)/i.test(full[0] || "") || /^(итого|всего)/i.test(x)) continue;
+    if(/^(раздел|глава|модуль)(\s|$)/i.test(x) || (!x && full.length === 1 && /[а-яё]{3}/i.test(full[0]))){ sec = x || full[0]; continue; }
+    if(!x || !/[а-яёa-z]/i.test(x)) continue;
+    const h = Math.max(1, Math.min(20, Math.round(parseFloat(String(ih >= 0 ? r[ih] : "").replace(",", ".")) || 1)));
+    for(let i = 0; i < h; i++){ const o = { x }; if(sec && sec !== used){ o.sec = sec; used = sec; } if(iw >= 0 && r[iw]) o.hw = r[iw]; if(/резерв/i.test(x)) o.rz = true; out.push(o); }
+  }
+  return out;
+}
+async function s45Read(file, text){
+  if(!window.XLSX) await loadScript(LIBS.xlsx);
+  if(file && !/\.(xlsx|xlsm|xls|ods|csv)$/i.test(file.name)) throw new Error("Нужна таблица: Excel или CSV. Из Word скопируйте таблицу и вставьте её в поле ниже");
+  let wb; if(file && !/\.csv$/i.test(file.name)) wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  else { let t = text; if(file){ const b = await file.arrayBuffer(); t = new TextDecoder("utf-8").decode(b); if(t.includes("\ufffd")) t = new TextDecoder("windows-1251").decode(b); } const h = t.split("\n").slice(0, 5).join(""), fs = ["\t", ";", ","].sort((a, b) => h.split(b).length - h.split(a).length)[0]; wb = XLSX.read(t, { type: "string", FS: fs, raw: true }); }
+  const G = s45Grid(wb); if(!G.length) throw new Error("Таблица пустая"); return G;
+}
+function s45Upload(){
+  const s = JR.subj, cls = s45Cls(), mine = s45Lead() ? JR_CLS.filter(c => c.split(" ")[0] === cls.split(" ")[0]) : JR_CLS.filter(c => ((ME_INFO && ME_INFO.classes) || []).includes(c)), st = { G: null, C: [], from: 0, cls: [cls], file: "", past: true };
+  const o = tgModal("Загрузить план тем", `<p class="muted" style="margin:0">${esc(s45Name(s))}. Нужен столбец с темами, остальные найдутся сами: раздел, часы, домашнее задание.</p>
+    <label class="hwm-drop"><input type="file" hidden accept=".xlsx,.xlsm,.xls,.ods,.csv" data-s45-file><span data-s45-fn>Выбрать файл Excel или CSV</span></label>
+    <textarea class="tgm-in" rows="3" data-s45-paste placeholder="Или вставьте таблицу, скопированную из Excel, Google Таблиц или Word" aria-label="Таблица с темами"></textarea><div data-s45-pv></div><p class="cf-e" data-s45-er hidden></p>`,
+    `<button type="button" class="tgm-btn" data-s45-no>Отмена</button><button type="button" class="tgm-btn pri" data-s45-ok disabled>Сохранить план</button>`); if(!o) return; o.classList.add("s45-m");
+  const $ = q => o.querySelector(q), er = t => { const e = $("[data-s45-er]"); e.textContent = t || ""; e.hidden = !t; };
+  const draw = () => {
+    const R = st.R = s45Rows(st.G, st.C, st.from), show = st.G.slice(st.from).filter(r => r.filter(Boolean).length > 1).slice(0, 3), cur = (KT.P[s45K(cls, s)] || {}).plan;
+    const col = st.C.map((c, i) => i).filter(i => st.C[i] || show.some(r => r[i]));
+    $("[data-s45-pv]").innerHTML = `<p class="muted" style="margin:0 0 8px">${R.length ? "Нашёл " + jroPl(R.length, ["урок", "урока", "уроков"]) + ". Проверьте столбцы." : "Темы не нашлись. Отметьте столбец «Тема»."}</p>
+      <div class="s45-v"><table class="s45-t"><thead><tr>${col.map(i => `<th><select data-s45-col="${i}" aria-label="Что в столбце ${i + 1}">${S45_COL.map(([k, t]) => `<option value="${k}" ${st.C[i] === k ? "selected" : ""}>${t}</option>`).join("")}</select></th>`).join("")}</tr></thead><tbody>${show.map(r => `<tr>${col.map(i => `<td>${esc((r[i] || "").slice(0, 70))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <label class="cf-l">Для каких классов</label><div class="adm-filter">${mine.map(c => `<button type="button" class="chip" data-s45-c="${esc(c)}" aria-pressed="${st.cls.includes(c)}">${esc(c)}</button>`).join("")}</div>
+      <p class="muted" style="margin:10px 0">Даты поставлю по расписанию, без каникул.</p><label class="s45-ck"><input type="checkbox" data-s45-past ${st.past ? "checked" : ""}><span>Уроки до сегодняшнего дня считать проведёнными</span></label>
+      ${cur ? `<p class="s45-l" style="margin:10px 0 0;font-size:13.5px">У класса ${esc(cls)} уже есть план. Он заменится вместе с отметками.</p>` : ""}`;
+    $("[data-s45-ok]").disabled = !R.length || !st.cls.length;
+  };
+  const read = async (f, t) => { er(""); try { st.G = await s45Read(f, t); Object.assign(st, s45Guess(st.G)); st.file = f ? f.name : "Вставленная таблица"; if(f) $("[data-s45-fn]").textContent = f.name; draw(); } catch(e) { st.G = null; $("[data-s45-pv]").innerHTML = ""; $("[data-s45-ok]").disabled = true; er(e && e.message || "Не удалось прочитать таблицу"); } };
+  o.addEventListener("change", e => { const t = e.target; if(t.matches("[data-s45-file]") && t.files[0]){ const f = t.files[0]; t.value = ""; read(f); } else if(t.matches("[data-s45-col]")){ const i = +t.dataset.s45Col; if(t.value) st.C = st.C.map(c => c === t.value ? "" : c); st.C[i] = t.value; draw(); } else if(t.matches("[data-s45-past]")) st.past = t.checked; });
+  o.addEventListener("input", e => { if(e.target.matches("[data-s45-paste]")){ const v = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { if(v.trim()) read(null, v); }, 350); } });
+  o.addEventListener("click", async e => {
+    if(e.target.closest("[data-s45-no]")){ tgModalClose(); return; }
+    const c = e.target.closest("[data-s45-c]"); if(c){ const v = c.dataset.s45C; st.cls = st.cls.includes(v) ? st.cls.filter(x => x !== v) : st.cls.concat(v); draw(); return; }
+    const b = e.target.closest("[data-s45-ok]"); if(!b || b.disabled) return; er(""); if(st.R.length > 400){ er("В плане больше 400 уроков. Проверьте столбец «Часы»"); return; }
+    b.disabled = true; b.textContent = "Сохраняю…";
+    try {
+      const td = s45Today(), items = []; let miss = 0, over = 0;
+      for(const cl of st.cls){ const S = await s45Sch(cl), all = s45Days(S, s), d = s45Dates(S, s, st.R.length); if(!all.length) miss++; else if(all.length < d.length) over = Math.max(over, d.length - all.length); items.push({ cls: cl, d, past: st.past ? d.filter(x => x && x < td).length : 0 }); }
+      await window.yadroApi("ktp_save", { s, file: st.file, rows: st.R, items }); st.cls.forEach(cl => delete KT.P[s45K(cl, s)]); KT.list = null; tgModalClose(); s45Plan();
+      tgToast(miss ? "План сохранён, но предмета нет в расписании: даты не проставлены" : over ? "План сохранён. На " + jroPl(over, ["урок", "урока", "уроков"]) + " не хватило дней в расписании" : "План сохранён");
+    } catch(x) { b.disabled = false; b.textContent = "Сохранить план"; er(x && x.message || "Не удалось сохранить"); }
+  });
+}
+
+/* ---------- экраны ---------- */
+const s45Seg = () => `<div class="s45-sg" role="group" aria-label="Раздел журнала">${(s45Lead() ? [["", s45Role() === "admin" ? "Журнал" : "Журнал"], ["list", "Планы тем"], ["load", "Нагрузка"]] : [["", "Оценки"], ["plan", "План тем"]]).map(([k, t]) => `<button type="button" data-s45-v="${k}" aria-pressed="${KT.v === k || (k === "list" && KT.v === "plan")}">${t}</button>`).join("")}</div>`;
+const s45Dd = (key, label, val, items) => `<div class="jr-dd" data-dd="${key}"><button type="button" class="jr-ddb" data-jr-dd="${key}" aria-haspopup="listbox" aria-label="${label}: ${esc(val)}"><span>${label}</span><b>${esc(val)}</b><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="jr-ddm gl-scroll"><ul class="glist jr-dl" role="listbox">${items.map(([a, t, on]) => `<li><button type="button" role="option" class="${on ? "on" : ""}" ${a}>${esc(t)}</button></li>`).join("")}</ul><span class="gl-bar" aria-hidden="true"><i></i></span></div></div>`;
+const s45Head = (t, tb) => `<div class="view-head"><div class="hello">${s45Lead() ? `<p class="eyebrow">${esc((ROLES_ALL.find(r => r.id === s45Role()) || {}).name || "Журнал")}</p>` : ""}<h1 class="headline">${t}</h1></div></div><div class="s45-tb">${s45Seg()}${tb || ""}</div>`;
+const s45Wait = t => `<section class="panel s45-c"><p>${esc(t || "Загружаю…")}</p></section>`;
+const s45Bad = e => `<section class="panel s45-e"><b>Не загрузилось</b><p>${esc(e)}</p><button type="button" class="s45-b" data-s45-re>Повторить</button></section>`;
+const s45El = v => { const el = document.getElementById("journal"); return el && KT.v === v ? el : null; };
+function s45Lag(p){ return p.lag <= 0 ? "" : p.rez >= p.lag ? "В резерве " + s45H(p.rez) + ": отставание можно закрыть." : p.rez ? "В резерве " + s45H(p.rez) + ", этого не хватит." : "Резерва в плане нет."; }
+function s45Plan(){
+  let el = s45El("plan"); if(!el) return; const subs = jrSubjects(); if(!JR.subj || !DATA.subjects[JR.subj]) JR.subj = (subs[0] || [])[0];
+  const cls = s45Cls(), s = JR.subj, k = s45K(cls, s), Q = KT.P[k], P = Q && Q.plan, own = s45Lead() ? JR_CLS : JR_CLS.filter(c => ((ME_INFO && ME_INFO.classes) || []).includes(c)), cl = own.length ? own : JR_CLS;
+  const head = s45Head(s45Lead() ? "План тем" : "Журнал", (KT.back ? `<button type="button" class="s45-b" data-s45-back>‹ Все планы</button>` : "") + s45Dd("s45c", "Класс", cls, cl.map(c => [`data-s45-cls="${esc(c)}"`, c, c === cls])) + s45Dd("s45s", "Предмет", s45Name(s), subs.map(([id, x]) => [`data-s45-subj="${esc(id)}"`, x.name, id === s])) + (Q && Q.edit && P ? `<button type="button" class="s45-b s45-r" data-s45-up>Загрузить план</button>` : ""));
+  if(!Q){ el.innerHTML = head + (KT.err ? s45Bad(KT.err) : s45Wait()); if(!KT.err) s45Get(cls, s).then(s45Plan, e => { KT.err = e && e.message || "Ошибка"; s45Plan(); KT.err = ""; }); return; }
+  if(!P){ el.innerHTML = head + `<section class="panel s45-e"><b>Плана тем ещё нет</b><p>${Q.edit ? "Загрузите таблицу из Excel. Темы и домашнее задание будут сами подставляться в журнал, а здесь будет видно, успеваете ли вы." : "Учитель ещё не загрузил план по этому предмету."}</p>${Q.edit ? `<button type="button" class="s45-b pri" data-s45-up>Загрузить план</button>` : ""}</section>`; return; }
+  const t = P.stat, td = s45Today(), next = P.rows.findIndex((r, i) => P.f[i] === undefined), secN = {}; let si = -1; P.rows.forEach((r, i) => { if(r.sec) si = i; if(si >= 0) secN[si] = (secN[si] || 0) + 1; });
+  /* открываем с текущего места: прошедшее раньше пяти последних уроков свёрнуто */
+  const from = KT.all || next < 0 ? 0 : Math.max(0, next - 5), nod = P.d.every(x => !x);
+  const fact = i => P.f[i] === undefined ? "" : P.f[i] === td ? "сегодня" : s45Dm(P.f[i]);
+  const rows = P.rows.map((r, i) => i < from ? "" : `${r.sec || (i === from && from) ? (() => { let j = i; while(j > 0 && !P.rows[j].sec) j--; const q = P.rows[j]; return q.sec ? `<tr class="sec"><td colspan="5">${esc(q.sec)}, ${s45H(secN[j])}</td></tr>` : ""; })() : ""}<tr data-s45-row="${i}" tabindex="0" class="${i === next ? "s45-cu" : P.f[i] !== undefined ? "s45-dn" : ""}"><td>${i + 1}</td><td>${esc(r.x)}</td><td class="s45-hw">${esc(r.hw || "")}</td><td class="n">${s45Dm(P.d[i])}</td><td class="n">${fact(i)}</td></tr>`).join("");
+  el.innerHTML = head + `<section class="panel s45-c"><p class="h">Проведено ${t.done} из ${jroPl(t.total, ["урока", "уроков", "уроков"])}${nod ? "" : t.lag > 0 ? ` <span class="s45-l">отставание ${jroPl(t.lag, ["урок", "урока", "уроков"])}</span>` : ` <span class="s45-ok">${t.lag < 0 ? "с опережением" : "по плану"}</span>`}</p>
+    <div class="s45-p" role="img" aria-label="Проведено ${t.done} из ${t.total}, по плану ${t.plan}"><b style="width:${t.done / t.total * 100}%"></b>${nod ? "" : `<i style="left:calc(${t.plan / t.total * 100}% - 1px)"></i>`}</div>
+    <p>${nod ? "Предмета нет в расписании класса, поэтому дат в плане нет." : `К сегодняшнему дню по плану ${t.plan}. ${s45Lag(t)}`}</p>${Q.edit ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${next >= 0 ? `<button type="button" class="s45-b pri" data-s45-row="${next}">Отметить урок ${next + 1}</button>` : ""}<button type="button" class="s45-b" data-s45-redo>Пересчитать даты</button></div>` : ""}</section>
+    <section class="panel s45-w">${from ? `<button type="button" class="s43-m" data-s45-all>Показать ${jroPl(from, ["прошедший урок", "прошедших урока", "прошедших уроков"])}</button>` : ""}<table class="s45-t s45-pt"><thead><tr><th>№</th><th>Тема</th><th class="s45-hw">Домашнее задание</th><th class="n">План</th><th class="n">Факт</th></tr></thead><tbody>${rows}</tbody></table></section>
+    <p class="s45-nt">${P.file ? "Загружен из «" + esc(P.file) + "», " : "Загружен "}${new Date(P.t).toLocaleDateString("ru-RU")}${P.nm ? ", " + esc(fioShort(P.nm)) : ""}.${Q.edit ? " Нажмите на урок, чтобы изменить тему." : ""}</p>`;
+}
+async function s45Lesson(i){
+  const cls = s45Cls(), s = JR.subj, Q = KT.P[s45K(cls, s)]; if(!Q || !Q.plan) return; const P = Q.plan, r = P.rows[i], td = s45Today(), was = P.f[i], isNew = was === undefined; let days = []; try { days = [...new Set(s45Days(await s45Sch(cls), s))]; } catch(_) {}
+  if(!Q.edit){ tgModal("Урок " + (i + 1), `<p>${esc(r.x)}</p>${r.hw ? `<p class="muted">Домашнее задание: ${esc(r.hw)}</p>` : ""}`); return; }
+  /* урок можно отметить на любой прошедший день этого предмета; по умолчанию — последний, где урок ещё не отмечен */
+  const cnt = {}; Object.values(P.f).forEach(d => { cnt[d] = (cnt[d] || 0) + 1; }); const past = days.filter(d => d <= td), free = past.filter(d => !cnt[d]), last = Object.values(P.f).sort().pop() || "", def = was || free.filter(d => d >= last)[0] || past[past.length - 1] || td;
+  const opt = [...new Set(past.slice(-12).concat(def))].sort().reverse(), nx = d => days.find(x => x > d && x >= td) || "", say = d => { const x = new Date(d + "T12:00:00"); return x.getDate() + " " + JR_MON[x.getMonth()] + (d === td ? ", сегодня" : ""); };
+  const o = tgModal(`Урок ${i + 1}, ${cls}, ${s45Lc(s45Name(s))}`, `<label class="cf-l" for="s45-x">Тема</label><textarea class="tgm-in" id="s45-x" rows="2" maxlength="200">${esc(r.x)}</textarea><label class="cf-l" for="s45-hw">Домашнее задание</label><textarea class="tgm-in" id="s45-hw" rows="2" maxlength="300">${esc(r.hw || "")}</textarea>
+    <label class="s45-ck" style="margin-top:6px"><input type="checkbox" id="s45-dn" ${isNew && P.d[i] > td ? "" : "checked"}><span>Урок проведён</span></label><div id="s45-dd"><select class="tgm-in" id="s45-d" aria-label="Дата урока">${opt.map(d => `<option value="${d}" ${d === def ? "selected" : ""}>${say(d)}</option>`).join("")}</select></div>
+    <label class="s45-ck" id="s45-gl" style="margin-top:6px"><input type="checkbox" id="s45-g"><span></span></label><p class="cf-e" id="s45-e" hidden></p>`,
+    `<button type="button" class="tgm-btn" data-s45-no>Отмена</button><button type="button" class="tgm-btn pri" data-s45-sv>Сохранить</button>`); if(!o) return; o.classList.add("s45-m");
+  const $ = q => o.querySelector(q); let touched = false;
+  const upd = () => { const dn = $("#s45-dn").checked, due = nx($("#s45-d").value), hw = $("#s45-hw").value.trim(), can = dn && hw && due; $("#s45-dd").hidden = !dn; $("#s45-gl").hidden = !can; if(can) $("#s45-gl span").textContent = "Задать классу домашку к " + say(due); if(!touched) $("#s45-g").checked = !!can && isNew && $("#s45-d").value === td; }; upd();
+  const ch = e => { if(e.target.id === "s45-g") touched = true; upd(); }; o.addEventListener("input", ch); o.addEventListener("change", ch);
+  o.addEventListener("click", async e => {
+    if(e.target.closest("[data-s45-no]")){ tgModalClose(); return; } const b = e.target.closest("[data-s45-sv]"); if(!b || b.disabled) return;
+    const x = $("#s45-x").value.trim(), hw = $("#s45-hw").value.trim(), dn = $("#s45-dn").checked, d = $("#s45-d").value, give = !$("#s45-gl").hidden && $("#s45-g").checked, er = $("#s45-e"); er.hidden = true; if(!x){ er.textContent = "Напишите тему"; er.hidden = false; return; }
+    b.disabled = true; const q = { cls, s, i, ver: P.ver, d: dn ? d : "" }; if(x !== r.x) q.x = x; if(hw !== (r.hw || "")) q.hw = hw;
+    try { const j = await window.yadroApi("ktp_mark", q); P.f = j.f; P.stat = j.stat; r.x = x; r.hw = hw; KT.list = null; if(give) await s45Give(cls, s, hw, nx(d)); tgModalClose(); s45Plan(); tgToast(give ? "Урок отмечен, домашка задана" : dn ? "Урок отмечен" : "Сохранено"); }
+    catch(err) { b.disabled = false; er.textContent = err && err.message || "Не удалось сохранить"; er.hidden = false; s45Plan(); }
+  });
+}
+async function s45Give(cls, s, text, due){
+  const h = { id: "jh" + Date.now().toString(36), s, given: s45Dm(s45Today()), due: s45Dm(due), text, cls: [cls], type: JHW_TYPES[0], mins: 0, files: [], rem: true };
+  await window.yadroTg("hw_save", { item: h }); JHW.push(h); hwfStaffDraw();
+}
+/* завуч: планы школы */
+const S45_PAR = ["8", "9", "10", "11"];
+function s45List(){
+  let el = s45El("list"); if(!el) return; const L = KT.list, bad = KT.show === "bad";
+  const head = s45Head("Планы тем", s45Dd("s45p", "Параллель", KT.par === "all" ? "все" : KT.par, [["data-s45-par=\"all\"", "все", KT.par === "all"], ...S45_PAR.map(p => [`data-s45-par="${p}"`, p, KT.par === p])]) + s45Dd("s45w", "Показать", bad ? "с отставанием" : "все", [["data-s45-show=\"bad\"", "с отставанием", bad], ["data-s45-show=\"all\"", "все", !bad]]));
+  if(!L){ el.innerHTML = head + (KT.err ? s45Bad(KT.err) : s45Wait()); if(!KT.err) window.yadroApi("ktp_list", {}).then(j => { KT.nm = Object.assign({}, KT.nm, j.names); KT.list = j.items; s45List(); }, e => { KT.err = e && e.message || "Ошибка"; s45List(); KT.err = ""; }); return; }
+  const gr = s => { const x = DATA.subjects[s] || (KT.nm || {})[s]; return !x || x.graded !== false; }, all = L.filter(x => (x.plan || gr(x.s)) && (KT.par === "all" || x.cls.split(" ")[0] === KT.par)), w = x => x.plan ? (x.plan.lag > 0 ? (x.plan.lag > x.plan.rez ? 1e4 : 1e3) + x.plan.lag : 0) : 500, isBad = x => !x.plan || x.plan.lag > 0;
+  const R = all.filter(x => !bad || isBad(x)).sort((a, b) => w(b) - w(a) || a.cls.localeCompare(b.cls, "ru", { numeric: true }) || s45Name(a.s).localeCompare(s45Name(b.s), "ru"));
+  const st = p => !p ? `<span class="s45-l">план не загружен</span>` : p.lag <= 0 ? "по плану" : p.rez >= p.lag ? `отстаёт на ${p.lag}, хватит резерва` : `<span class="s45-l">отстаёт на ${p.lag}, ${p.rez ? "резерва не хватит" : "резерва нет"}</span>`;
+  el.innerHTML = head + (R.length ? `<section class="panel s45-w"><table class="s45-t"><thead><tr><th>Класс и предмет</th><th class="s45-hw">Учитель</th><th class="n">Проведено</th><th class="n s45-hs">По плану</th><th>Состояние</th></tr></thead><tbody>${R.map(x => `<tr tabindex="0" data-s45-open="${esc(x.cls)}|${esc(x.s)}"><td>${esc(x.cls)}, ${esc(s45Lc(s45Name(x.s)))}</td><td class="s45-hw">${esc(x.t || "")}</td><td class="n">${x.plan ? x.plan.done + " из " + x.plan.total : "—"}</td><td class="n s45-hs">${x.plan ? x.plan.plan : "—"}</td><td>${st(x.plan)}</td></tr>`).join("")}</tbody></table></section>` : `<section class="panel s45-e"><b>${all.length ? "Отставаний нет" : "Расписания пока нет"}</b><p>${all.length ? "Все планы загружены и идут по датам." : "Список появится, когда загрузят расписание классов."}</p></section>`)
+    + (all.length ? `<p class="s45-nt">По плану идут ${all.filter(x => !isBad(x)).length} из ${all.length}, без плана ${all.filter(x => !x.plan).length}. Нажмите на строку, чтобы открыть план.</p>` : "");
+}
+/* завуч: нагрузка */
+function s45Tab(){
+  const j = KT.load, T = new Map(), g = t => { if(!T.has(t)) T.set(t, { t, L: new Map(), a: 0, r: 0 }); return T.get(t); }, ln = (t, x) => { const k = x.s + "|" + x.cls, q = g(t); if(!q.L.has(k)) q.L.set(k, { s: x.s, cls: x.cls, a: 0, r: 0 }); return q.L.get(k); };
+  (j.items || []).forEach(x => { ln(x.t, x).a += x.h; g(x.t).a += x.h; }); j.real.filter(x => x.s !== "line").forEach(x => { ln(x.t, x).r += x.h; g(x.t).r += x.h; });
+  return [...T.values()].sort((a, b) => !a.t - !b.t || a.t.localeCompare(b.t, "ru"));
+}
+const s45Sort = (a, b) => s45Name(a.s).localeCompare(s45Name(b.s), "ru") || a.cls.localeCompare(b.cls, "ru", { numeric: true });
+function s45Load(){
+  let el = s45El("load"); if(!el) return; const j = KT.load, T = j ? s45Tab() : [], subs = [...new Set(T.flatMap(x => [...x.L.values()].map(q => q.s)))].sort((a, b) => s45Name(a).localeCompare(s45Name(b), "ru")), sub = subs.includes(KT.sub) ? KT.sub : "";
+  const head = s45Head("Нагрузка учителей", j ? s45Dd("s45u", "Предмет", sub ? s45Name(sub) : "все", [["data-s45-sub=\"\"", "все", !sub], ...subs.map(s => [`data-s45-sub="${esc(s)}"`, s45Name(s), s === sub])]) + `<button type="button" class="s45-b s45-r" data-s45-xls>Скачать в Excel</button>` : "");
+  if(!j){ el.innerHTML = head + (KT.err ? s45Bad(KT.err) : s45Wait()); if(!KT.err) window.yadroApi("load_get", {}).then(x => { KT.nm = Object.assign({}, KT.nm, x.names); KT.load = x; s45Load(); }, e => { KT.err = e && e.message || "Ошибка"; s45Load(); KT.err = ""; }); return; }
+  const set = !!j.items, R = T.filter(x => !sub || [...x.L.values()].some(q => q.s === sub)), dif = set ? T.filter(x => x.t && x.a !== x.r) : [];
+  const lines = x => { const by = {}; [...x.L.values()].sort(s45Sort).forEach(q => { (by[q.s] = by[q.s] || []).push(q); }); return Object.entries(by).map(([s, L]) => `${esc(s45Name(s))}: ${L.map(q => esc(q.cls) + " " + s45Num(q.a || q.r)).join(", ")}`).join("<br>"); };
+  el.innerHTML = head + (!set ? `<section class="panel s45-c"><p class="h">Часы ещё не назначены</p><p style="margin:6px 0 12px">Ниже показано то, что стоит в расписании. Возьмите эти часы за основу и поправьте.</p>${j.edit && T.length ? `<button type="button" class="s45-b pri" data-s45-take>Взять из расписания</button>` : ""}</section>` : "") + (R.length ? `<section class="panel s45-w"><table class="s45-t"><thead><tr><th>Учитель</th><th class="s45-hw">Предмет: классы и часы в неделю</th><th class="n">Назначено</th><th class="n"><span class="s45-hw">В расписании</span><span class="s45-sm">Расп.</span></th><th class="n">Ставка</th></tr></thead><tbody>${R.map(x => `<tr ${x.t ? `tabindex="0" data-s45-who="${esc(x.t)}"` : ""}><td class="${x.t ? "" : "s45-l"}">${esc(x.t || "Без учителя")}</td><td class="s45-hw">${lines(x)}</td><td class="n">${set && x.t ? s45Num(x.a) : "—"}</td><td class="n ${set && x.t && x.a !== x.r ? "s45-l" : ""}">${s45Num(x.r)}</td><td class="n">${x.t ? s45Num((set ? x.a : x.r) / j.rate) : ""}</td></tr>`).join("")}</tbody></table></section>` : `<section class="panel s45-e"><b>Расписания пока нет</b><p>Учителя и часы появятся, когда загрузят расписание классов.</p></section>`)
+    + `<p class="s45-nt">Ставка: ${s45Num(j.rate)} часов в неделю.${j.edit ? ` <button type="button" class="s45-b" style="height:28px;padding:0 11px;font-size:12.5px" data-s45-rate>Изменить</button> <button type="button" class="s45-b" style="height:28px;padding:0 11px;font-size:12.5px" data-s45-who="">Добавить учителя</button>` : ""}${dif.length ? " Расходятся с расписанием: " + dif.slice(0, 5).map(x => `${esc(x.t)} (${x.r < x.a ? "не хватает " + s45Num(x.a - x.r) : "лишних " + s45Num(x.r - x.a)})`).join(", ") + (dif.length > 5 ? " и ещё " + (dif.length - 5) : "") + "." : ""}</p>`;
+}
+async function s45Put(q){ const j = await window.yadroApi("load_set", Object.assign({ ver: KT.load.ver }, q)); Object.assign(KT.load, { items: j.items, ver: j.ver, rate: j.rate }); s45Load(); }
+function s45Who(t){
+  const j = KT.load, x = s45Tab().find(q => q.t === t), L = x ? [...x.L.values()].filter(q => j.items && x.a ? q.a : true).sort(s45Sort).map(q => ({ s: q.s, cls: q.cls, h: j.items && x.a ? q.a : q.r })) : [];
+  if(!j.edit) return; const subs = [...new Set(Object.keys(DATA.subjects).concat(Object.keys(KT.nm || {})))].filter(s => s !== "line").sort((a, b) => s45Name(a).localeCompare(s45Name(b), "ru")), cls = [...new Set(JR_CLS.concat(j.real.map(q => q.cls), L.map(q => q.cls)))];
+  if(!L.length) L.push({ s: subs[0], cls: cls[0], h: 1 });
+  const o = tgModal(t || "Новый учитель", `${t ? "" : `<label class="cf-l" for="s45-nm">Имя, как в расписании</label><input class="tgm-in" id="s45-nm" maxlength="60" placeholder="Кузнецова О.В." autocomplete="off">`}<div data-s45-l></div><button type="button" class="s45-b" data-s45-ad>Добавить строку</button><p class="muted" data-s45-su style="margin:0"></p><p class="cf-e" data-s45-er hidden></p>`, `<button type="button" class="tgm-btn" data-s45-no>Отмена</button><button type="button" class="tgm-btn pri" data-s45-sv>Сохранить</button>`); if(!o) return; o.classList.add("s45-m");
+  const $ = q => o.querySelector(q), num = v => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? 0 : n; }, sum = () => { const n = L.reduce((a, q) => a + num(q.h), 0); $("[data-s45-su]").textContent = `Всего ${s45Num(n)}, ставка ${s45Num(n / j.rate)}` + (x ? `, в расписании ${s45Num(x.r)}` : ""); };
+  const draw = () => { $("[data-s45-l]").innerHTML = L.map((q, i) => `<div class="s45-ln"><select data-i="${i}" data-f="s" aria-label="Предмет">${subs.map(s => `<option value="${esc(s)}" ${s === q.s ? "selected" : ""}>${esc(s45Name(s))}</option>`).join("")}</select><select data-i="${i}" data-f="cls" aria-label="Класс">${cls.map(c => `<option ${c === q.cls ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><input data-i="${i}" data-f="h" inputmode="decimal" value="${esc(String(q.h).replace(".", ","))}" aria-label="Часов в неделю"><button type="button" data-s45-rm="${i}" aria-label="Убрать строку">×</button></div>`).join(""); sum(); }; draw();
+  o.addEventListener("input", e => { const f = e.target.dataset.f; if(f){ L[+e.target.dataset.i][f] = e.target.value; sum(); } });
+  o.addEventListener("click", async e => {
+    if(e.target.closest("[data-s45-no]")){ tgModalClose(); return; } if(e.target.closest("[data-s45-ad]")){ const z = L[L.length - 1]; L.push({ s: z ? z.s : subs[0], cls: cls[0], h: 1 }); draw(); return; } const rm = e.target.closest("[data-s45-rm]"); if(rm){ L.splice(+rm.dataset.s45Rm, 1); draw(); return; }
+    const b = e.target.closest("[data-s45-sv]"); if(!b || b.disabled) return; const er = $("[data-s45-er]"), nm = t || $("#s45-nm").value.trim(); er.hidden = true; if(!nm){ er.textContent = "Напишите имя учителя"; er.hidden = false; return; }
+    if(!t && s45Tab().some(q => q.t === nm)){ er.textContent = "Такой учитель уже есть в таблице"; er.hidden = false; return; }
+    b.disabled = true; try { await s45Put({ who: nm, items: L.map(q => ({ s: q.s, cls: q.cls, h: num(q.h) })) }); tgModalClose(); tgToast("Часы сохранены"); } catch(z) { b.disabled = false; er.textContent = z && z.message || "Не удалось сохранить"; er.hidden = false; }
+  });
+}
+function s45Rate(){
+  const o = tgModal("Часов в ставке", `<input class="tgm-in" id="s45-rt" inputmode="decimal" value="${s45Num(KT.load.rate)}" aria-label="Часов в неделю на одну ставку"><p class="cf-e" id="s45-e" hidden></p>`, `<button type="button" class="tgm-btn" data-s45-no>Отмена</button><button type="button" class="tgm-btn pri" data-s45-sv>Сохранить</button>`); if(!o) return;
+  o.addEventListener("click", async e => { if(e.target.closest("[data-s45-no]")){ tgModalClose(); return; } if(!e.target.closest("[data-s45-sv]")) return; try { await s45Put({ rate: parseFloat(o.querySelector("#s45-rt").value.replace(",", ".")), items: KT.load.items || [] }); tgModalClose(); } catch(x) { const er = o.querySelector("#s45-e"); er.textContent = x && x.message || "Не удалось сохранить"; er.hidden = false; } });
+}
+async function s45Xls(){
+  if(!window.XLSX) await loadScript(LIBS.xlsx); const j = KT.load, safe = v => /^[=+\-@]/.test(v) ? "'" + v : v, A = [["Учитель", "Предмет", "Класс", "Назначено", "В расписании"]];
+  s45Tab().forEach(x => { [...x.L.values()].sort(s45Sort).forEach(q => A.push([safe(x.t || "Без учителя"), safe(s45Name(q.s)), q.cls, j.items && x.t ? q.a : "", q.r])); });
+  const B = [["Учитель", "Назначено", "В расписании", "Ставка"], ...s45Tab().map(x => [safe(x.t || "Без учителя"), j.items && x.t ? x.a : "", x.r, x.t ? Math.round((j.items ? x.a : x.r) / j.rate * 100) / 100 : ""])], wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(B), "Итоги"); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(A), "По классам");
+  lkSave(new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "Нагрузка учителей.xlsx");
+}
+/* ---------- журнал: вкладки и подстановка темы ---------- */
+const S45_V = { plan: s45Plan, list: s45List, load: s45Load }, s45J = renderJournal, s45R = jroRender;
+function s45Bar(){ const el = document.getElementById("journal"); if(!el || !s45On() || KT.v || el.querySelector(".s45-sg") || (jroOn() && JRO.cls)) return; const tb = el.querySelector(".jr-tb"); if(tb) tb.insertAdjacentHTML("afterbegin", s45Seg()); else { const h = el.querySelector(".view-head"); if(h) h.insertAdjacentHTML("afterend", `<div class="s45-tb">${s45Seg()}</div>`); } }
+renderJournal = function(){ if(KT.v && s45On() && jrCan()){ S45_V[KT.v](); return; } KT.v = ""; s45J.apply(this, arguments); s45Bar(); };
+jroRender = function(){ if(KT.v){ renderJournal(); return; } s45R.apply(this, arguments); s45Bar(); };
+/* тема в новой оценке и текст в новой домашке берутся из плана; своё значение не трогаем */
+async function s45Fill(inp, dt, o){
+  const cls = s45Cls(), s = JR.subj; if(!s45On() || !inp) return; let Q; try { Q = await s45Get(cls, s); } catch(_) { return; } const P = Q && Q.plan; if(!P || !o.isConnected) return; let mine = "", tm = 0;
+  const hint = document.createElement("span"); hint.className = "s45-h"; inp.after(hint);
+  const put = () => { const i = s45Pick(P, dt.value); if(i < 0 || (inp.value && inp.value !== mine)){ if(inp.value !== mine) hint.textContent = ""; return; } mine = P.rows[i].x.slice(0, inp.maxLength > 0 ? inp.maxLength : 80); inp.value = mine; o.s45i = i; hint.textContent = "из плана, урок " + (i + 1); };
+  put(); inp.addEventListener("input", () => { if(inp.value !== mine) hint.textContent = ""; }); let was = dt.value; tm = setInterval(() => { if(!o.isConnected) return clearInterval(tm); if(dt.value !== was){ was = dt.value; put(); } }, 300);
+  /* оценка с темой из плана поставлена — значит, урок проведён */
+  o.addEventListener("click", e => { if(!e.target.closest("[data-cf-ok]")) return; const i = o.s45i, d = dt.value, v = inp.value; setTimeout(() => { if(o.id === "tgm" || i === undefined || v !== mine || !mine || P.f[i] !== undefined || d > s45Today() || !Q.edit) return; window.yadroApi("ktp_mark", { cls, s, i, d, ver: P.ver }).then(j => { P.f = j.f; P.stat = j.stat; KT.list = null; }).catch(() => { delete KT.P[s45K(cls, s)]; }); }, 60); });
+}
+const s45Q = jrQuick, s45C = jrColForm, s45W = jrHw;
+jrQuick = function(){ s45Q.apply(this, arguments); const o = document.getElementById("tgm"); if(o && o.querySelector("#jq-topic")) s45Fill(o.querySelector("#jq-topic"), o.querySelector("#jq-date"), o); };
+jrColForm = function(cid){ s45C.apply(this, arguments); const o = document.getElementById("tgm"); if(o && !cid && o.querySelector("#jr-topic")) s45Fill(o.querySelector("#jr-topic"), o.querySelector("#jr-date"), o); };
+jrHw = function(){
+  s45W.apply(this, arguments); const o = document.getElementById("tgm"), inp = o && o.querySelector("#hw-text"); if(!inp || !s45On()) return; let mine = "", key0 = "";
+  const hint = document.createElement("span"); hint.className = "s45-h"; inp.after(hint);
+  const put = async () => {
+    const c = o.querySelector("[data-hw-c].on"), s = o.querySelector('[data-hw-s][aria-pressed="true"]'); if(!c || !s) return; const k = s45K(c.dataset.hwC, s.dataset.hwS); if(k === key0) return; key0 = k; let P = null; try { P = (await s45Get(c.dataset.hwC, s.dataset.hwS)).plan; } catch(_) {}
+    if(!o.isConnected || k !== key0 || (inp.value && inp.value !== mine)) return; const i = P ? s45Pick(P, s45Today()) : -1, t = i >= 0 ? P.rows[i].hw || "" : ""; mine = t.slice(0, 400); inp.value = mine; hint.textContent = mine ? "из плана, урок " + (i + 1) + ", можно изменить" : ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  inp.addEventListener("input", () => { if(inp.value !== mine) hint.textContent = ""; }); o.addEventListener("click", () => setTimeout(put, 30)); put();
+};
+document.addEventListener("click", async e => {
+  const g = s => e.target.closest ? e.target.closest(s) : null; let x; if(!g("#journal")) return; const close = () => document.querySelectorAll(".jr-dd.open").forEach(d => d.classList.remove("open"));
+  if((x = g("[data-s45-v]"))){ KT.v = x.dataset.s45V; KT.back = false; renderJournal(); return; }
+  if(g("[data-s45-re]")){ renderJournal(); return; }
+  if(g("[data-s45-up]")){ s45Upload(); return; }
+  if(g("[data-s45-back]")){ KT.v = "list"; KT.back = false; renderJournal(); return; }
+  if((x = g("[data-s45-cls]"))){ JR.cls = x.dataset.s45Cls; try { jrSetCls(JR.cls); } catch(_) {} KT.all = false; close(); renderJournal(); return; }
+  if((x = g("[data-s45-subj]"))){ JR.subj = x.dataset.s45Subj; KT.all = false; close(); renderJournal(); return; }
+  if((x = g("[data-s45-par]"))){ KT.par = x.dataset.s45Par; renderJournal(); return; }
+  if((x = g("[data-s45-show]"))){ KT.show = x.dataset.s45Show; renderJournal(); return; }
+  if((x = g("[data-s45-sub]"))){ KT.sub = x.dataset.s45Sub; renderJournal(); return; }
+  if(g("[data-s45-all]")){ KT.all = true; renderJournal(); return; }
+  if((x = g("[data-s45-row]"))){ s45Lesson(+x.dataset.s45Row); return; }
+  if((x = g("[data-s45-open]"))){ const [c, s] = x.dataset.s45Open.split("|"); if(KT.nm && KT.nm[s] && !DATA.subjects[s]){ DATA.subjects[s] = KT.nm[s]; if(!ALLG[s]) ALLG[s] = []; } JR.cls = c; try { jrSetCls(c); } catch(_) {} JR.subj = s; KT.v = "plan"; KT.back = true; KT.all = false; renderJournal(); window.scrollTo({ top: 0 }); return; }
+  if((x = g("[data-s45-who]"))){ s45Who(x.dataset.s45Who); return; }
+  if(g("[data-s45-rate]")){ s45Rate(); return; }
+  if(g("[data-s45-xls]")){ s45Xls().catch(() => tgToast("Не удалось собрать файл")); return; }
+  if((x = g("[data-s45-take]"))){ x.disabled = true; const by = {}; KT.load.real.filter(q => q.t && q.s !== "line").forEach(q => { const k = q.t + "|" + q.s + "|" + q.cls; if(by[k]) by[k].h += q.h; else by[k] = { t: q.t, s: q.s, cls: q.cls, h: q.h }; }); try { await s45Put({ items: Object.values(by) }); tgToast("Часы взяты из расписания"); } catch(z) { x.disabled = false; tgToast(z && z.message || "Не удалось сохранить"); } return; }
+  if((x = g("[data-s45-redo]"))){ const cls = s45Cls(), s = JR.subj, P = KT.P[s45K(cls, s)].plan; x.disabled = true; try { delete KT.S[cls]; const d = s45Dates(await s45Sch(cls), s, P.rows.length); await window.yadroApi("ktp_save", { s, file: P.file, rows: P.rows.map(r => ({ x: r.x, sec: r.sec, hw: r.hw, rz: !!r.rz })), items: [{ cls, d, keep: true }] }); await s45Get(cls, s, true); KT.list = null; s45Plan(); tgToast("Даты пересчитаны по расписанию"); } catch(z) { x.disabled = false; tgToast(z && z.message || "Не удалось пересчитать"); } }
+});
+document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#journal tr[tabindex]")){ e.preventDefault(); e.target.click(); } });
 </script>
 </body></html>
