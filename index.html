@@ -17232,7 +17232,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "744";
+const BUILD = "745";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -28072,109 +28072,6 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
   try { if(on()) render(); } catch(_) {}
 })();
 </script>
-<style id="p4m-css">
-/* сборка 742: стекло и анимации на экранах телефона (владелец 23.12: «переключений без анимации почти нигде»).
-   Переключатели (день/неделя, дни недели, фильтры домашки, калькулятор) — стеклянная капля; при перерисовке экрана
-   их узлы сохраняются, поэтому капля переезжает, а не появляется заново. Контент дня и вкладки въезжает. */
-html.pv4 .p4-wk.p4m-w{grid-template-columns:24px minmax(0,1fr) 24px}
-html.pv4 .p4-wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;border-radius:16px}
-html.pv4 .p4 .p4-wkd>button{height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px;position:relative;z-index:1}
-html.pv4 .p4 .p4-wkd>button.on:not(.lg-host *){background:var(--pen-soft)}
-html.pv4 .p4 .p4-wkd.lg-host>button.on,html.pv4 .p4-sg.lg-host>button.on,html.pv4 .p4-cseg.lg-host>button.on{background:none!important;box-shadow:none!important}
-html.pv4 .p4-flt.lg-host>button.on{background:none;border-color:transparent}
-html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host{--glass-accent:var(--pen);--glass-tint:color-mix(in srgb,var(--surface) 30%,transparent);--glass-blur:1;--glass-depth:14;--glass-bezel:12;--glass-shine:.4;--glass-rim:1.2;--glass-rainbow:.15}
-html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host>button{position:relative;z-index:1}
-/* без стекла: выбранная плашка плавно перекрашивается */
-html.pv4 :is(.p4-wk,.p4-sg,.p4-flt,.p4-cseg) button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
-/* въезд контента */
-@keyframes p4mSl{from{opacity:0;transform:translateX(var(--p4m-dx,24px))}to{opacity:1;transform:none}}
-@keyframes p4mUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes p4mOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-html.pv4 .p4m-sl{animation:p4mSl .32s cubic-bezier(.2,.8,.2,1) both}
-html.pv4 .p4m-up{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--p4m-i,0) * 28ms)}
-html.pv4 .p4m-open>:not(:first-child){animation:p4mOpen .28s cubic-bezier(.2,.8,.2,1) both}
-html.pv4 .tab-fade{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both}
-html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:none!important}
-@media (prefers-reduced-motion:reduce){html.pv4 :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:none!important}}
-</style>
-<script id="p4m">
-/* сборка 742: стекло и анимации на экранах телефона. См. комментарий в стилях p4m-css */
-(function(){
-  const glassOn = () => document.documentElement.classList.contains("lg-on") && document.documentElement.classList.contains("pv4");
-  const motion = () => document.documentElement.dataset.motion !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* переключатели экрана: ключ → селектор */
-  const SW = [["sg", ".p4-sg"], ["wkd", ".p4-wkd"], ["flt", ".p4-flt"], ["cv", ".p4-cseg:not(.c2)"], ["cw", ".p4-cseg.c2"]];
-  /* дни недели — во внутреннюю обёртку, чтобы стрелки не были «вкладками» */
-  function wrapWeek(root){
-    root.querySelectorAll(".p4-wk:not(.p4m-w)").forEach(w => {
-      const days = [...w.children].filter(b => b.matches("[data-p4-day]")); if(!days.length) return;
-      const box = document.createElement("div"); box.className = "p4-wkd"; box.setAttribute("role", "tablist"); box.setAttribute("aria-label", "Дни недели");
-      days[0].before(box); days.forEach(d => { d.setAttribute("role", "tab"); d.setAttribute("aria-selected", String(d.classList.contains("on"))); box.append(d); });
-      w.classList.add("p4m-w");
-    });
-  }
-  function tag(root){ wrapWeek(root); SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => { el.dataset.p4m = k; })); }
-  function mark(root){
-    tag(root);
-    if(!glassOn()) return;
-    SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => {
-      if(!el.hasAttribute("data-glass")){ el.setAttribute("data-glass", "tabs"); el.setAttribute("data-lg-ui", ""); }
-      el.querySelectorAll(":scope > button").forEach(b => { if(!b.hasAttribute("aria-selected") && !b.hasAttribute("aria-checked")) b.setAttribute("aria-selected", String(b.classList.contains("on"))); });
-    }));
-  }
-  /* после перерисовки: старый стеклянный узел встаёт на место нового, ему переносятся состояние и подписи кнопок */
-  function keep(root, old){
-    root.querySelectorAll("[data-p4m]").forEach(nw => {
-      const o = old.get(nw.dataset.p4m); if(!o) return;
-      const A = [...o.querySelectorAll(":scope > button")], B = [...nw.querySelectorAll(":scope > button")];
-      if(A.length !== B.length || !A.length) return;
-      A.forEach((a, i) => { const b = B[i];
-        [...a.attributes].forEach(x => { if(!b.hasAttribute(x.name) && x.name !== "data-lg-item" && !x.name.startsWith("data-lg")) a.removeAttribute(x.name); });
-        [...b.attributes].forEach(x => { if(a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
-        if(a.innerHTML !== b.innerHTML && !a.querySelector("lg-layer")) a.innerHTML = b.innerHTML;
-      });
-      old.delete(nw.dataset.p4m);
-      nw.replaceWith(o);
-    });
-  }
-  const anim = (els, cls, dx) => { if(!motion()) return; els.forEach((e, i) => { e.classList.remove(cls); void e.offsetWidth; if(dx) e.style.setProperty("--p4m-dx", dx + "px"); e.style.setProperty("--p4m-i", Math.min(i, 8)); e.classList.add(cls); e.addEventListener("animationend", () => e.classList.remove(cls), { once: true }); }); };
-  const body = el => [...el.querySelectorAll(":scope > .p4 > *")].filter(x => !x.matches(".p4-hd, .p4-wk, .p4-flt, .p4-fl"));
-  /* состояние до нажатия: обработчик меняет P4 раньше, чем перерисовывает экран */
-  const snap = () => ({ day: P4.day ? +P4.day : 0, view: P4.view, hw: P4.hw, hwWeek: P4.hwWeek, mon: P4.mon, gOpen: P4.gOpen, per: state.gradePeriod });
-  let PREV = null;
-  const grab = () => { try { PREV = snap(); } catch(_) {} setTimeout(() => { PREV = null; }, 0); };
-  document.addEventListener("click", grab, true); document.addEventListener("change", grab, true);
-  const wrapR = (name, id) => {
-    const f = window[name]; if(typeof f !== "function") return;
-    window[name] = function(){
-      const el = document.getElementById(id), pv = document.documentElement.classList.contains("pv4");
-      if(!pv || !el) return f.apply(this, arguments);
-      const old = new Map(); el.querySelectorAll("[data-p4m].lg-host").forEach(x => old.set(x.dataset.p4m, x));
-      const before = PREV || snap(); PREV = null;
-      const r = f.apply(this, arguments);
-      try {
-        tag(el); keep(el, old); mark(el);
-        if(id === "schedule"){
-          if(before.view !== P4.view) anim(body(el), "p4m-up");
-          else if(P4.view === "day" && before.day && P4.day && before.day !== +P4.day) anim(body(el), "p4m-sl", +P4.day > before.day ? 28 : -28);
-          else if(P4.view === "week" && before.mon !== P4.mon) anim(body(el), "p4m-sl", P4.mon > before.mon ? 28 : -28);
-        }
-        if(id === "homework" && (before.hw !== P4.hw || before.hwWeek !== P4.hwWeek)) anim(body(el), before.hwWeek !== P4.hwWeek ? "p4m-sl" : "p4m-up", before.hwWeek !== P4.hwWeek ? (P4.hwWeek > before.hwWeek ? 28 : -28) : 0);
-        if(id === "grades"){
-          if(before.per !== state.gradePeriod) anim(body(el), "p4m-up");
-          else if(P4.gOpen && before.gOpen !== P4.gOpen){ const o = el.querySelector(".p4-gxo"); if(o) anim([o], "p4m-open"); }
-        }
-      } catch(e) { try { console.warn("p4m", e); } catch(_) {} }
-      return r;
-    };
-  };
-  [["renderSchedule", "schedule"], ["renderHomework", "homework"], ["renderGrades", "grades"], ["renderGradesRaw", "grades"], ["renderOverview", "overview"]].forEach(([n, id]) => wrapR(n, id));
-  /* стекло включилось позже (после входа): разметить уже нарисованное */
-  new MutationObserver(() => { if(glassOn()) ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) mark(el); }); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) try { mark(el); } catch(_) {} });
-})();
-</script>
 <style id="hm-css">
 .p4 .hm2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}.p4 .hm2 .p4-cd{margin:0;padding-bottom:12px}
 .hm-big{font-size:26px;font-variation-settings:"wght" 500;letter-spacing:-.02em;line-height:1.1;margin-top:4px}.hm-big small{font-size:14px;color:var(--muted);font-variation-settings:"wght" 400}
@@ -28265,6 +28162,263 @@ html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:non
     } catch(e){ console.warn("главная 743", e); return OLD(); }
   };
   document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".p4 section.p4-cd[role=button]")){ e.preventDefault(); e.target.click(); } });
+})();
+</script>
+<style id="p4m-css">
+/* сборка 742: стекло и анимации на экранах телефона (владелец 23.12: «переключений без анимации почти нигде»).
+   Переключатели (день/неделя, дни недели, фильтры домашки, калькулятор) — стеклянная капля; при перерисовке экрана
+   их узлы сохраняются, поэтому капля переезжает, а не появляется заново. Контент дня и вкладки въезжает. */
+html.pv4 .p4-wk.p4m-w{grid-template-columns:24px minmax(0,1fr) 24px}
+html.pv4 .p4-wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;border-radius:16px}
+html.pv4 .p4 .p4-wkd>button{height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px;position:relative;z-index:1}
+html.pv4 .p4 .p4-wkd>button.on:not(.lg-host *){background:var(--pen-soft)}
+html.pv4 .p4 .p4-wkd.lg-host>button.on,html.pv4 .p4-sg.lg-host>button.on,html.pv4 .p4-cseg.lg-host>button.on{background:none!important;box-shadow:none!important}
+html.pv4 .p4-flt.lg-host>button.on{background:none;border-color:transparent}
+html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host{--glass-accent:var(--pen);--glass-tint:color-mix(in srgb,var(--surface) 30%,transparent);--glass-blur:1;--glass-depth:14;--glass-bezel:12;--glass-shine:.4;--glass-rim:1.2;--glass-rainbow:.15}
+html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host>button{position:relative;z-index:1}
+/* без стекла: выбранная плашка плавно перекрашивается */
+html.pv4 :is(.p4-wk,.p4-sg,.p4-flt,.p4-cseg) button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
+/* въезд контента */
+@keyframes p4mSl{from{opacity:0;transform:translateX(var(--p4m-dx,24px))}to{opacity:1;transform:none}}
+@keyframes p4mUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes p4mOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html.pv4 .p4m-sl{animation:p4mSl .32s cubic-bezier(.2,.8,.2,1) both}
+html.pv4 .p4m-up{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--p4m-i,0) * 28ms)}
+html.pv4 .p4m-open>:not(:first-child){animation:p4mOpen .28s cubic-bezier(.2,.8,.2,1) both}
+/* сборка 744: вкладка въезжает один раз — tab-fade не подменяет panelIn (раньше анимация запускалась дважды) */
+html.pv4 [role=tabpanel].tab-fade{animation-name:panelIn;animation-duration:.32s;animation-timing-function:ease}
+html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*){animation:none!important}
+@media (prefers-reduced-motion:reduce){html.pv4 :is(.p4m-sl,.p4m-up,.p4m-open>*){animation:none!important}}
+
+/* сборка 744: уроки дня в расписании — одной карточкой, а не по белому фону */
+html.pv4 .p4 .p4m-dc{padding:4px 6px 6px}
+html.pv4 .p4 .p4m-dc>.p4-sh{padding:6px 8px 2px}
+/* профиль, настройки и календарь: без старой шапки и строки урока — содержимое сразу сверху */
+html.pv4[data-view=profile]:has(#profile .pf3) header.top,html.pv4[data-view=profile]:has(#profile .pf3) #nowbar,
+html.pv4[data-view=calendar]:has(#calendar .p4) header.top,html.pv4[data-view=calendar]:has(#calendar .p4) #nowbar{display:none}
+html.pv4[data-view=profile] #profile .pf3{padding-top:max(14px,env(safe-area-inset-top))}
+/* календарь в стиле расписания */
+html.pv4 #calendar .p4-cf{display:flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:14px;background:var(--pick);width:100%}
+html.pv4 #calendar .p4-cf>button{flex:1;height:32px;border-radius:11px;font-size:13.5px;color:var(--muted);text-align:center;position:relative;z-index:1;transition:color .2s,background .2s}
+html.pv4 #calendar .p4-cf>button[aria-selected=true]{color:var(--ink);background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+html.pv4 #calendar .p4-cf.lg-host>button[aria-selected=true]{background:none!important;box-shadow:none!important;color:var(--pen)}
+html.pv4 #calendar .p4-cf.lg-host{--glass-accent:var(--pen);--glass-tint:color-mix(in srgb,var(--surface) 30%,transparent);--glass-blur:1;--glass-depth:14;--glass-bezel:12;--glass-shine:.4;--glass-rim:1.2;--glass-rainbow:.15}
+html.pv4 #calendar .p4-hd .p4-add{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--pen);background:color-mix(in srgb,var(--pen) 12%,transparent);margin-left:auto}
+html.pv4 #calendar .p4-hd .p4-add svg{width:20px;height:20px}
+html.pv4 #calendar .p4-mo{padding:10px 10px 6px}
+html.pv4 #calendar .calx{margin:0}
+html.pv4 #calendar .calx-h{display:flex;align-items:center;gap:6px;margin:0 2px 6px}
+html.pv4 #calendar .calx-h b{flex:1;text-align:center;font-size:15px;font-variation-settings:"wght" 560}
+html.pv4 #calendar .calx-h button{width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--muted);text-align:center}
+html.pv4 #calendar .calx-h .calx-td{width:auto;padding:0 10px;font-size:13px;border-radius:99px;background:var(--pick);color:var(--ink);order:3}
+html.pv4 #calendar .calx-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:var(--muted);text-align:center;text-transform:lowercase;margin-bottom:2px}
+html.pv4 #calendar .calx-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0}
+html.pv4 #calendar .calx-g>button{height:44px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;position:relative;transition:background .2s}
+html.pv4 #calendar .calx-g>button b{font-size:16px;font-variation-settings:"wght" 450;line-height:1}
+html.pv4 #calendar .calx-g>button.wk b{color:var(--muted)}
+html.pv4 #calendar .calx-g>button.td b{color:var(--pen);font-variation-settings:"wght" 600}
+html.pv4 #calendar .calx-g>button.on{background:var(--pen-soft)}
+html.pv4 #calendar .calx-g>button.on b{color:var(--pen);font-variation-settings:"wght" 600}
+html.pv4 #calendar .cd-dots{display:flex;gap:3px;height:5px;justify-content:center}
+html.pv4 #calendar .cd-dots .cdc{display:block!important;width:5px!important;height:5px!important;border-radius:50%!important;width:5px;height:5px;border-radius:50%;font-size:0;padding:0;background:var(--muted);text-decoration:none}
+html.pv4 #calendar .cd-dots .cdc.k{background:var(--bad)}html.pv4 #calendar .cd-dots .cdc.h{background:var(--pen)}html.pv4 #calendar .cd-dots .cdc.h.dn{background:var(--good)}html.pv4 #calendar .cd-dots .cdc.n{background:#C9A227}
+html.pv4 #calendar .calx-lg{display:flex;gap:12px;justify-content:center;font-size:11.5px;color:var(--muted);margin:6px 0 2px}
+html.pv4 #calendar .calx-lg span{display:inline-flex;align-items:center;gap:5px}
+html.pv4 #calendar .calx-lg .cdc{width:7px!important;height:7px!important;border-radius:50%!important;display:inline-block!important;font-size:0;padding:0;display:inline-block;background:var(--muted);text-decoration:none}
+html.pv4 #calendar .calx-lg .cdc.k{background:var(--bad)}html.pv4 #calendar .calx-lg .cdc.h{background:var(--pen)}html.pv4 #calendar .calx-lg .cdc.n{background:#C9A227}
+html.pv4 #calendar .p4-cdy .p4-ch small{color:var(--muted);font-size:13px;margin-left:6px}
+html.pv4 #calendar .p4-cdy .p4-kr{display:flex;gap:9px;align-items:center;padding:7px 0;width:100%;text-align:left}
+html.pv4 #calendar .p4-cdy .p4-sub{font-size:12px;color:var(--muted);margin:8px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+html.pv4 #calendar .p4-cdy .cnote{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,#F2C94C 22%,var(--surface));border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}
+html.pv4 #calendar .p4-cdy .cnote em{font-style:normal;color:var(--muted)}html.pv4 #calendar .p4-cdy .cnote span{flex:1}
+html.pv4 #calendar .p4-cdy .cnote button{color:var(--muted);font-size:18px;line-height:1}
+html.pv4 #calendar .p4-cdy .cnote-f{display:flex;gap:6px;margin:6px 0 4px}
+html.pv4 #calendar .p4-cdy .cnote-f input{flex:1;min-width:0;height:38px;border-radius:12px}
+html.pv4 #calendar .p4-cdy .cnote-f button{height:38px;padding:0 14px;border-radius:12px;background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--pen);font-size:14px}
+html.pv4 #calendar .p4-cdy .p4-nb>b{display:none}
+html.pv4 #calendar .p4-mo .calx-g.swap{animation:p4mSl .3s cubic-bezier(.2,.8,.2,1) both}
+html.pv4 #calendar .calx-g>button{min-height:0!important}
+html.pv4 #calendar .p4-cdy .p4-one .p4-ls{min-height:46px;padding:5px 8px}
+html.pv4 #calendar .p4-cdy .p4-ls .p4-t i{display:block;font-style:normal;color:var(--muted);font-size:12.5px}
+html.pv4 #calendar .p4-cdy .p4-dinfo{margin:-2px 0 4px;font-size:13px;color:var(--muted)}
+html.pv4 #calendar :is(.cd-dots,.calx-lg) .cdc{padding:0!important;min-width:0!important;line-height:0!important;color:transparent!important;overflow:hidden}
+html.pv4 #calendar .calx-g>button.td:not(.on){background:none}
+html.pv4 #calendar .calx-g>button.on{background:var(--pen)!important}
+html.pv4 #calendar .calx-g>button.on b{color:#fff!important}
+html.pv4 #calendar .calx-g>button.on .cdc{background:#fff!important}
+</style>
+<script id="p4m">
+/* сборка 742: стекло и анимации на экранах телефона. См. комментарий в стилях p4m-css.
+   сборка 744: уроки дня одной карточкой, переключатели с первого касания, календарь в стиле расписания */
+(function(){
+  const glassOn = () => document.documentElement.classList.contains("lg-on") && document.documentElement.classList.contains("pv4");
+  const motion = () => document.documentElement.dataset.motion !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* переключатели экрана: ключ → селектор */
+  const SW = [["sg", ".p4-sg"], ["wkd", ".p4-wkd"], ["flt", ".p4-flt"], ["cv", ".p4-cseg:not(.c2)"], ["cw", ".p4-cseg.c2"], ["cf", ".p4-cf"]];
+  /* дни недели — во внутреннюю обёртку, чтобы стрелки не были «вкладками» */
+  function wrapWeek(root){
+    root.querySelectorAll(".p4-wk:not(.p4m-w)").forEach(w => {
+      const days = [...w.children].filter(b => b.matches("[data-p4-day]")); if(!days.length) return;
+      const box = document.createElement("div"); box.className = "p4-wkd"; box.setAttribute("role", "tablist"); box.setAttribute("aria-label", "Дни недели");
+      days[0].before(box); days.forEach(d => { d.setAttribute("role", "tab"); d.setAttribute("aria-selected", String(d.classList.contains("on"))); box.append(d); });
+      w.classList.add("p4m-w");
+    });
+  }
+  function tag(root){ wrapWeek(root); SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => { el.dataset.p4m = k; })); }
+  function mark(root){
+    tag(root);
+    if(!glassOn()) return;
+    SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => {
+      if(!el.hasAttribute("data-glass")){ el.setAttribute("data-glass", "tabs"); el.setAttribute("data-lg-ui", ""); }
+      el.querySelectorAll(":scope > button").forEach(b => { if(!b.hasAttribute("aria-selected") && !b.hasAttribute("aria-checked")) b.setAttribute("aria-selected", String(b.classList.contains("on"))); });
+    }));
+  }
+  /* после перерисовки: старый стеклянный узел встаёт на место нового, ему переносятся состояние и подписи кнопок */
+  function keep(root, old){
+    root.querySelectorAll("[data-p4m]").forEach(nw => {
+      const o = old.get(nw.dataset.p4m); if(!o) return;
+      const A = [...o.querySelectorAll(":scope > button")], B = [...nw.querySelectorAll(":scope > button")];
+      if(A.length !== B.length || !A.length) return;
+      A.forEach((a, i) => { const b = B[i];
+        [...a.attributes].forEach(x => { if(!b.hasAttribute(x.name) && x.name !== "data-lg-item" && !x.name.startsWith("data-lg")) a.removeAttribute(x.name); });
+        [...b.attributes].forEach(x => { if(a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+        if(a.innerHTML !== b.innerHTML && !a.querySelector("lg-layer")) a.innerHTML = b.innerHTML;
+      });
+      old.delete(nw.dataset.p4m);
+      nw.replaceWith(o);
+    });
+  }
+  /* уроки дня: заголовок и строки уроков — в одну карточку */
+  function dayCard(el){
+    const p = el.querySelector(":scope > .p4"), sh = p && p.querySelector(":scope > .p4-sh"); if(!sh) return;
+    const box = document.createElement("section"); box.className = "p4-cd p4m-dc"; sh.before(box); box.append(sh);
+    let n = box.nextElementSibling; while(n && n.matches(".p4-ls, .p4-op")){ const nx = n.nextElementSibling; box.append(n); n = nx; }
+  }
+  const anim = (els, cls, dx) => { if(!motion()) return; els.forEach((e, i) => { e.classList.remove(cls); void e.offsetWidth; if(dx) e.style.setProperty("--p4m-dx", dx + "px"); e.style.setProperty("--p4m-i", Math.min(i, 8)); e.classList.add(cls); e.addEventListener("animationend", () => e.classList.remove(cls), { once: true }); }); };
+  const body = el => [...el.querySelectorAll(":scope > .p4 > *")].filter(x => !x.matches(".p4-hd, .p4-wk, .p4-flt, .p4-fl"));
+  /* состояние до нажатия: обработчик меняет P4 раньше, чем перерисовывает экран */
+  const snap = () => ({ day: P4.day ? +P4.day : 0, view: P4.view, hw: P4.hw, hwWeek: P4.hwWeek, mon: P4.mon, gOpen: P4.gOpen, per: state.gradePeriod });
+  let PREV = null;
+  const grab = () => { try { PREV = snap(); } catch(_) {} setTimeout(() => { PREV = null; }, 0); };
+  document.addEventListener("click", grab, true); document.addEventListener("change", grab, true);
+  const wrapR = (name, id) => {
+    const f = window[name]; if(typeof f !== "function") return;
+    window[name] = function(){
+      const el = document.getElementById(id), pv = document.documentElement.classList.contains("pv4");
+      if(!pv || !el) return f.apply(this, arguments);
+      const old = new Map(); el.querySelectorAll("[data-p4m].lg-host").forEach(x => old.set(x.dataset.p4m, x));
+      const before = PREV || snap(); PREV = null;
+      const r = f.apply(this, arguments);
+      try {
+        if(id === "schedule") dayCard(el);
+        tag(el); keep(el, old); mark(el);
+        if(id === "schedule"){
+          if(before.view !== P4.view) anim(body(el), "p4m-up");
+          else if(P4.view === "day" && before.day && P4.day && before.day !== +P4.day) anim(body(el), "p4m-sl", +P4.day > before.day ? 28 : -28);
+          else if(P4.view === "week" && before.mon !== P4.mon) anim(body(el), "p4m-sl", P4.mon > before.mon ? 28 : -28);
+        }
+        if(id === "homework" && (before.hw !== P4.hw || before.hwWeek !== P4.hwWeek)) anim(body(el), before.hwWeek !== P4.hwWeek ? "p4m-sl" : "p4m-up", before.hwWeek !== P4.hwWeek ? (P4.hwWeek > before.hwWeek ? 28 : -28) : 0);
+        if(id === "grades"){
+          if(before.per !== state.gradePeriod) anim(body(el), "p4m-up");
+          else if(P4.gOpen && before.gOpen !== P4.gOpen){ const o = el.querySelector(".p4-gxo"); if(o) anim([o], "p4m-open"); }
+        }
+      } catch(e) { try { console.warn("p4m", e); } catch(_) {} }
+      return r;
+    };
+  };
+  [["renderSchedule", "schedule"], ["renderHomework", "homework"], ["renderGrades", "grades"], ["renderGradesRaw", "grades"], ["renderOverview", "overview"]].forEach(([n, id]) => wrapR(n, id));
+  /* стекло включилось позже (после входа): разметить уже нарисованное */
+  new MutationObserver(() => { if(glassOn()) ["schedule", "homework", "grades", "overview", "calendar"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) mark(el); }); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) try { mark(el); } catch(_) {} });
+
+
+  /* профиль: переход профиль ↔ настройки и смена «Четверть / Год» — карточки въезжают */
+  const prof = document.getElementById("profile");
+  if(prof){
+    let pv = null;
+    new MutationObserver(() => {
+      if(!document.documentElement.classList.contains("pv4") || !window.__pf3 || !prof.querySelector(":scope > .pf3")) return;
+      const st = window.__pf3.PF, now = { view: st.view, per: st.per };
+      if(pv && pv.view !== now.view) anim([...prof.querySelectorAll(".pf3 .pf3-c, .pf3 > * > section, .pf3 > section")].slice(0, 9), "p4m-up");
+      else if(pv && pv.per !== now.per){ const c = prof.querySelector('[data-pf3="per"]'); const card = c && c.closest("section"); if(card) anim([card], "p4m-up"); }
+      pv = now;
+    }).observe(prof, { childList: true });
+  }
+  /* стеклянный переключатель: если палец чуть сдвинулся, библиотека считала касание перетаскиванием
+     и не переключала. Короткое касание без смены положения — переключаем сами */
+  let SWP = null;
+  document.addEventListener("pointerdown", e => {
+    const l = e.target.closest && e.target.closest("[data-glass=switch]"), i = l && l.querySelector("input[type=checkbox]");
+    SWP = i && !i.disabled ? { i, x: e.clientX, y: e.clientY, t: e.timeStamp, c: i.checked, id: e.pointerId } : null;
+  }, true);
+  document.addEventListener("pointerup", e => {
+    const s = SWP; SWP = null; if(!s || e.pointerId !== s.id) return;
+    if(Math.hypot(e.clientX - s.x, e.clientY - s.y) > 24 || e.timeStamp - s.t > 650) return;
+    setTimeout(() => { if(s.i.isConnected && s.i.checked === s.c) s.i.click(); }, 140);
+  }, true);
+
+  /* ---------- календарь в стиле нового расписания ---------- */
+  const calOn = () => document.documentElement.classList.contains("pv4") && typeof p4On === "function" && p4On();
+  const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  if(typeof calDayHtml === "function"){
+    const _cd = calDayHtml;
+    window.calDayHtml = function(iso){
+      if(!calOn()) return _cd.apply(this, arguments);
+      try {
+        const d = isoD(iso), mk = calMarks(d), hol = holidayOf(d), L = hol ? [] : lessonsFor(d), n = diff(d);
+        const rel = n === 0 ? "сегодня" : n === 1 ? "завтра" : n === -1 ? "вчера" : "";
+        const info = [rel, hol ? "каникулы" : L.length ? p4Plural(L.length, ["урок", "урока", "уроков"]) : "уроков нет"].filter(Boolean).join(" · ");
+        const T = mk.t.map(t => `<button type="button" class="p4-kr" data-p4-cal="${iso}">${p4Tag(t)}<span class="p4-mid"><span class="p4-s">${esc(subjName(t.s))}</span><span class="p4-m p4-sm">${esc(t.topic || "")}</span></span></button>`)
+          .concat(mk.x.map(t => `<button type="button" class="p4-kr" data-hwgo="${esc(t.hw)}">${p4Tag(t)}<span class="p4-mid"><span class="p4-s">${esc(subjName(t.s))}</span><span class="p4-m p4-sm p4-el">${esc(t.topic || "")}</span></span></button>`))
+          .concat(mk.p.map(t => `<div class="p4-kr"><span class="p4-kt">проверочная</span><span class="p4-mid"><span class="p4-s">${t.s ? esc(subjName(t.s)) : "Моя проверочная"}</span><span class="p4-m p4-sm">${esc(t.topic || "")} · видите только вы</span></span></div>`)).join("");
+        const H = mk.h.slice().sort((a, b) => isDone(a) - isDone(b)).map(p4HwRow).join("");
+        const rows = L.map(l => p4Lesson(l, {}).replace(/data-p4-les="[^"]*"/, `data-p4-cal="${iso}"`)).join("");
+        return `<div class="p4-ch"><b>${WDL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}</b>${L.length ? `<button type="button" class="p4-r p4-p p4-lnk" data-p4-cal="${iso}">Расписание</button>` : ""}</div><p class="p4-dinfo">${info}</p>
+          ${hol ? `<p class="p4-m p4-sm">${esc(hol.name || "Каникулы")}</p>` : ""}
+          ${T ? `<p class="p4-sub">Контрольные</p>${T}` : ""}
+          ${H ? `<p class="p4-sub">Домашка к этому дню</p>${H}` : ""}
+          ${rows ? `<p class="p4-sub">Уроки</p><div class="p4-one">${rows}</div>` : ""}
+          <p class="p4-sub">Мои заметки</p><div class="p4-nb" data-dnotes="${iso}">${dayNotesHtml(iso)}</div>`;
+      } catch(err) { try { console.warn("p4 календарь", err); } catch(_) {} return _cd.apply(this, arguments); }
+    };
+  }
+  if(typeof renderCalendar === "function"){
+    const _rc = renderCalendar;
+    window.renderCalendar = function(){
+      const el = document.getElementById("calendar");
+      if(!el || !calOn()) return _rc.apply(this, arguments);
+      try {
+        const old = new Map(); el.querySelectorAll("[data-p4m].lg-host").forEach(x => old.set(x.dataset.p4m, x));
+        const CF = [["all", "Все"], ["k", "Контрольные"], ["h", "Домашка"], ["n", "Заметки"]], f = CAL.f || "all";
+        el.dataset.cf = f;
+        el.innerHTML = `<div class="p4">${p4Hd("Календарь", `<button type="button" class="p4-add" data-cal-add aria-label="Добавить событие">${PLUS}</button>`)}
+          <div class="p4-cf" role="tablist" aria-label="Фильтр календаря">${CF.map(([k, t]) => `<button type="button" role="tab" data-calf="${k}" aria-selected="${f === k}">${t}</button>`).join("")}</div>
+          <div class="cal-wrap"><section class="p4-cd p4-mo cal-main">${calGridHtml(CAL, "calendar")}</section><section class="p4-cd p4-cdy cal-day" id="cal-day">${calDayHtml(CAL.sel)}</section></div></div>`;
+        tag(el); keep(el, old); mark(el);
+      } catch(err) { try { console.warn("p4 календарь", err); } catch(_) {} return _rc.apply(this, arguments); }
+    };
+  }
+  /* урок или контрольная в календаре → этот день в расписании */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#calendar [data-p4-cal]"); if(!b) return;
+    e.stopPropagation(); P4.view = "day"; P4.day = isoD(b.dataset.p4Cal); showTab("schedule", true); p4Re("schedule");
+  }, true);
+  /* выбор дня: карточка дня въезжает со стороны выбранного дня; отметка домашки обновляет карточку */
+  let CALPREV = null;
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#calendar [data-cal-d]"); CALPREV = b ? CAL.sel : null; }, true);
+  document.addEventListener("click", e => {
+    if(!calOn()) return;
+    const b = e.target.closest && e.target.closest("#calendar [data-cal-d], #calendar [data-p4-done]"); if(!b) return;
+    setTimeout(() => {
+      const box = document.getElementById("cal-day"); if(!box) return;
+      if(b.matches("[data-p4-done]")){ box.innerHTML = calDayHtml(CAL.sel); return; }
+      if(CALPREV && CALPREV !== CAL.sel){ box.classList.remove("fx"); anim([...box.children], "p4m-sl", CAL.sel > CALPREV ? 24 : -24); }
+    });
+  });
+  /* смена месяца — сетка въезжает с нужной стороны */
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#calendar [data-cal-n]"); if(b) document.documentElement.style.setProperty("--p4m-dx", (+b.dataset.calN > 0 ? 24 : -24) + "px"); }, true);
+  if(document.getElementById("calendar") && document.querySelector("#calendar .cal-wrap") && calOn()) try { renderCalendar(); } catch(_) {}
 })();
 </script>
 </body></html>
