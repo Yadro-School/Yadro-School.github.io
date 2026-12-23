@@ -17232,7 +17232,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "745";
+const BUILD = "746";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -28196,7 +28196,10 @@ html.pv4 .p4 .p4m-dc>.p4-sh{padding:6px 8px 2px}
 /* профиль, настройки и календарь: без старой шапки и строки урока — содержимое сразу сверху */
 html.pv4[data-view=profile]:has(#profile .pf3) header.top,html.pv4[data-view=profile]:has(#profile .pf3) #nowbar,
 html.pv4[data-view=calendar]:has(#calendar .p4) header.top,html.pv4[data-view=calendar]:has(#calendar .p4) #nowbar{display:none}
-html.pv4[data-view=profile] #profile .pf3{padding-top:max(14px,env(safe-area-inset-top))}
+html.pv4[data-view=profile] #profile .pf3{padding-top:0}
+html.pv4 #profile .p4m-ph{padding:0 2px 6px}
+html.pv4 #profile .p4m-ph~.pf3-top{display:none}
+html.pv4 #profile .p4m-bk{margin-right:4px}
 /* календарь в стиле расписания */
 html.pv4 #calendar .p4-cf{display:flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:14px;background:var(--pick);width:100%}
 html.pv4 #calendar .p4-cf>button{flex:1;height:32px;border-radius:11px;font-size:13.5px;color:var(--muted);text-align:center;position:relative;z-index:1;transition:color .2s,background .2s}
@@ -28246,6 +28249,9 @@ html.pv4 #calendar .calx-g>button.td:not(.on){background:none}
 html.pv4 #calendar .calx-g>button.on{background:var(--pen)!important}
 html.pv4 #calendar .calx-g>button.on b{color:#fff!important}
 html.pv4 #calendar .calx-g>button.on .cdc{background:#fff!important}
+html.pv4 .p4 .p4-flt.lg-host{display:inline-flex;width:max-content;max-width:100%;gap:2px;padding:3px;border-radius:18px}
+html.pv4 .p4 .p4-flt.lg-host>button{border-color:transparent}
+html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
 </style>
 <script id="p4m">
 /* сборка 742: стекло и анимации на экранах телефона. См. комментарий в стилях p4m-css.
@@ -28342,8 +28348,16 @@ html.pv4 #calendar .calx-g>button.on .cdc{background:#fff!important}
       const st = window.__pf3.PF, now = { view: st.view, per: st.per };
       if(pv && pv.view !== now.view) anim([...prof.querySelectorAll(".pf3 .pf3-c, .pf3 > * > section, .pf3 > section")].slice(0, 9), "p4m-up");
       else if(pv && pv.per !== now.per){ const c = prof.querySelector('[data-pf3="per"]'); const card = c && c.closest("section"); if(card) anim([card], "p4m-up"); }
-      pv = now;
+      pv = now; head();
     }).observe(prof, { childList: true });
+    /* шапка как в других разделах: логотип, заголовок, значок профиля; в настройках — стрелка назад */
+    const head = () => {
+      const f = prof.querySelector(":scope > .pf3"); if(!f || f.querySelector(":scope > .p4m-ph") || typeof p4Hd !== "function") return;
+      const set = window.__pf3.PF.view === "settings", box = document.createElement("div"); box.className = "p4 p4m-ph";
+      box.innerHTML = set ? `<div class="p4-hd"><button type="button" class="p4-ic p4m-bk" data-pf3="go" data-v="profile" aria-label="Назад в профиль"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h1>Настройки</h1></div>` : p4Hd("Профиль");
+      f.prepend(box);
+    };
+    if(document.documentElement.classList.contains("pv4") && window.__pf3) head();
   }
   /* стеклянный переключатель: если палец чуть сдвинулся, библиотека считала касание перетаскиванием
      и не переключала. Короткое касание без смены положения — переключаем сами */
@@ -28399,10 +28413,25 @@ html.pv4 #calendar .calx-g>button.on .cdc{background:#fff!important}
       } catch(err) { try { console.warn("p4 календарь", err); } catch(_) {} return _rc.apply(this, arguments); }
     };
   }
+
+  /* открыть день в расписании (неделя считается от текущей), при номере строки — раскрыть урок */
+  function goDay(d, idx){
+    P4.view = "day"; P4.day = d; P4.mon = Math.round((mondayOf(d) - mondayOf(TODAY)) / (7 * DAY));
+    const L = idx >= 0 ? lessonsFor(d)[idx] : null; P4.open = L ? L.k + "|" + L.i : null;
+    showTab("schedule", true); p4Re("schedule");
+  }
+  /* урок в карточке «Уроки» на главной: открывается тот день, который показан в карточке (сегодня или завтра) */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#overview .p4-one > .p4-ls[data-go='schedule']"); if(!b || !document.documentElement.classList.contains("pv4")) return;
+    try {
+      const S = p4TodayState(), d = S.L.length && !S.over ? TODAY : p4NextDay(TODAY); if(!d) return;
+      e.stopPropagation(); e.preventDefault(); goDay(d, [...b.parentElement.querySelectorAll(":scope > .p4-ls")].indexOf(b));
+    } catch(_) {}
+  }, true);
   /* урок или контрольная в календаре → этот день в расписании */
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("#calendar [data-p4-cal]"); if(!b) return;
-    e.stopPropagation(); P4.view = "day"; P4.day = isoD(b.dataset.p4Cal); showTab("schedule", true); p4Re("schedule");
+    e.stopPropagation(); goDay(isoD(b.dataset.p4Cal), b.matches(".p4-ls") ? [...b.parentElement.querySelectorAll(":scope > .p4-ls")].indexOf(b) : -1);
   }, true);
   /* выбор дня: карточка дня въезжает со стороны выбранного дня; отметка домашки обновляет карточку */
   let CALPREV = null;
