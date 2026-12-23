@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: ac22062 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: ff471ad 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
 /* сборка 694: настоящие чаты */
 .rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
 .rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
@@ -17195,7 +17195,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "742";
+const BUILD = "743";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -28093,6 +28093,98 @@ html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:non
   new MutationObserver(() => { if(glassOn()) ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) mark(el); }); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) try { mark(el); } catch(_) {} });
+})();
+</script>
+<style id="hm-css">
+.p4 .hm2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}.p4 .hm2 .p4-cd{margin:0;padding-bottom:12px}
+.hm-big{font-size:26px;font-variation-settings:"wght" 500;letter-spacing:-.02em;line-height:1.1;margin-top:4px}.hm-big small{font-size:14px;color:var(--muted);font-variation-settings:"wght" 400}
+.hm-bar{height:6px;border-radius:9px;background:var(--pick);overflow:hidden;margin-top:8px}.hm-bar i{display:block;height:100%;background:var(--pen);border-radius:9px}
+.hm-s{font-size:13px;color:var(--muted);margin-top:6px}.hm-s b{color:var(--ink);font-variation-settings:"wght" 500}
+.hm-bk{display:flex;gap:12px;align-items:center;padding:4px 0 6px}.hm-cv{width:36px;height:48px;border-radius:4px 9px 9px 4px;display:grid;place-items:center;color:#fff;font-variation-settings:"wght" 600;box-shadow:inset 3px 0 0 rgba(0,0,0,.18);flex:none}
+.p4 .hm-ms{display:flex;gap:11px;align-items:center;padding:7px 0;border-top:1px solid var(--line);width:100%;text-align:left}.p4 .hm-ms:first-of-type{border:0;padding-top:3px}
+.hm-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;flex:none}
+.hm-ms .p4-mid{flex:1;min-width:0;display:flex;flex-direction:column}.hm-ms .p4-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--pen);color:#fff;font-size:12px;display:grid;place-items:center;flex:none}
+.hm-e{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:14px;padding:2px 0 6px}.hm-e svg{width:18px;height:18px;color:var(--good);flex:none}
+.p4 .hm-op{height:32px;padding:0 13px;border-radius:99px;background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--pen);font-size:13.5px;flex:none}
+.hm-tm{display:flex;flex-direction:column;gap:2px;padding:2px 0 6px;font-size:14.5px}
+.p4 .hm2.one{grid-template-columns:minmax(0,1fr)}
+.p4 .hm2>.p4-cd,.p4 .hm-ms,.p4 button.p4-cd{text-align:left}
+.hm-gl{font-size:13px;color:var(--muted);margin:0}
+</style>
+<script id="hm">
+/* сборка 743: главная ученика на телефоне.
+   Контрольная и домашка показываются, только когда они есть. Под уроками всегда
+   стоят цель, мониторинг (лицей) или последняя контрольная, чтение, сообщения и завтрашний день. */
+(function(){
+  if(typeof p4HomeStudent !== "function") return;
+  const OLD = p4HomeStudent;
+  const E = s => esc(String(s == null ? "" : s));
+  const one = n => ({ 10: ["десятка", "десятки", "десяток"], 5: ["пятёрка", "пятёрки", "пятёрок"] })[n] || ["оценка «" + n + "»", "оценки «" + n + "»", "оценок «" + n + "»"];
+  const NUM = ["", "одна", "две", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать"];
+  const n1 = v => (Math.floor(v * 10 + 1e-9) / 10).toFixed(1).replace(".", ",");
+  const lyc = () => { try { return MON.length > 0; } catch(_) { return false; } };
+  const big = (v, s) => `<div class="hm-big">${v}${s ? `<small> ${s}</small>` : ""}</div>`;
+  const bar = (p, c) => `<div class="hm-bar"><i style="width:${Math.max(4, Math.min(100, Math.round(p)))}%${c ? ";background:" + c : ""}"></i></div>`;
+  const card = (t, body, go) => `<section class="p4-cd"${go ? ` data-go="${go}" role="button" tabindex="0"` : ""}><div class="p4-ch"><b>${t}</b></div>${body}</section>`;
+  const lnk = (t, go) => `<button type="button" class="p4-r p4-p p4-lnk" data-go="${go}">${t}</button>`;
+
+  function goal(){
+    let rows = []; try { rows = statsFor(CUR).filter(x => x.avg != null); } catch(_) {}
+    if(!rows.length) return "";
+    const v = (typeof PED !== "undefined" && PED.v) || {}, top = TOP();
+    let r = rows.find(x => x.id === v.goalS);
+    if(!r){ const w = rows.filter(x => x.avg < top - .5).sort((a, b) => a.avg - b.avg); r = w[0] || rows[0]; }
+    const g = Math.min(top, Math.max(1, +v.goalG || Math.min(top, Math.floor(r.avg) + 1))), need = g - .5;
+    let k = 0; while((r.sum + k * top) / (r.w + k) < need && k < 12) k++;
+    const f = one(top), s = k === 0 ? "цель выполнена" : k > 11 ? "в этой четверти не успеть" : `ещё <b>${NUM[k]} ${plural(k, f)}</b>`;
+    return card("Моя цель", `<p class="hm-gl">${E(r.name)} на ${dv(g)}</p>${big(n1(SCALE === "s5" ? g5(r.avg) : r.avg))}${bar(r.avg / need * 100)}<div class="hm-s">${s}</div>`, "profile");
+  }
+  function monCard(){
+    const m = MON[MON.length - 1]; if(!m) return "";
+    const mx = Math.max(30, ...MON.map(x => x.b)), prev = MON[MON.length - 2];
+    const t = /m-/.test(m.c) ? "Итоговый" : (m.c.match(/p(\d+)/) ? "Тест " + m.c.match(/p(\d+)/)[1] : "Тест");
+    const d = prev ? m.b - prev.b : 0;
+    return card("Мониторинг", `<p class="hm-gl">${t}, ${m.date.getDate()} ${MG[m.date.getMonth()]}</p>${big(m.b, "из " + mx)}${bar(m.b / mx * 100, "var(--good)")}<div class="hm-s">оценка <b>${dv(m.v)}</b>${d ? `, ${d > 0 ? "+" : "−"}${Math.abs(d)} к прошлому` : ""}</div>`, "monitoring");
+  }
+  function lastTest(){
+    const t = TESTS.filter(x => diff(x.d) < 0).slice(-1)[0]; if(!t) return "";
+    const g = (ALLG[t.s] || []).find(x => x.date.getFullYear() === t.d.getFullYear() && x.date.getMonth() === t.d.getMonth() && x.date.getDate() === t.d.getDate());
+    return card("Контрольная", `<p class="hm-gl">${E(subjName(t.s))}, ${t.d.getDate()} ${MS[t.d.getMonth()]}</p>${big(g ? dv(g.v) : "—")}<div class="hm-s">${E(t.topic || t.type || "")}</div>`, "tests");
+  }
+  function book(){
+    let X = {}; try { X = JSON.parse(localStorage.getItem("yadro-lib-v1") || "{}") || {}; } catch(_) {}
+    const L = [{ id: "mat-alg8", title: "Алгебра · Квадратные уравнения", subj: "Алгебра" }, ...(X.books || [])];
+    const b = (X.last && L.find(x => x.id === X.last.id)) || L[0], p = (X.prog || {})[b.id], cont = X.last && X.last.id === b.id;
+    return `<section class="p4-cd"><div class="p4-ch"><b>${cont ? "Продолжить читать" : "Библиотека"}</b>${lnk("Все", "library")}</div><div class="hm-bk"><span class="hm-cv" style="background:#3F7FC9">${E((b.subj || b.title || "У")[0])}</span><span class="p4-mid" style="flex:1;display:flex;flex-direction:column;min-width:0"><span class="p4-s p4-el">${E(b.title)}</span><span class="p4-m p4-sm">${cont ? "вы остановились здесь" : p ? "уже открывали" : "учебник на неделю"}</span></span><button type="button" class="hm-op" data-go="library">Открыть</button></div></section>`;
+  }
+  function msgs(){
+    let L = []; try { L = CHATS().filter(c => !c.bot && c.unread > 0).sort((a, b) => b.unread - a.unread); } catch(_) {}
+    if(!L.length) return typeof p4AnnCard === "function" ? p4AnnCard() : "";
+    const n = L.reduce((a, c) => a + c.unread, 0);
+    const last = c => { try { const m = chatMsgs(c.id).slice(-1)[0]; return m ? (m.x || "") : (c.last && c.last.x) || c.sub || ""; } catch(_) { return c.sub || ""; } };
+    return `<section class="p4-cd"><div class="p4-ch"><b>Сообщения</b><span class="p4-m">${p4Plural(n, ["новое", "новых", "новых"])}</span>${lnk("Чаты", "chats")}</div>${L.slice(0, 2).map(c => `<button type="button" class="hm-ms" data-go="chats"><span class="hm-av" style="background:${E(c.avc || "#2F74C4")}">${E(String(c.av || c.name || "").slice(0, 2))}</span><span class="p4-mid"><span class="p4-s p4-el">${E(c.name)}</span><span class="p4-m p4-sm">${E(String(last(c)).slice(0, 80))}</span></span><span class="hm-n">${c.unread > 99 ? "99+" : c.unread}</span></button>`).join("")}</section>`;
+  }
+  function tomorrow(S){
+    const nd = p4NextDay(TODAY); if(!nd) return "";
+    /* если уроки сегодня закончились, завтрашние уже стоят в карточке уроков */
+    if(!(S.L.length && !S.over)) return "";
+    const L = lessonsFor(nd), f = L[0]; if(!f) return "";
+    const H = HW.filter(h => key(h.dueD) === key(nd)), T = TESTS.find(t => key(t.d) === key(nd));
+    const k = diff(nd), name = k === 1 ? "Завтра" : WDL[nd.getDay()];
+    const extra = T ? `${E(T.type || "Контрольная")}: ${E(subjName(T.s))}` : H.length ? `Задано по ${p4Plural(new Set(H.map(h => h.s)).size, ["предмету", "предметам", "предметам"])}` : "";
+    return `<section class="p4-cd" data-p4-week role="button" tabindex="0"><div class="p4-ch"><b>${name}</b><span class="p4-m">${k === 1 ? WDL[nd.getDay()].toLowerCase() + ", " : ""}${p4Plural(L.length, ["урок", "урока", "уроков"])}</span></div><div class="hm-tm"><span>Первый урок в <b style="font-variation-settings:'wght' 500">${p4T(f.time[0])}</b>, ${E(f.sub.name.toLowerCase())}</span>${extra ? `<span class="p4-m p4-sm">${extra}</span>` : ""}</div></section>`;
+  }
+
+  window.p4HomeStudent = function(){
+    try {
+      const S = p4TodayState(), left = diff(CUR.e);
+      const sub = CUR.finals ? `${CUR.name} завершена` : left > 0 ? `${CUR.name}, до конца ${p4Plural(left, ["день", "дня", "дней"])}` : CUR.name;
+      const a = goal(), b = lyc() ? monCard() : lastTest(), pair = [a, b].filter(Boolean);
+      return `<div class="p4">${p4Hd(`${WDL[TODAY.getDay()]}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}<small>${esc(sub)}</small>`)}${p4NowCard(S)}${p4TestCard()}${p4HwCard()}${p4DayCard(S)}${pair.length ? `<div class="hm2 ${pair.length < 2 ? "one" : ""}">${pair.join("")}</div>` : ""}${book()}${msgs()}${tomorrow(S)}</div>`;
+    } catch(e){ console.warn("главная 743", e); return OLD(); }
+  };
+  document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".p4 section.p4-cd[role=button]")){ e.preventDefault(); e.target.click(); } });
 })();
 </script>
 </body></html>
