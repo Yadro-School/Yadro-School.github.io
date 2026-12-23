@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 909ad7a 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: ac22062 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
 /* сборка 694: настоящие чаты */
 .rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
 .rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
@@ -17054,11 +17054,12 @@ function renderSheet(){
   const list = document.getElementById("bsheet-list"); if(!list) return;
   if(matchMedia("(max-width:900px)").matches){ const g = document.getElementById("gs"); if(g && list.parentElement && g.parentElement !== list.parentElement) list.parentElement.insertBefore(g, list); }
   let sep = false;
-  list.innerHTML = [...document.querySelectorAll(".tabs .tab")].filter(t => !t.hidden && t.dataset.tab && !t.classList.contains("tab-inner") && !bnMain().includes(t.dataset.tab)).map(t => {
+  const html = [...document.querySelectorAll(".tabs .tab")].filter(t => !t.hidden && t.dataset.tab && !t.classList.contains("tab-inner") && !bnMain().includes(t.dataset.tab)).map(t => {
     const id = t.dataset.tab, soon = t.classList.contains("tab-soon");
     const head = !sep && t.closest(".tabs-extra") ? (sep = true, `<div class="bs-sep"></div>`) : "";
     return head + `<button class="bs-i ${state.tab === id ? "is-on" : ""}" ${soon ? "disabled" : `data-bs="${id}"`}>${bnIcon(t)}<span>${esc(t.querySelector(".tl").textContent)}</span>${soon ? `<span class="soon">скоро</span>` : t.classList.contains("tab-beta") ? `<span class="beta">${esc((t.querySelector(".beta") || {}).textContent || "бета")}</span>` : ""}</button>`;
   }).join("") + rsSheetHtml();
+  if(list.dataset.h !== html){ list.dataset.h = html; list.innerHTML = html; }   // сборка 742: без лишней перерисовки окно «Ещё» открывается без рывка
   rsSync();
 }
 function toggleSheet(on){
@@ -17194,7 +17195,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "741";
+const BUILD = "742";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -27989,6 +27990,109 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
   const _st = showTab;
   showTab = function(t){ const r = _st.apply(this, arguments); try { if(t === "profile" && on()) render(true); } catch(_) {} return r; };
   try { if(on()) render(); } catch(_) {}
+})();
+</script>
+<style id="p4m-css">
+/* сборка 742: стекло и анимации на экранах телефона (владелец 23.12: «переключений без анимации почти нигде»).
+   Переключатели (день/неделя, дни недели, фильтры домашки, калькулятор) — стеклянная капля; при перерисовке экрана
+   их узлы сохраняются, поэтому капля переезжает, а не появляется заново. Контент дня и вкладки въезжает. */
+html.pv4 .p4-wk.p4m-w{grid-template-columns:24px minmax(0,1fr) 24px}
+html.pv4 .p4-wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;border-radius:16px}
+html.pv4 .p4 .p4-wkd>button{height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px;position:relative;z-index:1}
+html.pv4 .p4 .p4-wkd>button.on:not(.lg-host *){background:var(--pen-soft)}
+html.pv4 .p4 .p4-wkd.lg-host>button.on,html.pv4 .p4-sg.lg-host>button.on,html.pv4 .p4-cseg.lg-host>button.on{background:none!important;box-shadow:none!important}
+html.pv4 .p4-flt.lg-host>button.on{background:none;border-color:transparent}
+html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host{--glass-accent:var(--pen);--glass-tint:color-mix(in srgb,var(--surface) 30%,transparent);--glass-blur:1;--glass-depth:14;--glass-bezel:12;--glass-shine:.4;--glass-rim:1.2;--glass-rainbow:.15}
+html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host>button{position:relative;z-index:1}
+/* без стекла: выбранная плашка плавно перекрашивается */
+html.pv4 :is(.p4-wk,.p4-sg,.p4-flt,.p4-cseg) button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
+/* въезд контента */
+@keyframes p4mSl{from{opacity:0;transform:translateX(var(--p4m-dx,24px))}to{opacity:1;transform:none}}
+@keyframes p4mUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes p4mOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html.pv4 .p4m-sl{animation:p4mSl .32s cubic-bezier(.2,.8,.2,1) both}
+html.pv4 .p4m-up{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--p4m-i,0) * 28ms)}
+html.pv4 .p4m-open>:not(:first-child){animation:p4mOpen .28s cubic-bezier(.2,.8,.2,1) both}
+html.pv4 .tab-fade{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both}
+html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:none!important}
+@media (prefers-reduced-motion:reduce){html.pv4 :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:none!important}}
+</style>
+<script id="p4m">
+/* сборка 742: стекло и анимации на экранах телефона. См. комментарий в стилях p4m-css */
+(function(){
+  const glassOn = () => document.documentElement.classList.contains("lg-on") && document.documentElement.classList.contains("pv4");
+  const motion = () => document.documentElement.dataset.motion !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* переключатели экрана: ключ → селектор */
+  const SW = [["sg", ".p4-sg"], ["wkd", ".p4-wkd"], ["flt", ".p4-flt"], ["cv", ".p4-cseg:not(.c2)"], ["cw", ".p4-cseg.c2"]];
+  /* дни недели — во внутреннюю обёртку, чтобы стрелки не были «вкладками» */
+  function wrapWeek(root){
+    root.querySelectorAll(".p4-wk:not(.p4m-w)").forEach(w => {
+      const days = [...w.children].filter(b => b.matches("[data-p4-day]")); if(!days.length) return;
+      const box = document.createElement("div"); box.className = "p4-wkd"; box.setAttribute("role", "tablist"); box.setAttribute("aria-label", "Дни недели");
+      days[0].before(box); days.forEach(d => { d.setAttribute("role", "tab"); d.setAttribute("aria-selected", String(d.classList.contains("on"))); box.append(d); });
+      w.classList.add("p4m-w");
+    });
+  }
+  function tag(root){ wrapWeek(root); SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => { el.dataset.p4m = k; })); }
+  function mark(root){
+    tag(root);
+    if(!glassOn()) return;
+    SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => {
+      if(!el.hasAttribute("data-glass")){ el.setAttribute("data-glass", "tabs"); el.setAttribute("data-lg-ui", ""); }
+      el.querySelectorAll(":scope > button").forEach(b => { if(!b.hasAttribute("aria-selected") && !b.hasAttribute("aria-checked")) b.setAttribute("aria-selected", String(b.classList.contains("on"))); });
+    }));
+  }
+  /* после перерисовки: старый стеклянный узел встаёт на место нового, ему переносятся состояние и подписи кнопок */
+  function keep(root, old){
+    root.querySelectorAll("[data-p4m]").forEach(nw => {
+      const o = old.get(nw.dataset.p4m); if(!o) return;
+      const A = [...o.querySelectorAll(":scope > button")], B = [...nw.querySelectorAll(":scope > button")];
+      if(A.length !== B.length || !A.length) return;
+      A.forEach((a, i) => { const b = B[i];
+        [...a.attributes].forEach(x => { if(!b.hasAttribute(x.name) && x.name !== "data-lg-item" && !x.name.startsWith("data-lg")) a.removeAttribute(x.name); });
+        [...b.attributes].forEach(x => { if(a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+        if(a.innerHTML !== b.innerHTML && !a.querySelector("lg-layer")) a.innerHTML = b.innerHTML;
+      });
+      old.delete(nw.dataset.p4m);
+      nw.replaceWith(o);
+    });
+  }
+  const anim = (els, cls, dx) => { if(!motion()) return; els.forEach((e, i) => { e.classList.remove(cls); void e.offsetWidth; if(dx) e.style.setProperty("--p4m-dx", dx + "px"); e.style.setProperty("--p4m-i", Math.min(i, 8)); e.classList.add(cls); e.addEventListener("animationend", () => e.classList.remove(cls), { once: true }); }); };
+  const body = el => [...el.querySelectorAll(":scope > .p4 > *")].filter(x => !x.matches(".p4-hd, .p4-wk, .p4-flt, .p4-fl"));
+  /* состояние до нажатия: обработчик меняет P4 раньше, чем перерисовывает экран */
+  const snap = () => ({ day: P4.day ? +P4.day : 0, view: P4.view, hw: P4.hw, hwWeek: P4.hwWeek, mon: P4.mon, gOpen: P4.gOpen, per: state.gradePeriod });
+  let PREV = null;
+  const grab = () => { try { PREV = snap(); } catch(_) {} setTimeout(() => { PREV = null; }, 0); };
+  document.addEventListener("click", grab, true); document.addEventListener("change", grab, true);
+  const wrapR = (name, id) => {
+    const f = window[name]; if(typeof f !== "function") return;
+    window[name] = function(){
+      const el = document.getElementById(id), pv = document.documentElement.classList.contains("pv4");
+      if(!pv || !el) return f.apply(this, arguments);
+      const old = new Map(); el.querySelectorAll("[data-p4m].lg-host").forEach(x => old.set(x.dataset.p4m, x));
+      const before = PREV || snap(); PREV = null;
+      const r = f.apply(this, arguments);
+      try {
+        tag(el); keep(el, old); mark(el);
+        if(id === "schedule"){
+          if(before.view !== P4.view) anim(body(el), "p4m-up");
+          else if(P4.view === "day" && before.day && P4.day && before.day !== +P4.day) anim(body(el), "p4m-sl", +P4.day > before.day ? 28 : -28);
+          else if(P4.view === "week" && before.mon !== P4.mon) anim(body(el), "p4m-sl", P4.mon > before.mon ? 28 : -28);
+        }
+        if(id === "homework" && (before.hw !== P4.hw || before.hwWeek !== P4.hwWeek)) anim(body(el), before.hwWeek !== P4.hwWeek ? "p4m-sl" : "p4m-up", before.hwWeek !== P4.hwWeek ? (P4.hwWeek > before.hwWeek ? 28 : -28) : 0);
+        if(id === "grades"){
+          if(before.per !== state.gradePeriod) anim(body(el), "p4m-up");
+          else if(P4.gOpen && before.gOpen !== P4.gOpen){ const o = el.querySelector(".p4-gxo"); if(o) anim([o], "p4m-open"); }
+        }
+      } catch(e) { try { console.warn("p4m", e); } catch(_) {} }
+      return r;
+    };
+  };
+  [["renderSchedule", "schedule"], ["renderHomework", "homework"], ["renderGrades", "grades"], ["renderGradesRaw", "grades"], ["renderOverview", "overview"]].forEach(([n, id]) => wrapR(n, id));
+  /* стекло включилось позже (после входа): разметить уже нарисованное */
+  new MutationObserver(() => { if(glassOn()) ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) mark(el); }); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) try { mark(el); } catch(_) {} });
 })();
 </script>
 </body></html>
