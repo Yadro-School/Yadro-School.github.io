@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 2b63666 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 874f4b8 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
 /* сборка 694: настоящие чаты */
 .rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
 .rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
@@ -5201,7 +5201,12 @@ a.tgm-btn{text-decoration:none;display:inline-flex;align-items:center}
 .hwmo .hw-ch{padding:4px 10px!important;font-size:12.5px!important;line-height:1.3}
 .hwmo .cf-l{margin-top:9px!important;margin-bottom:4px!important;font-size:12px}
 .hwm-t{min-height:56px!important}
-.hwm-drop{padding:8px 12px}
+.hwm-drop{padding:8px 12px}.hwm-fl em.bad{color:var(--toxic)}.hwm-fl span.bad{color:var(--muted)}
+.hwf-l{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.hwf-i{display:inline-flex;align-items:center;min-width:0;max-width:100%}
+.hwf-b,.p4 .hwf-b{appearance:none;display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;min-height:32px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:18px;text-align:left;cursor:pointer}
+.hwf-b:hover{border-color:var(--pen)}.hwf-b svg{flex:none;color:var(--pen)}.hwf-b span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwf-b em{flex:none;font-style:normal;color:var(--muted);font-size:12px}
+.hwf-x{appearance:none;border:0;background:none;color:var(--toxic);font:inherit;font-size:14px;min-width:32px;min-height:32px;cursor:pointer}.hwf-m{display:inline-flex;align-items:center;gap:2px;color:var(--muted);font-size:12px;vertical-align:-2px}
+.tgm-b:has(>.hwf-l){grid-template-columns:minmax(0,1fr)}.hwf-pic{display:block;max-width:100%;max-height:62vh;margin:0 auto;border-radius:12px}.hwf-pr{display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.hwf-pr b{display:block;height:100%;width:0;background:var(--pen);transition:width .2s}
 .hwm-pv{margin-top:10px;padding:9px 12px}
 .hwmo .cf-2{gap:10px}
 .jr-fb{transition:background .18s,transform .18s}.jr-fb:hover,.jr-fb.sel{background:color-mix(in srgb,var(--ink) 9%,transparent)!important;transform:scale(1.1)}
@@ -6052,7 +6057,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   function logout(){ try { localStorage.removeItem(TK); } catch(e) {} location.reload(); }
   window.yadroLogout = logout;
   window.yadroSec = function(){ return call("sec_stats"); };
-  window.yadroTg = function(a, b){ return /^(tg_|ag_|hw_|site_|err_)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroTg = function(a, b){ return /^(tg_|ag_|hw_|hwf_|site_|err_)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* ИИ-сервер Ядра: сессия входа уходит только на этот адрес */
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
@@ -7545,7 +7550,7 @@ function hwItem(h, ctx, showDue=true){
         ${late ? `<span class="tag tag-late">Просрочено</span>` : ""}
         ${test && !done ? `<span class="tag tag-test">${esc(test.type)}</span>` : ""}
       </div>
-      <p class="hw-text">${esc(h.text)}</p>
+      <p class="hw-text">${esc(h.text)}</p>${hwfHtml(h)}
       <div class="hw-meta">${due}задано ${fmtShort(h.givenD)}</div>
     </div>
   </li>`;
@@ -7834,7 +7839,7 @@ function renderHomework(partial){
       const wd = test ? test.d : h.dueD;
       info.push(`<div class="di di-act"><span class="di-l">Напоминание</span><span><span class="hwd-act is-soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M9 3.5v4M15 3.5v4M12 13v4M10 15h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>Добавить в календарь</b><small>${esc(kind)} · ${fmtShort(wd)}</small></span><span class="soon">скоро</span></span></span></div>`);
     }
-    info.unshift(`<div class="hwd-task"><span class="hwd-task-l">Задание</span><p>${esc(h.text)}</p></div>`, `<div class="di di-act"><span class="di-l">Статус</span><span><button type="button" class="hwd-done ${done ? "is-on" : ""}" data-hwdone="${h.id}">${hwdIco(done)}${done ? "Выполнено ✓" : "Не выполнено"}</button></span></div>`);
+    info.unshift(`<div class="hwd-task"><span class="hwd-task-l">Задание</span><p>${esc(h.text)}</p>${hwfHtml(h)}</div>`, `<div class="di di-act"><span class="di-l">Статус</span><span><button type="button" class="hwd-done ${done ? "is-on" : ""}" data-hwdone="${h.id}">${hwdIco(done)}${done ? "Выполнено ✓" : "Не выполнено"}</button></span></div>`);
     const tb = TEXTBOOKS[h.s];
     info.push(`<div class="di di-act"><span class="di-l">Онлайн-учебник</span><span class="hwd-tb">
       ${tb ? `<a class="hwd-act" href="${esc(tb.url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5c2.5-.9 4.8-.9 7 .5 2.2-1.4 4.5-1.4 7-.5v12.5c-2.5-.9-4.8-.9-7 .5-2.2-1.4-4.5-1.4-7-.5z M12 6v12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><b>${esc(tb.title)}</b><small>Открыть на сайте</small></span><i aria-hidden="true">↗︎</i></a>`
@@ -7845,7 +7850,7 @@ function renderHomework(partial){
       <div class="hwr-row" role="button" tabindex="0" aria-expanded="false">
         <label class="check"><input type="checkbox" id="hw-t-${h.id}" data-hw="${h.id}" ${done ? "checked" : ""} aria-label="${esc(subjName(h.s))}: отметить как сделанное"><span class="box"></span></label>
         <span class="hwr-s">${esc(subjName(h.s))}</span>
-        <span class="hwr-t">${esc(h.text)}</span>
+        <span class="hwr-t">${esc(h.text)}${hwfMark(h)}</span>
         ${(test || prepM) && !done ? `<span class="dr-m m-test hwr-mk" title="${esc(kind)}">${esc(mkS)}</span>` : `<span></span>`}
         ${AI_PROXY && !done ? `<span class="hwr-ai" role="button" tabindex="0" title="Помощник объяснит тему" aria-label="${esc(subjName(h.s))}: помощник объяснит тему" data-ai="${esc(subjName(h.s))}" data-ai-t="${esc(h.text)}" data-ai-q="${esc("Объясни тему этого задания по предмету «" + subjName(h.s) + "» простыми словами, с коротким примером. Задание: " + h.text + ". Решение за меня не пиши.")}"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>` : ""}
         <svg class="dr-c hwr-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -11770,7 +11775,7 @@ function hwFeedPull(){
   if(ME_INFO && roleNone(ME_INFO)) return;
   window.yadroTg("hw_feed", (() => { try { const k = ME_ROLE === "parent" ? parKid() : null; return k && k.cls ? { cls: k.cls, child: k.id } : {}; } catch(_) { return {}; } })()).then(j => {
     if(!j || !Array.isArray(j.items)) return; hwDoneMerge(j);
-    HW.length = 0; j.items.forEach(h => { try { HW.push({ ...h, files: [], dueD: dd(h.due), givenD: dd(h.given) }); } catch(_) {} });
+    HW.length = 0; j.items.forEach(h => { try { HW.push({ ...h, files: Array.isArray(h.files) ? h.files : [], dueD: dd(h.due), givenD: dd(h.given) }); } catch(_) {} });
     try { renderAll(); } catch(_) {}
   }).catch(() => {});
 }
@@ -11791,6 +11796,7 @@ function noRoleBar(on){
   main.insertBefore(el, main.firstChild);
 }
 function realMode(m){
+  if(m && !CN.isAdmin && m.role === "teacher") hwfStaffPull();
   if(!m || CN.isAdmin || ROLE_STAFF.includes(m.role)) return;
   const none = roleNone(m);
   try {
@@ -15056,7 +15062,7 @@ document.addEventListener("click", e => {
   if(g("[data-stf-hw]")){ const me = stfMe(); JR.cls = me.classes[0]; jrSetCls(JR.cls); if(me.subj[0]) JR.subj = me.subj[0]; try { jrHw(); } catch(_) {} return; }
   if(g("[data-jro-tpl-open]")){ jroTplOpen(); return; }
   if(g("[data-stf-attall]")){ JRO.attAll = !JRO.attAll; renderGrades(); const st = document.querySelector("#grades .stf"); if(st) st.classList.add("noanim"); return; }
-  if((x = g("[data-stf-hwi]"))){ const [id, cl] = x.dataset.stfHwi.split("|"); const h = stfScope().hw.find(y => String(y.id) === id && y.cl === cl); if(h) tgModal(subjName(h.s) + " · " + h.cl, `${jroKv("Задание", esc(String(h.text || "")))}${h.type ? jroKv("Вид", esc(h.type)) : ""}${jroKv("Задано", h.givenD ? WD[h.givenD.getDay()] + ", " + jroDay(h.givenD) : "—")}${jroKv("Срок", esc(rel(h.dueD)) + " · " + jroDay(h.dueD))}${h.mins ? jroKv("Время на выполнение", h.mins + " мин") : ""}<p class="jro-mut">Отметки «сдано» появятся, когда ученики начнут отмечать задания у себя.</p>`); return; }
+  if((x = g("[data-stf-hwi]"))){ const [id, cl] = x.dataset.stfHwi.split("|"); const h = stfScope().hw.find(y => String(y.id) === id && y.cl === cl); if(h) tgModal(subjName(h.s) + " · " + h.cl, `${jroKv("Задание", esc(String(h.text || "")))}${hwfHtml(h, true)}${h.type ? jroKv("Вид", esc(h.type)) : ""}${jroKv("Задано", h.givenD ? WD[h.givenD.getDay()] + ", " + jroDay(h.givenD) : "—")}${jroKv("Срок", esc(rel(h.dueD)) + " · " + jroDay(h.dueD))}${h.mins ? jroKv("Время на выполнение", h.mins + " мин") : ""}<p class="jro-mut">Отметки «сдано» появятся, когда ученики начнут отмечать задания у себя.</p>`); return; }
   if((x = g("[data-stf-subj]"))){ const S = stfScope(), k = x.dataset.stfSubj, nm = DATA.subjects[k] ? DATA.subjects[k].name : k; tgModal(nm + " по классам", S.cls.map(c => ({ c, v: c.C.subj[k] && c.C.subj[k].avg, v5: c.C.subj[k] && c.C.subj[k].avg5 })).filter(o => o.v != null).sort((a, b) => a.v - b.v).map(o => jroKv(esc(o.c.cls), `<b class="${finS(o.v, o.v5) < 5 ? "jro-dn" : ""}">${jroNum(o.v, o.v5)}</b>`, `data-stf-cls-s="${esc(o.c.cls)}|${esc(k)}"`)).join("") || `<p class="jro-mut">Оценок пока нет.</p>`); return; }
   if((x = g("[data-stf-cls-s]"))){ const [c, k] = x.dataset.stfClsS.split("|"); tgModalClose(true); stfGoCls(c); if(jroOn()){ JRO.subj = k; renderJournal(); } else { JR.subj = k; renderJournal(); } return; }
 });
@@ -15362,6 +15368,81 @@ function jrSet(val){
   tgToast(val === "" ? "Оценка убрана" : val === "н" ? "Отмечено: не был" : "Оценка " + val + " поставлена", () => { if(gone) D.cols.push(gone); if(prev == null) delete D.marks[sid][cid]; else D.marks[sid][cid] = prev; jrSave(); renderJournal(); });
 }
 
+/* ===== Файлы к домашке (сборка 739): загрузка частями, просмотр и сохранение ===== */
+const HWF_CLIP = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5 12.7 20.8a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.4 8.4a1.8 1.8 0 0 1-2.6-2.6l7.7-7.7"/></svg>`;
+const HWF_MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf", txt: "text/plain;charset=utf-8" }, HWF_MEM = new Map();
+const hwfSz = n => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ";
+const hwfList = h => (Array.isArray(h.files) ? h.files : []).filter(f => f && f.id);
+function hwfHtml(h, edit){
+  const L = hwfList(h); if(!L.length) return "";
+  return `<span class="hwf-l">${L.map(f => `<span class="hwf-i"><button type="button" class="hwf-b" data-hwf="${esc(f.id)}" data-hwf-n="${esc(f.name)}" data-hwf-s="${+f.size || 0}">${HWF_CLIP}<span>${esc(f.name)}</span><em>${hwfSz(+f.size || 0)}</em></button>${edit ? `<button type="button" class="hwf-x" data-hwf-del="${esc(f.id)}" aria-label="Удалить файл ${esc(f.name)}">×</button>` : ""}</span>`).join("")}</span>`;
+}
+const hwfMark = h => { const n = hwfList(h).length; return n ? ` <span class="hwf-m" title="Есть файлы">${HWF_CLIP}${n}</span>` : ""; };
+/* список заданий сотрудника: запомнить и перерисовать (класс в журнале держит его в кэше) */
+function hwfStaffDraw(){ try { localStorage.setItem(JHW_KEY, JSON.stringify(JHW.slice(-200))); } catch(_) {} try { JRO.cache = {}; if(typeof stfRole === "function" && stfRole()) renderAll(); } catch(_) {} }
+/* учитель: задания его классов с сервера, чтобы на другом устройстве был тот же список */
+async function hwfStaffPull(){
+  if(ME_ROLE !== "teacher" || typeof window.yadroTg !== "function") return; let n = 0;
+  for(const cls of ((ME_INFO && ME_INFO.classes) || []).slice(0, 12)){ try { const j = await window.yadroTg("hw_feed", { cls }); (j.items || []).forEach(h => { const i = JHW.findIndex(x => x.id === h.id); if(i < 0) JHW.push(h); else JHW[i] = h; n++; }); } catch(_) {} }
+  if(n) hwfStaffDraw();
+}
+async function hwfTry(a, b, live){
+  for(let i = 0; ; i++){ try { return await window.yadroTg(a, b); } catch(e) { if(i >= 6 || !/перегружен|занят|долго|Повторите|повторите|fetch|network|связ|сеть|интернет/i.test(String(e && e.message)) || (live && !live())) throw e; await new Promise(r => setTimeout(r, Math.min(15000, 1200 * 2 ** i))); } }
+}
+/* фото с телефона весит 3–8 МБ: уменьшаем до 1600 px, в тетради и учебнике всё читается */
+async function hwfShrink(file){
+  if(!/^image\//.test(file.type) || /svg|gif/.test(file.type)) return file;
+  const u = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error("Не получилось открыть фото")); i.src = u; });
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)); if(k === 1 && file.size < 4e5 && /jpeg|png|webp/.test(file.type)) return file;
+    const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .78)); return b ? new File([b], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } finally { URL.revokeObjectURL(u); }
+}
+async function hwfUpload(file, step, live){
+  if(typeof window.yadroTg !== "function") throw new Error("Файлы работают только на сайте Ядра");
+  if(!/^image\//.test(file.type) && !/\.(pdf|docx?|xlsx?|pptx?|odt|rtf|txt|jpe?g|png|webp)$/i.test(file.name)) throw new Error("Такой формат нельзя");
+  step(0); const f = await hwfShrink(file); if(f.size > 3 * 1024 * 1024) throw new Error("Больше 3 МБ");
+  const u = new Uint8Array(await f.arrayBuffer()); if(!live()) return null;
+  const r = await hwfTry("hwf_new", { name: f.name, size: u.length }, live), by = r.part / 4 * 3;
+  for(let n = 0; n < r.file.parts; n++){
+    if(!live()) return null;
+    const q = u.subarray(n * by, (n + 1) * by); let b = ""; for(let i = 0; i < q.length; i += 0x8000) b += String.fromCharCode.apply(null, q.subarray(i, i + 0x8000));
+    await hwfTry("hwf_part", { id: r.file.id, n, z: btoa(b) }, live); step((n + 1) / r.file.parts);
+  }
+  return r.file;
+}
+async function hwfLoad(id, step){
+  if(HWF_MEM.has(id)) return HWF_MEM.get(id);
+  const a = await hwfTry("hwf_get", { id, n: 0 }), P = [a.z], N = a.file.parts; let next = 1, done = 1; step(done / N);
+  await Promise.all([0, 1, 2].map(async () => { while(next < N){ const n = next++; P[n] = (await hwfTry("hwf_get", { id, n })).z; step(++done / N); } }));
+  const ext = (/\.([a-z]+)$/.exec(a.file.name) || [])[1], type = HWF_MIME[ext] || "application/octet-stream";
+  const r = { file: new File(P.map(z => Uint8Array.from(atob(z), c => c.charCodeAt(0))), a.file.name, { type }), ext }; HWF_MEM.set(id, r); if(HWF_MEM.size > 12) HWF_MEM.delete(HWF_MEM.keys().next().value); return r;
+}
+async function hwfOpen(id, name, size){
+  const o = tgModal(name, `<div class="hwf-v" aria-live="polite"><p class="muted">Открываю, ${hwfSz(size)}</p><i class="hwf-pr"><b></b></i></div>`, `<button type="button" class="tgm-btn" data-hwf-close>Закрыть</button>`); if(!o) return;
+  o.querySelector("[data-hwf-close]").onclick = () => tgModalClose();
+  const v = o.querySelector(".hwf-v");
+  try {
+    const r = await hwfLoad(id, p => { const b = v.querySelector(".hwf-pr b"); if(b) b.style.width = Math.round(p * 100) + "%"; }); if(!o.isConnected) return;
+    const pic = /^(jpg|png|webp)$/.test(r.ext), sh = matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [r.file] });
+    v.innerHTML = pic ? `<img class="hwf-pic" alt="${esc(name)}">` : `<p>Файл готов, ${hwfSz(r.file.size)}.</p>`;
+    if(pic){ const u = URL.createObjectURL(r.file), im = v.querySelector("img"); im.onload = im.onerror = () => URL.revokeObjectURL(u); im.src = u; }
+    const b = document.createElement("button"); b.type = "button"; b.className = "tgm-btn pri"; b.textContent = sh ? "Открыть или сохранить" : "Сохранить";
+    b.onclick = () => { if(sh) navigator.share({ files: [r.file] }).catch(e => { if(e && e.name !== "AbortError") lkSave(r.file, name); }); else lkSave(r.file, name); };
+    o.querySelector("[data-hwf-close]").after(b); b.focus();
+  } catch(e) { if(o.isConnected) v.innerHTML = `<p class="cf-e">${esc(e && e.message || "Не удалось открыть файл")}</p>`; }
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-hwf]"); if(b){ e.preventDefault(); e.stopPropagation(); hwfOpen(b.dataset.hwf, b.dataset.hwfN, +b.dataset.hwfS); return; }
+  const d = e.target.closest && e.target.closest("[data-hwf-del]"); if(!d) return; e.preventDefault(); e.stopPropagation();
+  if(d.dataset.sure !== "1"){ d.dataset.sure = "1"; d.textContent = "Удалить?"; return; }
+  d.disabled = true;
+  try { const id = d.dataset.hwfDel; await window.yadroTg("hwf_del", { id }); [JHW, HW].forEach(L => L.forEach(h => { if(h.files) h.files = h.files.filter(f => f.id !== id); })); hwfStaffDraw(); HWF_MEM.delete(id); const i = d.closest(".hwf-i"); if(i) i.remove(); tgToast("Файл удалён"); }
+  catch(x) { d.disabled = false; tgToast(x && x.message || "Не удалось удалить"); }
+}, true);
 /* ===== Журнал: добавить домашнее задание ===== */
 const JHW_KEY = "bai-jhw";
 const JHW = (() => { try { const j = JSON.parse(localStorage.getItem(JHW_KEY)); return Array.isArray(j) ? j : []; } catch(e) { return []; } })();
@@ -15386,7 +15467,7 @@ function jrHw(){
     <label class="cf-l">На какой урок прикрепить</label>
     <div class="hwcal" id="hw-days"></div><p class="hwm-hint">Отметьте день урока: задание появится у учеников в «Домашке»</p><input type="hidden" id="hw-due" value="">
     <label class="cf-l">Файлы</label>
-    <label class="hwm-drop"><input type="file" id="hw-files" multiple hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5 12.7 20.8a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.4 8.4a1.8 1.8 0 0 1-2.6-2.6l7.7-7.7"/></svg><span>Прикрепить файлы — фото, PDF, документы</span></label>
+    <label class="hwm-drop"><input type="file" id="hw-files" multiple hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.rtf,.txt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5 12.7 20.8a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.4 8.4a1.8 1.8 0 0 1-2.6-2.6l7.7-7.7"/></svg><span>Прикрепить файлы: фото, PDF, документы. До 5 штук, каждый до 3 МБ</span></label>
     <ul class="hwm-fl" id="hw-fl"></ul>
     <div class="hwm-rem"><span>Напомнить ученикам за день до урока</span><button type="button" class="hws on" data-hw-rem role="switch" aria-checked="true" aria-label="Напоминание"><i></i></button></div>
     <div class="hwm-pv" id="hw-pv" aria-live="polite"></div>
@@ -15395,7 +15476,7 @@ function jrHw(){
   if(!o) return;
   o.classList.add("hwmo");
   const hwSay = t => { const m = o.querySelector("#hw-err"); if(m){ m.textContent = t; m.hidden = !t; } };
-  o.addEventListener("change", e => { if(e.target.id === "hwq-f" && e.target.files[0]){ const f = e.target.files[0]; if(st.files.length < 8) st.files.push({ name: f.name, size: f.size }); files(); hwSay("Фото прикреплено к заданию"); } });
+  o.addEventListener("change", e => { if(e.target.id === "hwq-f" && e.target.files[0]){ const f = e.target.files[0]; e.target.value = ""; addFiles([f]); } });
   const lessonMap = () => {
     const m = {};
     for(let i = 0; i <= 150; i++){ const d = addDays(TODAY, i); let n = 0;
@@ -15449,14 +15530,22 @@ function jrHw(){
     const sn = DATA.subjects[st.s] ? DATA.subjects[st.s].name : "", t = o.querySelector("#hw-text").value.trim(), iso = o.querySelector("#hw-due").value;
     o.querySelector("#hw-pv").innerHTML = `<span class="hwm-pl">Так увидят ученики</span><b>${esc(sn)}</b><span>${esc(t || "Текст задания")}</span><em>${esc(JHW_TYPES[st.type])}${iso ? " · до " + dpFmt(iso) : ""}${st.files.length ? " · файлов: " + st.files.length : ""}</em>`;
   };
-  const files = () => { o.querySelector("#hw-fl").innerHTML = st.files.map((f, i) => `<li><span>${esc(f.name)}</span><em>${sz(f.size)}</em><button type="button" data-hw-x="${i}" aria-label="Убрать файл">×</button></li>`).join(""); pv(); };
+  const files = () => { o.querySelector("#hw-fl").innerHTML = st.files.map((f, i) => `<li><span${f.err ? ' class="bad"' : ""}>${esc(f.name)}</span><em class="${f.err ? "bad" : ""}">${f.err ? esc(f.err) : f.id ? sz(f.size) : f.p == null ? "в очереди" : "загружаю " + Math.round(f.p * 100) + "%"}</em><button type="button" data-hw-x="${i}" aria-label="Убрать файл ${esc(f.name)}">×</button></li>`).join(""); pv(); };
+  const addFiles = L => { L.forEach(f => { if(st.files.length < 5) st.files.push({ name: f.name, size: f.size, f }); else hwSay("К заданию можно прикрепить до 5 файлов"); }); files(); upNext(); };
+  const upNext = async () => {   // файлы уходят на сервер по одному сразу после выбора
+    if(st.up) return; const x = st.files.find(f => f.f && !f.id && !f.err); if(!x) return; st.up = true;
+    const live = () => o.isConnected && st.files.includes(x);
+    try { const r = await hwfUpload(x.f, p => { x.p = p; if(live()) files(); }, live); if(r){ x.id = r.id; x.name = r.name; x.size = r.size; delete x.f; if(!live()) window.yadroTg("hwf_del", { id: r.id }).catch(() => {}); } }
+    catch(e) { x.err = e && e.message || "Не загрузился"; }
+    st.up = false; if(o.isConnected){ files(); if(st.wait && !st.files.some(f => !f.id && !f.err)) st.wait(); upNext(); }
+  };
   const clsLbl = () => { const L = JR_CLS.filter(c => st.cls.includes(c)); o.querySelector("#hw-cn").textContent = L.length > 2 ? `${L.length} класса: ${L.slice(0, 2).join(", ")}…` : L.join(", "); o.querySelector("#hw-sel").innerHTML = L.map(c => `<span class="hwm-tag">${esc(c)}</span>`).join(""); pv(); };
   clsLbl(); drawDays();
   o.addEventListener("input", pv);
-  o.addEventListener("change", e => { if(e.target.id === "hwb-f" && e.target.files[0]){ const f = e.target.files[0]; if(st.files.length < 8) st.files.push({ name: f.name, size: f.size }); files(); botSay("Фото прикреплено к заданию. Распознавание текста с фото включится, когда бот будет подключён, — пока допишите задание текстом."); e.target.value = ""; return; }
-    if(e.target.id === "hw-files"){ [...e.target.files].forEach(f => { if(st.files.length < 8) st.files.push({ name: f.name, size: f.size }); }); e.target.value = ""; files(); } });
+  o.addEventListener("change", e => { if(e.target.id === "hwb-f" && e.target.files[0]){ const f = e.target.files[0]; addFiles([f]); botSay("Фото прикреплено к заданию. Распознавание текста с фото включится, когда бот будет подключён, — пока допишите задание текстом."); e.target.value = ""; return; }
+    if(e.target.id === "hw-files"){ const L = [...e.target.files]; e.target.value = ""; addFiles(L); } });
   const on = (sel, el) => o.querySelectorAll(sel).forEach(x => x.setAttribute("aria-pressed", String(x === el)));
-  o.addEventListener("click", e => {
+  o.addEventListener("click", async e => {
     const c = e.target.closest("[data-hw-c]"); if(c){ const v = c.dataset.hwC, k = st.cls.indexOf(v); if(k >= 0 && st.cls.length > 1) st.cls.splice(k, 1); else if(k < 0) st.cls.push(v); o.querySelectorAll("[data-hw-c]").forEach(x => x.classList.toggle("on", st.cls.includes(x.dataset.hwC))); clsLbl(); return; }
     const sb = e.target.closest("[data-hw-s]"); if(sb){ st.s = sb.dataset.hwS; on("[data-hw-s]", sb); drawDays(); return; }
     const dy = e.target.closest("[data-hw-day]"); if(dy){ o.querySelector("#hw-due").value = dy.dataset.hwDay; o.querySelectorAll("[data-hw-day]").forEach(x => x.classList.toggle("on", x === dy)); pv(); return; }
@@ -15477,17 +15566,19 @@ function jrHw(){
     const cm = e.target.closest("[data-hw-cm]"); if(cm){ st.cm = cm.dataset.hwCm; drawDays(); return; }
     const ty = e.target.closest("[data-hw-t]"); if(ty){ st.type = +ty.dataset.hwT; on("[data-hw-t]", ty); pv(); return; }
     const ins = e.target.closest("[data-hw-i]"); if(ins){ const t = o.querySelector("#hw-text"); t.value = (t.value && !/\s$/.test(t.value) ? t.value + " " : t.value) + ins.dataset.hwI; t.focus(); pv(); return; }
-    const rm = e.target.closest("[data-hw-x]"); if(rm){ st.files.splice(+rm.dataset.hwX, 1); files(); return; }
+    const rm = e.target.closest("[data-hw-x]"); if(rm){ const x = st.files.splice(+rm.dataset.hwX, 1)[0]; if(x && x.id) window.yadroTg("hwf_del", { id: x.id }).catch(() => {}); files(); if(st.wait && !st.files.some(f => !f.id && !f.err)) st.wait(); return; }
     const rs = e.target.closest("[data-hw-rem]"); if(rs){ st.rem = !st.rem; rs.classList.toggle("on", st.rem); rs.setAttribute("aria-checked", String(st.rem)); return; }
     if(e.target.closest("[data-cf-no]")){ tgModalClose(); return; }
     if(!e.target.closest("[data-hw-ok]")) return;
     const er = o.querySelector("#hw-err"), t = o.querySelector("#hw-text").value.trim(), iso = o.querySelector("#hw-due").value;
-    const bad = !st.cls.length ? "Выберите класс" : !st.s ? "Выберите предмет" : !t ? "Напишите, что задано" : !iso ? "Выберите урок" : "";
+    const bad = !st.cls.length ? "Выберите класс" : !st.s ? "Выберите предмет" : !t ? "Напишите, что задано" : !iso ? "Выберите урок" : st.files.some(f => f.err) ? "Уберите файл, который не загрузился" : "";
     if(bad){ er.textContent = bad; er.hidden = false; return; }
+    const okb = e.target.closest("[data-hw-ok]"); if(okb.disabled) return; okb.disabled = true;
+    if(st.files.some(f => !f.id)){ okb.textContent = "Жду файлы…"; await new Promise(r => { st.wait = r; }); st.wait = null; okb.textContent = "Задать"; if(!o.isConnected) return; if(st.files.some(f => f.err)){ okb.disabled = false; er.textContent = "Уберите файл, который не загрузился"; er.hidden = false; return; } }
     const d = new Date(iso + "T12:00:00"), f2 = x => String(x).padStart(2, "0"), fm = x => f2(x.getDate()) + "." + f2(x.getMonth() + 1);
-    const h = { id: "jh" + Date.now().toString(36), s: st.s, given: fm(TODAY), due: fm(d), text: t, cls: st.cls.slice(), type: JHW_TYPES[st.type], mins: st.mins, files: st.files.slice(), rem: st.rem };
-    JHW.push(h); try { localStorage.setItem(JHW_KEY, JSON.stringify(JHW.slice(-200))); } catch(_) {}
-    try { window.yadroTg && window.yadroTg("hw_save", { item: h }).catch(() => {}); } catch(_) {}
+    const h = { id: "jh" + Date.now().toString(36), s: st.s, given: fm(TODAY), due: fm(d), text: t, cls: st.cls.slice(), type: JHW_TYPES[st.type], mins: st.mins, files: st.files.map(f => ({ id: f.id, name: f.name, size: f.size })), rem: st.rem };
+    if(typeof window.yadroTg === "function"){ er.hidden = true; try { await window.yadroTg("hw_save", { item: h }); } catch(x) { okb.disabled = false; er.textContent = (x && x.message) || "Не удалось сохранить. Попробуйте ещё раз"; er.hidden = false; return; } if(!o.isConnected) return; }
+    JHW.push(h); hwfStaffDraw();
     if(h.cls.includes("8 «А»")) HW.push({ ...h, dueD: dd(h.due), givenD: dd(h.given) });
     tgModalClose(); try { vaData(VA.uid); } catch(_) { try { renderHomework(); } catch(__) {} }
     tgToast("Задание добавлено: " + h.cls.join(", "));
@@ -17098,7 +17189,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "738";
+const BUILD = "739";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26562,7 +26653,7 @@ function p4Lesson(L, o){
   if(!isOpen) return row;
   const tch = String(L.teacher || "").split("/").map(x => x.trim()).filter(Boolean)[0];
   const note = p4NoteGet(L);
-  const hwHtml = I.hw.length ? I.hw.map(h => `<div class="p4-dd-hw"><button type="button" class="p4-ck ${isDone(h) ? "on" : ""}" data-p4-done="${esc(h.id)}" aria-pressed="${isDone(h)}" aria-label="${isDone(h) ? "Отметить невыполненным" : "Отметить выполненным"}">${isDone(h) ? P4I.ok : ""}</button><span class="${isDone(h) ? "p4-dim" : ""}">${esc(h.text)}</span></div>`).join("") : `<span class="p4-m">Не задано</span>`;
+  const hwHtml = I.hw.length ? I.hw.map(h => `<div class="p4-dd-hw"><button type="button" class="p4-ck ${isDone(h) ? "on" : ""}" data-p4-done="${esc(h.id)}" aria-pressed="${isDone(h)}" aria-label="${isDone(h) ? "Отметить невыполненным" : "Отметить выполненным"}">${isDone(h) ? P4I.ok : ""}</button><span class="${isDone(h) ? "p4-dim" : ""}">${esc(h.text)}${hwfHtml(h)}</span></div>`).join("") : `<span class="p4-m">Не задано</span>`;
   return `<div class="p4-op">${row}<dl><div><dt>Домашнее задание</dt><dd>${hwHtml}</dd></div>${test ? `<div><dt>${esc(test.type)}</dt><dd>${esc(test.topic || "")}</dd></div>` : ""}</dl>
     ${note ? `<div class="p4-nt"><span class="p4-nti">${P4I.pen}</span><span><span class="p4-ntl">Моя заметка</span><span class="p4-ntv">${esc(note)}</span></span></div>` : ""}
     <div class="p4-ac">${p4Role() === "parent" ? "" : `<button type="button" class="p4-bt f" data-ai="${esc(L.sub.name)}" data-ai-t="${esc(hw ? hw.text : "")}" data-ai-q="${esc("Помоги подготовиться к уроку «" + L.sub.name + "»" + (hw ? ". Задание: " + hw.text : "") + ". Объясни главное простыми словами, решение за меня не пиши.")}">${P4I.spark}Подготовиться</button>`}${tch ? `<button type="button" class="p4-bt" data-tch="${esc(tch)}">${P4I.msg}Написать учителю</button>` : ""}<button type="button" class="p4-bt" data-p4-note="${esc(L.k + "|" + L.sid)}">${P4I.pen}${note ? "Заметка" : "Заметка"}</button></div></div>`;
@@ -26614,7 +26705,7 @@ function p4HwCard(title){
 }
 function p4HwRow(h){
   const done = isDone(h), test = TESTS.find(t => t.s === h.s && +t.d === +h.dueD), par = p4Role() === "parent";
-  return `<div class="p4-hk ${done ? "dn" : ""}">${par ? `<span class="p4-ck ${done ? "on" : ""}" aria-label="${done ? "Сделано" : "Не сделано"}">${done ? P4I.ok : ""}</span>` : `<button type="button" class="p4-ck ${done ? "on" : ""}" data-p4-done="${esc(h.id)}" aria-pressed="${done}" aria-label="${done ? "Отметить невыполненным" : "Отметить выполненным"}">${done ? P4I.ok : ""}</button>`}<span class="p4-mid"><span class="p4-s">${esc(subjName(h.s))}</span>${test ? " " + p4Tag(test) : ""}<span class="p4-x">${esc(h.text)}</span></span>${par ? "" : `<button type="button" class="p4-ai" data-ai="${esc(subjName(h.s))}" data-ai-t="${esc(h.text)}" data-ai-q="${esc("Объясни тему этого задания по предмету «" + subjName(h.s) + "» простыми словами, с коротким примером. Задание: " + h.text + ". Решение за меня не пиши.")}" aria-label="Помощник объяснит тему">${P4I.spark}</button>`}</div>`;
+  return `<div class="p4-hk ${done ? "dn" : ""}">${par ? `<span class="p4-ck ${done ? "on" : ""}" aria-label="${done ? "Сделано" : "Не сделано"}">${done ? P4I.ok : ""}</span>` : `<button type="button" class="p4-ck ${done ? "on" : ""}" data-p4-done="${esc(h.id)}" aria-pressed="${done}" aria-label="${done ? "Отметить невыполненным" : "Отметить выполненным"}">${done ? P4I.ok : ""}</button>`}<span class="p4-mid"><span class="p4-s">${esc(subjName(h.s))}</span>${test ? " " + p4Tag(test) : ""}<span class="p4-x">${esc(h.text)}</span>${hwfHtml(h)}</span>${par ? "" : `<button type="button" class="p4-ai" data-ai="${esc(subjName(h.s))}" data-ai-t="${esc(h.text)}" data-ai-q="${esc("Объясни тему этого задания по предмету «" + subjName(h.s) + "» простыми словами, с коротким примером. Задание: " + h.text + ". Решение за меня не пиши.")}" aria-label="Помощник объяснит тему">${P4I.spark}</button>`}</div>`;
 }
 function p4TestCard(){
   const t = TESTS.find(x => diff(x.d) >= 0); if(!t) return "";
