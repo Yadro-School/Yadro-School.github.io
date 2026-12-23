@@ -6040,7 +6040,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     return fetch(API, { method: "POST", headers: h, body: JSON.stringify(Object.assign({ a: a, t: tok || undefined }, body || {})), signal: ac ? ac.signal : undefined })
       .then(function(r){ clearTimeout(tm); return r; }, function(x){ clearTimeout(tm); var e = new Error(x && x.name === "AbortError" ? "Сервер долго не отвечает. Попробуйте ещё раз" : "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз"); e.net = true; throw e; })
       .then(function(r){ return r.json().catch(function(){ return { ok: false, error: r.status >= 500 ? "Сервер не ответил. Попробуйте ещё раз через минуту" : "Сервер вернул не тот ответ" }; }); })
-      .then(function(j){ if(!j.ok){ var e = new Error(j.error || j.message || ("Ответ сервера: " + JSON.stringify(j).slice(0, 300))); e.api = true; throw e; } return j; });
+      .then(function(j){ if(!j.ok){ var e = new Error(j.error || j.message || ("Ответ сервера: " + JSON.stringify(j).slice(0, 300))); e.api = true; e.need = j.need || ""; throw e; } return j; });
   }
   var b64u = {
     enc: function(buf){ var s = "", a = new Uint8Array(buf); for(var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
@@ -6055,9 +6055,10 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroTg = function(a, b){ return /^(tg_|ag_|hw_|site_|err_)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* ИИ-сервер Ядра: сессия входа уходит только на этот адрес */
   var AI_URL = "https://functions.yandexcloud.net/d4eidkim00i3vsko02mm";
-  window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined })) }); };
+  window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
-  window.yadroApi = function(a, b){ return /^(jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroIcs = API + "?ics=";
+  window.yadroApi = function(a, b){ return /^(plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -6724,6 +6725,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
         '<div class="ydm-p" hidden><b>Почту меняет администратор</b><p>Напишите в поддержку, какую почту поставить. Администратор сменит её, а на новый адрес придёт письмо.</p><div><button type="button" class="acr-b pri" data-yd-help="Сменить почту">Написать в поддержку</button><button type="button" class="acr-b" data-ydm-t>Закрыть</button></div></div></div>';
     var acc = '<section class="panel acc" aria-label="Аккаунт">' + (set ? "" : '<div class="acc-h"><h2>Аккаунт и вход</h2></div>') + mail +
       row("Устройства и сеансы", "где вы вошли · выйти на всех", b('data-yd-dev=""', "Открыть")) +
+      (u.role === "parent" || u.role === "student" ? row("Тариф семьи", "что входит и что подключено", b('data-s41="home"', "Открыть")) : "") +
       (u.role === "parent" && (u.kids || []).length ? row("Данные ребёнка", "попросить школу удалить их", b('data-s40-erase=""', "Открыть")) : "") +
       (set ? "" : row("Поддержка", "не получается войти, ошибка в данных", b('data-yd-help=""', "Написать"))) +
       '<button type="button" class="acc-out" data-yd-out>Выйти из аккаунта</button></section>';
@@ -9521,7 +9523,8 @@ async function agRun(a){
 ИНСТРУКЦИЯ: ${a.prompt || t.prompt}${platformContext(t.ctx)}${src.text ? "\n\nДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n" + src.text.slice(0, 150000) : ""}${src.images && src.images.length ? "\n\nДанные также на приложенных изображениях." : ""}`;
     const opts = { modelTier: "default", signal: AG.ctl.signal, cache: false, onText: ({ text }) => { AG.out = text; const el = document.getElementById("ag-out"); if(el) el.textContent = text; } };
     if(src.images && src.images.length) opts.images = src.images;
-    const { text } = SAMPLE ? await SAMPLE(prompt, opts) : await agProxy(prompt, src, AG.ctl.signal);
+    if(!SAMPLE) await s41Ask(t.id === "prep" ? "trainer" : "chat");
+    const { text } = SAMPLE ? await SAMPLE(prompt, opts) : await agProxy(prompt, src, AG.ctl.signal); if(!SAMPLE) s41Ok();
     AG.out = text; bumpRun(a.id); logAdd("ok", a.name, "Готово: " + (String(text || "").replace(/[#*_`>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "ответ получен"));
     if(!a.builtin) agSave({ ...a, lastRunAt: new Date().toISOString() }).catch(() => {});
   } catch(e) {
@@ -9854,6 +9857,7 @@ async function aiChatSend(q){
     const plat = aiPlat(q), tb = plat ? { ...TB0, state: await tbHas() ? "plat" : "none" } : await tbAsk(q, tbShort(q) ? String(prevQ).slice(0, 300) : "");
     if(ctl.signal.aborted){ const e = new Error("Остановлено"); e.name = "AbortError"; throw e; }
     const no = tbRefuse(tb); if(no){ CHAT.msgs.ai[idx].x = no; return; }
+    await s41Ask("chat");
     if(tb.state === "hit"){ const l = hist[hist.length - 1]; if(l && l.role === "user") l.content = String(l.content).slice(0, 1500) + "\n\n(Отвечай только по отрывкам из учебников. Если в них нет ответа, напиши: «В учебнике этого нет».)"; }
     const tm = setTimeout(() => ctl.abort(), 45000), msgs = aiGuardMsgs(hist, aiOneCtx(tb, plat));
     let j = null, r = null, last = "";
@@ -9861,12 +9865,12 @@ async function aiChatSend(q){
         r = await aiFetchMsgs({ provider: prov, messages: msgs }, ctl.signal); j = await r.json().catch(() => ({}));
         if(r.ok && j.text){ AIC.prov = prov; break; } last = j.error || "сервер не ответил вовремя (код " + r.status + ")"; j = null; if(r.status === 401 || r.status === 429) break; } }
     finally { clearTimeout(tm); }
-    if(!j) throw new Error(last);
+    if(!j) throw new Error(last); s41Ok();
     let ans = aiSafe(j.text, q); if(tb.src.length && !tbNone(ans) && ans === j.text) ans += "\n\n" + tbSrc(tb.src);
     CHAT.msgs.ai[idx].x = ans; CHAT.msgs.ai[idx].mdl = AIC.prov; SWAP.add(CHAT.msgs.ai[idx]);
   }catch(e){
     CHAT.msgs.ai[idx].err = true;
-    CHAT.msgs.ai[idx].x = e && e.name === "AbortError" ? "Остановлено или модель отвечает слишком долго. Попробуй ещё раз." : e instanceof TypeError ? "Нет связи с сервером ИИ. Помощник работает на основном сайте платформы, не в предпросмотре." : "Не получилось получить ответ. " + (e.message || "");
+    CHAT.msgs.ai[idx].x = e && e.name === "AbortError" ? "Остановлено или модель отвечает слишком долго. Попробуй ещё раз." : e instanceof TypeError ? "Нет связи с сервером ИИ. Помощник работает на основном сайте платформы, не в предпросмотре." : e && e.plain ? e.message : "Не получилось получить ответ. " + (e.message || "");
   } finally { SWAP.add(CHAT.msgs.ai[idx]); DELIV.add(um); CHAT.busy = false; chatSave(); renderChats(true); }
 }
 async function botSend(text){
@@ -9897,10 +9901,10 @@ async function botSend(text){
     if(SAMPLE){ ({ text: out } = await SAMPLE(prompt, { modelTier: "default", cache: false, signal: CHAT.ctl.signal,
       onText: ({ text: tx }) => { CHAT.msgs.bot[idx].x = tx; const b = CHAT.open === "bot" && document.getElementById("tg-last"); if(b){ b.innerHTML = mdLite(tx); chatScroll(); } } })); }
     else {   /* без Claude — через ИИ-прокси Ядра (YandexGPT, при сбое GigaChat) */
-      let last = "";
+      let last = ""; await s41Ask("chat");
       for(const prov of [AIC.prov || "yandex", AIC.prov === "gigachat" ? "yandex" : "gigachat"]){
         const r = await aiFetchMsgs({ provider: prov, messages: bmsgs }, CHAT.ctl.signal); const j = await r.json().catch(() => ({}));
-        if(r.ok && j.text){ out = j.text; break; } last = j.error || "сервер ИИ не ответил (код " + r.status + ")"; if(r.status === 401) break;
+        if(r.ok && j.text){ out = j.text; s41Ok(); break; } last = j.error || "сервер ИИ не ответил (код " + r.status + ")"; if(r.status === 401) break;
       }
       if(!out){ const e = new Error(last); e.code = "proxy"; throw e; }
     }
@@ -12577,7 +12581,7 @@ document.addEventListener("click", e => { const x = e.target.closest && e.target
   const a = (REGA.list || []).find(q => q.id === x.dataset.ucApp); if(a) ucOpen({ app: a }); });
 function invUser(u){
   const op = INVU.open === u.id, c = INVU.code[u.id], ways = [u.hasPasskey ? "ключ" : "", u.email ? "почта" : "", u.ya ? "Яндекс" : ""].filter(Boolean).join(", ");
-  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `<button type="button" data-uc-uid="${esc(u.id)}">Заявка</button>${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
+  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `<button type="button" data-uc-uid="${esc(u.id)}">Заявка</button>${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>${u.role === "parent" ? `<button type="button" data-s41-set="${esc(u.id)}">Тариф</button>` : ""}` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
 }
 /* сборка 675: привязка родителя к детям (макет 9) — список детей, «Отвязать», поиск «Привязать ещё ребёнка» */
 const pklKids = u => (Array.isArray(u.children) && u.children.length ? u.children : u.child ? [u.child] : []);
@@ -15872,10 +15876,10 @@ async function aiSend(q){
   try{
     const tb = await tbAsk(q, (AIC.ctx && AIC.ctx.subject || "") + " " + (AIC.ctx && AIC.ctx.task || "").slice(0, 200));   // сборка 725: учебник по предмету задания
     const no = tbRefuse(tb); if(no){ AIC.msgs.pop(); w.classList.remove("ai-w"); w.textContent = no; AIC.busy = false; return; }
-    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 40000); const r = await aiFetchMsgs({ provider: AIC.prov, subject: AIC.ctx.subject, task: AIC.ctx.task, messages: aiGuardMsgs(AIC.msgs, tb.text) }, ac.signal);
+    await s41Ask("chat"); const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 40000); const r = await aiFetchMsgs({ provider: AIC.prov, subject: AIC.ctx.subject, task: AIC.ctx.task, messages: aiGuardMsgs(AIC.msgs, tb.text) }, ac.signal);
     clearTimeout(tm); const j = await r.json().catch(() => ({})); if(!r.ok || !j.text) throw new Error(j.error || "сервер не ответил вовремя (код " + r.status + ")");
-    { const raw = j.text; j.text = aiSafe(j.text, "реши " + (AIC.ctx && AIC.ctx.task || "") + " " + ((AIC.msgs.filter(m => m.role === "user").pop() || {}).content || "")); if(tb.src.length && j.text === raw && !tbNone(raw)) j.text += "\n\n" + tbSrc(tb.src); } AIC.msgs.push({ role: "assistant", content: j.text }); w.classList.remove("ai-w"); w.textContent = j.text; const mt = document.createElement("span"); mt.className = "tg-mdl " + AIC.prov; mt.textContent = AIC.prov === "gigachat" ? "GigaChat" : "YandexGPT"; w.insertBefore(mt, w.firstChild);
-  }catch(e){ w.classList.remove("ai-w"); w.classList.add("ai-e"); const net = e instanceof TypeError; if(e.name === "AbortError"){ w.textContent = "Не получилось получить ответ. Модель не отвечает дольше 40 секунд, попробуйте ещё раз."; AIC.msgs.pop(); AIC.busy = false; return; } w.textContent = "Не получилось получить ответ. " + (net ? "Нет связи с сервером ИИ (адрес недоступен или заблокирован страницей)." : "Сервер ответил: " + (e.message || "ошибка")); console.error("AI", e); AIC.msgs.pop(); }
+    s41Ok(); { const raw = j.text; j.text = aiSafe(j.text, "реши " + (AIC.ctx && AIC.ctx.task || "") + " " + ((AIC.msgs.filter(m => m.role === "user").pop() || {}).content || "")); if(tb.src.length && j.text === raw && !tbNone(raw)) j.text += "\n\n" + tbSrc(tb.src); } AIC.msgs.push({ role: "assistant", content: j.text }); w.classList.remove("ai-w"); w.textContent = j.text; const mt = document.createElement("span"); mt.className = "tg-mdl " + AIC.prov; mt.textContent = AIC.prov === "gigachat" ? "GigaChat" : "YandexGPT"; w.insertBefore(mt, w.firstChild);
+  }catch(e){ w.classList.remove("ai-w"); w.classList.add("ai-e"); const net = e instanceof TypeError; if(e.name === "AbortError"){ w.textContent = "Не получилось получить ответ. Модель не отвечает дольше 40 секунд, попробуйте ещё раз."; AIC.msgs.pop(); AIC.busy = false; return; } w.textContent = e.plain ? e.message : "Не получилось получить ответ. " + (net ? "Нет связи с сервером ИИ (адрес недоступен или заблокирован страницей)." : "Сервер ответил: " + (e.message || "ошибка")); console.error("AI", e); AIC.msgs.pop(); }
   AIC.busy = false; const m = document.getElementById("ai-m"); if(m) m.scrollTop = m.scrollHeight;
 }
 document.addEventListener("click", e => {
@@ -17072,7 +17076,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "734";
+const BUILD = "735";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26840,5 +26844,116 @@ function p4Icon(id){ return P4_IC[id] ? `<svg class="bn-ic" viewBox="0 0 24 24" 
 p4Sync();
 setTimeout(() => { if(p4On()) p4ReAll(); }, 0);
 setInterval(() => { if(document.documentElement.classList.contains("pv4") && !document.hidden && state.tab === "overview" && !P4.com) try { p4Re("overview"); } catch(_) {} }, 60000);
+</script>
+<style id="s41-css">.s41-w{flex:none;min-width:0}.s41-w p{margin:0 0 8px}.s41-w .s40-h{margin:14px 0 4px;font-size:15px}.s41-w .s41-f+.s40-h,.s41-w .s41-f+p{margin-top:12px}.s41-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.s41-t th,.s41-t td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:400;vertical-align:top}.s41-t th{color:var(--muted);font-size:13px}.s41-t td+td,.s41-t th+th{text-align:right}.s41-x{overflow-x:auto}.s41-b{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.s41-f{display:grid;gap:8px;margin:12px 0 0}.s41-f label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.s41-f label.c{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.s41-f input:not([type=checkbox]),.s41-f select{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}.s41-pdf{display:flex;justify-content:center;margin:14px 0}.s41-code{font-size:22px;letter-spacing:.06em;margin:8px 0}.s41-url{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}.s41-o{white-space:pre-wrap;margin:12px 0 0}#s41-print{display:none}
+@media print{html.s41-pr,html.s41-pr body{background:#fff!important;height:auto!important;overflow:visible!important}html.s41-pr body>*:not(#s41-print){display:none!important}html.s41-pr #s41-print{display:block;color:#000;font-size:11pt}#s41-print h1{font-size:16pt;margin:0 0 4pt}#s41-print p{margin:0 0 10pt}#s41-print table{width:100%;border-collapse:collapse}#s41-print th,#s41-print td{border:1px solid #999;padding:4pt 6pt;text-align:left;vertical-align:top;font-weight:400}#s41-print th{font-weight:600}#s41-print tr{break-inside:avoid}#s41-print small{color:#555}}</style>
+<script id="s41">
+/* сборка 735: тариф семьи. Права решает сервер (v41), здесь только показ. Окна открываются лишь по нажатию, предложений купить нет */
+const S41 = { q: "", pass: "", me: null, list: null };
+const s41Fam = () => { try { return !!window.yadroApi && (ME_ROLE === "parent" || ME_ROLE === "student"); } catch(_) { return false; } };
+const s41Kid = () => { try { return ME_ROLE === "parent" ? (parKid() || {}).id || "" : ""; } catch(_) { return ""; } };
+const s41Err = e => `<p class="muted">${esc((e && e.message) || "Не получилось")}</p>`;
+const s41Day = d => new Date(d + "T00:00").toLocaleDateString("ru", { day: "numeric", month: "long", year: "numeric" }).replace(/\s*г\.$/, "");
+const s41Num = v => v == null ? "" : String(v).replace(".", ",");
+/* перед вопросом к ИИ. Если прошлый вопрос не получил ответа, номер тот же: попытка не тратится */
+async function s41Ask(kind){
+  S41.pass = ""; if(!window.yadroApi) return; if(!S41.q) S41.q = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  try { const j = await window.yadroApi("ai_permit", { kind, q: S41.q, child: s41Kid() }); S41.pass = j.pass || ""; if(j.left != null) S41.left = j.left; }
+  catch(e) { if(/Неизвестное действие/.test(e.message)) return; if(!e.net) S41.q = ""; e.code = "proxy"; e.plain = true; throw e; }   // сервер ещё старый — работаем как раньше
+}
+function s41Ok(){ S41.q = ""; if(S41.left != null){ tgToast(S41.left ? "Объяснений на сегодня осталось: " + S41.left : "Это было последнее объяснение на сегодня"); S41.left = null; } }
+
+const s41Open = (t, h, f) => { if(document.getElementById("tgm")) tgModal(t, `<div class="s41-w">${h}</div>`, f); };
+const s41Back = `<button type="button" class="tgm-btn" data-s41="home">Назад</button>`;
+async function s41Home(){
+  tgModal("Тариф семьи", `<p class="muted">Загружаю…</p>`); let h;
+  try {
+    const j = S41.me = await window.yadroApi("plan_me"), nm = id => (j.plans.find(p => p.id === id) || {}).nm || "", can = f => j.can.includes(f), K = ((window.__ydUser || {}).kids || []).filter(k => j.kids.includes(k.id)).map(k => parFirst(k.name)), par = ME_ROLE === "parent";
+    const A = [["topics", "Темы", "topics"], ["year", "Динамика за год", "year"], ["report", "Отчёт за четверть", "report"], ["cal", "Семейный календарь", "fcal"], ["ics", "Календарь в телефоне", "ics"], ["adult", "Второй взрослый", "adult2"], ["exam", "Подготовка к ОГЭ и ЕГЭ", "exam"], ["plan", "План повторения", "revplan"]].filter(x => can(x[2]) && (x[0] !== "adult" || (par && !j.second)));
+    h = `<p><b>${esc(j.nm)}</b>${j.until ? ", до " + esc(s41Day(j.until)) : ""}${par && K.length ? ". Дети в подписке: " + esc(K.join(", ")) : ""}${j.other ? ". Второй взрослый: " + esc(j.other) : ""}</p>
+      ${j.ai.max ? `<p class="muted">Объяснений помощника на сегодня: ${j.ai.left} из ${j.ai.max} на всю семью.</p>` : ""}
+      ${A.length ? `<div class="s41-b">${A.map(x => `<button type="button" class="tgm-btn" data-s41="${x[0]}">${x[1]}</button>`).join("")}</div>` : ""}
+      <h3 class="s40-h">Всегда бесплатно</h3><p class="muted">Оценки и комментарии, домашка, расписание и замены, контрольные, чаты, учебники, онлайн-уроки, все дети в одном аккаунте.</p>
+      ${j.plans.filter(p => p.id !== "free").map(p => `<h3 class="s40-h">${esc(p.nm)}</h3><p class="muted">${p.id === "plus" ? "Для одного ребёнка. " : p.id === "family" ? "Всё из «Плюс», до " + p.kids + " детей. " : "Всё из «Семьи». "}${esc(j.feats.filter(f => f.plan === p.id).map(f => f.nm).join(", "))}.</p>`).join("")}
+      ${par ? `<p class="muted">Тариф подключает школа.</p>` : ""}${j.second ? `<div class="s41-b"><button type="button" class="tgm-btn" data-s41-act="leave">Выйти из этой подписки</button></div>` : ""}
+      ${par && !j.second && !can("adult2") ? `<div class="s41-f"><label>Код от второго родителя<input id="s41-c" maxlength="12" autocomplete="off"></label><button type="button" class="tgm-btn" data-s41-act="join">Присоединиться</button></div>` : ""}`;
+  } catch(e) { h = s41Err(e); }
+  s41Open("Тариф семьи", h);
+}
+const s41T = (hd, rows) => `<div class="s41-x"><table class="s41-t"><thead><tr>${hd.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const s41Q = () => { const p = PERIODS.find(x => TODAY >= x.s && TODAY <= x.e) || CUR; return p && /^q[1-4]$/.test(p.id) ? p : PERIODS.find(x => /^q[1-4]$/.test(x.id)); };
+const s41None = `<p class="muted">Пока нет оценок, по которым можно посчитать.</p>`;
+const S41V = {
+  async topics(){ const j = await window.yadroApi("an_topics", { child: s41Kid() }); return ["Темы", (j.items.length ? `<p class="muted">Сначала темы, которые стоит повторить.</p>` + s41T(["Тема", "Средний", "Оценок"], j.items.map(x => [`${esc(x.topic)}<br><small class="muted">${esc(subjName(x.s))}</small>`, s41Num(x.avg), x.n])) : s41None) + (j.noTopic ? `<p class="muted">Без темы в журнале: ${j.noTopic}.</p>` : "")]; },
+  async year(){ const j = await window.yadroApi("an_year", { child: s41Kid() }), r = x => x.q.map(v => s41Num(v) || "–"); return ["Динамика за год", j.items.length ? s41T(["Предмет", "1", "2", "3", "4"], [["Все предметы", ...r(j.all)], ...j.items.map(x => [esc(subjName(x.s)), ...r(x)])]) + `<p class="muted">Средневзвешенный балл по четвертям, шкала до 10.</p>` : s41None]; },
+  async report(q){
+    q = q || s41Q().id; const j = await window.yadroApi("report_q", { child: s41Kid(), q }), L = (t, a) => a.length ? `<h3 class="s40-h">${t}</h3><p>${a.map(x => esc(x.topic) + " (" + esc(subjName(x.s)) + ", " + s41Num(x.avg) + ")").join("; ")}</p>` : "";
+    return ["Отчёт за четверть", `<div class="s41-f"><label>Четверть<select data-s41-q>${[1, 2, 3, 4].map(n => `<option value="q${n}" ${q === "q" + n ? "selected" : ""}>${n} четверть</option>`).join("")}</select></label></div>` + (j.items.length ? `<p>Средний балл ${s41Num(j.avg) || "–"}, оценок ${j.n}, пропусков ${j.abs}.</p>` + s41T(["Предмет", "Средний", "К прошлой", "Пропуски"], j.items.map(x => [esc(subjName(x.s)), s41Num(x.avg) || "–", x.diff == null ? "–" : (x.diff > 0 ? "+" : "") + s41Num(x.diff), x.abs])) + L("Что повторить", j.weak) + L("Что получается", j.strong) : s41None)];
+  },
+  async plan(){ const p = s41Q(), to = p && p.e > TODAY ? isoDate(p.e) : isoDate(addDays(TODAY, 56)), j = await window.yadroApi("rev_plan", { child: s41Kid(), to }); return ["План повторения", j.weeks.length ? `<p class="muted">Слабые темы по неделям до ${esc(s41Day(to))}.</p>` + j.weeks.map(w => `<h3 class="s40-h">Неделя с ${esc(new Date(w.from + "T00:00").toLocaleDateString("ru", { day: "numeric", month: "long" }))}</h3><p>${w.items.map(x => esc(x.topic) + " <span class='muted'>(" + esc(subjName(x.s)) + ", " + s41Num(x.avg) + ")</span>").join("<br>")}</p>`).join("") : `<p class="muted">Слабых тем не нашлось${j.noTopic ? " или учитель не подписал темы в журнале" : ""}.</p>`]; },
+  async cal(){
+    const j = await window.yadroApi("fcal_get"), K = ((window.__ydUser || {}).kids || []).filter(k => S41.me.kids.includes(k.id)), td = isoDate(TODAY), nm = id => { const k = K.find(x => x.id === id); return k ? parFirst(k.name) + ": " : ""; }, L = j.items.filter(x => x.d >= td), par = ME_ROLE === "parent";
+    return ["Семейный календарь", `${L.length ? `<ul class="s40-l">${L.map(x => `<li><b>${esc(nm(x.kid) + x.x)}</b><span>${esc(new Date(x.d + "T00:00").toLocaleDateString("ru", { weekday: "short", day: "numeric", month: "long" }))}${x.tm ? ", " + esc(x.tm) : ""}</span>${par || x.by === j.me ? `<button type="button" class="tgm-btn" data-s41-act="fdel" data-id="${esc(x.id)}">Удалить</button>` : ""}</li>`).join("")}</ul>` : `<p class="muted">Впереди событий нет.</p>`}
+      <div class="s41-f"><label>Что<input id="s41-x" maxlength="120" placeholder="Стоматолог"></label><label>Дата<input id="s41-d" type="date" min="${td}" value="${td}"></label><label>Время, если нужно<input id="s41-tm" type="time"></label>${K.length ? `<label>Для кого<select id="s41-k"><option value="">Вся семья</option>${K.map(k => `<option value="${esc(k.id)}">${esc(parFirst(k.name))}</option>`).join("")}</select></label>` : ""}<button type="button" class="tgm-btn pri" data-s41-act="fadd">Добавить</button></div>`];
+  },
+  async ics(){ return ["Календарь в телефоне", `<p>Телефон сам покажет семейные события и сроки домашки. Скопируйте ссылку и добавьте её в календарь как подписку по адресу (URL).</p><p class="muted">Ссылка личная: кто её знает, видит ваш календарь. Новая ссылка отключает старую.</p><div class="s41-b"><button type="button" class="tgm-btn pri" data-s41-act="ics">${S41.me.ics ? "Создать новую ссылку" : "Создать ссылку"}</button>${S41.me.ics ? `<button type="button" class="tgm-btn" data-s41-act="icsoff">Отключить</button>` : ""}</div>`]; },
+  async adult(){ return ["Второй взрослый", S41.me.other ? `<p>${esc(S41.me.other)}</p><div class="s41-b"><button type="button" class="tgm-btn" data-s41-act="kick">Убрать из подписки</button></div>` : `<p>Создайте код и передайте его второму родителю. Он введёт код в своём аккаунте: Настройки, «Тариф семьи».</p><p class="muted">Детей к аккаунту второго родителя привязывает школа.</p><div class="s41-b"><button type="button" class="tgm-btn pri" data-s41-act="code">Создать код</button></div>`]; },
+  async exam(){ const ids = Object.keys(DATA.subjects).filter(id => DATA.subjects[id].graded !== false); return ["Подготовка к ОГЭ и ЕГЭ", `<div class="s41-f"><label>Экзамен<select id="s41-e"><option>ОГЭ</option><option>ЕГЭ</option></select></label><label>Предмет<select id="s41-s">${ids.map(id => `<option>${esc(subjName(id))}</option>`).join("")}</select></label><label>Тема<input id="s41-tp" maxlength="120" placeholder="Квадратные уравнения"></label><button type="button" class="tgm-btn pri" data-s41-act="exam">Разобрать тему</button></div><div class="s41-o" id="s41-out" aria-live="polite"></div>`]; }
+};
+async function s41Show(v, a){
+  tgModal("Тариф семьи", `<p class="muted">Загружаю…</p>`); let t = "Тариф семьи", h; try { [t, h] = await S41V[v](a); } catch(e) { h = s41Err(e); } s41Open(t, h, s41Back);
+}
+async function s41Exam(btn){
+  const g = id => document.getElementById(id), out = g("s41-out"), tp = g("s41-tp").value.trim(), ex = g("s41-e").value, sj = g("s41-s").value; if(!tp){ g("s41-tp").focus(); return; }
+  btn.disabled = true; out.textContent = "Думаю…";
+  try {
+    const tb = await tbAsk(sj + " " + tp, ""), no = tbRefuse(tb); if(no){ out.textContent = no; return; }
+    await s41Ask("exam"); const q = `Подготовка к ${ex}, предмет «${sj}», тема «${tp}». Объясни главное по теме коротко, покажи, какие задания бывают на ${ex}, и дай 3 тренировочных вопроса без ответов.`;
+    const r = await aiFetchMsgs({ provider: "yandex", messages: aiGuardMsgs([{ role: "user", content: q }], aiOneCtx(tb, false)) }), j = await r.json().catch(() => ({})); if(!r.ok || !j.text) throw new Error(j.error || "Помощник не ответил, попробуйте ещё раз");
+    s41Ok(); out.innerHTML = mdLite(j.text) + (tb.src.length ? `<p class="muted">${mdLite(tbSrc(tb.src))}</p>` : "");
+  } catch(e) { out.textContent = e instanceof TypeError ? "Нет связи с помощником, попробуйте ещё раз" : e.message; } finally { btn.disabled = false; }
+}
+/* выгрузка оценок: печатная страница, в окне печати выбирают «Сохранить как PDF» */
+function s41Pdf(){
+  let p = document.getElementById("s41-print"); if(!p){ p = document.createElement("div"); p.id = "s41-print"; document.body.appendChild(p); }
+  const k = ME_ROLE === "parent" ? parKid() || {} : window.__ydUser || {}, P = PERIODS.find(x => x.id === state.gradePeriod) || CUR, L = statsFor(P).filter(x => x.grades && x.grades.length);
+  p.innerHTML = `<h1>Оценки: ${esc(k.name || DATA.studentName || "")}</h1><p>${esc(k.cls || "")}${k.cls ? ", " : ""}${esc(P.name)}. Выгружено ${esc(new Date().toLocaleDateString("ru"))} из дневника «Ядро»</p><table><thead><tr><th>Предмет</th><th>Оценки</th><th>Средний</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(x.name)}</td><td>${x.grades.slice().sort((a, b) => a.date - b.date).map(g => `${esc(String(dv(g.v)))}${g.w > 1 ? " (вес " + g.w + ")" : ""} <small>${esc(ddmm(g.date))}</small>`).join(", ")}</td><td>${da(x.avg, x.avg5)}</td></tr>`).join("") || `<tr><td colspan="3">Оценок пока нет</td></tr>`}</tbody></table>`;
+  const t = document.title, r = document.documentElement, end = () => { r.classList.remove("s41-pr"); document.title = t; window.removeEventListener("afterprint", end); };
+  document.title = "Оценки " + (k.name || "") + ", " + (P.name); r.classList.add("s41-pr"); window.addEventListener("afterprint", end); window.print();
+}
+const S41_PDF = `<div class="s41-pdf"><button type="button" class="tgm-btn" data-s41-act="pdf">Сохранить оценки в PDF</button></div>`;
+{ const was = renderGrades; renderGrades = function(){ was.apply(this, arguments); try { const el = document.getElementById("grades"); if(el && s41Fam() && !GRK.both && !el.querySelector(".s41-pdf")) el.insertAdjacentHTML("beforeend", S41_PDF); } catch(_) {} }; }
+{ const was = p4Grades; p4Grades = function(){ const h = was.apply(this, arguments), i = h.lastIndexOf("</div>"); return s41Fam() && i > 0 ? h.slice(0, i) + S41_PDF + h.slice(i) : h; }; }
+
+/* администратор: тариф родителя */
+async function s41Set(id){
+  const u = (INV.users || []).find(x => x.id === id); if(!u) return; tgModal("Тариф семьи", `<p class="muted">Загружаю…</p>`); let h, f = "";
+  try {
+    const j = await window.yadroApi("plan_list", { fresh: true }), x = j.items.find(y => y.id === id) || { set: "free", until: "", kids: [], hist: [] }, nm = p => (j.plans.find(y => y.id === p) || {}).nm || p, K = pklKids(u).map(k => pklStu().find(y => y.id === k)).filter(Boolean); S41.set = { id, plans: j.plans };
+    h = `<p><b>${esc(u.name)}</b></p><div class="s41-f"><label>Тариф<select id="s41-p">${j.plans.map(p => `<option value="${p.id}" ${p.id === x.set ? "selected" : ""}>${esc(p.nm)}${p.kids ? ", детей: " + p.kids : ""}</option>`).join("")}</select></label><label>Действует до, пусто: без срока<input type="date" id="s41-u" value="${esc(x.until)}"></label>${K.length ? K.map(k => `<label class="c"><input type="checkbox" data-s41-kid value="${esc(k.id)}" ${x.kids.includes(k.id) ? "checked" : ""}>${esc(k.name)}${k.cls ? ", " + esc(k.cls) : ""}</label>`).join("") : `<p class="muted">Дети не привязаны: тариф начнёт работать после привязки.</p>`}</div>
+      ${x.hist.length ? `<h3 class="s40-h">История</h3><ul class="s40-l">${x.hist.slice().reverse().map(z => `<li><span>${esc(nm(z.was))} → ${esc(nm(z.plan))}${z.until ? ", до " + esc(s41Day(z.until)) : ""}</span><small class="muted">${esc(z.nm)}, ${s40Day(z.t)}</small></li>`).join("")}</ul>` : ""}`;
+    f = `<button type="button" class="tgm-btn pri" data-s41-act="save">Сохранить</button>`;
+  } catch(e) { h = s41Err(e); }
+  s41Open("Тариф семьи", h, f);
+}
+document.addEventListener("change", e => { if(e.target.matches && e.target.matches("[data-s41-q]")) s41Show("report", e.target.value); });
+document.addEventListener("click", async e => {
+  const g = s => e.target.closest && e.target.closest(s), api = window.yadroApi, val = id => (document.getElementById(id) || {}).value || ""; let b;
+  if((b = g("[data-s41-set]"))) return s41Set(b.dataset.s41Set);
+  if((b = g("[data-s41]"))) return b.dataset.s41 === "home" ? s41Home() : s41Show(b.dataset.s41);
+  if(!(b = g("[data-s41-act]"))) return; const a = b.dataset.s41Act; if(a === "pdf") return s41Pdf(); if(a === "exam") return s41Exam(b);
+  b.disabled = true;
+  try {
+    if(a === "join"){ await api("fam_join", { code: val("s41-c") }); tgToast("Готово, вы в подписке"); return s41Home(); }
+    if(a === "leave" || a === "kick"){ if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Точно?"; b.disabled = false; return; } await api("fam_leave", { other: a === "kick" }); return s41Home(); }
+    if(a === "code"){ const j = await api("fam_code"); b.parentElement.innerHTML = `<div><div class="s41-code">${esc(j.code)}</div><p class="muted">Действует ${j.days} дня, один раз.</p></div>`; return; }
+    if(a === "fadd"){ await api("fcal_add", { x: val("s41-x"), d: val("s41-d"), tm: val("s41-tm"), kid: val("s41-k") }); return s41Show("cal"); }
+    if(a === "fdel"){ await api("fcal_del", { id: b.dataset.id }); return s41Show("cal"); }
+    if(a === "ics"){ const j = await api("ics_make"), u = window.yadroIcs + j.token; b.parentElement.innerHTML = `<input class="s41-url" readonly value="${esc(u)}" aria-label="Ссылка"><button type="button" class="tgm-btn pri" data-s41-act="copy" data-u="${esc(u)}">Копировать</button><a class="tgm-btn" href="${esc(u.replace(/^https:/, "webcal:"))}">Открыть в календаре</a>`; S41.me.ics = true; return; }
+    if(a === "copy"){ await navigator.clipboard.writeText(b.dataset.u); b.disabled = false; tgToast("Ссылка скопирована"); return; }
+    if(a === "icsoff"){ await api("ics_off"); S41.me.ics = false; tgToast("Ссылка отключена"); return s41Show("ics"); }
+    if(a === "save"){ const plan = val("s41-p"), max = (S41.set.plans.find(p => p.id === plan) || {}).kids || 0, kids = [...document.querySelectorAll("[data-s41-kid]:checked")].map(x => x.value); if(plan !== "free" && kids.length > max) throw new Error("В этом тарифе детей не больше " + max); await api("plan_set", Object.assign({ id: S41.set.id, plan, until: val("s41-u") }, plan === "free" ? {} : { kids })); tgModalClose(); tgToast("Тариф сохранён"); return; }
+  } catch(x) { b.disabled = false; tgToast(x.message || "Не получилось"); }
+});
 </script>
 </body></html>
