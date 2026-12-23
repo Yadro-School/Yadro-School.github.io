@@ -23,9 +23,8 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1200,
+      "launchShowDuration": 0,
       "launchAutoHide": true,
-      "launchFadeOutDuration": 250,
       "backgroundColor": "#FAF9F5",
       "showSpinner": false
     },

@@ -30,6 +30,8 @@
 </div>
 <script>
   var URL_HOME = "https://yadro-ed.ru/app/";
+  // Экран «Нет связи» на месте — заставка запуска больше не нужна.
+  try { window.webkit.messageHandlers.yadroReady.postMessage("ready"); } catch (e) {}
   function go() { location.replace(URL_HOME); }
   document.getElementById("retry").addEventListener("click", go);
   window.addEventListener("online", go);

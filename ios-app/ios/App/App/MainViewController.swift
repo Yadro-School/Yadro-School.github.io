@@ -7,11 +7,19 @@ import Capacitor
 /// - файлы, которые сайт отдаёт на скачивание (выгрузки Excel, PDF, копии), открываются в меню «Поделиться»,
 ///   откуда их можно сохранить в «Файлы» или отправить;
 /// - цвет строки состояния (часы, батарея) подстраивается под светлую или тёмную тему сайта;
-/// - короткие обрывы загрузки (отмена перехода) не выкидывают на экран «Нет связи».
+/// - короткие обрывы загрузки (отмена перехода) не выкидывают на экран «Нет связи»;
+/// - один экран загрузки: заставка iOS остаётся поверх, пока сайт не нарисует такую же обложку (знак 88 pt по центру).
 class MainViewController: CAPBridgeViewController {
 
     private var navigationProxy: NavigationProxy?
     private var downloadTargets: [ObjectIdentifier: URL] = [:]
+    private var launchCover: UIView?
+    private var pendingTheme: String?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        showLaunchCover()
+    }
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
@@ -30,6 +38,14 @@ class MainViewController: CAPBridgeViewController {
         // Сайт сообщает, какая у него тема, а мы красим строку состояния.
         let controller = webView.configuration.userContentController
         controller.add(WeakScriptMessageHandler(self), name: "yadroTheme")
+        // Сайт сообщает, что его обложка загрузки на экране: тогда снимаем заставку iOS.
+        controller.add(WeakScriptMessageHandler(self), name: "yadroReady")
+
+        // Фон под страницей — как у заставки, чтобы между заставкой и сайтом не мелькал другой цвет.
+        let launchBackground = UIColor(named: "LaunchBackground") ?? .systemBackground
+        webView.isOpaque = false
+        webView.backgroundColor = launchBackground
+        webView.scrollView.backgroundColor = launchBackground
         controller.addUserScript(WKUserScript(source: MainViewController.themeScript,
                                               injectionTime: .atDocumentStart,
                                               forMainFrameOnly: true))
@@ -63,7 +79,45 @@ class MainViewController: CAPBridgeViewController {
     """
 
     fileprivate func applyTheme(_ value: String) {
+        // Пока видна заставка, часы и батарея следуют теме телефона, как у самой заставки.
+        if launchCover != nil {
+            pendingTheme = value
+            return
+        }
         setStatusBarStyle(value == "dark" ? .lightContent : .darkContent)
+    }
+
+    // MARK: - Один экран загрузки
+
+    /// Та же заставка, что показывает iOS при запуске (LaunchScreen.storyboard), остаётся поверх WebView,
+    /// пока сайт не нарисует свою такую же обложку. Подмены не видно: фон и знак совпадают.
+    private func showLaunchCover() {
+        guard launchCover == nil,
+              let cover = UIStoryboard(name: "LaunchScreen", bundle: nil).instantiateInitialViewController()?.view else { return }
+        cover.frame = view.bounds
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.isUserInteractionEnabled = false
+        view.addSubview(cover)
+        launchCover = cover
+        // Страховка: сайт не ответил (старая копия, сбой) — через 6 секунд заставка всё равно уходит.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            self?.hideLaunchCover()
+        }
+    }
+
+    fileprivate func hideLaunchCover(after delay: TimeInterval = 0) {
+        guard launchCover != nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self = self, let cover = self.launchCover else { return }
+            self.launchCover = nil
+            if let theme = self.pendingTheme {
+                self.pendingTheme = nil
+                self.applyTheme(theme)
+            }
+            UIView.animate(withDuration: 0.15, animations: { cover.alpha = 0 }, completion: { _ in
+                cover.removeFromSuperview()
+            })
+        }
     }
 
     // MARK: - Скачивание файлов
@@ -142,6 +196,8 @@ extension MainViewController: WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.name == "yadroTheme", let value = message.body as? String {
             applyTheme(value)
+        } else if message.name == "yadroReady" {
+            hideLaunchCover()
         }
     }
 }
@@ -245,6 +301,12 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
         owner?.startTracking(download)
+    }
+
+    // Страница загрузилась целиком, а сигнала от сайта не было (копия сайта старше заставки) — снимаем заставку.
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        (inner as WKNavigationDelegate?)?.webView?(webView, didFinish: navigation)
+        owner?.hideLaunchCover(after: 0.3)
     }
 
     // Отменённый или прерванный переход — не ошибка связи, экран «Нет связи» не показываем.
