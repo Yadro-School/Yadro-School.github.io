@@ -24,6 +24,11 @@ on:
         description: "Отправить сборку в TestFlight"
         type: boolean
         default: true
+      runner:
+        description: "Облачный Mac (macos-15, если macos-26 долго не выдаётся)"
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
 
 permissions:
   contents: read
@@ -34,7 +39,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -75,6 +80,16 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+
+      - name: Xcode 26
+        run: |
+          # На macos-15 по умолчанию стоит старый Xcode: берём самый новый Xcode 26, если он есть.
+          if ! xcodebuild -version | grep -q '^Xcode 26'; then
+            X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+            if [ -z "$X" ]; then echo "::error::На этом Mac нет Xcode 26"; exit 1; fi
+            sudo xcode-select -s "$X"
+          fi
+          xcodebuild -version
 
       - name: Подготовить проект (npm, Capacitor)
         working-directory: ios-app
