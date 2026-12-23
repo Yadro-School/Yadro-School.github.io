@@ -349,7 +349,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
   {
     const mk = await A.invite_create({ role: "student", name: "Новиков Артём Павлович", cls: "8 «А»" }, { id: "a1", role: "admin", name: "Админ" });
     const st = await open({ ua: UA_IPHONE, w: 390 }), p = st.page;
-    await p.click("#yd-inv"); await p.fill("#yd-iv", mk.invite.c); await p.click("#yd-go"); await p.waitForSelector(".ydw [data-ydw=go]", { timeout: 15000 }); await sleep(900);
+    await p.click("#yd-na"); await p.click("#yd-inv"); await p.fill("#yd-iv", mk.invite.c); await p.click("#yd-go"); await p.waitForSelector(".ydw [data-ydw=go]", { timeout: 15000 }); await sleep(900);
     ok(await p.locator(".ydw [data-ydw=go]").textContent() === "Подключить Face ID" && st.count("pk_reg_begin") === 1, "О: после кода приглашения — окно «Как входить дальше?», «Подключить Face ID», параметры готовы");
     await p.click(".ydw [data-ydw=go]"); await sleep(2800);
     const calls = (await st.calls()).filter(c => c.kind === "create"), users = (await S.list("users")).map(r => JSON.parse(r.v)).filter(u => u.name === "Новиков Артём Павлович");
