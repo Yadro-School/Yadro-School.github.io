@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: ff471ad 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
+<!doctype html><html lang="ru"><head><meta charset=utf8><!-- yadro-app-pin: 798fd1f 2026-12-23 — копия сайта для приложения, обновляется по команде владельца --><meta name="robots" content="noindex, nofollow"><script>/* сборка 698: MAX открыл главную вместо /max/ — передать данные мини-приложению */try{if(/(^#|&)WebAppData=/.test(location.hash)&&location.pathname.indexOf("/max/")!==0)location.replace("/max/"+location.search+location.hash)}catch(e){}</script><script>/* сборка 690: пока не пришли данные человека, вместо примеров с прошлых макетов — знак «Ядро» (снимается после первого настоящего показа; страховка — 6 с) */try{if(localStorage.getItem("yadro-token")){document.documentElement.classList.add("yd-boot");setTimeout(function(){document.documentElement.classList.remove("yd-boot")},6000)}else document.documentElement.classList.add("yd-out")}catch(e){}</script><style>:is(html.yd-boot,html.yd-out) body>:is(header.top,.layout,.to-top,nav,.bnav){visibility:hidden}html.yd-boot body::after{content:"";position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:url(images/favicon.svg) center/contain no-repeat;animation:ydb .9s ease-in-out infinite alternate}@keyframes ydb{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:none}}html[data-motion="off"].yd-boot body::after{animation:none}@media(prefers-reduced-motion:reduce){html.yd-boot body::after{animation:none}}
 /* сборка 694: настоящие чаты */
 .rch-u{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pen);color:#fff;font:600 11px/1 var(--f-ui,inherit)}
 .rch-n{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pen);color:#fff;font:600 10px/16px var(--f-ui,inherit);font-style:normal;text-align:center;pointer-events:none}
@@ -6127,16 +6127,37 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       '#yd-login.dk a.wh{background:#1e1d1a;color:#f2efe8}#yd-login.dk a.wh i{background:rgba(217,102,61,.18);color:#e8865f}' +
       '#yd-login.dk .fid{background:rgba(217,102,61,.18);color:#e8865f}#yd-login.dk .fld{background:#161513;box-shadow:inset 0 0 0 1.5px #3a3833}#yd-login.dk .or::before,#yd-login.dk .or::after{background:#2e2c28}#yd-login.dk .v1f{border-top-color:#2e2c28}' +
       '#yd-login .ft{margin:16px 0 0;padding-top:12px;border-top:1px solid #eee9df;text-align:center;font-size:13px}' +
-      '#yd-login.dk{background:#141311;color:#f2efe8}#yd-login.dk .c{background:#1e1d1a;border-color:#2e2c28}#yd-login.dk input{background:#161513;color:#f2efe8;border-color:#3a3833}#yd-login.dk button.g{background:#262522;color:#f2efe8;border-color:#3a3833}#yd-login.dk p,#yd-login.dk .s,#yd-login.dk a[aria-disabled=true]{color:#a49d8f}#yd-login.dk .e{color:#f0907c}#yd-login.dk a{color:#ee8a63}#yd-login.dk .ft{border-color:#2e2c28}</style>' +
+      '#yd-login.dk{background:#141311;color:#f2efe8}#yd-login.dk .c{background:#1e1d1a;border-color:#2e2c28}#yd-login.dk input{background:#161513;color:#f2efe8;border-color:#3a3833}#yd-login.dk button.g{background:#262522;color:#f2efe8;border-color:#3a3833}#yd-login.dk p,#yd-login.dk .s,#yd-login.dk a[aria-disabled=true]{color:#a49d8f}#yd-login.dk .e{color:#f0907c}#yd-login.dk a{color:#ee8a63}#yd-login.dk .ft{border-color:#2e2c28}' +
+      /* сборка 744: вход v4 (холст «Ядро: вход и регистрация», страница «С почтой») — без окна-карточки: «Ядро» крупно по центру, кнопки, ссылки. Действует и на компьютере, и на телефоне */
+      '#yd-login.v4{--bg:#fff;--sf:#f6f4f0;--ik:#23211e;--mt:#6b675f;--ln:#e4e0d8;--bd:#beb7aa;--pn:#c25e3a;--pt:#a24a28;--on:#fff;background:var(--bg);color:var(--ik);gap:0;padding:76px 24px 40px;grid-template-columns:minmax(0,400px);justify-content:center}' +
+      '#yd-login.v4.dk{--bg:#141413;--sf:#201f1d;--ik:#edebe6;--mt:#a8a49b;--ln:#34322e;--bd:#5b574e;--pn:#e8906a;--pt:#ee9c78;--on:#1e120c;background:var(--bg);color:var(--ik)}' +
+      '#yd-login.v4 .c,#yd-login.v4.dk .c{width:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none}#yd-login.v4 p,#yd-login.v4 .s,#yd-login.v4.dk p,#yd-login.v4.dk .s{color:var(--mt)}#yd-login.v4 p.e,#yd-login.v4.dk p.e{color:#b3362a}#yd-login.v4.dk p.e{color:#f0907c}#yd-login.v4.v4n .c .ft{display:none}#yd-login.v4 .c:not(.v1) .ft{border:0;padding:0;margin:10px 0 0}' +
+      '#yd-login.v4 *{font-variation-settings:normal}#yd-login.v4 .br{gap:12px;font-size:30px;margin-bottom:26px}#yd-login.v4 .br svg{width:32px;height:32px;color:var(--pn)}#yd-login.v4 .v4bs{display:none}' +
+      '#yd-login.v4.v4s .br{gap:17px;font-size:60px;letter-spacing:-.03em;margin-bottom:14px}#yd-login.v4.v4s .br svg{width:63px;height:63px}#yd-login.v4.v4s .v4bs{display:block;margin:0 0 34px;text-align:center;font-size:17px}' +
+      '#yd-login.v4 .c.v1 #yd-h{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
+      '#yd-login.v4 button{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:18px;background:var(--pn);color:var(--on);font:500 17px Inter,system-ui,sans-serif;letter-spacing:0;margin-bottom:10px}#yd-login.v4 button svg{width:24px;height:24px;flex:none}#yd-login.v4 button img{width:24px;height:24px;border-radius:7px;flex:none}' +
+      '#yd-login.v4 button.g,#yd-login.v4.dk button.g{background:transparent;color:var(--ik);border:0;box-shadow:inset 0 0 0 1.5px var(--bd)}#yd-login.v4 button.g:hover:not(:disabled){filter:none;background:var(--sf)}' +
+      '#yd-login.v4 a,#yd-login.v4.dk a{color:var(--pt)}#yd-login.v4 a[aria-disabled=true]{color:var(--mt)}#yd-login.v4 a.mxo,#yd-login.v4.dk a.mxo{height:56px;border-radius:18px;background:var(--pn);color:var(--on);font-size:17px}' +
+      '#yd-login.v4 input,#yd-login.v4.dk input{height:56px;border:1.5px solid var(--bd);border-radius:14px;background:var(--sf);color:var(--ik);font-size:17px}#yd-login.v4 input.cd{height:66px;font-size:28px;font-weight:500}#yd-login.v4 input:focus{outline:2.5px solid var(--pn);outline-offset:-1px}' +
+      '#yd-login.v4 button:focus-visible,#yd-login.v4 a:focus-visible{outline:3px solid #e8906a;outline-offset:2px}' +
+      '#yd-login.v4 .v4lk{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin:2px -8px 0}#yd-login.v4 .v4lk a{padding:10px 8px;font-size:15px;font-weight:500}#yd-login.v4 .v4lk a.q{color:var(--mt)}' +
+      '#yd-login.v4 a.wh,#yd-login.v4.dk a.wh{position:absolute;top:26px;right:36px;height:44px;padding:0 12px;border-radius:12px;background:none;box-shadow:none;color:var(--mt);font-size:15px;font-weight:500}#yd-login.v4 a.wh:hover{background:rgba(128,128,128,.14);box-shadow:none}' +
+      '#yd-login.v4.v4n .br,#yd-login.v4.v4n #yd-h,#yd-login.v4.v4n #yd-sub{display:none}#yd-login.v4.v4n .c{text-align:left}#yd-login.v4 h2.v4nh{margin:0 0 12px;font:500 36px/1.12 Inter,system-ui,sans-serif;letter-spacing:-.03em}#yd-login.v4.v4n .c p.v4np{margin:0 0 30px;font-size:16px}' +
+      '#yd-login.v4 .v4rl{list-style:none;margin:0 0 34px;padding:0}#yd-login.v4 .v4rl li{position:relative;display:flex;gap:16px;padding-bottom:22px}#yd-login.v4 .v4rl li:last-child{padding:0}#yd-login.v4 .v4rl li:not(:last-child)::before{content:"";position:absolute;left:13px;top:34px;bottom:6px;width:2px;border-radius:1px;background:var(--ln)}' +
+      '#yd-login.v4 .v4rl i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--pn);color:var(--on);font:600 14px Inter,system-ui,sans-serif}#yd-login.v4 .v4rl span{padding-top:3px;font-size:14.5px;line-height:1.4;color:var(--mt)}#yd-login.v4 .v4rl b{display:block;margin-bottom:3px;font-size:16.5px;line-height:22px;font-weight:600;color:var(--ik)}' +
+      '@media(max-width:600px){#yd-login.v4{padding:calc(70px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom))}#yd-login.v4 a.wh,#yd-login.v4.dk a.wh{top:calc(14px + env(safe-area-inset-top));right:14px}#yd-login.v4.v4s{grid-template-rows:1fr auto 1fr auto;align-content:stretch}#yd-login.v4.v4s .br{grid-row:2;font-size:clamp(46px,16vw,64px)}#yd-login.v4.v4s .v4bs{grid-row:3;align-self:start}#yd-login.v4.v4s .c{grid-row:4}#yd-login.v4 h2.v4nh{font-size:32px}}' +
+      '@media(max-height:560px){#yd-login.v4.v4s .br{font-size:40px}#yd-login.v4.v4s .br svg{width:42px;height:42px}#yd-login.v4.v4s .v4bs{margin-bottom:18px}}' +
+      '</style>' +
       '<div class="c" role="dialog" aria-modal="true" aria-labelledby="yd-h"><h1 id="yd-h">Ядро</h1><p id="yd-sub">Войдите, чтобы увидеть дневник</p><div id="yd-body"></div><p class="ft"><a id="yd-help" role="button" tabindex="0">Не получается войти?</a></p></div>';
     var page = null;
     if(land && window.ydLanding){ try { page = window.ydLanding.mount(el, ydDark()); } catch(e) { page = null; try { console.error("landing:", e); } catch(x) {} } }
     if(!page){
       var br = document.createElement("div"); br.className = "br"; br.setAttribute("aria-hidden", "true");
       br.innerHTML = '<svg viewBox="0 0 100 100" fill="none"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="8" fill="currentColor"/></svg><span>Ядро</span>';
-      el.insertBefore(br, el.querySelector(".c")); el.classList.add("br-on");
+      el.insertBefore(br, el.querySelector(".c")); el.classList.add("br-on", "v4");
+      var bs = document.createElement("p"); bs.className = "v4bs"; bs.textContent = "Электронный дневник школы"; el.insertBefore(bs, el.querySelector(".c"));
       var wh = document.createElement("a"); wh.className = "wh"; wh.href = "https://about.yadro-ed.ru"; wh.target = "_blank"; wh.rel = "noopener";
-      wh.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></i>Что такое Ядро';
+      wh.textContent = "О платформе";
       el.appendChild(wh); document.body.appendChild(el);
     }
     var hp = el.querySelector("#yd-help"), help = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
@@ -6247,7 +6268,8 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     /* сборка 688: первый экран — вариант 1 «Face ID главный». Ключ уже есть на этом устройстве — главная кнопка Face ID (по устройству);
        ключа нет — главное поле почты и «Прислать код», а кнопка ключа ниже (ключ мог прийти с другого устройства через iCloud) */
     var card = el.querySelector(".c"), h1 = el.querySelector("#yd-h");
-    function v1(on, fid){ card.classList.toggle("v1", !!on); if(!on) h1.textContent = "Ядро";
+    var V4 = el.classList.contains("v4");
+    function v1(on, fid){ card.classList.toggle("v1", !!on); el.classList.toggle("v4s", V4 && !!on); el.classList.remove("v4n"); if(!on) h1.textContent = "Ядро";
       var f = card.querySelector(":scope > .fid"); if(f) f.remove();
       if(on && fid){ f = document.createElement("span"); f.className = "fid"; f.innerHTML = FID; card.insertBefore(f, h1); } }
     var FID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5H5.5a2 2 0 0 0-2 2V7M17 3.5h1.5a2 2 0 0 1 2 2V7M7 20.5H5.5a2 2 0 0 1-2-2V17M17 20.5h1.5a2 2 0 0 0 2-2V17M9 9v1.2M15 9v1.2M12 9v4h-1M9.2 15.5a4 4 0 0 0 5.6 0"/></svg>';
@@ -6262,23 +6284,38 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
          До даты перехода — маленькая ссылка «Войти по почте» для тех, кто ещё не подключил способ входа; владелец входит по ?mail=1 */
       v1(true, false); h1.textContent = "Вход в дневник"; sub.textContent = "";
       var mailT = MAIL_UNTIL - Date.now() > 0, mailD = new Date(MAIL_UNTIL - 1).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "Asia/Yekaterinburg" });
-      body.innerHTML = '<button id="yd-pk" class="fb">' + PKBTN + '</button>' + (pkNo ? '<p class="s yd-pkno" hidden>Face ID работает только в Safari. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
-        '<div id="yd-mxs"><button class="g" id="yd-mx" type="button">Войти через MAX</button></div>' +
+      body.innerHTML = '<button id="yd-pk" class="fb">' + (V4 ? FID : "") + PKBTN + '</button>' + (pkNo ? '<p class="s yd-pkno" hidden>Face ID работает только в Safari. <a href="' + PKSAF + '">Открыть в Safari</a></p>' : "") +
+        '<div id="yd-mxs"><button class="g" id="yd-mx" type="button">' + (V4 ? '<img src="images/max.svg" alt="">' : "") + 'Войти через MAX</button></div>' +
         '<p class="e" role="alert" aria-live="polite" style="margin:6px 0 0"></p>' +
         (PKW && !pkNo ? '<p class="s" style="margin-top:6px">Face ID не работает ' + PKWHERE + '. Войдите через MAX.</p>' : "") +
         (mailT ? '<p class="s" style="margin-top:2px"><a id="yd-mlt" role="button" tabindex="0">Войти по почте (до ' + mailD + ')</a></p>' : "") +
-        '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа — откройте ссылку-приглашение.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>';
+        (V4 ? '<div class="v4lk"><a id="yd-na" role="button" tabindex="0">Нет аккаунта?</a><a id="yd-hp2" class="q" role="button" tabindex="0">Не получается войти?</a></div>' :
+        '<div class="v1f"><p class="s">Нет аккаунта? Его создаёт школа — откройте ссылку-приглашение.</p><div><a id="yd-inv" role="button" tabindex="0">Ввести код приглашения</a><a id="yd-hp2" role="button" tabindex="0">Не получается войти?</a></div></div>');
       var pk = body.querySelector("#yd-pk");
       if(pkNo || !pkShow){ pk.onclick = function(){ var n = body.querySelector(".yd-pkno"); if(n){ n.hidden = false; return; } err("Face ID здесь не работает. Войдите через MAX"); }; }
       else { pk.onclick = function(){ pkGo(pk); }; if(WK) pkPrepAuth(30000); }
       var ml = body.querySelector("#yd-mlt"); if(ml){ ml.onclick = stepEmail; ml.onkeydown = function(e){ if(e.key === "Enter") stepEmail(); }; }
-      var iv = body.querySelector("#yd-inv"); iv.onclick = stepCode; iv.onkeydown = function(e){ if(e.key === "Enter") stepCode(); };
+      var iv = body.querySelector("#yd-inv"); if(iv){ iv.onclick = stepCode; iv.onkeydown = function(e){ if(e.key === "Enter") stepCode(); }; }
+      var na = body.querySelector("#yd-na"); if(na){ na.onclick = stepNoAcc; na.onkeydown = function(e){ if(e.key === "Enter") stepNoAcc(); }; }
       var h2 = body.querySelector("#yd-hp2"), hlp = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не могу войти" }); };
       h2.onclick = hlp; h2.onkeydown = function(e){ if(e.key === "Enter") hlp(); };
       body.querySelector("#yd-mx").onclick = function(){ stepMax(); };
       maxCfg().then(function(on){ var sl = body.querySelector("#yd-mxs"); if(!on && sl){ sl.hidden = true; if(MAX_OFF){ var nt = document.createElement("p"); nt.style.cssText = "margin:8px 0 0;font-size:12.5px;opacity:.7;text-align:center"; nt.textContent = "Вход через MAX временно недоступен: платформа в разработке."; sl.parentNode.insertBefore(nt, sl); } } });   // MAX выключен на сервере — кнопки нет
       call("esia_cfg").then(function(j){ var sl = body.querySelector("#yd-mxs"); if(!j.on || !sl) return; var x = document.createElement("button"); x.type = "button"; x.className = "g"; x.id = "yd-es"; x.textContent = "Войти через Госуслуги"; x.onclick = function(){ x.disabled = true; esiaStart(false).catch(function(e){ x.disabled = false; err(human(e, "Госуслуги не ответили")); }); }; sl.parentNode.insertBefore(x, sl.nextSibling); }).catch(function(){});
       if(note) err(note);
+    }
+    /* сборка 744: «Нет аккаунта?» — аккаунт создаёт школа, как это происходит. Код из письма об одобрении (и код сотрудника) вводится отсюда */
+    function stepNoAcc(){
+      v1(false); el.classList.add("v4n");
+      var li = function(n, t, d){ return '<li><i aria-hidden="true">' + n + '</i><span><b>' + t + '</b>' + d + '</span></li>'; };
+      body.innerHTML = '<h2 class="v4nh" tabindex="-1">Аккаунт<br>создаёт школа</h2><p class="v4np">Регистрироваться самим не нужно. Вот как всё происходит</p><ol class="v4rl">' +
+        li(1, "Школа присылает ссылку", "Личную и одноразовую, от классного руководителя") + li(2, "Вы заполняете анкету", "ФИО, телефон, почта и фото, чтобы вас узнали") +
+        li(3, "Подтверждаете почту", "Код придёт в письме") + li(4, "Школа проверяет заявку", "После этого дневник откроется сам") + '</ol>' +
+        '<button id="yd-back" type="button">Понятно</button><button class="g" id="yd-nl" type="button">Ссылка не пришла</button><div class="v4lk" style="justify-content:center"><a id="yd-inv" class="q" role="button" tabindex="0">У меня есть код из письма</a></div>';
+      body.querySelector("#yd-back").onclick = function(){ stepStart(); };
+      body.querySelector("#yd-nl").onclick = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Не пришла ссылка" }); };
+      var iv = body.querySelector("#yd-inv"); iv.onclick = stepCode; iv.onkeydown = function(e){ if(e.key === "Enter") stepCode(); };
+      el.scrollTop = 0; body.querySelector(".v4nh").focus({ preventScroll: true });
     }
     /* сборка 697: вход через MAX — почта уже введена, сайт показывает QR (доска 26). Код на почту — запасной путь */
     function stepMax(){
@@ -17195,7 +17232,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "743";
+const BUILD = "745";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -19926,7 +19963,29 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
     '#yd-reg .cb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#yd-reg .cb2 button{height:42px;font-size:15px}' +
     '#yd-reg.dk .cw{background:#141412}#yd-reg.dk .cz button{background:#2A2925;color:#EDEBE6}' +
     '@media(prefers-reduced-motion:reduce){#yd-reg button,#yd-reg a{transition:none}}html[data-motion="off"] #yd-reg button,html[data-motion="off"] #yd-reg a,html[data-motion="off"] #yd-reg label.f{transition:none}' +
-    '</style><div class="c"><div class="hd"><svg width="26" height="26" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#C8643C" stroke-width="6"><ellipse rx="42" ry="15.5"/><ellipse rx="42" ry="15.5" transform="rotate(60)"/><ellipse rx="42" ry="15.5" transform="rotate(120)"/></g><circle r="8" fill="#C8643C"/></svg><b>Ядро</b><span id="yd-reg-st"></span></div><p id="yd-reg-sub" class="mut">Проверяем ссылку…</p><div id="yd-reg-body" style="display:flex;flex-direction:column;gap:14px"></div><p class="ft">Что-то не получается? <a id="yd-reg-sup" role="button" tabindex="0">Написать в поддержку</a></p></div>';
+    /* сборка 744: регистрация v4 (тот же холст): без карточки, полоска из трёх шагов, фото отдельным шагом, статус — линией */
+    '#yd-reg{--bg:#fff;--sf:#f6f4f0;--ik:#23211e;--mt:#6b675f;--ln:#e4e0d8;--bd:#beb7aa;--pn:#c25e3a;--pt:#a24a28;--so:#f9efeb;--on:#fff;--gd:#1c7f53}#yd-reg.dk{--bg:#141413;--sf:#201f1d;--ik:#edebe6;--mt:#a8a49b;--ln:#34322e;--bd:#5b574e;--pn:#e8906a;--pt:#ee9c78;--so:#2b211c;--on:#1e120c;--gd:#4fc48c}' +
+    '#yd-reg,#yd-reg.dk{background:var(--bg);color:var(--ik);padding:36px 24px}#yd-reg .c,#yd-reg.dk .c{width:min(420px,100%);padding:0;border-radius:0;background:none;color:var(--ik);gap:20px}#yd-reg #yd-reg-body{gap:18px!important}' +
+    '#yd-reg .hd{min-height:44px}#yd-reg .hd b{font:500 18px Unbounded,Inter,system-ui,sans-serif;letter-spacing:-.02em}#yd-reg .hd svg g{stroke:var(--pn)}#yd-reg .hd svg circle{fill:var(--pn)}' +
+    '#yd-reg .hd .bk{display:grid;place-items:center;width:44px;height:44px;margin:0 0 0 -12px;padding:0;color:var(--ik)}#yd-reg .hd .bk[hidden]{display:none}#yd-reg .hd .bk svg{width:24px;height:24px}#yd-reg .hd:has(.bk:not([hidden])) .lg-r{display:none}#yd-reg .hd .lg-r{display:flex;align-items:center;gap:9px;margin:0;color:inherit}' +
+    '#yd-reg *{font-variation-settings:normal}#yd-reg .hd .lg-r,#yd-reg.dk .hd .lg-r{color:var(--ik)}#yd-reg .sg{display:flex;gap:6px}#yd-reg .sg i{width:28px;height:5px;border-radius:3px;background:var(--ln)}#yd-reg .sg i.on{background:var(--pn)}' +
+    '#yd-reg h1{font-size:32px;font-weight:500;line-height:1.12;letter-spacing:-.03em}#yd-reg h1.xl{font-size:44px}#yd-reg p,#yd-reg.dk p{color:var(--mt);font-size:16px;text-wrap:pretty}#yd-reg .mut,#yd-reg.dk .mut{color:var(--mt);font-size:13px;font-weight:400}#yd-reg p b{font-weight:600;color:var(--ik)}' +
+    '#yd-reg .pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#yd-reg .pl span{padding:5px 10px;border-radius:99px;background:var(--sf);color:var(--mt);font-size:13.5px;font-weight:500}#yd-reg .pl span:first-child{background:var(--so);color:var(--pt);font-weight:600}' +
+    '#yd-reg label,#yd-reg.dk label{gap:7px;font-size:14px;font-weight:600;color:var(--ik)}#yd-reg label.cb{font-weight:400;gap:12px}#yd-reg label.cb input{width:22px;height:22px;accent-color:var(--pn)}' +
+    '#yd-reg input[type=text],#yd-reg input[type=email],#yd-reg input[type=tel],#yd-reg.dk input[type=text],#yd-reg.dk input[type=email],#yd-reg.dk input[type=tel]{height:54px;padding:0 16px;border:1.5px solid var(--bd);border-radius:14px;background:var(--sf);color:var(--ik);font-size:17px;font-weight:400}#yd-reg input:focus{outline:2.5px solid var(--pn);outline-offset:-1px}#yd-reg input.bad,#yd-reg.dk input.bad{border-color:var(--pn)}' +
+    '#yd-reg button{height:56px;border-radius:18px;background:var(--pn);color:var(--on);font-size:17px}#yd-reg button.x,#yd-reg.dk button.x{height:56px;background:transparent;color:var(--ik);font-size:17px;box-shadow:inset 0 0 0 1.5px var(--bd)}#yd-reg button.x:hover:not(:disabled){filter:none;background:var(--sf)}#yd-reg button+button{margin-top:-8px}' +
+    '#yd-reg a,#yd-reg.dk a,#yd-reg .e,#yd-reg.dk .e{color:var(--pt)}#yd-reg a[aria-disabled=true],#yd-reg.dk a[aria-disabled=true]{color:var(--mt)}#yd-reg .e{font-size:14.5px;min-height:0}#yd-reg .e:empty{display:none}#yd-reg .ft,#yd-reg.dk .ft{border:0;padding:0;font-size:14px;color:var(--mt)}' +
+    '#yd-reg button:focus-visible,#yd-reg a:focus-visible,#yd-reg .bp:focus-visible{outline:3px solid #e8906a;outline-offset:2px}' +
+    '#yd-reg .bp{align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:250px;height:250px;margin:10px 0 0;padding:0;border-radius:50%;border:1.5px dashed var(--bd);background:var(--sf);color:var(--mt);font-size:15px;overflow:hidden}#yd-reg .bp svg{width:48px;height:48px;color:var(--pn)}#yd-reg .bp img{width:100%;height:100%;object-fit:cover}#yd-reg .bp.on{border:0}#yd-reg .bp+p{text-align:center;font-size:14.5px}' +
+    '#yd-reg .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}' +
+    '#yd-reg .cd i,#yd-reg.dk .cd i{height:68px;box-sizing:border-box;background:var(--sf);border:1.5px solid var(--bd);font-size:28px}#yd-reg .cd i:not(:empty){border-color:var(--ik)}#yd-reg .cd i.on,#yd-reg.dk .cd i.on{border:2.5px solid var(--pn);box-shadow:none}' +
+    '#yd-reg .tr,#yd-reg.dk .tr{background:none;border-radius:0;padding:0;gap:0;margin:14px 0 6px}#yd-reg .tr div{position:relative;gap:16px;padding-bottom:24px}#yd-reg .tr div:last-child{padding:0}#yd-reg .tr div:not(:last-child)::before{content:"";position:absolute;left:14px;top:36px;bottom:6px;width:2px;border-radius:1px;background:var(--ln)}#yd-reg .tr div:has(s.ok)::before{background:var(--gd)}' +
+    '#yd-reg .tr s,#yd-reg.dk .tr s{position:relative;box-sizing:border-box;width:30px;height:30px;margin:0;background:none;border:2px solid var(--ln)}#yd-reg .tr s.ok,#yd-reg.dk .tr s.ok{border:0;background:var(--gd)}#yd-reg .tr s.ok::after{content:"";position:absolute;left:11px;top:6px;width:6px;height:12px;border:solid var(--bg);border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}' +
+    '#yd-reg .tr s.now,#yd-reg.dk .tr s.now{border:0;background:var(--pn);box-shadow:0 0 0 6px var(--so)}#yd-reg .tr s.now::after{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--bg)}#yd-reg .tr s.no,#yd-reg.dk .tr s.no{border:0;background:var(--pt)}#yd-reg .tr s.no::before,#yd-reg .tr s.no::after{content:"";position:absolute;left:8px;top:14px;width:14px;height:2.4px;border-radius:2px;background:var(--bg);transform:rotate(45deg)}#yd-reg .tr s.no::after{transform:rotate(-45deg)}' +
+    '#yd-reg .tr b{display:inline-block;padding-top:4px;font-size:17px;line-height:22px;font-weight:600}#yd-reg .tr .mut{font-size:14.5px}#yd-reg .tr s.now+span .mut{color:var(--pt)}#yd-reg .tr s.td+span b{color:var(--mt);font-weight:500}' +
+    '#yd-reg.dk .cw{background:var(--sf)}#yd-reg .cb2 button,#yd-reg .cb2 button.x{height:48px;margin:0;font-size:16px;border-radius:15px}#yd-reg .cz button+button{margin:0}#yd-reg .cz button{margin:0;padding:0;background:var(--ln);color:var(--ik)}' +
+    '@media(max-width:520px){#yd-reg,#yd-reg.dk{padding:calc(14px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));background:var(--bg)}#yd-reg .c{min-height:0;padding:0;margin:0}}' +
+    '</style><div class="c"><div class="hd"><a class="bk" id="yd-reg-bk" role="button" tabindex="0" aria-label="Назад" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span class="lg-r"><svg width="26" height="26" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#C8643C" stroke-width="6"><ellipse rx="42" ry="15.5"/><ellipse rx="42" ry="15.5" transform="rotate(60)"/><ellipse rx="42" ry="15.5" transform="rotate(120)"/></g><circle r="8" fill="#C8643C"/></svg><b>Ядро</b></span><span id="yd-reg-st"></span></div><p id="yd-reg-sub" class="mut">Проверяем ссылку…</p><div id="yd-reg-body" style="display:flex;flex-direction:column;gap:14px"></div><p class="ft">Что-то не получается? <a id="yd-reg-sup" role="button" tabindex="0">Написать в поддержку</a></p></div>';
   document.body.appendChild(el);
   var body = el.querySelector("#yd-reg-body"), sub = el.querySelector("#yd-reg-sub");
   var sup = el.querySelector("#yd-reg-sup"), supGo = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Регистрация", contact: PREV ? PREV.m : "", name: PREV ? PREV.n : "" }); };
@@ -20000,7 +20059,12 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       cs.focus({ preventScroll: true });
     });
   }
-  var ROLE = "", PREV = null, INFO = {}, st = el.querySelector("#yd-reg-st"), pollT = null;
+  var ROLE = "", PREV = null, INFO = {}, st = el.querySelector("#yd-reg-st"), pollT = null, bk = el.querySelector("#yd-reg-bk"), MOB = /iPhone|iPad|iPod|Android/.test(navigator.userAgent || "");
+  /* полоска шагов справа сверху; back — куда ведёт стрелка (нет — на её месте знак «Ядро») */
+  function step(n, back){
+    st.innerHTML = n ? '<span class="sg" role="img" aria-label="Шаг ' + n + ' из 3">' + [1, 2, 3].map(function(i){ return '<i' + (i <= n ? ' class="on"' : "") + '></i>'; }).join("") + '</span>' : "";
+    bk.hidden = !back; bk.onclick = back || null; bk.onkeydown = function(e){ if(back && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); back(); } }; el.scrollTop = 0;
+  }
   var H = function(x){ return String(x == null ? "" : x).replace(/[<>&"]/g, function(c){ return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
   var mask = function(m){ return String(m || "").replace(/^(.{2})[^@]*/, "$1***"); };
   var hm = function(t){ var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); };
@@ -20010,50 +20074,66 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
   /* сборка 701: ФИО, телефон, почта, фото (владелец 05.12: «должен знать человека, кто это»). Почта — только для кода и писем, входить по ней нельзя */
   var RL = { student: "Ученик", parent: "Родитель", teacher: "Учитель", methodist: "Методист", zavuch: "Завуч", deputy: "Заместитель директора", director: "Директор", controller: "Контролёр", admin: "Администратор" };
   function formStep(role){
-    clearTimeout(pollT); ROLE = role; st.textContent = "шаг 1 из 3"; sub.hidden = true;
+    clearTimeout(pollT); ROLE = role; step(1); sub.hidden = true;
     var until = INFO.exp ? new Date(INFO.exp) : null, left = until ? until - Date.now() : 0;
     var t = !until ? "" : left < 36e5 * 30 ? "ссылка до " + hm(until) + (until.toDateString() === new Date().toDateString() ? " сегодня" : " завтра") : "ссылка до " + until.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
-    body.innerHTML = '<div><h1>Вас пригласили</h1><p style="margin-top:6px">' + (RL[role] || "Участник") + (INFO.cls ? " · " + H(INFO.cls) : "") + (t ? " · " + t : "") + '</p></div>' +
-      '<label>Фамилия, имя, отчество<input id="yd-reg-n" type="text" autocomplete="name" maxlength="120"></label>' +
+    body.innerHTML = '<div><h1>Анкета</h1><div class="pl"><span>' + (RL[role] || "Участник") + (INFO.cls ? " · " + H(INFO.cls) : "") + '</span>' + (t ? '<span>' + t + '</span>' : "") + '</div></div>' +
+      '<label>Фамилия, имя, отчество<input id="yd-reg-n" type="text" autocomplete="name" maxlength="120"><span class="mut">Как в документах</span></label>' +
       '<label>Телефон<input id="yd-reg-p" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="18"></label>' +
-      '<label>Почта<input id="yd-reg-e" type="email" inputmode="email" autocomplete="email" maxlength="120"><span class="mut">Придёт код и письма о входе. Входить по почте нельзя</span></label>' +
-      '<div class="av"><span class="ph" id="yd-reg-ph">?</span><span class="t">Фото, чтобы школа узнала вас<span class="fb"><label class="f"><span id="yd-reg-fl">Выбрать фото</span><input id="yd-reg-f" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label><a id="yd-reg-fix" role="button" tabindex="0" hidden>Поправить</a></span></span></div>' +
+      '<label>Почта<input id="yd-reg-e" type="email" inputmode="email" autocomplete="email" maxlength="120"><span class="mut">Сюда придут код и письма о входе. Входить по почте нельзя</span></label>' +
       '<label class="cb"><input id="yd-reg-c" type="checkbox"><span>Согласен(на) на обработку персональных данных для работы платформы</span></label>' +
-      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-go" type="button">Прислать код</button>' +
-      '<p class="mut" style="text-align:center">Ссылка одноразовая</p>';
-    var file = null, go = body.querySelector("#yd-reg-go"), T0 = Date.now(), ph = body.querySelector("#yd-reg-ph"), nm = body.querySelector("#yd-reg-n"), tel = body.querySelector("#yd-reg-p"), em = body.querySelector("#yd-reg-e");
-    var ini = function(){ if(file) return; var w = nm.value.trim().split(/\s+/).filter(Boolean); ph.textContent = w.length ? (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase() : "?"; };
-    var fix = body.querySelector("#yd-reg-fix"), fl = body.querySelector("#yd-reg-fl");
-    var showPh = function(d){ ph.innerHTML = '<img alt="" src="' + d + '">'; ph.classList.add("on"); ph.title = "Поправить фото"; fix.hidden = !CROP; fl.textContent = "Другое фото"; };
-    /* обрезка: «Готово» — фото в анкете, «Отмена» — остаётся прежнее */
-    var crop = function(src){ return cropper(src).then(function(r){ if(!r) return; if(r.big) return err("Фото слишком большое. Выберите другое"); src.st = r.st; CROP = src; file = r.d; showPh(r.d); err(""); }); };
-    var refix = function(){ if(CROP) crop(CROP); };
-    fix.onclick = refix; fix.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); refix(); } }; ph.onclick = function(){ if(file) refix(); };
-    nm.addEventListener("input", ini);
+      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-go" type="button">Дальше</button>';
+    var go = body.querySelector("#yd-reg-go"), T0 = PREV && PREV.t0 || Date.now(), nm = body.querySelector("#yd-reg-n"), tel = body.querySelector("#yd-reg-p"), em = body.querySelector("#yd-reg-e");
     tel.addEventListener("input", function(){ var caretEnd = tel.selectionStart === tel.value.length; var f = fmtTel(tel.value); if(caretEnd && f !== tel.value) tel.value = f; });
     tel.addEventListener("blur", function(){ if(tel.value) tel.value = fmtTel(tel.value); });
-    [nm, tel, em].forEach(function(i){ i.addEventListener("input", function(){ i.classList.remove("bad"); }); });
-    if(PREV){ nm.value = PREV.n; tel.value = PREV.p; em.value = PREV.m; body.querySelector("#yd-reg-c").checked = true; file = PREV.file; if(file) showPh(file); em.focus(); } else nm.focus();
-    body.querySelector("#yd-reg-f").onchange = function(ev){ var f = ev.target.files[0]; ev.target.value = ""; if(!f) return; photoOpen(f).then(crop).catch(function(e){ err(e.message); }); };
+    [nm, tel, em].forEach(function(i){ i.addEventListener("input", function(){ i.classList.remove("bad"); err(""); }); });
+    if(PREV){ nm.value = PREV.n; tel.value = PREV.p; em.value = PREV.m; body.querySelector("#yd-reg-c").checked = true; em.focus(); } else nm.focus();
     var bad = function(i, m){ i.classList.add("bad"); i.focus(); err(m); };
     function submit(){
       var n = nm.value.trim().replace(/\s+/g, " "), p = tel.value.trim(), m = em.value.trim().toLowerCase();
       if(n.split(" ").length < 2) return bad(nm, "Укажите фамилию, имя и отчество");
       if(String(p).replace(/\D/g, "").length < 10 || !/^\+?[\d\s()\-]{10,20}$/.test(p)) return bad(tel, "Проверьте номер телефона");
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return bad(em, "Проверьте почту: нужен адрес вида name@mail.ru");
-      if(!file) return err("Добавьте фото");
       if(!body.querySelector("#yd-reg-c").checked) return err("Нужно согласие на обработку данных");
-      if(go.disabled) return; go.disabled = true; go.textContent = "Отправляю код…"; err("");
-      call("reg_apply", { token: token, name: n, phone: p, email: m, avatar: file, fillMs: Date.now() - T0 })
-        .then(function(j){ PREV = { n: n, p: p, m: m, file: file }; codeStep(j.appId, m); })
-        .catch(function(e){ err(e.message); go.disabled = false; go.textContent = "Прислать код"; });
+      PREV = { n: n, p: p, m: m, file: PREV ? PREV.file : null, t0: T0 }; photoStep();
     }
     go.onclick = submit;
     [nm, tel, em].forEach(function(i){ i.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); }); });
   }
+  /* шаг 2: фото. На телефоне — камера или галерея, на компьютере — файл. Нажатие на готовое фото — подвинуть и приблизить */
+  function photoStep(){
+    step(2, function(){ formStep(ROLE); });
+    var CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500h3.200L9 6h6l1.800 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.300"/></svg>';
+    body.innerHTML = '<div><h1>Фото</h1><p style="margin-top:8px">Чтобы в школе узнали, кто вы</p></div>' +
+      '<button class="bp" id="yd-reg-ph" type="button"></button><p id="yd-reg-pt"></p>' +
+      '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-go" type="button"></button><button class="x" id="yd-reg-alt" type="button"></button>' +
+      '<input class="vh" id="yd-reg-f" type="file" accept="image/*" tabindex="-1" aria-hidden="true"><input class="vh" id="yd-reg-f2" type="file" accept="image/*" capture="user" tabindex="-1" aria-hidden="true">';
+    var ph = body.querySelector("#yd-reg-ph"), pt = body.querySelector("#yd-reg-pt"), go = body.querySelector("#yd-reg-go"), alt = body.querySelector("#yd-reg-alt"), f1 = body.querySelector("#yd-reg-f"), f2 = body.querySelector("#yd-reg-f2");
+    var pick = function(){ f1.click(); }, shot = function(){ f2.click(); };
+    /* обрезка: «Готово» — фото в анкете, «Отмена» — остаётся прежнее */
+    var crop = function(src){ return cropper(src).then(function(r){ if(!r || !ph.isConnected) return; if(r.big) return err("Фото слишком большое. Выберите другое"); src.st = r.st; CROP = src; PREV.file = r.d; err(""); paint(); go.focus(); }); };
+    var take = function(ev){ var f = ev.target.files[0]; ev.target.value = ""; if(!f) return; err(""); photoOpen(f).then(crop).catch(function(e){ err(e.message); }); };
+    f1.onchange = take; f2.onchange = take;
+    function paint(){
+      var has = !!PREV.file; ph.classList.toggle("on", has);
+      ph.innerHTML = has ? '<img alt="Ваше фото" src="' + PREV.file + '">' : CAM + "<span>Лицо целиком</span>";
+      ph.setAttribute("aria-label", has ? "Подвинуть или приблизить фото" : "Добавить фото"); ph.onclick = has && CROP ? function(){ crop(CROP); } : MOB && !has ? shot : pick;
+      pt.textContent = has ? "Нажмите на фото, чтобы подвинуть или приблизить" : "Потом фото можно подвинуть и приблизить";
+      go.textContent = has ? "Прислать код" : MOB ? "Сделать фото" : "Выбрать фото"; go.onclick = has ? submit : MOB ? shot : pick;
+      alt.hidden = !has && !MOB; alt.style.display = alt.hidden ? "none" : ""; alt.textContent = has ? "Другое фото" : "Выбрать из галереи"; alt.onclick = pick;
+    }
+    function submit(){
+      if(go.disabled) return; go.disabled = alt.disabled = ph.disabled = true; go.textContent = "Отправляю код…"; err("");
+      var P = PREV;
+      call("reg_apply", { token: token, name: P.n, phone: P.p, email: P.m, avatar: P.file, fillMs: Date.now() - P.t0 })
+        .then(function(j){ if(go.isConnected) codeStep(j.appId, P.m); })
+        .catch(function(e){ err(e.message); go.disabled = alt.disabled = ph.disabled = false; paint(); });
+    }
+    paint(); go.focus();
+  }
   function codeStep(appId, mail){
-    st.textContent = "шаг 2 из 3";
-    body.innerHTML = '<div><h1>Код из письма</h1><p style="margin-top:6px">Отправили на ' + H(mask(mail) || "почту") + '. Код действует 10 минут.</p></div>' +
+    step(3, function(){ formStep(ROLE); });
+    body.innerHTML = '<div><h1>Код из письма</h1><p style="margin-top:6px">Отправили на <b>' + H(mask(mail) || "почту") + '</b>. Код действует 10 минут</p></div>' +
       '<div class="cd" role="group" aria-label="Код из письма, 6 цифр"><i></i><i></i><i></i><i></i><i></i><i></i><input id="yd-reg-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Код из письма"></div>' +
       '<p class="e" role="alert" aria-live="polite"></p><button id="yd-reg-ok" type="button">Отправить заявку</button><button id="yd-reg-back" class="x" type="button">Изменить почту</button>' +
       '<p class="mut" style="text-align:center">Письма нет? Проверьте «Спам». <a id="yd-reg-again" role="button" tabindex="0"></a></p>';
@@ -20078,7 +20158,7 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
   }
   /* шаг 3: что с заявкой. Страница сама спрашивает сервер раз в полминуты (пока открыта), есть и кнопка */
   function statusStep(s, appId, mail, fresh){
-    clearTimeout(pollT); st.textContent = "шаг 3 из 3"; sub.hidden = true;
+    clearTimeout(pollT); step(0); sub.hidden = true;
     var row = function(k, t, d){ return '<div><s class="' + k + '"></s><span><b>' + t + '</b><br><span class="mut">' + d + '</span></span></div>'; };
     var when = function(t){ if(!t) return ""; var d = new Date(t), n = new Date(); return (d.toDateString() === n.toDateString() ? "сегодня " : d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + " ") + hm(t); };
     var head = row("ok", "Анкета отправлена", fresh ? "только что" : when(s.t)) + row("ok", "Почта подтверждена", fresh ? "только что" : mail ? H(mask(mail)) : "");
@@ -20087,7 +20167,7 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       var sv1 = saved();
       if(sv1 && sv1.ws && !s.tried) return pollIn(appId, sv1.ws, function(){ s.tried = true; statusStep(s, appId, mail); });
       body.innerHTML = '<div><h1>Заявка одобрена</h1><p style="margin-top:6px">' + (s.mail === false ? "Письмо не дошло. Напишите в поддержку — администратор выдаст код." : "Код для входа — в письме на " + H(mask(mail) || "вашу почту") + ".") + '</p></div>' +
-        '<div class="tr">' + head + row("ok", "Администратор одобрил", when(s.decided)) + row("now", "Осталось войти", "«Ввести код приглашения» и код из письма") + '</div>' +
+        '<div class="tr">' + head + row("ok", "Администратор одобрил", when(s.decided)) + row("now", "Осталось войти", "По коду из письма") + '</div>' +
         '<button id="yd-reg-in" type="button">Ввести код из письма</button>';
       body.querySelector("#yd-reg-in").onclick = function(){ save(null); location.href = location.pathname + "?invite=1"; };
       return;
@@ -20103,9 +20183,9 @@ html[data-theme="dark"] :is(#admin,#mk-layer) .mk{--mut:#A6A196;--line:#383530}
       return;
     }
     var sv0 = saved() || {}, own = (sv0.r || ROLE) === "admin";
-    body.innerHTML = '<div style="text-align:center;padding-top:6px"><div style="font-size:30px;line-height:1">⏳</div><h1 style="margin-top:10px">' + (own ? "Ждём владельца" : "Заявка отправлена") + '</h1><p style="margin-top:8px">' + (own ? "Владелец подтвердит заявку в админке." : "Администратор школы проверит данные.") + ' Не закрывайте страницу — войдёте сами, как только заявку примут.</p></div>' +
-      '<p class="e" role="alert" aria-live="polite"></p>' +
-      '<p class="mut" style="text-align:center">Закрыли страницу? Откройте ссылку ещё раз.</p>';
+    body.innerHTML = '<div><h1 class="xl">' + (own ? "Заявка<br>у владельца" : "Заявка<br>у школы") + '</h1><p style="margin-top:12px">' + (own ? "Владелец подтвердит её в админке." : "Администратор проверит её.") + ' Страницу можно закрыть, ответ придёт на почту. Если оставить её открытой, дневник откроется сам.</p></div>' +
+      '<div class="tr">' + head + row("now", own ? "Проверка у владельца" : "Проверка в школе", "Сейчас") + row("td", "Дневник откроется", "Сам, на этом устройстве") + '</div>' +
+      '<p class="e" role="alert" aria-live="polite"></p>';
     var box = body.firstChild, n = 0;
     function tick(){
       if(!box.isConnected) return;
@@ -27992,109 +28072,6 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
   try { if(on()) render(); } catch(_) {}
 })();
 </script>
-<style id="p4m-css">
-/* сборка 742: стекло и анимации на экранах телефона (владелец 23.12: «переключений без анимации почти нигде»).
-   Переключатели (день/неделя, дни недели, фильтры домашки, калькулятор) — стеклянная капля; при перерисовке экрана
-   их узлы сохраняются, поэтому капля переезжает, а не появляется заново. Контент дня и вкладки въезжает. */
-html.pv4 .p4-wk.p4m-w{grid-template-columns:24px minmax(0,1fr) 24px}
-html.pv4 .p4-wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;border-radius:16px}
-html.pv4 .p4 .p4-wkd>button{height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px;position:relative;z-index:1}
-html.pv4 .p4 .p4-wkd>button.on:not(.lg-host *){background:var(--pen-soft)}
-html.pv4 .p4 .p4-wkd.lg-host>button.on,html.pv4 .p4-sg.lg-host>button.on,html.pv4 .p4-cseg.lg-host>button.on{background:none!important;box-shadow:none!important}
-html.pv4 .p4-flt.lg-host>button.on{background:none;border-color:transparent}
-html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host{--glass-accent:var(--pen);--glass-tint:color-mix(in srgb,var(--surface) 30%,transparent);--glass-blur:1;--glass-depth:14;--glass-bezel:12;--glass-shine:.4;--glass-rim:1.2;--glass-rainbow:.15}
-html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host>button{position:relative;z-index:1}
-/* без стекла: выбранная плашка плавно перекрашивается */
-html.pv4 :is(.p4-wk,.p4-sg,.p4-flt,.p4-cseg) button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
-/* въезд контента */
-@keyframes p4mSl{from{opacity:0;transform:translateX(var(--p4m-dx,24px))}to{opacity:1;transform:none}}
-@keyframes p4mUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes p4mOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-html.pv4 .p4m-sl{animation:p4mSl .32s cubic-bezier(.2,.8,.2,1) both}
-html.pv4 .p4m-up{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--p4m-i,0) * 28ms)}
-html.pv4 .p4m-open>:not(:first-child){animation:p4mOpen .28s cubic-bezier(.2,.8,.2,1) both}
-html.pv4 .tab-fade{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both}
-html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:none!important}
-@media (prefers-reduced-motion:reduce){html.pv4 :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:none!important}}
-</style>
-<script id="p4m">
-/* сборка 742: стекло и анимации на экранах телефона. См. комментарий в стилях p4m-css */
-(function(){
-  const glassOn = () => document.documentElement.classList.contains("lg-on") && document.documentElement.classList.contains("pv4");
-  const motion = () => document.documentElement.dataset.motion !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* переключатели экрана: ключ → селектор */
-  const SW = [["sg", ".p4-sg"], ["wkd", ".p4-wkd"], ["flt", ".p4-flt"], ["cv", ".p4-cseg:not(.c2)"], ["cw", ".p4-cseg.c2"]];
-  /* дни недели — во внутреннюю обёртку, чтобы стрелки не были «вкладками» */
-  function wrapWeek(root){
-    root.querySelectorAll(".p4-wk:not(.p4m-w)").forEach(w => {
-      const days = [...w.children].filter(b => b.matches("[data-p4-day]")); if(!days.length) return;
-      const box = document.createElement("div"); box.className = "p4-wkd"; box.setAttribute("role", "tablist"); box.setAttribute("aria-label", "Дни недели");
-      days[0].before(box); days.forEach(d => { d.setAttribute("role", "tab"); d.setAttribute("aria-selected", String(d.classList.contains("on"))); box.append(d); });
-      w.classList.add("p4m-w");
-    });
-  }
-  function tag(root){ wrapWeek(root); SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => { el.dataset.p4m = k; })); }
-  function mark(root){
-    tag(root);
-    if(!glassOn()) return;
-    SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => {
-      if(!el.hasAttribute("data-glass")){ el.setAttribute("data-glass", "tabs"); el.setAttribute("data-lg-ui", ""); }
-      el.querySelectorAll(":scope > button").forEach(b => { if(!b.hasAttribute("aria-selected") && !b.hasAttribute("aria-checked")) b.setAttribute("aria-selected", String(b.classList.contains("on"))); });
-    }));
-  }
-  /* после перерисовки: старый стеклянный узел встаёт на место нового, ему переносятся состояние и подписи кнопок */
-  function keep(root, old){
-    root.querySelectorAll("[data-p4m]").forEach(nw => {
-      const o = old.get(nw.dataset.p4m); if(!o) return;
-      const A = [...o.querySelectorAll(":scope > button")], B = [...nw.querySelectorAll(":scope > button")];
-      if(A.length !== B.length || !A.length) return;
-      A.forEach((a, i) => { const b = B[i];
-        [...a.attributes].forEach(x => { if(!b.hasAttribute(x.name) && x.name !== "data-lg-item" && !x.name.startsWith("data-lg")) a.removeAttribute(x.name); });
-        [...b.attributes].forEach(x => { if(a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
-        if(a.innerHTML !== b.innerHTML && !a.querySelector("lg-layer")) a.innerHTML = b.innerHTML;
-      });
-      old.delete(nw.dataset.p4m);
-      nw.replaceWith(o);
-    });
-  }
-  const anim = (els, cls, dx) => { if(!motion()) return; els.forEach((e, i) => { e.classList.remove(cls); void e.offsetWidth; if(dx) e.style.setProperty("--p4m-dx", dx + "px"); e.style.setProperty("--p4m-i", Math.min(i, 8)); e.classList.add(cls); e.addEventListener("animationend", () => e.classList.remove(cls), { once: true }); }); };
-  const body = el => [...el.querySelectorAll(":scope > .p4 > *")].filter(x => !x.matches(".p4-hd, .p4-wk, .p4-flt, .p4-fl"));
-  /* состояние до нажатия: обработчик меняет P4 раньше, чем перерисовывает экран */
-  const snap = () => ({ day: P4.day ? +P4.day : 0, view: P4.view, hw: P4.hw, hwWeek: P4.hwWeek, mon: P4.mon, gOpen: P4.gOpen, per: state.gradePeriod });
-  let PREV = null;
-  const grab = () => { try { PREV = snap(); } catch(_) {} setTimeout(() => { PREV = null; }, 0); };
-  document.addEventListener("click", grab, true); document.addEventListener("change", grab, true);
-  const wrapR = (name, id) => {
-    const f = window[name]; if(typeof f !== "function") return;
-    window[name] = function(){
-      const el = document.getElementById(id), pv = document.documentElement.classList.contains("pv4");
-      if(!pv || !el) return f.apply(this, arguments);
-      const old = new Map(); el.querySelectorAll("[data-p4m].lg-host").forEach(x => old.set(x.dataset.p4m, x));
-      const before = PREV || snap(); PREV = null;
-      const r = f.apply(this, arguments);
-      try {
-        tag(el); keep(el, old); mark(el);
-        if(id === "schedule"){
-          if(before.view !== P4.view) anim(body(el), "p4m-up");
-          else if(P4.view === "day" && before.day && P4.day && before.day !== +P4.day) anim(body(el), "p4m-sl", +P4.day > before.day ? 28 : -28);
-          else if(P4.view === "week" && before.mon !== P4.mon) anim(body(el), "p4m-sl", P4.mon > before.mon ? 28 : -28);
-        }
-        if(id === "homework" && (before.hw !== P4.hw || before.hwWeek !== P4.hwWeek)) anim(body(el), before.hwWeek !== P4.hwWeek ? "p4m-sl" : "p4m-up", before.hwWeek !== P4.hwWeek ? (P4.hwWeek > before.hwWeek ? 28 : -28) : 0);
-        if(id === "grades"){
-          if(before.per !== state.gradePeriod) anim(body(el), "p4m-up");
-          else if(P4.gOpen && before.gOpen !== P4.gOpen){ const o = el.querySelector(".p4-gxo"); if(o) anim([o], "p4m-open"); }
-        }
-      } catch(e) { try { console.warn("p4m", e); } catch(_) {} }
-      return r;
-    };
-  };
-  [["renderSchedule", "schedule"], ["renderHomework", "homework"], ["renderGrades", "grades"], ["renderGradesRaw", "grades"], ["renderOverview", "overview"]].forEach(([n, id]) => wrapR(n, id));
-  /* стекло включилось позже (после входа): разметить уже нарисованное */
-  new MutationObserver(() => { if(glassOn()) ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) mark(el); }); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) try { mark(el); } catch(_) {} });
-})();
-</script>
 <style id="hm-css">
 .p4 .hm2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}.p4 .hm2 .p4-cd{margin:0;padding-bottom:12px}
 .hm-big{font-size:26px;font-variation-settings:"wght" 500;letter-spacing:-.02em;line-height:1.1;margin-top:4px}.hm-big small{font-size:14px;color:var(--muted);font-variation-settings:"wght" 400}
@@ -28185,6 +28162,263 @@ html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*,.tab-fade){animation:non
     } catch(e){ console.warn("главная 743", e); return OLD(); }
   };
   document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".p4 section.p4-cd[role=button]")){ e.preventDefault(); e.target.click(); } });
+})();
+</script>
+<style id="p4m-css">
+/* сборка 742: стекло и анимации на экранах телефона (владелец 23.12: «переключений без анимации почти нигде»).
+   Переключатели (день/неделя, дни недели, фильтры домашки, калькулятор) — стеклянная капля; при перерисовке экрана
+   их узлы сохраняются, поэтому капля переезжает, а не появляется заново. Контент дня и вкладки въезжает. */
+html.pv4 .p4-wk.p4m-w{grid-template-columns:24px minmax(0,1fr) 24px}
+html.pv4 .p4-wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;border-radius:16px}
+html.pv4 .p4 .p4-wkd>button{height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px;position:relative;z-index:1}
+html.pv4 .p4 .p4-wkd>button.on:not(.lg-host *){background:var(--pen-soft)}
+html.pv4 .p4 .p4-wkd.lg-host>button.on,html.pv4 .p4-sg.lg-host>button.on,html.pv4 .p4-cseg.lg-host>button.on{background:none!important;box-shadow:none!important}
+html.pv4 .p4-flt.lg-host>button.on{background:none;border-color:transparent}
+html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host{--glass-accent:var(--pen);--glass-tint:color-mix(in srgb,var(--surface) 30%,transparent);--glass-blur:1;--glass-depth:14;--glass-bezel:12;--glass-shine:.4;--glass-rim:1.2;--glass-rainbow:.15}
+html.pv4 :is(.p4-wkd,.p4-sg,.p4-flt,.p4-cseg).lg-host>button{position:relative;z-index:1}
+/* без стекла: выбранная плашка плавно перекрашивается */
+html.pv4 :is(.p4-wk,.p4-sg,.p4-flt,.p4-cseg) button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
+/* въезд контента */
+@keyframes p4mSl{from{opacity:0;transform:translateX(var(--p4m-dx,24px))}to{opacity:1;transform:none}}
+@keyframes p4mUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes p4mOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html.pv4 .p4m-sl{animation:p4mSl .32s cubic-bezier(.2,.8,.2,1) both}
+html.pv4 .p4m-up{animation:p4mUp .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--p4m-i,0) * 28ms)}
+html.pv4 .p4m-open>:not(:first-child){animation:p4mOpen .28s cubic-bezier(.2,.8,.2,1) both}
+/* сборка 744: вкладка въезжает один раз — tab-fade не подменяет panelIn (раньше анимация запускалась дважды) */
+html.pv4 [role=tabpanel].tab-fade{animation-name:panelIn;animation-duration:.32s;animation-timing-function:ease}
+html[data-motion="off"] :is(.p4m-sl,.p4m-up,.p4m-open>*){animation:none!important}
+@media (prefers-reduced-motion:reduce){html.pv4 :is(.p4m-sl,.p4m-up,.p4m-open>*){animation:none!important}}
+
+/* сборка 744: уроки дня в расписании — одной карточкой, а не по белому фону */
+html.pv4 .p4 .p4m-dc{padding:4px 6px 6px}
+html.pv4 .p4 .p4m-dc>.p4-sh{padding:6px 8px 2px}
+/* профиль, настройки и календарь: без старой шапки и строки урока — содержимое сразу сверху */
+html.pv4[data-view=profile]:has(#profile .pf3) header.top,html.pv4[data-view=profile]:has(#profile .pf3) #nowbar,
+html.pv4[data-view=calendar]:has(#calendar .p4) header.top,html.pv4[data-view=calendar]:has(#calendar .p4) #nowbar{display:none}
+html.pv4[data-view=profile] #profile .pf3{padding-top:max(14px,env(safe-area-inset-top))}
+/* календарь в стиле расписания */
+html.pv4 #calendar .p4-cf{display:flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:14px;background:var(--pick);width:100%}
+html.pv4 #calendar .p4-cf>button{flex:1;height:32px;border-radius:11px;font-size:13.5px;color:var(--muted);text-align:center;position:relative;z-index:1;transition:color .2s,background .2s}
+html.pv4 #calendar .p4-cf>button[aria-selected=true]{color:var(--ink);background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+html.pv4 #calendar .p4-cf.lg-host>button[aria-selected=true]{background:none!important;box-shadow:none!important;color:var(--pen)}
+html.pv4 #calendar .p4-cf.lg-host{--glass-accent:var(--pen);--glass-tint:color-mix(in srgb,var(--surface) 30%,transparent);--glass-blur:1;--glass-depth:14;--glass-bezel:12;--glass-shine:.4;--glass-rim:1.2;--glass-rainbow:.15}
+html.pv4 #calendar .p4-hd .p4-add{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--pen);background:color-mix(in srgb,var(--pen) 12%,transparent);margin-left:auto}
+html.pv4 #calendar .p4-hd .p4-add svg{width:20px;height:20px}
+html.pv4 #calendar .p4-mo{padding:10px 10px 6px}
+html.pv4 #calendar .calx{margin:0}
+html.pv4 #calendar .calx-h{display:flex;align-items:center;gap:6px;margin:0 2px 6px}
+html.pv4 #calendar .calx-h b{flex:1;text-align:center;font-size:15px;font-variation-settings:"wght" 560}
+html.pv4 #calendar .calx-h button{width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--muted);text-align:center}
+html.pv4 #calendar .calx-h .calx-td{width:auto;padding:0 10px;font-size:13px;border-radius:99px;background:var(--pick);color:var(--ink);order:3}
+html.pv4 #calendar .calx-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:var(--muted);text-align:center;text-transform:lowercase;margin-bottom:2px}
+html.pv4 #calendar .calx-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0}
+html.pv4 #calendar .calx-g>button{height:44px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;position:relative;transition:background .2s}
+html.pv4 #calendar .calx-g>button b{font-size:16px;font-variation-settings:"wght" 450;line-height:1}
+html.pv4 #calendar .calx-g>button.wk b{color:var(--muted)}
+html.pv4 #calendar .calx-g>button.td b{color:var(--pen);font-variation-settings:"wght" 600}
+html.pv4 #calendar .calx-g>button.on{background:var(--pen-soft)}
+html.pv4 #calendar .calx-g>button.on b{color:var(--pen);font-variation-settings:"wght" 600}
+html.pv4 #calendar .cd-dots{display:flex;gap:3px;height:5px;justify-content:center}
+html.pv4 #calendar .cd-dots .cdc{display:block!important;width:5px!important;height:5px!important;border-radius:50%!important;width:5px;height:5px;border-radius:50%;font-size:0;padding:0;background:var(--muted);text-decoration:none}
+html.pv4 #calendar .cd-dots .cdc.k{background:var(--bad)}html.pv4 #calendar .cd-dots .cdc.h{background:var(--pen)}html.pv4 #calendar .cd-dots .cdc.h.dn{background:var(--good)}html.pv4 #calendar .cd-dots .cdc.n{background:#C9A227}
+html.pv4 #calendar .calx-lg{display:flex;gap:12px;justify-content:center;font-size:11.5px;color:var(--muted);margin:6px 0 2px}
+html.pv4 #calendar .calx-lg span{display:inline-flex;align-items:center;gap:5px}
+html.pv4 #calendar .calx-lg .cdc{width:7px!important;height:7px!important;border-radius:50%!important;display:inline-block!important;font-size:0;padding:0;display:inline-block;background:var(--muted);text-decoration:none}
+html.pv4 #calendar .calx-lg .cdc.k{background:var(--bad)}html.pv4 #calendar .calx-lg .cdc.h{background:var(--pen)}html.pv4 #calendar .calx-lg .cdc.n{background:#C9A227}
+html.pv4 #calendar .p4-cdy .p4-ch small{color:var(--muted);font-size:13px;margin-left:6px}
+html.pv4 #calendar .p4-cdy .p4-kr{display:flex;gap:9px;align-items:center;padding:7px 0;width:100%;text-align:left}
+html.pv4 #calendar .p4-cdy .p4-sub{font-size:12px;color:var(--muted);margin:8px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+html.pv4 #calendar .p4-cdy .cnote{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,#F2C94C 22%,var(--surface));border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}
+html.pv4 #calendar .p4-cdy .cnote em{font-style:normal;color:var(--muted)}html.pv4 #calendar .p4-cdy .cnote span{flex:1}
+html.pv4 #calendar .p4-cdy .cnote button{color:var(--muted);font-size:18px;line-height:1}
+html.pv4 #calendar .p4-cdy .cnote-f{display:flex;gap:6px;margin:6px 0 4px}
+html.pv4 #calendar .p4-cdy .cnote-f input{flex:1;min-width:0;height:38px;border-radius:12px}
+html.pv4 #calendar .p4-cdy .cnote-f button{height:38px;padding:0 14px;border-radius:12px;background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--pen);font-size:14px}
+html.pv4 #calendar .p4-cdy .p4-nb>b{display:none}
+html.pv4 #calendar .p4-mo .calx-g.swap{animation:p4mSl .3s cubic-bezier(.2,.8,.2,1) both}
+html.pv4 #calendar .calx-g>button{min-height:0!important}
+html.pv4 #calendar .p4-cdy .p4-one .p4-ls{min-height:46px;padding:5px 8px}
+html.pv4 #calendar .p4-cdy .p4-ls .p4-t i{display:block;font-style:normal;color:var(--muted);font-size:12.5px}
+html.pv4 #calendar .p4-cdy .p4-dinfo{margin:-2px 0 4px;font-size:13px;color:var(--muted)}
+html.pv4 #calendar :is(.cd-dots,.calx-lg) .cdc{padding:0!important;min-width:0!important;line-height:0!important;color:transparent!important;overflow:hidden}
+html.pv4 #calendar .calx-g>button.td:not(.on){background:none}
+html.pv4 #calendar .calx-g>button.on{background:var(--pen)!important}
+html.pv4 #calendar .calx-g>button.on b{color:#fff!important}
+html.pv4 #calendar .calx-g>button.on .cdc{background:#fff!important}
+</style>
+<script id="p4m">
+/* сборка 742: стекло и анимации на экранах телефона. См. комментарий в стилях p4m-css.
+   сборка 744: уроки дня одной карточкой, переключатели с первого касания, календарь в стиле расписания */
+(function(){
+  const glassOn = () => document.documentElement.classList.contains("lg-on") && document.documentElement.classList.contains("pv4");
+  const motion = () => document.documentElement.dataset.motion !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* переключатели экрана: ключ → селектор */
+  const SW = [["sg", ".p4-sg"], ["wkd", ".p4-wkd"], ["flt", ".p4-flt"], ["cv", ".p4-cseg:not(.c2)"], ["cw", ".p4-cseg.c2"], ["cf", ".p4-cf"]];
+  /* дни недели — во внутреннюю обёртку, чтобы стрелки не были «вкладками» */
+  function wrapWeek(root){
+    root.querySelectorAll(".p4-wk:not(.p4m-w)").forEach(w => {
+      const days = [...w.children].filter(b => b.matches("[data-p4-day]")); if(!days.length) return;
+      const box = document.createElement("div"); box.className = "p4-wkd"; box.setAttribute("role", "tablist"); box.setAttribute("aria-label", "Дни недели");
+      days[0].before(box); days.forEach(d => { d.setAttribute("role", "tab"); d.setAttribute("aria-selected", String(d.classList.contains("on"))); box.append(d); });
+      w.classList.add("p4m-w");
+    });
+  }
+  function tag(root){ wrapWeek(root); SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => { el.dataset.p4m = k; })); }
+  function mark(root){
+    tag(root);
+    if(!glassOn()) return;
+    SW.forEach(([k, sel]) => root.querySelectorAll(sel).forEach(el => {
+      if(!el.hasAttribute("data-glass")){ el.setAttribute("data-glass", "tabs"); el.setAttribute("data-lg-ui", ""); }
+      el.querySelectorAll(":scope > button").forEach(b => { if(!b.hasAttribute("aria-selected") && !b.hasAttribute("aria-checked")) b.setAttribute("aria-selected", String(b.classList.contains("on"))); });
+    }));
+  }
+  /* после перерисовки: старый стеклянный узел встаёт на место нового, ему переносятся состояние и подписи кнопок */
+  function keep(root, old){
+    root.querySelectorAll("[data-p4m]").forEach(nw => {
+      const o = old.get(nw.dataset.p4m); if(!o) return;
+      const A = [...o.querySelectorAll(":scope > button")], B = [...nw.querySelectorAll(":scope > button")];
+      if(A.length !== B.length || !A.length) return;
+      A.forEach((a, i) => { const b = B[i];
+        [...a.attributes].forEach(x => { if(!b.hasAttribute(x.name) && x.name !== "data-lg-item" && !x.name.startsWith("data-lg")) a.removeAttribute(x.name); });
+        [...b.attributes].forEach(x => { if(a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+        if(a.innerHTML !== b.innerHTML && !a.querySelector("lg-layer")) a.innerHTML = b.innerHTML;
+      });
+      old.delete(nw.dataset.p4m);
+      nw.replaceWith(o);
+    });
+  }
+  /* уроки дня: заголовок и строки уроков — в одну карточку */
+  function dayCard(el){
+    const p = el.querySelector(":scope > .p4"), sh = p && p.querySelector(":scope > .p4-sh"); if(!sh) return;
+    const box = document.createElement("section"); box.className = "p4-cd p4m-dc"; sh.before(box); box.append(sh);
+    let n = box.nextElementSibling; while(n && n.matches(".p4-ls, .p4-op")){ const nx = n.nextElementSibling; box.append(n); n = nx; }
+  }
+  const anim = (els, cls, dx) => { if(!motion()) return; els.forEach((e, i) => { e.classList.remove(cls); void e.offsetWidth; if(dx) e.style.setProperty("--p4m-dx", dx + "px"); e.style.setProperty("--p4m-i", Math.min(i, 8)); e.classList.add(cls); e.addEventListener("animationend", () => e.classList.remove(cls), { once: true }); }); };
+  const body = el => [...el.querySelectorAll(":scope > .p4 > *")].filter(x => !x.matches(".p4-hd, .p4-wk, .p4-flt, .p4-fl"));
+  /* состояние до нажатия: обработчик меняет P4 раньше, чем перерисовывает экран */
+  const snap = () => ({ day: P4.day ? +P4.day : 0, view: P4.view, hw: P4.hw, hwWeek: P4.hwWeek, mon: P4.mon, gOpen: P4.gOpen, per: state.gradePeriod });
+  let PREV = null;
+  const grab = () => { try { PREV = snap(); } catch(_) {} setTimeout(() => { PREV = null; }, 0); };
+  document.addEventListener("click", grab, true); document.addEventListener("change", grab, true);
+  const wrapR = (name, id) => {
+    const f = window[name]; if(typeof f !== "function") return;
+    window[name] = function(){
+      const el = document.getElementById(id), pv = document.documentElement.classList.contains("pv4");
+      if(!pv || !el) return f.apply(this, arguments);
+      const old = new Map(); el.querySelectorAll("[data-p4m].lg-host").forEach(x => old.set(x.dataset.p4m, x));
+      const before = PREV || snap(); PREV = null;
+      const r = f.apply(this, arguments);
+      try {
+        if(id === "schedule") dayCard(el);
+        tag(el); keep(el, old); mark(el);
+        if(id === "schedule"){
+          if(before.view !== P4.view) anim(body(el), "p4m-up");
+          else if(P4.view === "day" && before.day && P4.day && before.day !== +P4.day) anim(body(el), "p4m-sl", +P4.day > before.day ? 28 : -28);
+          else if(P4.view === "week" && before.mon !== P4.mon) anim(body(el), "p4m-sl", P4.mon > before.mon ? 28 : -28);
+        }
+        if(id === "homework" && (before.hw !== P4.hw || before.hwWeek !== P4.hwWeek)) anim(body(el), before.hwWeek !== P4.hwWeek ? "p4m-sl" : "p4m-up", before.hwWeek !== P4.hwWeek ? (P4.hwWeek > before.hwWeek ? 28 : -28) : 0);
+        if(id === "grades"){
+          if(before.per !== state.gradePeriod) anim(body(el), "p4m-up");
+          else if(P4.gOpen && before.gOpen !== P4.gOpen){ const o = el.querySelector(".p4-gxo"); if(o) anim([o], "p4m-open"); }
+        }
+      } catch(e) { try { console.warn("p4m", e); } catch(_) {} }
+      return r;
+    };
+  };
+  [["renderSchedule", "schedule"], ["renderHomework", "homework"], ["renderGrades", "grades"], ["renderGradesRaw", "grades"], ["renderOverview", "overview"]].forEach(([n, id]) => wrapR(n, id));
+  /* стекло включилось позже (после входа): разметить уже нарисованное */
+  new MutationObserver(() => { if(glassOn()) ["schedule", "homework", "grades", "overview", "calendar"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) mark(el); }); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  ["schedule", "homework", "grades", "overview"].forEach(id => { const el = document.getElementById(id); if(el && el.querySelector(".p4")) try { mark(el); } catch(_) {} });
+
+
+  /* профиль: переход профиль ↔ настройки и смена «Четверть / Год» — карточки въезжают */
+  const prof = document.getElementById("profile");
+  if(prof){
+    let pv = null;
+    new MutationObserver(() => {
+      if(!document.documentElement.classList.contains("pv4") || !window.__pf3 || !prof.querySelector(":scope > .pf3")) return;
+      const st = window.__pf3.PF, now = { view: st.view, per: st.per };
+      if(pv && pv.view !== now.view) anim([...prof.querySelectorAll(".pf3 .pf3-c, .pf3 > * > section, .pf3 > section")].slice(0, 9), "p4m-up");
+      else if(pv && pv.per !== now.per){ const c = prof.querySelector('[data-pf3="per"]'); const card = c && c.closest("section"); if(card) anim([card], "p4m-up"); }
+      pv = now;
+    }).observe(prof, { childList: true });
+  }
+  /* стеклянный переключатель: если палец чуть сдвинулся, библиотека считала касание перетаскиванием
+     и не переключала. Короткое касание без смены положения — переключаем сами */
+  let SWP = null;
+  document.addEventListener("pointerdown", e => {
+    const l = e.target.closest && e.target.closest("[data-glass=switch]"), i = l && l.querySelector("input[type=checkbox]");
+    SWP = i && !i.disabled ? { i, x: e.clientX, y: e.clientY, t: e.timeStamp, c: i.checked, id: e.pointerId } : null;
+  }, true);
+  document.addEventListener("pointerup", e => {
+    const s = SWP; SWP = null; if(!s || e.pointerId !== s.id) return;
+    if(Math.hypot(e.clientX - s.x, e.clientY - s.y) > 24 || e.timeStamp - s.t > 650) return;
+    setTimeout(() => { if(s.i.isConnected && s.i.checked === s.c) s.i.click(); }, 140);
+  }, true);
+
+  /* ---------- календарь в стиле нового расписания ---------- */
+  const calOn = () => document.documentElement.classList.contains("pv4") && typeof p4On === "function" && p4On();
+  const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  if(typeof calDayHtml === "function"){
+    const _cd = calDayHtml;
+    window.calDayHtml = function(iso){
+      if(!calOn()) return _cd.apply(this, arguments);
+      try {
+        const d = isoD(iso), mk = calMarks(d), hol = holidayOf(d), L = hol ? [] : lessonsFor(d), n = diff(d);
+        const rel = n === 0 ? "сегодня" : n === 1 ? "завтра" : n === -1 ? "вчера" : "";
+        const info = [rel, hol ? "каникулы" : L.length ? p4Plural(L.length, ["урок", "урока", "уроков"]) : "уроков нет"].filter(Boolean).join(" · ");
+        const T = mk.t.map(t => `<button type="button" class="p4-kr" data-p4-cal="${iso}">${p4Tag(t)}<span class="p4-mid"><span class="p4-s">${esc(subjName(t.s))}</span><span class="p4-m p4-sm">${esc(t.topic || "")}</span></span></button>`)
+          .concat(mk.x.map(t => `<button type="button" class="p4-kr" data-hwgo="${esc(t.hw)}">${p4Tag(t)}<span class="p4-mid"><span class="p4-s">${esc(subjName(t.s))}</span><span class="p4-m p4-sm p4-el">${esc(t.topic || "")}</span></span></button>`))
+          .concat(mk.p.map(t => `<div class="p4-kr"><span class="p4-kt">проверочная</span><span class="p4-mid"><span class="p4-s">${t.s ? esc(subjName(t.s)) : "Моя проверочная"}</span><span class="p4-m p4-sm">${esc(t.topic || "")} · видите только вы</span></span></div>`)).join("");
+        const H = mk.h.slice().sort((a, b) => isDone(a) - isDone(b)).map(p4HwRow).join("");
+        const rows = L.map(l => p4Lesson(l, {}).replace(/data-p4-les="[^"]*"/, `data-p4-cal="${iso}"`)).join("");
+        return `<div class="p4-ch"><b>${WDL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}</b>${L.length ? `<button type="button" class="p4-r p4-p p4-lnk" data-p4-cal="${iso}">Расписание</button>` : ""}</div><p class="p4-dinfo">${info}</p>
+          ${hol ? `<p class="p4-m p4-sm">${esc(hol.name || "Каникулы")}</p>` : ""}
+          ${T ? `<p class="p4-sub">Контрольные</p>${T}` : ""}
+          ${H ? `<p class="p4-sub">Домашка к этому дню</p>${H}` : ""}
+          ${rows ? `<p class="p4-sub">Уроки</p><div class="p4-one">${rows}</div>` : ""}
+          <p class="p4-sub">Мои заметки</p><div class="p4-nb" data-dnotes="${iso}">${dayNotesHtml(iso)}</div>`;
+      } catch(err) { try { console.warn("p4 календарь", err); } catch(_) {} return _cd.apply(this, arguments); }
+    };
+  }
+  if(typeof renderCalendar === "function"){
+    const _rc = renderCalendar;
+    window.renderCalendar = function(){
+      const el = document.getElementById("calendar");
+      if(!el || !calOn()) return _rc.apply(this, arguments);
+      try {
+        const old = new Map(); el.querySelectorAll("[data-p4m].lg-host").forEach(x => old.set(x.dataset.p4m, x));
+        const CF = [["all", "Все"], ["k", "Контрольные"], ["h", "Домашка"], ["n", "Заметки"]], f = CAL.f || "all";
+        el.dataset.cf = f;
+        el.innerHTML = `<div class="p4">${p4Hd("Календарь", `<button type="button" class="p4-add" data-cal-add aria-label="Добавить событие">${PLUS}</button>`)}
+          <div class="p4-cf" role="tablist" aria-label="Фильтр календаря">${CF.map(([k, t]) => `<button type="button" role="tab" data-calf="${k}" aria-selected="${f === k}">${t}</button>`).join("")}</div>
+          <div class="cal-wrap"><section class="p4-cd p4-mo cal-main">${calGridHtml(CAL, "calendar")}</section><section class="p4-cd p4-cdy cal-day" id="cal-day">${calDayHtml(CAL.sel)}</section></div></div>`;
+        tag(el); keep(el, old); mark(el);
+      } catch(err) { try { console.warn("p4 календарь", err); } catch(_) {} return _rc.apply(this, arguments); }
+    };
+  }
+  /* урок или контрольная в календаре → этот день в расписании */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#calendar [data-p4-cal]"); if(!b) return;
+    e.stopPropagation(); P4.view = "day"; P4.day = isoD(b.dataset.p4Cal); showTab("schedule", true); p4Re("schedule");
+  }, true);
+  /* выбор дня: карточка дня въезжает со стороны выбранного дня; отметка домашки обновляет карточку */
+  let CALPREV = null;
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#calendar [data-cal-d]"); CALPREV = b ? CAL.sel : null; }, true);
+  document.addEventListener("click", e => {
+    if(!calOn()) return;
+    const b = e.target.closest && e.target.closest("#calendar [data-cal-d], #calendar [data-p4-done]"); if(!b) return;
+    setTimeout(() => {
+      const box = document.getElementById("cal-day"); if(!box) return;
+      if(b.matches("[data-p4-done]")){ box.innerHTML = calDayHtml(CAL.sel); return; }
+      if(CALPREV && CALPREV !== CAL.sel){ box.classList.remove("fx"); anim([...box.children], "p4m-sl", CAL.sel > CALPREV ? 24 : -24); }
+    });
+  });
+  /* смена месяца — сетка въезжает с нужной стороны */
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#calendar [data-cal-n]"); if(b) document.documentElement.style.setProperty("--p4m-dx", (+b.dataset.calN > 0 ? 24 : -24) + "px"); }, true);
+  if(document.getElementById("calendar") && document.querySelector("#calendar .cal-wrap") && calOn()) try { renderCalendar(); } catch(_) {}
 })();
 </script>
 </body></html>
