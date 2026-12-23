@@ -6058,7 +6058,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
   window.yadroIcs = API + "?ics=";
-  window.yadroApi = function(a, b){ return /^(day_feed$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -6686,7 +6686,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       if(!j.user && j.setup){ var gs = function(){ loginUI({ setup: j.setup, name: j.name }); }; if(document.body) gs(); else document.addEventListener("DOMContentLoaded", gs); return new Promise(function(){}); }
       if(!j.user && j.need2){ var go = function(){ loginUI({ need2: j.need2, name: j.name }); }; if(document.body) go(); else document.addEventListener("DOMContentLoaded", go); return new Promise(function(){}); }
       if(!j.user){ try { sessionStorage.setItem("yd-note", "Сеанс закончился. Войдите снова"); } catch(e) {} logout(); return new Promise(function(){}); }
-      USER = j.user; window.__ydUser = USER; window.__esiaOn = !!j.esiaOn; window.__ydWeak2 = !!j.weak2; try { var ta = document.getElementById("tab-auth"); if(ta && USER) ta.hidden = true; } catch(x) {} return USER; }, function(e){ meP = null; throw e; }); return meP; }
+      USER = j.user; window.__ydUser = USER; window.__esiaOn = !!j.esiaOn; window.__tiersOn = !!j.tiersOn; window.__ydWeak2 = !!j.weak2; try { var ta = document.getElementById("tab-auth"); if(ta && USER) ta.hidden = true; } catch(x) {} return USER; }, function(e){ meP = null; throw e; }); return meP; }
 
   function mkDb(){
     function docRef(path){
@@ -6732,7 +6732,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
         '<div class="ydm-p" hidden><b>Почту меняет администратор</b><p>Напишите в поддержку, какую почту поставить. Администратор сменит её, а на новый адрес придёт письмо.</p><div><button type="button" class="acr-b pri" data-yd-help="Сменить почту">Написать в поддержку</button><button type="button" class="acr-b" data-ydm-t>Закрыть</button></div></div></div>';
     var acc = '<section class="panel acc" aria-label="Аккаунт">' + (set ? "" : '<div class="acc-h"><h2>Аккаунт и вход</h2></div>') + mail +
       row("Устройства и сеансы", "где вы вошли · выйти на всех", b('data-yd-dev=""', "Открыть")) +
-      (u.role === "parent" || u.role === "student" ? row("Тариф семьи", "что входит и что подключено", b('data-s41="home"', "Открыть")) : "") +
+      (u.role === "parent" || u.role === "student" ? row("Для семьи", "темы, отчёт, семейный календарь и другое", b('data-s41="home"', "Открыть")) : "") +
       (u.role === "student" || (u.role === "parent" && (u.kids || []).length) ? row("Скачать данные", "оценки, расписание, домашка файлом", b('data-s42="' + (u.role === "student" ? "me" : "kid") + '"', "Открыть")) : "") +
       (window.__esiaOn ? row("Госуслуги", "вход через учётную запись", b('data-s42="esia"', u.esia ? "Отвязать" : "Привязать")) : "") +
       (u.role === "parent" && (u.kids || []).length ? row("Данные ребёнка", "попросить школу удалить их", b('data-s40-erase=""', "Открыть")) : "") +
@@ -7321,7 +7321,7 @@ const CUR_I = PERIODS.indexOf(CUR);
 const ALLG = Object.fromEntries(Object.keys(DATA.subjects).map(id => [id, parseGrades(DATA.grades[id])]));
 function statsFor(per){
   return Object.entries(DATA.subjects).filter(([,s]) => s.graded !== false).map(([id,s]) => {
-    const grades = ALLG[id].filter(g => g.date >= per.s && g.date <= per.e);
+    const grades = (ALLG[id] || []).filter(g => g.date >= per.s && g.date <= per.e);
     const sum = grades.reduce((a,g) => a + g.v*g.w, 0), w = grades.reduce((a,g) => a + g.w, 0);
     const enough = grades.length >= (DATA.minGrades || 3);   // меньше трёх оценок: не аттестован, как будто оценок нет
     const avg = w ? sum / w : null;
@@ -7440,7 +7440,7 @@ try { doneMap = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch(e) {
 const isDone = h => (h.id in doneMap) ? !!doneMap[h.id] : !!h.done;
 const hwdIco = on => on ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.5 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>';
 const isLate = h => !isDone(h) && diff(h.dueD) < 0;
-function setDone(id, v){ doneMap[id] = v; try { localStorage.setItem(LS, JSON.stringify(doneMap)); } catch(e) {} try { clearTimeout(setDone.t); setDone.t = setTimeout(() => remindPush(), 3000); } catch(e) {} }
+function setDone(id, v){ doneMap[id] = v; try { if(ME_ROLE === "student" && !VA.role && /^jh/.test(id) && window.yadroApi){ setDone.q = Object.assign(setDone.q || {}, { [id]: !!v }); clearTimeout(setDone.s); setDone.s = setTimeout(hwDoneSend, 700); } } catch(e) {} try { localStorage.setItem(LS, JSON.stringify(doneMap)); } catch(e) {} try { clearTimeout(setDone.t); setDone.t = setTimeout(() => remindPush(), 3000); } catch(e) {} }
 function hwRank(a, b){
   const la = isLate(a), lb = isLate(b);
   if(la !== lb) return la ? -1 : 1;
@@ -7720,7 +7720,7 @@ function renderOverview(){
   });
   focus.sort((a,b) => a.order - b.order || avK(a.s) - avK(b.s));
 
-  const recent = STATS.flatMap(s => ALLG[s.id].map(g => ({...g, s}))).sort((a,b) => b.date - a.date).slice(0, 8);
+  const recent = STATS.flatMap(s => (ALLG[s.id] || []).map(g => ({...g, s}))).sort((a,b) => b.date - a.date).slice(0, 8);
   const todo = open.slice().sort(hwRank).slice(0, 6);
 
   const soon = [...open.filter(h => diff(h.dueD) >= 0).sort((a, b) => a.dueD - b.dueD), ...open.filter(h => diff(h.dueD) < 0).sort((a, b) => b.dueD - a.dueD)].slice(0, 5);
@@ -11757,11 +11757,19 @@ async function schSave(){
 
 /* домашка своего класса с сервера (ученик и родитель) */
 const HWF = { on: false };
+/* отметка «сделано» уходит на сервер: её видит родитель, и она есть на всех устройствах ученика */
+async function hwDoneSend(){ const q = setDone.q; if(!q) return; setDone.q = null; try { await window.yadroApi("hw_done", { set: q }); } catch(e) { if(/Неизвестное действие/.test(e.message)) return; setDone.q = Object.assign(q, setDone.q || {}); clearTimeout(setDone.s); setDone.s = setTimeout(hwDoneSend, 30000); } }
+function hwDoneMerge(j){
+  if(!Array.isArray(j.done)) return; const S = new Set(j.done), mv = {};
+  let first = false; try { first = ME_ROLE === "student" && !localStorage.getItem("yadro-hwd"); if(first) localStorage.setItem("yadro-hwd", "1"); } catch(_) {}
+  j.items.forEach(h => { if(first && doneMap[h.id] && !S.has(h.id)){ mv[h.id] = true; return; } if(setDone.q && h.id in setDone.q) return; doneMap[h.id] = S.has(h.id); });
+  if(Object.keys(mv).length){ setDone.q = Object.assign(mv, setDone.q || {}); hwDoneSend(); }   // прежние отметки этого устройства переносим один раз
+}
 function hwFeedPull(){
   if(typeof window.yadroTg !== "function") return;
   if(ME_INFO && roleNone(ME_INFO)) return;
-  window.yadroTg("hw_feed", (() => { try { const k = ME_ROLE === "parent" ? parKid() : null; return k && k.cls ? { cls: k.cls } : {}; } catch(_) { return {}; } })()).then(j => {
-    if(!j || !Array.isArray(j.items)) return;
+  window.yadroTg("hw_feed", (() => { try { const k = ME_ROLE === "parent" ? parKid() : null; return k && k.cls ? { cls: k.cls, child: k.id } : {}; } catch(_) { return {}; } })()).then(j => {
+    if(!j || !Array.isArray(j.items)) return; hwDoneMerge(j);
     HW.length = 0; j.items.forEach(h => { try { HW.push({ ...h, files: [], dueD: dd(h.due), givenD: dd(h.given) }); } catch(_) {} });
     try { renderAll(); } catch(_) {}
   }).catch(() => {});
@@ -11970,7 +11978,7 @@ let SCH_LIVE = null;
 async function schForStudent(cls, sheetOnly){
   if(!DB) return;
   if(!SCH_LIVE){ SCH_LIVE = [cls, sheetOnly]; setInterval(() => { if(!document.hidden) schForStudent(SCH_LIVE[0], SCH_LIVE[1]); }, 15 * 60000); }   // замены подтягиваются сами
-  try { const snap = await DB.doc(schKey(cls)).get(), d = snap.exists ? snap.data() : {}; if(sheetOnly && d.source !== "sheet") return; DATA.timetable = d.timetable || {}; DATA.weeks = Object.assign({}, d.weeks || {}); if(d.subjects) Object.assign(DATA.subjects, d.subjects); }
+  try { const snap = await DB.doc(schKey(cls)).get(), d = snap.exists ? snap.data() : {}; if(sheetOnly && d.source !== "sheet") return; DATA.timetable = d.timetable || {}; DATA.weeks = Object.assign({}, d.weeks || {}); if(d.subjects){ Object.assign(DATA.subjects, d.subjects); Object.keys(d.subjects).forEach(id => { if(!ALLG[id]) ALLG[id] = []; }); } }
   catch(e) { DATA.timetable = {}; }
   try { renderAll(); } catch(e) {}
 }
@@ -12004,7 +12012,7 @@ async function schImportAll(j){
   const weeks = j.weeks || {}, subs = j.subjects || {}, classes = Object.keys(weeks);
   if(!DB){ SCH.msg = "База недоступна, сохранить нельзя"; return renderAdmRefresh(); }
   SCH.busy = true; let done = 0; renderAdmRefresh();
-  Object.assign(DATA.subjects, subs);
+  Object.assign(DATA.subjects, subs); Object.keys(subs || {}).forEach(id => { if(!ALLG[id]) ALLG[id] = []; });
   for(const cls of classes){
     const wk = weeks[cls], keys = Object.keys(wk).sort(), last = wk[keys[keys.length - 1]] || {};
     try { await DB.doc(schKey(cls)).set({ cls, weeks: wk, timetable: last, subjects: subs, at: new Date().toISOString() }); done++; }
@@ -12590,7 +12598,7 @@ document.addEventListener("click", e => { const x = e.target.closest && e.target
   const a = (REGA.list || []).find(q => q.id === x.dataset.ucApp); if(a) ucOpen({ app: a }); });
 function invUser(u){
   const op = INVU.open === u.id, c = INVU.code[u.id], ways = [u.hasPasskey ? "ключ" : "", u.email ? "почта" : "", u.ya ? "Яндекс" : ""].filter(Boolean).join(", ");
-  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `<button type="button" data-uc-uid="${esc(u.id)}">Заявка</button>${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>${u.role === "parent" ? `<button type="button" data-s41-set="${esc(u.id)}">Тариф</button>` : ""}` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
+  return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `<button type="button" data-uc-uid="${esc(u.id)}">Заявка</button>${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>${u.role === "parent" && window.__tiersOn ? `<button type="button" data-s41-set="${esc(u.id)}">Тариф</button>` : ""}` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
 }
 /* сборка 675: привязка родителя к детям (макет 9) — список детей, «Отвязать», поиск «Привязать ещё ребёнка» */
 const pklKids = u => (Array.isArray(u.children) && u.children.length ? u.children : u.child ? [u.child] : []);
@@ -15580,7 +15588,7 @@ function showTab(t, push){
 
 
 document.addEventListener("click", e => {
-  const bnb = e.target.closest("[data-bn]"); if(bnb){ if(bnb.dataset.bn === "more") toggleSheet(!SHEET_OPEN); else { if(SHEET_OPEN) toggleSheet(false); showTab(bnb.dataset.bn, true); } return; }
+  const bnb = e.target.closest("[data-bn]"); if(bnb){ const id = bnb.dataset.bn; if(BN_AT.id === id && Date.now() - BN_AT.t < 700){ BN_AT.id = ""; return; } bnGo(id); return; }
   const bsb = e.target.closest("[data-bs]"); if(bsb){ toggleSheet(false); showTab(bsb.dataset.bs, true); if(bsb.dataset.bs === "chats") renderChats(); return; }
   if(e.target.closest("[data-bs-close]")){ toggleSheet(false); return; }
   if(e.target.closest("[data-cn-new]")){ CN.form = !CN.form; CN.edit = null; CN.err = ""; renderAdmin(); return; }
@@ -16978,6 +16986,11 @@ window.addEventListener("pageshow", resyncBnav);
 if(window.visualViewport) window.visualViewport.addEventListener("resize", resyncBnav);
 if(window.ResizeObserver){ const bnEl = document.getElementById("bnav"); if(bnEl) new ResizeObserver(() => syncBnav(true)).observe(bnEl); }
 document.addEventListener("keydown", e => { if(e.key === "Escape" && SHEET_OPEN) toggleSheet(false); });
+let BN_TAP = null, BN_AT = { t: 0, id: "" };
+function bnGo(id){ if(id === "more") toggleSheet(!SHEET_OPEN); else { if(SHEET_OPEN) toggleSheet(false); showTab(id, true); } }
+{ const inBar = e => { const b = e.target.closest && e.target.closest("#bnav [data-bn],#bnav-more [data-bn]"); return b || null; };
+  document.addEventListener("pointerdown", e => { const b = e.pointerType === "mouse" ? null : inBar(e); BN_TAP = b && e.isPrimary ? { id: b.dataset.bn, p: e.pointerId, x: e.clientX, y: e.clientY } : null; }, true);
+  document.addEventListener("pointerup", e => { const t = BN_TAP; BN_TAP = null; if(!t || t.p !== e.pointerId || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 12) return; BN_AT = { t: Date.now(), id: t.id }; bnGo(t.id); }, true); }
 buildBnav();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncBnav(true));
 /* Выпадающий список: раскрывается туда, где больше места (вверх или вниз), не заходит под нижнее меню, при нехватке места прокручивается сам */
@@ -17085,7 +17098,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "737";
+const BUILD = "738";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26283,7 +26296,8 @@ document.addEventListener("click", async e => {
 </script>
 <style id="pv4-css">
 /* сборка 732: компактные экраны телефона (макеты v4). Всё под html.pv4, классы с приставкой p4- */
-html.pv4[data-view=overview] header.top,html.pv4[data-view=schedule] header.top,html.pv4[data-view=homework] header.top,html.pv4[data-view=grades] header.top,html.pv4[data-view=overview] #nowbar,html.pv4[data-view=schedule] #nowbar,html.pv4[data-view=homework] #nowbar,html.pv4[data-view=grades] #nowbar{display:none}
+html.pv4:not(.p4x-overview)[data-view=overview] header.top,html.pv4:not(.p4x-schedule)[data-view=schedule] header.top,html.pv4:not(.p4x-homework)[data-view=homework] header.top,html.pv4:not(.p4x-grades)[data-view=grades] header.top,html.pv4:not(.p4x-overview)[data-view=overview] #nowbar,html.pv4:not(.p4x-schedule)[data-view=schedule] #nowbar,html.pv4:not(.p4x-homework)[data-view=homework] #nowbar,html.pv4:not(.p4x-grades)[data-view=grades] #nowbar{display:none}
+html.pv4 #bnav{touch-action:none}
 .p4{color:var(--ink);font-size:15px;line-height:1.3;padding:0 2px 96px}
 .p4 *{box-sizing:border-box}
 .p4 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
@@ -26571,14 +26585,15 @@ function p4TodayState(){
   const end = L.length ? p4Min(L[L.length - 1].time[1]) : null;
   return { L, cur, next, over: !!L.length && end != null && m >= end, hol };
 }
+const p4Dur = m => m < 60 ? m + " мин" : Math.round(m / 60) + " ч";   // от часа и больше — округляем до часов
 function p4NowCard(S, who){
   if(S.cur){
     const left = S.cur.b - p4Now(), prog = Math.round((p4Now() - S.cur.a) / Math.max(1, S.cur.b - S.cur.a) * 100), l = S.cur.l;
     const room = roomShort(l.room), place = [room && /^\d/.test(room) ? "каб. " + room : room, who ? "" : l.teacher].filter(Boolean).join(" · ");
-    return `<section class="p4-cd p4-now"><div class="p4-ch"><b>${who ? "Сейчас" : "Сейчас"}</b><span class="p4-m">${l.num ? l.num + " урок, " : ""}${p4T(l.time[0])}–${p4T(l.time[1])}</span><span class="p4-r p4-p">ещё ${left} мин</span></div><div class="p4-nw"><span class="p4-s">${esc(l.sub.name)}</span><span class="p4-m p4-el">${esc(place)}</span></div><span class="p4-pr"><i style="width:${prog}%"></i></span>${S.next ? `<div class="p4-nx p4-m">Дальше <span class="p4-ink">${esc(S.next.sub.name)}</span> в ${p4T(S.next.time[0])}${roomShort(S.next.room) ? ", каб. " + esc(roomShort(S.next.room)) : ""}</div>` : `<div class="p4-nx p4-m">Это последний урок</div>`}</section>`;
+    return `<section class="p4-cd p4-now"><div class="p4-ch"><b>${who ? "Сейчас" : "Сейчас"}</b><span class="p4-m">${l.num ? l.num + " урок, " : ""}${p4T(l.time[0])}–${p4T(l.time[1])}</span><span class="p4-r p4-p">ещё ${p4Dur(left)}</span></div><div class="p4-nw"><span class="p4-s">${esc(l.sub.name)}</span><span class="p4-m p4-el">${esc(place)}</span></div><span class="p4-pr"><i style="width:${prog}%"></i></span>${S.next ? `<div class="p4-nx p4-m">Дальше <span class="p4-ink">${esc(S.next.sub.name)}</span> в ${p4T(S.next.time[0])}${roomShort(S.next.room) ? ", каб. " + esc(roomShort(S.next.room)) : ""}</div>` : `<div class="p4-nx p4-m">Это последний урок</div>`}</section>`;
   }
   if(S.next && !S.over){ const l = S.next, mins = p4Min(l.time[0]) - p4Now();
-    return `<section class="p4-cd p4-now"><div class="p4-ch"><b>Скоро</b><span class="p4-r p4-p">через ${mins} мин</span></div><div class="p4-nw"><span class="p4-s">${esc(l.sub.name)}</span><span class="p4-m">${p4T(l.time[0])}${roomShort(l.room) ? " · каб. " + esc(roomShort(l.room)) : ""}</span></div></section>`; }
+    return `<section class="p4-cd p4-now"><div class="p4-ch"><b>Скоро</b><span class="p4-r p4-p">через ${p4Dur(mins)}</span></div><div class="p4-nw"><span class="p4-s">${esc(l.sub.name)}</span><span class="p4-m">${p4T(l.time[0])}${roomShort(l.room) ? " · каб. " + esc(roomShort(l.room)) : ""}</span></div></section>`; }
   const nd = p4NextDay(TODAY); if(!nd) return "";
   const f = lessonsFor(nd)[0];
   return `<section class="p4-cd p4-now"><div class="p4-ch"><b>${S.over ? "Уроки закончились" : S.hol ? "Каникулы" : "Сегодня уроков нет"}</b></div><div class="p4-nx">${diff(nd) === 1 ? "Завтра" : WDL[nd.getDay()]} первый урок <span class="p4-ink">${esc(f.sub.name)}</span> в ${p4T(f.time[0])}</div></section>`;
@@ -26675,9 +26690,9 @@ function p4HomeParentMany(KS){
     let hwT = ""; if(mine){ const nd = p4NextDay(TODAY) || addDays(TODAY, 1), H = HW.filter(h => key(h.dueD) === key(nd)), dn = H.filter(isDone).length; hwT = H.length ? `<div class="p4-khw">${p4Ring(dn, H.length, col)}<span><b>${dn}/${H.length}</b><span class="p4-m">домашка</span></span></div>` : `<div><span class="p4-m">Домашка</span><b>—</b><span class="p4-m">на завтра</span></div>`; }
     else { const N = ((PARD[k.id] || {}).N || []).filter(g => g.date >= addDays(TODAY, -7)).length; hwT = `<div><span class="p4-m">Пропуски</span><b>${N}</b><span class="p4-m">за неделю</span></div>`; }
     const t = mine ? TESTS.find(x => diff(x.d) >= 0 && diff(x.d) <= 7) : null;
-    return `<section class="p4-cd p4-kc"><button type="button" class="p4-kh" style="background:${soft}" data-par-kid="${i}"><span class="p4-av" style="background:${col}">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="p4-mid"><b>${esc(parFirst(k.name))} <span class="p4-m p4-sm p4-n">${esc(k.cls || "")}</span></b><span class="p4-sm" style="color:${col}">${esc(st ? st.t : ((typeof s43New === "function" && s43New(k.id)) ? s43New(k.id) : PARD[k.id] ? "Откройте, чтобы увидеть день" : "Загружаем…"))}</span></span><span class="p4-m p4-go">›</span></button>${tl}
+    return `<section class="p4-cd p4-kc"><button type="button" class="p4-kh" style="background:${soft}" data-par-kid="${i}"><span class="p4-av" style="background:${col}">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="p4-mid"><b>${esc(parFirst(k.name))} <span class="p4-m p4-sm p4-n">${esc(k.cls || "")}</span></b><span class="p4-sm" style="color:${col}">${esc(st ? st.t : (PARD[k.id] ? "Откройте, чтобы увидеть день" : "Загружаем…"))}</span></span><span class="p4-m p4-go">›</span></button>${tl}
       <div class="p4-kt3"><div><span class="p4-m">Средний</span><b>${avg != null ? daL(q) : "—"}</b>${tr != null && Math.abs(tr) >= 0.01 ? `<span class="${tr > 0 ? "p4-up" : "p4-dn"}">${tr > 0 ? "↑" : "↓"} ${Math.abs(tr).toFixed(2).replace(".", ",")}</span>` : `<span class="p4-m">за четверть</span>`}</div><div><span class="p4-m">Новые</span><span class="p4-kgv">${nw.length ? nw.map(g => `<b class="${g.v >= 8 ? "gh" : g.v <= 5 ? "gl" : ""}">${p4Gr(g)}</b>`).join("") : "<b>—</b>"}</span><span class="p4-m">за 2 дня</span></div>${hwT}</div>
-      ${t ? `<div class="p4-kkr">${p4Tag(t)}<span class="p4-mid">${esc(subjName(t.s))}, ${WD[t.d.getDay()]} ${t.d.getDate()} ${MS[t.d.getMonth()]}</span><span class="p4-p p4-sm">${p4Rel(t.d)}</span></div>` : ""}${typeof s43Kid === "function" ? s43Kid(k, i) : ""}</section>`;
+      ${t ? `<div class="p4-kkr">${p4Tag(t)}<span class="p4-mid">${esc(subjName(t.s))}, ${WD[t.d.getDay()]} ${t.d.getDate()} ${MS[t.d.getMonth()]}</span><span class="p4-p p4-sm">${p4Rel(t.d)}</span></div>` : ""}</section>`;
   }).join("");
   return `<div class="p4">${p4Hd(`Мои дети<small>${WDL[TODAY.getDay()].toLowerCase()}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}</small>`)}${cards}${p4AnnCard(parFirst((parKid() || {}).name))}</div>`;
 }
@@ -26781,7 +26796,8 @@ function p4Calc(ST2){
 const P4_ORIG = {};
 function p4Wrap(name, fn){
   const orig = window[name]; if(typeof orig !== "function") return; P4_ORIG[name] = orig;
-  window[name] = function(){ p4Sync(); if(!p4On()) return orig.apply(this, arguments); try { return fn.apply(this, arguments); } catch(e) { try { console.error("pv4", name, e); } catch(_) {} document.documentElement.classList.remove("pv4"); return orig.apply(this, arguments); } };
+  const view = { renderOverview: "overview", renderSchedule: "schedule", renderHomework: "homework", renderGradesRaw: "grades", renderGrades: "grades" }[name] || name;
+  window[name] = function(){ p4Sync(); const c = document.documentElement.classList; if(!p4On()){ c.remove("p4x-" + view); return orig.apply(this, arguments); } try { const r = fn.apply(this, arguments); c.remove("p4x-" + view); return r; } catch(e) { try { console.error("pv4", name, e); } catch(_) {} c.add("p4x-" + view); return orig.apply(this, arguments); } };
 }
 p4Wrap("renderOverview", function(){
   if(CLOSED.overview){ P4_ORIG.renderOverview(); return; }
@@ -26880,11 +26896,12 @@ function s41Ok(){ S41.q = ""; if(S41.left != null){ tgToast(S41.left ? "Объя
 const s41Open = (t, h, f) => { if(document.getElementById("tgm")) tgModal(t, `<div class="s41-w">${h}</div>`, f); };
 const s41Back = `<button type="button" class="tgm-btn" data-s41="home">Назад</button>`;
 async function s41Home(){
-  tgModal("Тариф семьи", `<p class="muted">Загружаю…</p>`); let h;
+  tgModal("Для семьи", `<p class="muted">Загружаю…</p>`); let h;
   try {
     const j = S41.me = await window.yadroApi("plan_me"), nm = id => (j.plans.find(p => p.id === id) || {}).nm || "", can = f => j.can.includes(f), K = ((window.__ydUser || {}).kids || []).filter(k => j.kids.includes(k.id)).map(k => parFirst(k.name)), par = ME_ROLE === "parent";
     const A = [["topics", "Темы", "topics"], ["year", "Динамика за год", "year"], ["report", "Отчёт за четверть", "report"], ["cal", "Семейный календарь", "fcal"], ["ics", "Календарь в телефоне", "ics"], ["adult", "Второй взрослый", "adult2"], ["exam", "Подготовка к ОГЭ и ЕГЭ", "exam"], ["plan", "План повторения", "revplan"]].filter(x => can(x[2]) && (x[0] !== "adult" || (par && !j.second)));
-    h = `<p><b>${esc(j.nm)}</b>${j.until ? ", до " + esc(s41Day(j.until)) : ""}${par && K.length ? ". Дети в подписке: " + esc(K.join(", ")) : ""}${j.other ? ". Второй взрослый: " + esc(j.other) : ""}</p>
+    if(j.pilot) h = `${A.length ? `<div class="s41-b">${A.map(x => `<button type="button" class="tgm-btn" data-s41="${x[0]}">${x[1]}</button>`).join("")}</div>` : ""}${j.other ? `<p class="muted">Второй взрослый: ${esc(j.other)}</p>` : ""}${j.second ? `<div class="s41-b"><button type="button" class="tgm-btn" data-s41-act="leave">Отсоединиться от семьи</button></div>` : ""}${par && !j.second && !j.other ? `<div class="s41-f"><label>Код от второго родителя<input id="s41-c" maxlength="12" autocomplete="off"></label><button type="button" class="tgm-btn" data-s41-act="join">Присоединиться</button></div>` : ""}`;
+    else h = `<p><b>${esc(j.nm)}</b>${j.until ? ", до " + esc(s41Day(j.until)) : ""}${par && K.length ? ". Дети в подписке: " + esc(K.join(", ")) : ""}${j.other ? ". Второй взрослый: " + esc(j.other) : ""}</p>
       ${j.ai.max ? `<p class="muted">Объяснений помощника на сегодня: ${j.ai.left} из ${j.ai.max} на всю семью.</p>` : ""}
       ${A.length ? `<div class="s41-b">${A.map(x => `<button type="button" class="tgm-btn" data-s41="${x[0]}">${x[1]}</button>`).join("")}</div>` : ""}
       <h3 class="s40-h">Всегда бесплатно</h3><p class="muted">Оценки и комментарии, домашка, расписание и замены, контрольные, чаты, учебники, онлайн-уроки, все дети в одном аккаунте.</p>
@@ -26892,7 +26909,7 @@ async function s41Home(){
       ${par ? `<p class="muted">Тариф подключает школа.</p>` : ""}${j.second ? `<div class="s41-b"><button type="button" class="tgm-btn" data-s41-act="leave">Выйти из этой подписки</button></div>` : ""}
       ${par && !j.second && !can("adult2") ? `<div class="s41-f"><label>Код от второго родителя<input id="s41-c" maxlength="12" autocomplete="off"></label><button type="button" class="tgm-btn" data-s41-act="join">Присоединиться</button></div>` : ""}`;
   } catch(e) { h = s41Err(e); }
-  s41Open("Тариф семьи", h);
+  s41Open("Для семьи", h);
 }
 const s41T = (hd, rows) => `<div class="s41-x"><table class="s41-t"><thead><tr>${hd.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const s41Q = () => { const p = PERIODS.find(x => TODAY >= x.s && TODAY <= x.e) || CUR; return p && /^q[1-4]$/.test(p.id) ? p : PERIODS.find(x => /^q[1-4]$/.test(x.id)); };
@@ -26911,11 +26928,11 @@ const S41V = {
       <div class="s41-f"><label>Что<input id="s41-x" maxlength="120" placeholder="Стоматолог"></label><label>Дата<input id="s41-d" type="date" min="${td}" value="${td}"></label><label>Время, если нужно<input id="s41-tm" type="time"></label>${K.length ? `<label>Для кого<select id="s41-k"><option value="">Вся семья</option>${K.map(k => `<option value="${esc(k.id)}">${esc(parFirst(k.name))}</option>`).join("")}</select></label>` : ""}<button type="button" class="tgm-btn pri" data-s41-act="fadd">Добавить</button></div>`];
   },
   async ics(){ return ["Календарь в телефоне", `<p>Телефон сам покажет семейные события и сроки домашки. Скопируйте ссылку и добавьте её в календарь как подписку по адресу (URL).</p><p class="muted">Ссылка личная: кто её знает, видит ваш календарь. Новая ссылка отключает старую.</p><div class="s41-b"><button type="button" class="tgm-btn pri" data-s41-act="ics">${S41.me.ics ? "Создать новую ссылку" : "Создать ссылку"}</button>${S41.me.ics ? `<button type="button" class="tgm-btn" data-s41-act="icsoff">Отключить</button>` : ""}</div>`]; },
-  async adult(){ return ["Второй взрослый", S41.me.other ? `<p>${esc(S41.me.other)}</p><div class="s41-b"><button type="button" class="tgm-btn" data-s41-act="kick">Убрать из подписки</button></div>` : `<p>Создайте код и передайте его второму родителю. Он введёт код в своём аккаунте: Настройки, «Тариф семьи».</p><p class="muted">Детей к аккаунту второго родителя привязывает школа.</p><div class="s41-b"><button type="button" class="tgm-btn pri" data-s41-act="code">Создать код</button></div>`]; },
+  async adult(){ return ["Второй взрослый", S41.me.other ? `<p>${esc(S41.me.other)}</p><div class="s41-b"><button type="button" class="tgm-btn" data-s41-act="kick">Убрать</button></div>` : `<p>Создайте код и передайте его второму родителю. Он введёт код в своём аккаунте: Настройки, «Тариф семьи».</p><p class="muted">Детей к аккаунту второго родителя привязывает школа.</p><div class="s41-b"><button type="button" class="tgm-btn pri" data-s41-act="code">Создать код</button></div>`]; },
   async exam(){ const ids = Object.keys(DATA.subjects).filter(id => DATA.subjects[id].graded !== false); return ["Подготовка к ОГЭ и ЕГЭ", `<div class="s41-f"><label>Экзамен<select id="s41-e"><option>ОГЭ</option><option>ЕГЭ</option></select></label><label>Предмет<select id="s41-s">${ids.map(id => `<option>${esc(subjName(id))}</option>`).join("")}</select></label><label>Тема<input id="s41-tp" maxlength="120" placeholder="Квадратные уравнения"></label><button type="button" class="tgm-btn pri" data-s41-act="exam">Разобрать тему</button></div><div class="s41-o" id="s41-out" aria-live="polite"></div>`]; }
 };
 async function s41Show(v, a){
-  tgModal("Тариф семьи", `<p class="muted">Загружаю…</p>`); let t = "Тариф семьи", h; try { [t, h] = await S41V[v](a); } catch(e) { h = s41Err(e); } s41Open(t, h, s41Back);
+  tgModal("Для семьи", `<p class="muted">Загружаю…</p>`); let t = "Для семьи", h; try { [t, h] = await S41V[v](a); } catch(e) { h = s41Err(e); } s41Open(t, h, s41Back);
 }
 async function s41Exam(btn){
   const g = id => document.getElementById(id), out = g("s41-out"), tp = g("s41-tp").value.trim(), ex = g("s41-e").value, sj = g("s41-s").value; if(!tp){ g("s41-tp").focus(); return; }
@@ -27026,6 +27043,25 @@ document.addEventListener("click", async e => {
 .s43-m,.p4 .s43-m{display:block;margin:4px auto 2px;padding:6px 14px;border:0;background:none;color:var(--pen);font:inherit;font-size:13.5px;cursor:pointer;border-radius:14px}
 .s43-k{padding:0 14px 8px}.s43-k .s43-d{margin:0}
 .s43-i:focus-visible,.s43-r:focus-visible,.s43-m:focus-visible,.s43-h:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:10px}
+.s43-w{display:flex;align-items:center;gap:9px;margin:0 0 2px;font-size:15.5px;font-variation-settings:"wght" 520}
+.s43-w>i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.s43-w svg{width:17px;height:17px}
+.s43-w>small,.s43-w>button{margin-left:auto;font-size:13px;color:var(--muted);font-variation-settings:"wght" 400}.s43-w>button{border:0;background:none;color:var(--pen)!important;font-family:inherit;cursor:pointer;padding:4px 0}
+.s43-hb{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 0;min-height:26px;align-content:center}.s43-hb i{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--c,#2F74C4) 55%,transparent);display:grid;place-items:center;color:#fff}.s43-hb i.on{background:var(--c,#2F74C4);box-shadow:none}.s43-hb svg{width:13px;height:13px}
+.s43-x{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;padding:10px 10px 0}
+.s43-x>button,.s43-n{display:block;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.s43-x>button,.p4 .s43-x>button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;padding:8px 12px 9px;background:color-mix(in srgb,var(--c) 11%,transparent)}
+.s43-x em{display:block;font-style:normal;font-size:12.5px;line-height:16px;color:color-mix(in srgb,var(--c) 72%,var(--ink))}
+.s43-x .v{display:flex;align-items:baseline;gap:7px;font-size:25px;line-height:30px;font-variation-settings:"wght" 580}.s43-x .v small{font-size:12.5px;font-variation-settings:"wght" 420}
+.s43-x p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:5px 0 0;font-size:12.5px;line-height:16px;color:var(--muted)}
+.s43-cs{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:4px}.s43-cs i{flex:1;max-width:14px;border-radius:3px;background:var(--good)}.s43-cs i.m{background:#D9A23B}.s43-cs i.l{background:#D9622B}
+.s43-n,.p4 .s43-n{padding:10px 14px 12px;background:none;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.s43-n>span{display:grid;justify-items:center;gap:1px;font-size:12px;line-height:15px;color:var(--muted)}.s43-n b{font-size:22px;line-height:26px;color:var(--ink);font-variation-settings:"wght" 580}.s43-n b.gh{color:var(--good)}.s43-n b.gl{color:#D9622B}.s43-n sub{font-size:11px;vertical-align:-3px}
+.s43-n>em{align-self:center;line-height:16px;font-style:normal;font-size:13px;color:var(--muted)}
+.s43-q{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 14px;padding:9px 0 11px;border-top:1px solid var(--line);font-size:13px;line-height:18px}.s43-q span{display:inline-flex;align-items:center;gap:6px;color:var(--c)}.s43-q svg{width:16px;height:16px}.s43-q b{font-variation-settings:"wght" 600}
+.s43-kc{padding:0!important;overflow:hidden}.s43-kc .p4-kh{padding:10px 14px}
+.s43-gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}.s43-gd .panel{margin:0}
+.s43-kc .p4-kh{display:flex;align-items:center;gap:12px;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.s43-kc .p4-av{border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;width:36px!important;height:36px!important}.s43-kc .p4-mid{min-width:0;flex:1}.s43-kc .p4-mid>span{display:block;font-size:13px}
+.s43-kc button:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
 .s43-p{padding:16px 20px}.s43-h{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0 0 12px}
 .s43-h b{display:block;font-size:18px;font-weight:inherit;font-variation-settings:"wght" 540}.s43-h small{color:var(--muted);font-size:13.5px}.s43-h>i{margin-left:auto;font-style:normal;color:var(--muted);font-size:22px}
 .s43-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.s43-c h3{margin:0 0 2px;font-size:14.5px;font-weight:inherit;font-variation-settings:"wght" 540}.s43-c h3:not(:first-child){margin-top:14px}
@@ -27075,12 +27111,6 @@ function s43Items(F, i, live){
   return out.sort((a, b) => b.day.localeCompare(a.day) || a.o - b.o);
 }
 const s43Day = d => { const n = diff(s43D(d)), x = s43D(d); return n === -1 ? "Вчера" : `${WDL[x.getDay()]}, ${x.getDate()} ${MG[x.getMonth()]}`; };
-function s43List(I, past){
-  const T = I.filter(x => x.day === S43.j.today); let h = T.length ? T.map(x => x.h).join("") : `<p class="s43-0">Сегодня пока ничего нового.</p>`;
-  if(past){ const lim = isoDate(addDays(s43D(S43.j.today), -3)); let d = ""; I.filter(x => x.day < S43.j.today && x.day >= lim).slice(0, 8).forEach(x => { if(x.day !== d){ d = x.day; h += `<p class="s43-d">${s43Day(d)}</p>`; } h += x.h; }); }
-  return h;
-}
-
 /* предметы четверти: средневзвешенный, как изменился за 2 недели, что нужно до следующей оценки. Считается по оценкам самого ребёнка */
 function s43Stats(k, i){
   const by = {}, mine = i === PK.i && Object.keys(ALLG).some(s => (ALLG[s] || []).length);
@@ -27105,28 +27135,74 @@ function s43Subj(k, i, n){
 /* пробелы по темам приходят, только если их даёт тариф: иначе просто ничего нет */
 const s43Gaps = F => (F.gaps || []).map(g => `<div class="s43-r" style="cursor:default"><span class="s43-t"><b>${esc(g.topic)}</b><small>${esc(s43Name(F, g.s))}, ${p4Plural(g.n, ["оценка", "оценки", "оценок"])}</small></span><span></span><span class="s43-a">${da(g.avg, null)}</span></div>`).join("");
 
-/* телефон, экран одного ребёнка: лента и предметы вместо карточки «Новые оценки» */
-{ const was = p4NewGrades; p4NewGrades = function(nm){
-  s43Load(); const k = parKid(), F = k && p4Role() === "parent" && s43Of(k.id); if(!F) return was.apply(this, arguments);
-  const i = Math.max(0, parKids().indexOf(k)), card = (t, x, h) => `<section class="p4-cd"><div class="p4-ch"><b>${t}</b>${x}</div>${h}</section>`, gaps = s43Gaps(F);
-  return card("Что нового", `<span class="p4-m">сегодня</span>`, s43List(s43Items(F, i, true), true))
-    + card("Предметы", `<span class="p4-m">средний за четверть</span><button type="button" class="p4-r p4-p p4-lnk" data-go="grades">Оценки</button>`, s43Subj(k, i, 4)) + (gaps ? card("Повторить темы", "", gaps) : ""); }; }
-/* телефон, «Мои дети»: сегодняшнее каждого ребёнка внутри его карточки */
-function s43Kid(k, i){
-  s43Load(); const F = s43Of(k.id); if(!F) return ""; const T = s43Items(F, i).filter(x => x.day === S43.j.today), S = s43Stats(k, i).map(s => ({ s, p: planUp(s) })).filter(x => x.p && x.p.k === 1).sort((a, b) => a.p.gap - b.p.gap)[0];
-  return `<div class="s43-k"><p class="s43-d">Что нового сегодня</p>${T.length ? T.slice(0, 4).map(x => x.h).join("") : `<p class="s43-0">Пока ничего.</p>`}${T.length > 4 ? `<button type="button" class="s43-m" data-par-kid="${i}">Ещё ${T.length - 4}</button>` : ""}${S ? `<p class="s43-d" style="margin:6px 0 4px">Ближе всего к порогу: ${esc(s43Low(S.s.name))}, ${da(S.s.avg, S.s.avg5)}. ${esc(s43Hint(S.s))}.</p>` : ""}</div>`;
+/* виджеты: у каждого вида новостей свой блок, цвет и значок */
+const S43_IC = { gr: p4S('<path d="M12 4l2.4 5 5.6.8-4 3.9 1 5.500-5-2.700-5 2.700 1-5.500-4-3.9 5.600-.800z"/>'), abs: p4S('<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>', 2), subj: p4S('<path d="M5 19v-6M12 19V5M19 19v-9"/>', 2.4), top: p4S('<path d="M12 8v5M12 16.5v.01"/><path d="M12 3.5 21 19.5H3z"/>') };
+const S43_C = { gr: "#2E8B57", abs: "#D64550", ch: "#C2701C", hw: "#2F74C4", msg: "#8A5BC7", subj: "#2E8B57", top: "#C2701C" };
+const s43H = (c, ic, t, x) => `<h2 class="s43-w" style="--c:${c}"><i aria-hidden="true">${ic}</i>${t}${x || ""}</h2>`;
+const s43Box = (h, c) => p4On() ? `<section class="p4-cd">${h}</section>` : `<section class="panel s43-p">${h}</section>`;
+/* домашка квадратиками: закрашен — ученик отметил «сделано» */
+const s43Bl = (d, n) => `<span class="s43-hb" role="img" aria-label="Сделано ${d} из ${n}">${Array.from({ length: Math.min(n, 12) }, (_, i) => `<i class="${i < d ? "on" : ""}">${i < d ? P4I.ok : ""}</i>`).join("")}</span>`;
+const s43Due = F => { const L = (F.due && F.due.items) || []; return { n: L.length, d: L.filter(x => x.done).length, w: F.due ? s43When(s43D(F.due.d)) : "завтра", L }; };
+const s43DueT = u => !u.n ? "не задано" : u.d === u.n ? "всё сделано" : `сделано ${u.d} из ${u.n}`;
+/* блоки одного ребёнка. past — показывать и три прошлых дня */
+function s43Blocks(F, i, live){
+  const I = s43Items(F, i, live), lim = isoDate(addDays(s43D(S43.j.today), -3)), T = S43.j.today, out = {}, all = `<button type="button" data-s43-go="grades" data-s43-kid="${i}">Все</button>`;
+  const by = (o, past) => { let d = "", h = ""; I.filter(x => x.o === o && (past ? x.day >= lim : x.day === T)).slice(0, 8).forEach(x => { if(past && x.day !== d){ d = x.day; h += `<p class="s43-d">${d === T ? "Сегодня" : s43Day(d)}</p>`; } h += x.h; }); return h; };
+  const ab = by(1), gr = by(2, true), ch = I.filter(x => x.o === 3).map(x => x.h).join(""), hw = by(4, true), ms = I.filter(x => x.o === 5).map(x => x.h).join(""), u = s43Due(F);
+  if(ab) out.abs = s43Box(s43H(S43_C.abs, S43_IC.abs, "Пропуски сегодня") + ab);
+  out.gr = s43Box(s43H(S43_C.gr, S43_IC.gr, "Новые оценки", all) + (gr || `<p class="s43-0">За последние дни новых оценок нет.</p>`));
+  if(ch) out.ch = s43Box(s43H(S43_C.ch, S43_SW, "Изменения в расписании") + ch);
+  out.hw = s43Box(s43H(S43_C.hw, P4I.bk, u.n ? "Домашка на " + u.w : "Домашка", `<small>${s43DueT(u)}</small>`) + (u.n ? `<div style="--c:${S43_C.hw};margin:6px 0 4px">${s43Bl(u.d, u.n)}</div><div>${u.L.map(x => `<div class="p4-pdl ${x.done ? "dn" : ""}"><span class="p4-pdk">${x.done ? P4I.ok : ""}</span>${esc(s43Name(F, x.s))}</div>`).join("")}</div><button type="button" class="s43-m" data-s43-go="homework" data-s43-kid="${i}">Открыть задания</button>` : hw || `<p class="s43-0">На ближайшие дни ничего не задано.</p>`));
+  if(ms) out.ms = s43Box(s43H(S43_C.msg, P4I.msg, "Сообщения") + ms);
+  const g = s43Gaps(F); if(g) out.top = s43Box(s43H(S43_C.top, S43_IC.top, "Повторить темы") + g);
+  return out;
 }
-const s43New = id => { const F = s43Of(id), n = F ? s43Items(F, -1).filter(x => x.day === S43.j.today).length : 0; return !F ? "" : n ? "Новостей сегодня: " + n : "Сегодня пока без новостей"; };
-function s43Dm(){ const M = s43On() && parKids().length > 1 ? S43.j.msgs.filter(x => !x.cls || !S43.j.kids.some(k => k.cls === x.cls)) : []; return M.map(x => s43Msg(x, PK.i).h).join(""); }
-{ const was = p4HomeParentMany; p4HomeParentMany = function(){ const h = was.apply(this, arguments), m = s43Dm(), i = h.lastIndexOf("</div>"); return m ? h.slice(0, i) + `<section class="p4-cd"><div class="p4-ch"><b>Личные сообщения</b></div>${m}</section>` + h.slice(i) : h; }; }
+const s43SubjBox = (k, i, n) => s43Box(s43H(S43_C.subj, S43_IC.subj, "Предметы", `<small>средний за четверть</small>`) + s43Subj(k, i, n));
 
-/* компьютер: у каждого ребёнка слева лента, справа предметы */
+/* телефон, экран одного ребёнка */
+{ const was = p4HomeParentOne; p4HomeParentOne = function(k){
+  s43Load(); const F = k && p4Role() === "parent" && s43Of(k.id); if(!F) return was.apply(this, arguments);
+  const i = Math.max(0, parKids().indexOf(k)), nm = parFirst(k.name), S = p4TodayState(), B = s43Blocks(F, i, true), last = S.L[S.L.length - 1];
+  const sub = `${k.cls ? esc(k.cls) + " · " : ""}${S.L.length ? "сегодня " + p4Plural(S.L.length, ["урок", "урока", "уроков"]) + ", до " + p4T(last.time[1]) : "сегодня уроков нет"}`;
+  const hd = parKids().length > 1 ? `<div class="p4-hd"><button type="button" class="p4-ic" data-par-back aria-label="Все дети">${P4I.l}</button><h1>${esc(nm)}<small>${sub}</small></h1><button type="button" class="p4-ic" data-go="profile" aria-label="Профиль">${P4I.u}</button></div>` : p4Hd(`${esc(nm)}<small>${sub}</small>`);
+  return `<div class="p4">${hd}${p4NowCard(S, nm)}${B.abs || ""}${B.gr}${B.ch || ""}${B.hw}${p4TestCard()}${s43SubjBox(k, i, 4)}${B.top || ""}${B.ms || ""}</div>`; }; }
+
+/* короткая карточка ребёнка: средний, домашка, новые оценки и только важное за сегодня. Остальное — по нажатию */
+const s43Lv = s => { const v = s.avg / TOP(); return v < .55 ? "l" : v < .75 ? "m" : ""; };
+function s43DayT(k, F, i){
+  const L = holidayOf(TODAY) ? [] : F.day || [], m = p4Now(); if(!L.length) return holidayOf(TODAY) ? "Каникулы" : "Сегодня уроков нет";
+  const R = L.map(l => { const t = l.t.split("-"); return { s: l.s, a: p4Min(t[0]), b: p4Min(t[1]), e: t[1] }; }).filter(x => x.a != null && x.b != null); if(!R.length) return p4Plural(L.length, ["урок", "урока", "уроков"]) + " сегодня";
+  const cur = R.find(x => m >= x.a && m < x.b), last = R.reduce((a, x) => x.b > a.b ? x : a), first = R.reduce((a, x) => x.a < a.a ? x : a);
+  return cur ? `Сейчас ${s43Low(s43Name(F, cur.s))}, уроки до ${p4T(last.e)}` : m >= last.b ? "Уроки закончились" : m < first.a ? `${p4Plural(R.length, ["урок", "урока", "уроков"])}, с ${p4T(F.day[0].t.split("-")[0])} до ${p4T(last.e)}` : `Перемена, уроки до ${p4T(last.e)}`;
+}
+function s43Card(k, i){
+  const F = s43Of(k.id), col = P4_COL[i % P4_COL.length], S = s43Stats(k, i), G = [].concat(...S.map(s => s.grades)), P = G.filter(g => g.date < addDays(TODAY, -14)), T = S43.j.today, u = s43Due(F), low = S[0];
+  const tr = P.length && P.length < G.length ? { d: ppAvg(G) - ppAvg(P), d5: avg5(G) - avg5(P) } : null, lvl = G.length ? s43Lv({ avg: ppAvg(G) }) : "", ca = lvl === "l" ? "#D9622B" : lvl === "m" ? "#C08A1E" : "#2E8B57";
+  const ng = F.grades.filter(g => g.day >= isoDate(addDays(s43D(T), -1))).slice(0, 5), ab = F.abs.filter(a => a.day === T), ms = S43.j.msgs.filter(x => x.cls && x.cls === F.cls && x.unread), dy = F.ch.filter(c => diff(s43D(c.d)) <= 1), q = [];
+  if(ab.length) q.push(`<span style="--c:${S43_C.abs}">${S43_IC.abs}<span>Пропуск: ${esc([...new Set(ab.map(a => s43Low(s43Name(F, a.s))))].join(", "))}</span></span>`);
+  if(dy.length) q.push(`<span style="--c:${S43_C.ch}">${S43_SW}${p4Plural(dy.length, ["замена", "замены", "замен"])}</span>`);
+  if(ms.length) q.push(`<span style="--c:${S43_C.msg}">${P4I.msg}Сообщение в чате класса</span>`);
+  const SS = S.slice().sort((a, b) => a.name.localeCompare(b.name, "ru")).slice(0, 12), h = s => Math.max(18, Math.round(s.avg / TOP() * 100));
+  return `<section class="${p4On() ? "p4-cd" : "panel"} s43-kc"><button type="button" class="p4-kh" style="background:${col}1A" data-par-kid="${i}"><span class="p4-av" style="background:${col}">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="p4-mid"><b>${esc(parFirst(k.name))} <small class="p4-m p4-n">${esc(k.cls || "")}</small></b><span>${esc(s43DayT(k, F, i))}</span></span><span class="p4-m p4-go">›</span></button>
+    <div class="s43-x"><button type="button" style="--c:${ca}" data-s43-go="grades" data-s43-kid="${i}"><em>Средний балл</em><span class="v">${G.length ? daL(G) : "—"}${s43Tr(tr)}</span>${SS.length > 1 ? `<span class="s43-cs" aria-hidden="true">${SS.map(s => `<i class="${s43Lv(s)}" style="height:${h(s)}%"></i>`).join("")}</span>` : ""}<p>${low ? `ниже всего ${da(low.avg, low.avg5)}, ${esc(s43Low(low.name))}` : "оценок пока нет"}</p></button>
+      <button type="button" style="--c:#2F74C4" data-s43-go="homework" data-s43-kid="${i}"><em>Домашка на ${u.n ? u.w : "завтра"}</em>${u.n ? `<span class="v">${u.d}<small>из ${u.n}</small></span>${s43Bl(u.d, u.n)}` : `<span class="v">—</span>`}<p>${s43DueT(u).replace(/^сделано .*/, u.d ? "осталось " + (u.n - u.d) : "ещё не начато")}</p></button></div>
+    <button type="button" class="s43-n" data-par-kid="${i}" aria-label="Новые оценки, открыть">${ng.length ? `<em>Новые<br>оценки</em>` + ng.map(g => `<span><b class="${g.v >= 8 ? "gh" : g.v <= 5 ? "gl" : ""}">${p4Gr({ v: g.v, w: (KIND[g.k] || KIND[""]).w })}</b>${esc(s43Low(s43Name(F, g.s)).split(" ")[0].slice(0, 11))}</span>`).join("") : `<em>Новых оценок за два дня нет</em>`}</button>${q.length ? `<div class="s43-q">${q.join("")}</div>` : ""}</section>`;
+}
+function s43Dm(){ const M = s43On() && parKids().length > 1 ? S43.j.msgs.filter(x => !x.cls || !S43.j.kids.some(k => k.cls === x.cls)) : []; return M.length ? s43Box(s43H(S43_C.msg, P4I.msg, "Личные сообщения") + M.map(x => s43Msg(x, PK.i).h).join("")) : ""; }
+{ const was = p4HomeParentMany; p4HomeParentMany = function(KS){
+  s43Load(); if(!s43On() || !KS.every(k => s43Of(k.id))) return was.apply(this, arguments);
+  return `<div class="p4">${p4Hd(`Мои дети<small>${WDL[TODAY.getDay()].toLowerCase()}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}</small>`)}${KS.map(s43Card).join("")}${s43Dm()}</div>`; }; }
+
+/* компьютер: несколько детей — короткие карточки, один ребёнок — отдельные блоки */
+const s43Cols = (B, a, b) => `<div class="s43-gd"><div class="par-home">${a.map(x => B[x] || "").join("")}</div><div class="par-home">${b.map(x => B[x] || "").join("")}</div></div>`;
 { const was = parHomeHtml; parHomeHtml = function(KS, ann){
-  s43Load(); if(!s43On() || !KS.length || !KS.every(k => s43Of(k.id))) return was.apply(this, arguments);
-  const dm = s43Dm();
-  return `${ovAlertHtml()}<div class="par-home">${KS.map((k, i) => { const F = s43Of(k.id), gaps = s43Gaps(F), P = [].concat(...s43Stats(k, i).map(s => s.grades));
-    return `<section class="panel s43-p"><button type="button" class="s43-h" data-par-kid="${i}"><span class="prof-ava pp-ka" aria-hidden="true">${esc((parFirst(k.name)[0] || "?").toUpperCase())}</span><span><b>${esc(ppShort(k.name) || "Ребёнок")}</b><small>${[k.cls, P.length ? "средний за четверть " + daL(P) : ""].filter(Boolean).map(esc).join(" · ")}</small></span><i aria-hidden="true">›</i></button>
-      <div class="s43-c"><div><h3>Что нового сегодня</h3>${s43List(s43Items(F, i), true)}</div><div><h3>Предметы</h3>${s43Subj(k, i, 5)}${gaps ? `<h3>Повторить темы</h3>${gaps}` : ""}</div></div></section>`; }).join("")}${dm ? `<section class="panel s43-p"><div class="s43-c" style="display:block"><h3>Личные сообщения</h3>${dm}</div></section>` : ""}${annGet().on ? ann || "" : ""}</div>`; }; }
+  s43Load(); if(!s43On() || !KS.length || !KS.every(k => s43Of(k.id))) return was.apply(this, arguments); const an = annGet().on ? ann || "" : "";
+  if(KS.length > 1) return `${ovAlertHtml()}<div class="par-home"><div class="s43-gd">${KS.map(s43Card).join("")}</div>${s43Dm()}${an}</div>`;
+  const B = s43Blocks(s43Of(KS[0].id), 0); B.sj = s43SubjBox(KS[0], 0, 6);
+  return `${ovAlertHtml()}<div class="par-home">${an}${s43Cols(B, ["abs", "gr", "ch", "ms"], ["hw", "sj", "top"])}</div>`; }; }
+{ const was = parKidHtml; parKidHtml = function(){
+  const h = was.apply(this, arguments), k = parKid(), F = k && s43Of(k.id); if(!F) return h; const B = s43Blocks(F, PK.i);
+  return `<div class="par-home">${h}${s43Cols(B, ["abs", "gr", "ch"], ["hw", "top", "ms"])}</div>`; }; }
 
 document.addEventListener("click", e => {
   const g = s => e.target.closest && e.target.closest(s); let b;
