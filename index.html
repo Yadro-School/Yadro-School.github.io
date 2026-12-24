@@ -6143,6 +6143,8 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       '#yd-login.v4.v4n .br,#yd-login.v4.v4n #yd-h,#yd-login.v4.v4n #yd-sub{display:none}#yd-login.v4.v4n .c{text-align:left}#yd-login.v4 h2.v4nh{margin:0 0 12px;font:500 36px/1.12 Inter,system-ui,sans-serif;letter-spacing:-.03em}#yd-login.v4.v4n .c p.v4np{margin:0 0 30px;font-size:16px}' +
       '#yd-login.v4 .v4rl{list-style:none;margin:0 0 34px;padding:0}#yd-login.v4 .v4rl li{position:relative;display:flex;gap:16px;padding-bottom:22px}#yd-login.v4 .v4rl li:last-child{padding:0}#yd-login.v4 .v4rl li:not(:last-child)::before{content:"";position:absolute;left:13px;top:34px;bottom:6px;width:2px;border-radius:1px;background:var(--ln)}' +
       '#yd-login.v4 .v4rl i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--pn);color:var(--on);font:600 14px Inter,system-ui,sans-serif}#yd-login.v4 .v4rl span{padding-top:3px;font-size:14.5px;line-height:1.4;color:var(--mt)}#yd-login.v4 .v4rl b{display:block;margin-bottom:3px;font-size:16.5px;line-height:22px;font-weight:600;color:var(--ik)}' +
+      /* сборка 757: экран «Начнём работу в январе 2027» */
+      '#yd-login.v4.v4z{grid-template-columns:minmax(0,720px)}#yd-login.v4.v4z .br{margin-bottom:44px}#yd-login.v4.v4z .c #yd-h{display:block;margin:0;font:500 clamp(38px,6.4vw,76px)/1.06 Inter,system-ui,sans-serif;letter-spacing:-.04em;text-wrap:balance}#yd-login.v4.v4z #yd-h span{display:block;color:var(--pt)}#yd-login.v4.v4z #yd-sub{display:none}#yd-login.v4.v4z p.v4zp{max-width:400px;margin:26px auto 0;font-size:18px;line-height:1.45}#yd-login.v4.v4z .c:not(.v1) .ft{margin:22px 0 0;font-size:15px}#yd-login.v4.v4z .ft a{padding:10px 12px;font-weight:500}' +
       '@media(max-width:600px){#yd-login.v4{padding:calc(70px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom))}#yd-login.v4 a.wh,#yd-login.v4.dk a.wh{top:calc(14px + env(safe-area-inset-top));right:14px}#yd-login.v4.v4s{grid-template-rows:1fr auto 1fr auto;align-content:stretch}#yd-login.v4.v4s .br{grid-row:2;font-size:clamp(46px,16vw,64px)}#yd-login.v4.v4s .v4bs{grid-row:3;align-self:start}#yd-login.v4.v4s .c{grid-row:4}#yd-login.v4 h2.v4nh{font-size:32px}}' +
       '@media(max-height:560px){#yd-login.v4.v4s .br{font-size:40px}#yd-login.v4.v4s .br svg{width:42px;height:42px}#yd-login.v4.v4s .v4bs{margin-bottom:18px}}' +
       '</style>' +
@@ -6252,6 +6254,9 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
     return stop;
   }
   /* Вход: первый раз — только по приглашению (ссылка или код от администратора); потом — привязанными способами (ключ доступа, почта, Яндекс ID) */
+  /* сборка 757: пока платформа не открыта, вместо окна входа — «Начнём работу в январе 2027» (владелец 24.12). УБРАТЬ В ЯНВАРЕ: SOON = false.
+     Обычный вход команде: yadro-ed.ru/?login=1. Кто уже вошёл, ссылки-приглашения (?reg=, ?invite=1), почта владельца (?mail=1) и приложение (/app/) — как раньше */
+  var SOON = true;
   function loginUI(startAt){
     /* страница о платформе — только на обычном входе: не на втором шаге администратора, не при возврате от Яндекса и не под анкетой по ссылке */
     /* сборка 688: страница о платформе живёт на about.yadro-ed.ru (решение владельца 04.12 «два сайта»); здесь — только окно входа.
@@ -6267,12 +6272,21 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
        ключа нет — главное поле почты и «Прислать код», а кнопка ключа ниже (ключ мог прийти с другого устройства через iCloud) */
     var card = el.querySelector(".c"), h1 = el.querySelector("#yd-h");
     var V4 = el.classList.contains("v4");
-    function v1(on, fid){ card.classList.toggle("v1", !!on); el.classList.toggle("v4s", V4 && !!on); el.classList.remove("v4n"); if(!on) h1.textContent = "Ядро";
+    function v1(on, fid){ card.classList.toggle("v1", !!on); el.classList.toggle("v4s", V4 && !!on); el.classList.remove("v4n", "v4z"); if(!on) h1.textContent = "Ядро";
       var f = card.querySelector(":scope > .fid"); if(f) f.remove();
       if(on && fid){ f = document.createElement("span"); f.className = "fid"; f.innerHTML = FID; card.insertBefore(f, h1); } }
     var FID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5H5.5a2 2 0 0 0-2 2V7M17 3.5h1.5a2 2 0 0 1 2 2V7M7 20.5H5.5a2 2 0 0 1-2-2V17M17 20.5h1.5a2 2 0 0 0 2-2V17M9 9v1.2M15 9v1.2M12 9v4h-1M9.2 15.5a4 4 0 0 0 5.6 0"/></svg>';
     var PKBTN = IOS ? "Войти по Face ID" : PKD === "Android" ? "Войти по отпечатку" : PKD === "Windows" ? "Войти по Windows Hello" : PKD === "Mac" ? "Войти по Touch ID" : "Войти с ключом доступа";
+    var soon = SOON && !startAt && V4 && !/[?&](login|mail)=1/.test(location.search) && !/^\/app(\/|$)/.test(location.pathname);
+    function stepSoon(){
+      v1(false); el.classList.add("v4z"); sub.textContent = "";
+      h1.innerHTML = 'Начнём работу <span>в январе 2027</span>';
+      body.innerHTML = '<p class="v4zp">Готовим электронный дневник к\u00a0запуску. Вход откроется здесь же.</p>';
+      var hp = el.querySelector("#yd-help"), ask = function(){ if(typeof ydSupport === "function") ydSupport({ topic: "Другое" }); };
+      hp.textContent = "Написать нам"; hp.onclick = ask; hp.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); ask(); } };
+    }
     function stepStart(note){
+      if(soon && !note){ stepSoon(); return; }
       var pkShow = pkOk && !PKW, here = false;
       /* сборка 700: один вид входа во всех браузерах (владелец 05.12). Где Face ID не работает (Яндекс Браузер, встроенный браузер приложения) —
          кнопка та же, а по нажатию под ней короткая подсказка «Открыть в Safari» */
@@ -17264,7 +17278,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "756";
+const BUILD = "757";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
