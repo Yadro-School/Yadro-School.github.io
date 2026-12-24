@@ -3660,8 +3660,6 @@ td.jr-abs{background:color-mix(in srgb,var(--pen) 24%,transparent)!important;box
 .hb-r.z .hb-n{color:var(--muted);font-weight:500}
 .hb-c{margin:8px 0 0;font-size:12px;color:var(--muted)}.hb-c b{color:var(--ink)}
 .jr-dist{min-height:0;justify-content:flex-start}
-/* журнал: только он тянется на всю ширину */
-@media(min-width:1480px){html[data-view=journal] .wrap{max-width:none;margin-left:max(0px,calc((100% - 1440px) / 2));margin-right:0;padding-right:28px}}
 
 /* имя: полностью, если влезает; иначе фамилия + инициалы */
 .jr-nm{container-type:normal}
@@ -12141,7 +12139,7 @@ function permPush(){
   PERM.t = setTimeout(() => { const at = Date.now(); DB.doc("cfg/perm").set({ perm: ADM.perm, at }).then(() => { PERM.at = at; }).catch(e => { try { tgToast("Права не сохранились на сервере: " + (e.message || "ошибка")); } catch(_) {} }); }, 1200);
 }
 const lvOf = res => { const r = permRole(); return r ? ADM.perm[r].res[res] || "n" : "f"; };
-const vaOk = res => res === "auth" ? !window.__ydUser : !permRole() || (res === "overview" || res === "settings" || res === "auth") || lvOf(res) !== "n";
+const vaOk = res => res === "mtd" ? !permRole() || lvOf("subs") !== "n" : res === "auth" ? !window.__ydUser : !permRole() || (res === "overview" || res === "settings" || res === "auth") || lvOf(res) !== "n";
 let VA_SIG = "";
 function vaApply(){
   document.querySelectorAll(".tab[data-tab]").forEach(b => {
@@ -17266,7 +17264,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "754";
+const BUILD = "755";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -27878,17 +27876,14 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
 
   /* кому новый профиль: свой профиль ученика; администратор видит экран ученика */
   function on(){
-    try { if(typeof stfOn === "function" && stfOn()) return false; } catch(_) {}
-    try { if(typeof VA !== "undefined" && VA && VA.role) return false; } catch(_) {}
-    let r = ""; try { r = typeof p4Role === "function" ? p4Role() : (typeof ME_ROLE !== "undefined" ? ME_ROLE : ""); } catch(_) {}
-    return !r || r === "student" || r === "admin";
+    return true;   // сборка 755: один профиль у всех ролей
   }
   const lyc = () => { try { return MON.length > 0; } catch(_) { return false; } };
   const U = () => window.__ydUser || null;
-  const pv = () => (typeof PED !== "undefined" && PED.v) || {};
-  const nameOf = () => pv().name || DATA.studentName || (typeof PROF !== "undefined" && PROF.me && PROF.me.name) || (U() && U().name) || "Ученик";
+  const pv = () => isVA() ? {} : (typeof PED !== "undefined" && PED.v) || {};
+  const nameOf = () => (isVA() && whoAmI().name) || pv().name || DATA.studentName || (typeof PROF !== "undefined" && PROF.me && PROF.me.name) || (U() && U().name) || "Ученик";
   const clsOf = () => { try { return myCls(); } catch(_) { return ""; } };
-  const avaOk = () => window.__ydAva && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(window.__ydAva);
+  const avaOk = () => !isVA() && window.__ydAva && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(window.__ydAva);
   const ava = (x = "") => `<span class="pf3-ava" ${x}>${avaOk() ? `<img alt="" src="${window.__ydAva}">` : E((nameOf()[0] || "У").toUpperCase())}</span>`;
   const row = (a, t, s, ic) => `<button type="button" class="pf3-r" ${a}>${ic ? `<span class="pf3-ic">${ic}</span>` : ""}<span>${t}${s ? `<small>${s}</small>` : ""}</span>${I.r}</button>`;
   const line = (t, s, r, c = "") => `<div class="pf3-r ${c}"><span>${t}${s ? `<small>${s}</small>` : ""}</span>${r}</div>`;
@@ -27926,6 +27921,47 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
   const books = () => { const X = LBX(); let L = [{ id: "mat-alg8", title: "Алгебра · Квадратные уравнения", subj: "Алгебра", by: "Материал платформы" }, ...(X.books || [])]; const last = X.last && L.find(b => b.id === X.last.id); if(last) L = [last, ...L.filter(b => b !== last)]; return L.slice(0, 3); };
   const head = () => { try { const c = CHATS().find(x => !x.bot && x.kind !== "group" && /классн|руковод/i.test(x.sub || "")); return c ? c.name : ""; } catch(_) { return ""; } };
 
+  /* сборка 755: тот же профиль у родителя и сотрудников; при «смотреть глазами» — без изменения данных */
+  const roleOf = () => { try { return (typeof p4Role === "function" ? p4Role() : ME_ROLE) || ""; } catch(_) { return ""; } };
+  const isVA = () => { try { return !!VA.role; } catch(_) { return false; } };
+  const staff = () => { try { return stfOn(); } catch(_) { return false; } };
+  const own = () => { const r = roleOf(); return !isVA() && !staff() && r !== "parent"; };
+  const UCH = ["ученик", "ученика", "учеников"], many = (n, f) => n + " " + plural(n, f);
+  const whoAmI = () => { if(staff()){ const m = stfMe(); return { name: m.name, sub: m.RN }; }
+    if(roleOf() === "parent"){ const u = isVA() && VA.uid ? vaUser(VA.uid) : null; return { name: (isVA() ? u && u.name : ME_INFO && ME_INFO.name) || "Родитель", sub: "Родитель" }; }
+    if(isVA()){ const u = vaFindStud(VA.uid); return { name: (u && u.name) || DATA.studentName || "Ученик", sub: clsOf() }; }
+    return { name: nameOf(), sub: clsOf() }; };
+  const hero = (w, sub) => `<section class="pf3-c pf3-hero"><span class="pf3-ava">${!isVA() && avaOk() ? `<img alt="" src="${window.__ydAva}">` : E((w.name[0] || "?").toUpperCase())}</span><div class="pf3-id"><h1>${E(w.name)}</h1><p>${E(sub)}</p></div>
+      <div class="pf3-act"><button type="button" class="pf3-b" data-go="library">Библиотека</button><button type="button" class="pf3-b" data-pf3="go" data-v="settings">${I.set}Настройки</button></div></section>`;
+  const nums = L => `<section class="pf3-c pf3-ns" style="--n:${L.length}">${L.map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join("")}</section>`;
+  const kidsOf = () => { const k = parKids(); if(k.length) return k; const u = vaKid(VA.uid) || ADM.users.find(x => x.id === "u1"); return [{ id: (u && u.id) || "u1", name: (u && u.name) || DATA.studentName || "Ребёнок", cls: (u && u.v && u.v.cls) || "" }]; };
+  function parentProfile(){
+    const w = whoAmI(), KS = kidsOf(), T = new Map();
+    for(let i = 0; i < 7; i++) lessonsFor(addDays(mondayOf(TODAY), i)).forEach(l => String(l.teacher || "").split("/").map(x => x.trim()).filter(Boolean).forEach(t => { if(!T.has(t)) T.set(t, new Set()); T.get(t).add(l.sub.name); }));
+    const hd = head(), k0 = KS[PK.i] || KS[0];
+    const kid = (k, i) => { const St = s43Stats(k, i), G = [].concat(...St.map(s => s.grades)), L = G.slice().sort((a, b) => b.date - a.date).slice(0, 6), low = St.slice(0, 3), at = t => `data-s43-go="${t}" data-s43-kid="${i}"`;
+      return `<section class="pf3-c"><div class="pf3-kh"><span class="pf3-ava sm" style="background:${P4_COL[i % P4_COL.length]};color:#fff">${E((parFirst(k.name)[0] || "?").toUpperCase())}</span><span><b>${E(ppShort(k.name) || "Ребёнок")}</b><small>${E([ppRel(k.name), k.cls].filter(Boolean).join(", "))}</small></span><span class="pf3-kv"><b>${G.length ? daL(G) : "—"}</b><small>средний</small></span></div>
+        ${G.length ? `<div class="pf3-bw"><div><h3>Последние оценки</h3><p class="pf3-lg">${L.map(g => `<b>${dv(g.v)}</b>`).join("")}</p></div><div><h3>Ниже остальных</h3>${low.map(s => `<button type="button" class="pf3-sr" ${at("grades")}><span>${E(s.name)}</span><b>${da(s.avg, s.avg5)}</b></button>`).join("")}</div></div>` : `<p class="pf3-empty">Оценок в этой четверти пока нет.</p>`}
+        <div class="pf3-kb"><button type="button" class="pf3-b soft" ${at("grades")}>Оценки</button><button type="button" class="pf3-b" ${at("schedule")}>Расписание</button><button type="button" class="pf3-b" ${at("homework")}>Домашка</button></div></section>`; };
+    const tl = [...T].sort((a, b) => a[0].localeCompare(b[0], "ru"));
+    return hero(w, w.sub + (DATA.school ? ", " + DATA.school : "")) + `<div class="pf3-g"><div class="pf3-col">${KS.map(kid).join("")}</div><div class="pf3-col"><section class="pf3-c"><div class="pf3-h"><h2>Учителя${KS.length > 1 ? ", " + E(parFirst(k0.name)) : ""}</h2></div><div class="pf3-rs">
+      ${hd ? line(E(hd), "классный руководитель", `<button type="button" class="pf3-b s" data-tch="${E(hd)}">Написать</button>`) : ""}${tl.filter(([t]) => t !== hd).map(([t, s]) => line(E(t), E([...s].join(", ")), `<button type="button" class="pf3-b s" data-tch="${E(t)}">Написать</button>`)).join("") || (hd ? "" : `<p class="pf3-empty">Учителя появятся вместе с расписанием.</p>`)}</div></section></div></div>`;
+  }
+  function staffProfile(){
+    const S0 = stfScope(), me = S0.me, v = me.v || {}, w = whoAmI(), X = window.T5X, lead = me.lead; if(X) X.load();
+    let wk = 0; if(!lead && X) for(let i = 0; i < 6; i++) wk += X.lessons(addDays(mondayOf(TODAY), i)).length;
+    const les = wk ? wk : v.hours || "", ahead = S0.hw.filter(h => diff(h.dueD) >= 0).length;
+    const st = [[S0.cls.length, plural(S0.cls.length, ["класс", "класса", "классов"])], [S0.n, plural(S0.n, UCH)], [jroNum(S0.avg, S0.avg5), "средний балл"], lead ? [Math.round(S0.att * 100) + "%", "посещаемость"] : les ? [les, plural(+les || 5, ["урок", "урока", "уроков"]) + " в неделю"] : null, [ahead, plural(ahead, ["задание", "задания", "заданий"]) + " впереди"]].filter(Boolean);
+    const A = !lead && X ? X.attn(S0) : null, cnt = (L, c) => L.filter(o => o.cls === c).length;
+    const note = q => { if(!q.n) return "списка учеников пока нет"; const n = A ? cnt(A.none, q.cls) : 0, a = A ? cnt(A.abs, q.cls) : 0; return many(q.n, UCH) + (n ? `, без оценок ${n}` : a ? `, пропускают ${a}` : q.low ? `, ниже 5 у ${q.low}` : ""); };
+    const R = S0.cls.slice().sort((a, b) => lead ? (avK(a) ?? 99) - (avK(b) ?? 99) : 0), B = (t, a, c) => `<button type="button" class="pf3-b s ${c || ""}" ${a}>${t}</button>`;
+    const cls = lead ? `<div class="pf3-tls">${R.map(q => `<button type="button" data-stf-cls="${E(q.cls)}"><span><b>${E(q.cls)}</b><small>${many(q.n, UCH)}</small></span><b class="${q.avg != null && finS(q.avg, q.avg5) < 5 ? "wa" : ""}">${jroNum(q.avg, q.avg5)}</b></button>`).join("")}</div>`
+      : R.map(q => `<div class="pf3-kc"><div class="pf3-r"><span><b>${E(q.cls)}</b><small>${note(q)}</small></span><b class="pf3-ka">${jroNum(q.avg, q.avg5)}</b></div><div class="pf3-kb">${B("Журнал", `data-t7-act="jr|${E(q.cls)}"`, "soft")}${B("Отметить, кого нет", `data-t7-act="att|${E(q.cls)}"`)}${B("Оценки", `data-t7-act="mark|${E(q.cls)}"`)}${B("Домашка", `data-t7-act="hw|${E(q.cls)}"`)}</div></div>`).join("") || `<p class="pf3-empty">Классы в вашей карточке не указаны.</p>`;
+    const dir = String(v.dir || v.what || "").replace(/^заместитель директора;?\s*/i, "");
+    const info = [["Должность", v.post && v.post !== me.RN ? v.post : me.RN], [lead ? "Направление" : "Предметы", dir || me.subjNames.join(", ")], ["Классы", lead ? v.par || "вся школа" : me.classes.join(", ")], ["Кабинет", v.room], ["Нагрузка", v.hours ? v.hours + " ч в неделю" : ""]].filter(x => x[1]);
+    return hero(w, [w.sub, DATA.school].filter(Boolean).join(", ")) + nums(st) + `<div class="pf3-g"><div class="pf3-col"><section class="pf3-c gr"><div class="pf3-h"><h2>${lead ? "Классы школы" : "Мои классы"}</h2>${lead ? `<span class="pf3-m">сначала слабые</span>` : ""}</div>${cls}</section></div><div class="pf3-col"><section class="pf3-c gr"><div class="pf3-h"><h2>О работе</h2></div><dl class="pf3-dl one">${info.map(([a, b]) => `<div><dt>${a}</dt><dd>${E(b)}</dd></div>`).join("")}</dl><p class="pf3-note">Телефон и почту сотрудников видят только завуч, директор и администратор.</p></section></div></div>`;
+  }
+
   /* ---------- профиль ---------- */
   function mon(){
     const L = MON.slice(-6), i = PF.mon == null ? L.length - 1 : Math.min(PF.mon, L.length - 1), m = L[i], mx = Math.max(30, ...L.map(x => x.b));
@@ -27943,6 +27979,7 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
     ${past.length ? `<p class="pf3-sub">Последние результаты</p>${past.map(t => `<div class="pf3-t">${tm(t)}<span><b>${E(subjName(t.s))}</b><small>${E(t.topic || t.type)}</small></span><b class="gr5">${gr(t)}</b></div>`).join("")}` : ""}</section>`;
   }
   function profile(){
+    if(staff()) return staffProfile(); if(roleOf() === "parent") return parentProfile();
     const sch = DATA.school || "", cls = clsOf(), g = goalOf(), v = pv(), per = perOf(), rows = graded(per), pts = series(per);
     const sorted = rows.slice().sort((a, b) => avK(b) - avK(a)), best = sorted.slice(0, 3), weak = sorted.slice(3).slice(-3).reverse();
     const last = pts && pts[pts.length - 1], first = pts && pts[0], up = last ? (SCALE === "s5" ? last.a5 - first.a5 : last.a - first.a) : 0;
@@ -27954,15 +27991,15 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
     const lib = SH.lib && B.length ? `<section class="pf3-c o3"><div class="pf3-h"><h2>Библиотека</h2><button type="button" class="pf3-l" data-go="library">Все учебники</button></div><div class="pf3-rs">
       ${B.map((b, i) => { const X = LBX(), p = (X.prog || {})[b.id], cont = X.last && X.last.id === b.id; return `<button type="button" class="pf3-r" data-go="library"><span class="pf3-bk" style="--c:${PAL[i % 3]}">${E((b.subj || b.title || "У")[0])}</span><span>${E(b.title)}<small>${cont ? "продолжить чтение" : p ? "уже открывали" : E(b.by || "ещё не открывали")}</small></span>${I.r}</button>`; }).join("")}</div></section>` : "";
     const hd = head(), U0 = U() || {};
-    const goal = SH.goal && g ? `<section class="pf3-c pf3-goal o2"><div class="pf3-h"><h2>Моя цель</h2><button type="button" class="pf3-l" data-pf3="goalEd">${PF.goalEd ? "Готово" : "Изменить"}</button></div>
+    const goal = SH.goal && g ? `<section class="pf3-c pf3-goal o2"><div class="pf3-h"><h2>Моя цель</h2>${isVA() ? "" : `<button type="button" class="pf3-l" data-pf3="goalEd">${PF.goalEd ? "Готово" : "Изменить"}</button>`}</div>
       ${PF.goalEd ? `<div class="pf3-ge"><select class="pf3-in" id="pf3-gs" aria-label="Предмет">${g.rows.map(x => `<option value="${E(x.id)}" ${x.id === g.r.id ? "selected" : ""}>${E(x.name)}</option>`).join("")}</select><select class="pf3-in" id="pf3-gg" aria-label="Оценка">${Array.from({ length: TOP() === 10 ? 5 : 3 }, (_, i) => TOP() - i).reverse().map(x => `<option ${x === g.g ? "selected" : ""}>${x}</option>`).join("")}</select></div>` : `<b class="t">${E(g.r.name)} на ${g.g}</b>`}
       <div class="pf3-pr"><i style="width:${Math.min(100, g.r.avg / g.need * 100).toFixed(1)}%"></i></div><p class="pf3-pl"><span>сейчас ${n1(g.r.avg)}</span><span>нужно ${n1(g.need)}</span></p><p>${g.t}</p></section>` : "";
-    const about = SH.about ? `<section class="pf3-c gr o5"><div class="pf3-h"><h2>Обо мне</h2><button type="button" class="pf3-l" data-pf3="edit">Изменить</button></div><div class="pf3-rs">
+    const about = SH.about && !isVA() ? `<section class="pf3-c gr o5"><div class="pf3-h"><h2>Обо мне</h2><button type="button" class="pf3-l" data-pf3="edit">Изменить</button></div><div class="pf3-rs">
       ${line("Любимые предметы", E((v.fav || []).join(", ")) || "не выбраны", "")}
       ${hd ? line("Классный руководитель", E(hd), `<button type="button" class="pf3-b s" data-tch="${E(hd)}">Написать</button>`) : ""}
       ${U0.role === "student" ? row('data-s42="me"', "Скачать оценки", "оценки, расписание и домашка файлом") + row('data-s41="home"', "Для семьи", "отчёт, темы и общий календарь") : ""}</div></section>` : "";
     return `<section class="pf3-c pf3-hero">${ava()}<div class="pf3-id"><h1>${E(nameOf())}</h1><p>${cls ? `<span class="ph">${E(cls)}${sch ? ", " : ""}</span>` : ""}${E(sch)}</p>${v.about ? `<p class="ab">${E(v.about)}</p>` : ""}</div>${cls ? `<b class="pf3-cls" aria-label="Класс ${E(cls)}">${E(cls)}</b>` : ""}
-      <div class="pf3-act"><button type="button" class="pf3-b" data-pf3="edit">${I.pen}Изменить</button><button type="button" class="pf3-b" data-pf3="go" data-v="settings">${I.set}Настройки</button></div></section>
+      <div class="pf3-act">${isVA() ? "" : `<button type="button" class="pf3-b" data-pf3="edit">${I.pen}Изменить</button>`}<button type="button" class="pf3-b" data-pf3="go" data-v="settings">${I.set}Настройки</button></div></section>
     <div class="pf3-g"><div class="pf3-col">${SH.mon ? (lyc() ? mon() : tests()) : ""}${avg}</div><div class="pf3-col">${goal}${lib}${about}</div></div>`;
   }
 
@@ -27989,7 +28026,8 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
   function settings(){
     const v = pv(), p = DR = DR || { phone: v.phone || "", tg: v.tg || "", about: v.about || "", fav: [...(v.fav || [])] }, cls = clsOf(), sch = DATA.school || "";
     const f = (k, l, t, ph) => `<label class="pf3-f"><span>${l}</span><input class="pf3-in" id="pf3-${k}" data-f="${k}" type="${t}" value="${E(p[k])}" placeholder="${ph}" autocomplete="off"></label>`;
-    const me = PF.meOpen ? `
+    const W = whoAmI(), mine = own(), ntl = staff() ? NTL.filter(x => x[0] === "sched" || x[0] === "chat") : NTL;
+    const me = !mine ? `<div class="pf3-ph"${isVA() ? "" : ' style="margin-bottom:0"'}>${`<span class="pf3-ava">${avaOk() ? `<img alt="" src="${window.__ydAva}">` : E((W.name[0] || "?").toUpperCase())}</span>`}<div><b class="nm">${E(W.name)}</b><span class="pf3-m">${E([W.sub, sch].filter(Boolean).join(", "))}</span></div></div><p class="pf3-note">${isVA() ? "Вы смотрите чужими глазами: данные человека здесь не меняются, а вид меняется у вас." : "Имя, роль и классы меняет школа."}</p>` : PF.meOpen ? `
         <div class="pf3-ph">${ava()}<div><b>${E(nameOf())}</b><span class="pf3-m">${E([cls, sch].filter(Boolean).join(", "))}</span></div></div>
         <div class="pf3-fs">${f("phone", "Телефон", "tel", "+7")}${f("tg", "Telegram", "text", "@имя")}<label class="pf3-f w"><span>О себе</span><textarea class="pf3-in" id="pf3-about" data-f="about" maxlength="240" placeholder="Коротко: увлечения, чем гордитесь">${E(p.about)}</textarea></label>
           <div class="pf3-f w"><span>Любимые предметы</span><div class="pf3-chs">${subjList().map(s => `<button type="button" aria-pressed="${p.fav.includes(s)}" data-pf3="fav" data-v="${E(s)}">${E(s)}</button>`).join("")}</div></div></div>
@@ -28003,20 +28041,20 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
     const adm = (U() || {}).role === "admin";
     const Q1 = ["20:00", "21:00", "22:00", "23:00"], Q2 = ["06:00", "07:00", "08:00"];
     return `<div class="pf3-top"><button type="button" class="pf3-back" data-pf3="go" data-v="profile" aria-label="Назад в профиль">${I.l}</button><h1>Настройки</h1></div>
-    <div class="pf3-anc">${SEC.map(([k, t]) => `<button type="button" data-pf3="anc" data-v="${k}">${t}</button>`).join("")}</div>
+    <div class="pf3-anc">${SEC.filter(x => !(isVA() && x[0] === "acc")).map(([k, t]) => `<button type="button" data-pf3="anc" data-v="${k}">${t}</button>`).join("")}</div>
     <div class="pf3-g eq"><div class="pf3-col">
       <section class="pf3-c" id="pf3-s-me"><div class="pf3-h"><h2>Обо мне</h2></div>${me}</section>
       <section class="pf3-c gr" id="pf3-s-view"><div class="pf3-h" style="margin-bottom:4px"><h2>Вид</h2></div><div class="pf3-rs">
         ${line("Тема", "", seg("theme", [["light", "Светлая"], ["dark", "Тёмная"], ["system", "Авто"]], th, "Тема", 1), "stk")}
         <div class="pf3-r stk"><span>Цвет приложения<small>кнопки, ссылки и выделение</small></span><div class="pf3-cl" role="radiogroup" aria-label="Цвет приложения">${ACC.map(([k, c, t]) => `<button type="button" role="radio" aria-checked="${k === ac}" aria-label="${t}" data-pf3="accent" data-v="${k}" style="--c:${c}"></button>`).join("")}</div></div>
-        ${lyc() ? line("Шкала оценок", "", seg("scale", [["orig", "10 баллов"], ["s5", "5 баллов"]], sc === "s5" ? "s5" : "orig", "Шкала оценок", 1), "stk") : ""}
-        ${line("Расписание открывать", "", seg("sched", [["compact", "По дням"], ["week", "Всю неделю"]], sv, "Расписание", 1), "stk")}
+        ${lyc() || !mine ? line("Шкала оценок", "", seg("scale", [["orig", "10 баллов"], ["s5", "5 баллов"]], sc === "s5" ? "s5" : "orig", "Шкала оценок", 1), "stk") : ""}
+        ${staff() ? "" : line("Расписание открывать", "", seg("sched", [["compact", "По дням"], ["week", "Всю неделю"]], sv, "Расписание", 1), "stk")}
         ${line("Анимации", "плавные переходы и появление окон", sw("motion", mo !== "off", "Анимации"))}
-        <div class="pf3-r stk"><span>Что показывать в профиле<small>скрытое можно вернуть здесь же</small></span><div class="pf3-chs">${[["mon", lyc() ? "Мониторинги" : "Контрольные"], ["goal", "Моя цель"], ["lib", "Библиотека"], ["avg", "Средний балл"], ["about", "Обо мне"]].map(([k, t]) => `<button type="button" aria-pressed="${!!SH[k]}" data-pf3="show" data-v="${k}">${t}</button>`).join("")}</div></div></div>
+        ${!mine ? "" : `<div class="pf3-r stk"><span>Что показывать в профиле<small>скрытое можно вернуть здесь же</small></span><div class="pf3-chs">${[["mon", lyc() ? "Мониторинги" : "Контрольные"], ["goal", "Моя цель"], ["lib", "Библиотека"], ["avg", "Средний балл"], ["about", "Обо мне"]].map(([k, t]) => `<button type="button" aria-pressed="${!!SH[k]}" data-pf3="show" data-v="${k}">${t}</button>`).join("")}</div></div>`}</div>
         ${adm ? `<p class="pf3-more">Для администратора: <button type="button" data-go="settings">все настройки</button></p>` : ""}</section>
       </div><div class="pf3-col">
-      ${account()}
-      <section class="pf3-c gr" id="pf3-s-nt"><div class="pf3-h" style="margin-bottom:4px"><h2>Уведомления</h2></div><div class="pf3-rs">${NTL.map(([k, t, s]) => line(t, s, sw("nt.ev." + k, NT.ev[k], t))).join("")}
+      ${isVA() ? "" : account()}
+      <section class="pf3-c gr" id="pf3-s-nt"><div class="pf3-h" style="margin-bottom:4px"><h2>Уведомления</h2></div><div class="pf3-rs">${ntl.map(([k, t, s]) => line(t, s, sw("nt.ev." + k, NT.ev[k], t))).join("")}
         ${line("Не беспокоить ночью", "", `<span class="pf3-tm" style="flex:none" ${NT.quiet ? "" : "hidden"}>с <select class="pf3-in" id="pf3-q1" aria-label="Начало">${Q1.map(t => `<option ${t === NT.qf ? "selected" : ""}>${t}</option>`).join("")}</select> до <select class="pf3-in" id="pf3-q2" aria-label="Конец">${Q2.map(t => `<option ${t === NT.qt ? "selected" : ""}>${t}</option>`).join("")}</select></span>` + sw("nt.quiet", NT.quiet, "Не беспокоить ночью"), "stk")}</div></section>
       </div></div>`;
   }
@@ -28615,6 +28653,13 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
   const test = (t, who) => `<button type="button" class="rh-kr" data-cal-test="${isoDate(t.d)}"><span class="rh-f"><span class="rh-tag">${E(String(t.type || "контрольная").toLowerCase())}</span><b class="rh-er" style="margin-left:auto">${p4Rel(t.d)}</b></span><b class="n">${who ? E(who) + ", " + E(s43Low(subjName(t.s))) : E(subjName(t.s))}</b>${t.topic ? `<small>${E(t.topic)}</small>` : ""}</button>`;
 
   /* ---------- родитель ---------- */
+  /* «Смотреть как родитель»: ленты сервера нет, собираем такую же из данных сайта */
+  function feed(id){
+    if(!VA.role) return s43Of(id); const nx = p4NextDay(TODAY), iso = isoDate, H = nx ? HW.filter(h => key(h.dueD) === key(nx)) : [];
+    return { id, cls: "", names: {}, day: lessonsFor(TODAY).filter(l => !l.off && l.sid).map(l => ({ s: l.sid, t: l.time.join("-") })), abs: [], hw: [], ch: [],
+      grades: [].concat(...Object.keys(ALLG).map(s => (ALLG[s] || []).filter(g => g.date <= TODAY && g.date >= addDays(TODAY, -3)).map(g => ({ s, v: g.v, k: g.k || "", d: iso(g.date), day: iso(g.date) })))),
+      due: H.length ? { d: iso(nx), items: H.map(h => ({ s: h.s, done: isDone(h) })) } : null };
+  }
   function lessons(F){
     if(holidayOf(TODAY)) return []; const m = p4Now();
     return (F.day || []).map(l => { const t = String(l.t).split("-"), a = p4Min(t[0]), b = p4Min(t[1]); return { s: l.s, n: s43Name(F, l.s), a, b, f: p4T(t[0]), e: p4T(t[1]), st: b != null && m >= b ? "past" : a != null && b != null && m >= a ? "cur" : "" }; }).filter(x => x.a != null && x.b != null).sort((x, y) => x.a - y.a);
@@ -28668,15 +28713,15 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
     const k = parKid() || {}, c = P4_COL[PK.i % P4_COL.length];
     return card("Контрольные", "на этой неделе", lk("Календарь", 'data-go="calendar"'), T.map(t => `<button type="button" class="rh-r" data-cal-test="${isoDate(t.d)}"><span class="rh-ic rh-dt" style="--c:var(--bad)"><b>${t.d.getDate()}</b><span>${WD[t.d.getDay()].toLowerCase()}</span></span><span class="t"><b>${E(subjName(t.s))}</b><small>${E([t.topic || t.type, p4Rel(t.d)].filter(Boolean).join(", "))}</small></span>${L.length > 1 ? `<span class="rh-cc" style="--c:${c}">${E(parFirst(k.name))}</span>` : ""}</button>`).join(""), "var(--bad)");
   }
-  const canDm = () => RCH.on && RCH.dm && RCH.write;
+  const canDm = () => !VA.role && RCH.on && RCH.dm && RCH.write;
   const btns = i => canDm() ? `<button type="button" class="rh-bt k" data-rh-write="abs|${i}">Сообщить об отсутствии</button>` + (i < 0 ? "" : `<button type="button" class="rh-bt k" data-rh-write="msg|${i}">Написать учителю</button>`) : "";
   function kidPage(k, i, back){
-    const F = s43Of(k.id), nm = parFirst(k.name), t = i === PK.i && TESTS.find(x => diff(x.d) >= 0 && diff(x.d) <= 7);
+    const F = feed(k.id), nm = parFirst(k.name), t = i === PK.i && TESTS.find(x => diff(x.d) >= 0 && diff(x.d) <= 7);
     const side = [t ? test(t) : "", avgCard(k, F, i)].filter(Boolean).join("");
     return `<div class="rh">${top(E(nm), [k.cls ? E(k.cls) : "", day(TODAY)].filter(Boolean).join(", "), btns(i), back)}${ovAlertHtml()}<div class="rh-g ${side ? "" : "one"}"><div class="rh-col">${nowKid(F, nm)}${grid("rh-2 gr", [gradesCard(F, i), hwCard(F, i)])}</div>${side ? `<div class="rh-col">${side}</div>` : ""}</div>${grid("rh-3", [changes([{ k, F, i }]), msgs(), ann("parent")])}</div>`;
   }
   function kidCard(k, i){
-    const F = s43Of(k.id), c = P4_COL[i % P4_COL.length], St = s43Stats(k, i), G = [].concat(...St.map(s => s.grades)), L = lessons(F), u = s43Due(F), low = St[0], T = track(G, 7), last = L[L.length - 1], cur = L.find(l => l.st === "cur");
+    const F = feed(k.id), c = P4_COL[i % P4_COL.length], St = s43Stats(k, i), G = [].concat(...St.map(s => s.grades)), L = lessons(F), u = s43Due(F), low = St[0], T = track(G, 7), last = L[L.length - 1], cur = L.find(l => l.st === "cur");
     const ng = F.grades.filter(g => g.day >= isoDate(addDays(TODAY, -1))).slice(0, 5);
     const st = cur ? `На уроке: ${s43Low(cur.n)} до ${cur.e}` : s43DayT(k, F, i);
     return `<section class="rh-c rh-kid" style="--c:${c}"><button type="button" class="rh-kh" data-par-kid="${i}"><span class="rh-av">${E((parFirst(k.name)[0] || "?").toUpperCase())}</span><span class="t"><b>${E(parFirst(k.name))}<span>${E(k.cls || "")}</span></b><small class="rh-cc rh-el">${E(st)}</small></span><span class="rh-mu">${I.r}</span></button><div class="rh-kb">
@@ -28686,7 +28731,7 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
       ${ng.length ? `<button type="button" class="rh-ng" data-par-kid="${i}"><span class="rh-mu">Новые<br>оценки</span>${ng.map(g => `<span class="x"><b>${p4Gr({ v: g.v, w: (KIND[g.k] || KIND[""]).w })}</b>${E(s43Low(s43Name(F, g.s)).split(" ")[0].slice(0, 12))}</span>`).join("")}</button>` : `<span class="rh-mu">Новых оценок за два дня нет</span>`}</div></section>`;
   }
   function manyPage(KS){
-    const L = KS.map((k, i) => ({ k, i, F: s43Of(k.id) }));
+    const L = KS.map((k, i) => ({ k, i, F: feed(k.id) }));
     return `<div class="rh">${top("Мои дети", day(TODAY), btns(-1))}${ovAlertHtml()}<div class="rh-2">${KS.map(kidCard).join("")}</div>${grid("rh-2", [tests(L), changes(L), msgs(), ann("parent")])}</div>`;
   }
   /* пока лента в пути, показываем заготовку, а не прежний экран: иначе он мелькает при каждом входе */
@@ -28694,12 +28739,12 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
     clearTimeout(RH.wait); RH.wait = setTimeout(function w(){ if(S43.busy){ RH.wait = setTimeout(w, 300); return; } if(!S43.j && state.tab === "overview") renderOverview(); }, 300);
     return `<div class="rh" aria-busy="true">${top("Главная", day(TODAY))}<div class="rh-2"><section class="rh-c rh-sk"></section><section class="rh-c rh-sk"></section></div></div>`;
   }
-  const parent = () => { try { return ME_ROLE === "parent" && !VA.role; } catch(_) { return false; } };
+  const parent = () => { try { return (VA.role || ME_ROLE) === "parent"; } catch(_) { return false; } };
   { const was = parHomeHtml; parHomeHtml = function(KS){
-    if(wide.matches && parent()) try { s43Load(); if(!S43.j && S43.busy) return skel(); if(s43On() && KS.length && KS.every(k => s43Of(k.id))) return KS.length > 1 ? manyPage(KS) : kidPage(KS[0], 0); } catch(e) { console.warn("главная родителя", e); }
+    if(wide.matches && parent()) try { s43Load(); if(!VA.role && !S43.j && S43.busy) return skel(); if((s43On() || VA.role) && KS.length && KS.every(k => feed(k.id))) return KS.length > 1 ? manyPage(KS) : kidPage(KS[0], 0); } catch(e) { console.warn("главная родителя", e); }
     return was.apply(this, arguments); }; }
   { const was = parKidHtml; parKidHtml = function(){
-    if(wide.matches && parent()) try { s43Load(); if(!S43.j && S43.busy) return skel(); const k = parKid(); if(k && s43Of(k.id)) return kidPage(k, PK.i, parKids().length > 1); } catch(e) { console.warn("страница ребёнка", e); }
+    if(wide.matches && parent()) try { s43Load(); if(!S43.j && S43.busy) return skel(); const k = parKid(); if(k && feed(k.id)) return kidPage(k, PK.i, parKids().length > 1); } catch(e) { console.warn("страница ребёнка", e); }
     return was.apply(this, arguments); }; }
 
   /* ---------- написать учителю: текст готовит окно, отправляет сам родитель в чате ---------- */
@@ -28722,6 +28767,7 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
   }
 
   /* ---------- учитель ---------- */
+  window.RHX = { line, track, lowC };   // для слоя ro
   const X = window.T5X;
   /* классы и предметы учителя по его расписанию на две недели */
   function pairs(){ const M = new Map(); for(let i = 0; i < 14; i++) X.lessons(addDays(TODAY, i)).forEach(x => { if(x.sid) M.set(x.cls + "|" + x.sid, x); }); return [...M.values()]; }
@@ -28812,21 +28858,21 @@ html.dk-sh header.top .wrap{flex-wrap:nowrap}
 .dk-gl .gs-r{left:auto;right:0;width:360px}
 .dk-gl .tt-btn,.dk-gl .hd-prof{display:grid!important;width:38px;height:38px;margin:0!important;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 html.dk-sh .tt-row{display:none!important}
-html.dk-on #nowbar{display:none!important}
+html.dk-sh #nowbar{display:none!important}
 }
 @media(min-width:1000px){
 html.dk-sh .layout:has(> main section[role=tabpanel]:not([hidden]) :is(.dk,.rh)) > nav.tabs,
 html.dk-sh .layout:has(section[role=tabpanel]:not([hidden]) :is(.dk,.rh)) > nav.tabs,
-html.dk-on .layout:has(#chats:not([hidden])) > nav.tabs{margin-top:var(--dk-nav,0px)}
+html.dk-sh .layout:has(#chats:not([hidden])) > nav.tabs{margin-top:var(--dk-nav,0px)}
 .dk{margin-top:var(--dk-up,0px)}
 .dk-top{padding-right:var(--dk-tr,0px)}
-html.dk-on #chats .view-head{margin-top:var(--dk-up,0px);min-height:44px;margin-bottom:18px;padding-right:var(--dk-tr,0px);display:flex;align-items:center;pointer-events:none}
-html.dk-on #chats .view-head *{pointer-events:auto}
+html.dk-sh #chats .view-head{margin-top:var(--dk-up,0px);min-height:44px;margin-bottom:18px;padding-right:var(--dk-tr,0px);display:flex;align-items:center;pointer-events:none}
+html.dk-sh #chats .view-head *{pointer-events:auto}
 }
-html.dk-on #chats .view-head .eyebrow{display:none}
-html.dk-on #chats .view-head .headline{font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1.2;margin:0}
-html.dk-on #chats .tg{max-width:none!important;height:calc(100dvh - 150px)!important;min-height:480px;border:0;border-radius:0;background:transparent;box-shadow:none}
-html.dk-on #chats .tg>:first-child{border-right:1px solid var(--line)}
+html.dk-sh #chats .view-head .eyebrow{display:none}
+html.dk-sh #chats .view-head .headline{font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1.2;margin:0}
+html.dk-sh #chats .tg{max-width:none!important;height:calc(100dvh - 150px)!important;min-height:480px;border:0;border-radius:0;background:transparent;box-shadow:none}
+html.dk-sh #chats .tg>:first-child{border-right:1px solid var(--line)}
 
 .dk{color:var(--ink);font-size:14.5px;line-height:1.38}
 .dk *{box-sizing:border-box;min-width:0;font-variation-settings:normal}
@@ -28947,14 +28993,30 @@ const role = () => { try { return (typeof p4Role === "function" ? p4Role() : (VA
 function dkOn(){
   if(!MQ.matches) return false;
   try { if(typeof stfOn === "function" && stfOn()) return false; } catch(_) {}
-  const r = role(); return !r || r === "student" || r === "admin";
+  const r = role(); return !r || r === "student" || r === "admin" || r === "parent";
 }
 const hwOf = (sid, d) => HW.filter(h => h.s === sid && key(h.dueD) === key(d));
 const testOn = (sid, d) => TESTS.find(t => t.s === sid && key(t.d) === key(d));
-const aiQ = (subj, task) => `data-ai="${E(subj)}" data-ai-t="${E(task || "")}" data-ai-q="${E("Помоги подготовиться к уроку «" + subj + "»" + (task ? ". Задание: " + task : "") + ". Объясни главное простыми словами, решение за меня не пиши.")}"`;
+/* родитель: какого ребёнка показываем; «Оба» только в оценках */
+const isPar = () => role() === "parent";
+const kids = () => { try { return isPar() ? parKids() : []; } catch(_) { return []; } };
+function kidSeg(both){
+  const K = kids(); if(K.length < 2) return "";
+  const b = (v, t, on) => `<button type="button" role="tab" aria-selected="${on}" data-dk-kid="${v}">${t}</button>`;
+  return `<div class="dk-kd"><div class="dk-seg" role="tablist" aria-label="Ребёнок">${K.map((k, i) => b(i, E(parFirst(k.name)) + (k.cls ? `, ${E(k.cls)}` : ""), !(both && GRK.both) && i === PK.i)).join("")}${both ? b("both", K.length > 2 ? "Все вместе" : "Оба", !!GRK.both) : ""}</div></div>`;
+}
+function bothGrades(){
+  const K = kids(); K.forEach(k => { if(!PARD[k.id]) parGrades(k.id).then(() => { if(state.tab === "grades" && GRK.both) re("grades"); }).catch(() => {}); });
+  const D = K.map((k, i) => { const M = {}; s43Stats(k, i).forEach(s => { M[s.id] = s; }); return M; }), names = {}; D.forEach(M => Object.values(M).forEach(s => { names[s.id] = s.name; }));
+  const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], "ru")), cs = `style="grid-template-columns:minmax(120px,240px) repeat(${K.length},minmax(0,1fr))"`;
+  const cell = s => s ? `<span><b class="${s.avg < TOP() * .75 ? "wa" : ""}">${da(s.avg, s.avg5)}</b><span class="mu el">${s.grades.slice(-6).map(gr).join(" ")}</span></span>` : `<span class="mu">оценок нет</span>`;
+  const all = D.map(M => [].concat(...Object.values(M).map(s => s.grades)));
+  return top("Оценки", `<span class="mu">${E(CUR.name)}</span>`) + kidSeg(1) + `<section class="dk-c">${ids.length ? `<div class="dk-bt" ${cs}><span>Предмет</span>${K.map(k => `<span>${E(parFirst(k.name))}${k.cls ? ", " + E(k.cls) : ""}</span>`).join("")}</div><div class="dk-bt f" ${cs}><span>Средний по всем</span>${all.map(G => `<span><b>${G.length ? daL(G) : "—"}</b></span>`).join("")}</div>${ids.map(x => `<div class="dk-bt" ${cs}><span class="el">${E(names[x])}</span>${D.map(M => cell(M[x])).join("")}</div>`).join("")}` : `<p class="dk-e mu">В этой четверти оценок пока нет</p>`}</section>`;
+}
+const aiQ = (subj, task) => `data-ai="${E(subj)}" data-ai-t="${E(task || "")}" data-ai-q="${E("Помоги подготовиться к уроку «" + subj + "»" + (task ? ". Задание: " + task : "") + ". Объясни главное простыми словами, " + (isPar() ? "чтобы я мог помочь ребёнку." : "решение за меня не пиши."))}"`;
 function hwRow(h, o){
   o = o || {}; const done = isDone(h), name = subjName(h.s), t = TESTS.find(x => x.s === h.s && key(x.d) === key(h.dueD));
-  return `<div class="dk-hw ${done ? "dk-dn" : ""}"><button type="button" class="ck ${done ? "on" : ""}" data-dk-done="${E(h.id)}" aria-pressed="${done}" aria-label="${done ? "Отметить невыполненным" : "Отметить выполненным"}: ${E(name)}">${done ? I.ok : ""}</button><span class="t"><b>${E(name)}</b>${t ? " " + tag(t) : ""}${o.day ? `<span class="mu"> · ${WD[h.dueD.getDay()]}, ${h.dueD.getDate()} ${MS[h.dueD.getMonth()]}</span>` : ""}<small>${E(h.text)}</small>${typeof hwfHtml === "function" ? hwfHtml(h) : ""}</span>${done ? "" : `<button type="button" class="ai" ${aiQ(name, h.text)} aria-label="Спросить помощника про ${E(name)}">${I.ai}</button>`}</div>`;
+  return `<div class="dk-hw ${done ? "dk-dn" : ""}">${isPar() ? `<span class="dk-stt ${done ? "on" : ""}" role="img" aria-label="${done ? "Сделано" : "Ещё не сделано"}">${done ? I.ok : ""}</span>` : `<button type="button" class="ck ${done ? "on" : ""}" data-dk-done="${E(h.id)}" aria-pressed="${done}" aria-label="${done ? "Отметить невыполненным" : "Отметить выполненным"}: ${E(name)}">${done ? I.ok : ""}</button>`}<span class="t"><b>${E(name)}</b>${t ? " " + tag(t) : ""}${o.day ? `<span class="mu"> · ${WD[h.dueD.getDay()]}, ${h.dueD.getDate()} ${MS[h.dueD.getMonth()]}</span>` : ""}<small>${E(h.text)}</small>${typeof hwfHtml === "function" ? hwfHtml(h) : ""}</span>${done ? "" : `<button type="button" class="ai" ${aiQ(name, h.text)} aria-label="Спросить помощника про ${E(name)}">${I.ai}</button>`}</div>`;
 }
 function todayState(){
   const L = lessonsOf(TODAY), m = NOW(); let cur = null, next = null;
@@ -29092,7 +29154,7 @@ function panel(l, D){
 function schedule(){
   const mon = addDays(mondayOf(TODAY), DK.mon * 7);
   if(!DK.day || mondayOf(DK.day) - mon !== 0){ DK.day = DK.mon === 0 ? (lessonsOf(TODAY).length ? TODAY : (nextDay(TODAY) && mondayOf(nextDay(TODAY)) - mon === 0 ? nextDay(TODAY) : mon)) : mon; DK.sel = null; }
-  const head = top("Расписание", seg("Неделя", "День", DK.view === "day", "data-dk-view") + `<span class="sp"></span>` + wnav(mon, "data-dk-wk"));
+  const head = top("Расписание", seg("Неделя", "День", DK.view === "day", "data-dk-view") + `<span class="sp"></span>` + wnav(mon, "data-dk-wk")) + kidSeg();
   return head + (DK.view === "day" ? dayv(mon) : week(mon));
 }
 
@@ -29107,6 +29169,7 @@ function spark(G, W, H, big){
   return `<svg class="${big ? "dk-ch" : "dk-sp"}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${big ? `<path d="M${pad} ${y(tp * .75).toFixed(1)}H${W - pad}" stroke="var(--line)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>` : ""}<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${line}L${P[n - 1][0]} ${H}L${P[0][0]} ${H}Z" fill="url(#${id})"/><path d="${line}" fill="none" stroke="${c}" stroke-width="${big ? 2.4 : 2}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${(big ? P : P.slice(-1)).map(p => `<i class="dk-dot" style="left:${(p[0] / W * 100).toFixed(2)}%;top:${(p[1] / H * 100).toFixed(2)}%;background:${c}"></i>`).join("")}`;
 }
 function grades(){
+  if(kids().length > 1 && GRK.both) return bothGrades();
   const per = PERIODS.find(p => p.id === state.gradePeriod) || CUR, ST2 = statsFor(per), good = TOP() * .75;
   const withG = ST2.filter(s => s.grades.length), none = ST2.filter(s => !s.grades.length);
   if(!DK.g || !withG.find(s => s.id === DK.g)) DK.g = (withG.filter(s => s.avg != null).sort((a, b) => a.avg - b.avg)[0] || withG[0] || {}).id || null;
@@ -29117,7 +29180,7 @@ function grades(){
   const list = DK.gf === "lo" ? lo : withG;
   const perSel = `<label class="fl"><select data-dk-per aria-label="Четверть">${PERIODS.filter(p => p.s <= TODAY).map(p => `<option value="${E(p.id)}" ${p.id === per.id ? "selected" : ""}>${E(p.name)}</option>`).join("")}</select>${I.d}</label>`;
   const fSel = `<label class="fl"><select data-dk-gf aria-label="Какие предметы">${[["all", "Все предметы"], ["lo", "Только подтянуть"]].map(([k, t]) => `<option value="${k}" ${DK.gf === k ? "selected" : ""}>${t}</option>`).join("")}</select>${I.d}</label>`;
-  const head = top("Оценки", (avg != null ? `<span class="mu">средний <b class="ink dk-av2">${f2(avg)}</b></span>` : "") + `<span class="sp"></span>${perSel}${fSel}`);
+  const head = top("Оценки", (avg != null ? `<span class="mu">средний <b class="ink dk-av2">${f2(avg)}</b></span>` : "") + `<span class="sp"></span>${perSel}${fSel}`) + kidSeg(1);
   const body = !withG.length ? `<p class="dk-e mu">В этой четверти оценок пока нет</p>` : (DK.gf === "lo" ? (lo.length ? `<div class="dk-gh"><b>Подтянуть</b><span class="mu">средний ниже ${String(good).replace(".", ",")}</span><span class="mu dk-ghr">средний и итог</span></div>${lo.map(row).join("")}` : `<p class="dk-e mu">Все предметы в порядке</p>`)
     : (lo.length ? `<div class="dk-gh"><b>Подтянуть</b><span class="mu">средний ниже ${String(good).replace(".", ",")}</span><span class="mu dk-ghr">средний и итог</span></div>${lo.map(row).join("")}` : "") + (ok.length ? `<div class="dk-gh"><b>${lo.length ? "Всё хорошо" : "Предметы"}</b><span class="mu">${ok.length}</span>${lo.length ? "" : `<span class="mu dk-ghr">средний и итог</span>`}</div>${ok.map(row).join("")}` : ""))
     + (none.length && DK.gf !== "lo" ? `<div class="dk-sec mu dk-none">Пока без оценок: ${none.map(s => E(s.name.toLowerCase())).join(", ")}</div>` : "");
@@ -29149,7 +29212,7 @@ function calc(ST2, s){
 /* ---------- домашка ---------- */
 function homework(){
   const mon0 = mondayOf(TODAY), mon = addDays(mon0, DK.hwWeek * 7), sun = addDays(mon, 6);
-  const head = top("Домашка", seg("Сделать", "Неделя", DK.hw === "week", "data-dk-hwm") + (DK.hw === "week" ? `<span class="sp"></span>` + wnav(mon, "data-dk-hwwk") : ""));
+  const head = top("Домашка", seg(isPar() ? "Впереди" : "Сделать", "Неделя", DK.hw === "week", "data-dk-hwm") + (DK.hw === "week" ? `<span class="sp"></span>` + wnav(mon, "data-dk-hwwk") : "")) + kidSeg();
   const C = (h, m, L, c) => `<section class="dk-c"><div class="dk-h"><h2 class="${c || ""}">${h}</h2><span class="mu">${m}</span></div>${L.map(x => hwRow(x)).join("")}</section>`;
   const byDay = L => { const g = []; L.forEach(h => { const k = key(h.dueD); let x = g.find(y => y.k === k); if(!x) g.push(x = { k, d: h.dueD, L: [] }); x.L.push(h); }); return g.sort((a, b) => a.d - b.d); };
   const dlab = d => { const n = diff(d); return n === 0 ? "Сегодня" : n === 1 ? "Завтра" : WDL[d.getDay()]; };
@@ -29164,11 +29227,11 @@ function homework(){
     main = G.length ? `<div class="dk-2 dk-start">${G.map(g => C(dlab(g.d), `${g.d.getDate()} ${MG[g.d.getMonth()]}${g.L.every(isDone) ? ", всё сделано" : ""}`, g.L)).join("")}</div>` : `<section class="dk-c"><p class="dk-e mu">На эту неделю ничего не задано</p></section>`;
   } else {
     const late = HW.filter(h => !isDone(h) && isLate(h)).sort((a, b) => a.dueD - b.dueD);
-    const up = HW.filter(h => diff(h.dueD) >= 0 && !late.includes(h) && (!isDone(h) || DK_KEEP.has(String(h.id)))), G = byDay(up);
+    const up = HW.filter(h => diff(h.dueD) >= 0 && !late.includes(h) && (isPar() || !isDone(h) || DK_KEEP.has(String(h.id)))), G = byDay(up);
     const done = wk.filter(h => isDone(h) && !up.includes(h));
     main = (late.length ? `<section class="dk-c"><div class="dk-h"><h2 class="er">Просрочено</h2><span class="mu">${PL(late.length, ZAD)}</span></div>${late.map(h => hwRow(h, { day: 1 })).join("")}</section>` : "")
-      + (G.length ? `<div class="dk-2 dk-start">${G.map(g => C(dlab(g.d), `${g.d.getDate()} ${MG[g.d.getMonth()]}`, g.L)).join("")}</div>` : `<section class="dk-c"><p class="dk-e mu">Всё сделано. Новые задания появятся здесь.</p></section>`)
-      + (done.length ? `<section class="dk-c"><div class="dk-h"><h2>Сделано на этой неделе</h2><span class="mu">${done.length}</span></div><div class="dk-2 dk-dg">${done.map(h => `<button type="button" class="dk-f dk-dnr" data-dk-done="${E(h.id)}" aria-label="Вернуть в несделанные: ${E(subjName(h.s))}"><span class="ck on">${I.ok}</span><span class="t el mu"><b>${E(subjName(h.s))}</b>, ${E(h.text)}</span></button>`).join("")}</div></section>` : "");
+      + (G.length ? `<div class="dk-2 dk-start">${G.map(g => C(dlab(g.d), `${g.d.getDate()} ${MG[g.d.getMonth()]}`, g.L)).join("")}</div>` : `<section class="dk-c"><p class="dk-e mu">${isPar() ? "Заданий впереди нет." : "Всё сделано."} Новые задания появятся здесь.</p></section>`)
+      + (done.length ? `<section class="dk-c"><div class="dk-h"><h2>Сделано на этой неделе</h2><span class="mu">${done.length}</span></div><div class="dk-2 dk-dg">${done.map(h => { const t = `<span class="ck on">${I.ok}</span><span class="t el mu"><b>${E(subjName(h.s))}</b>, ${E(h.text)}</span>`; return isPar() ? `<div class="dk-f dk-dnr">${t}</div>` : `<button type="button" class="dk-f dk-dnr" data-dk-done="${E(h.id)}" aria-label="Вернуть в несделанные: ${E(subjName(h.s))}">${t}</button>`; }).join("")}</div></section>` : "");
   }
   return head + `<div class="dk-g t"><div class="dk-col">${main}</div>${side}</div>`;
 }
@@ -29185,7 +29248,7 @@ function wrap(name, view, fn){
     catch(e){ try { console.error("dk", name, e); } catch(_) {} c.add("dkx-" + view); return orig.apply(this, arguments); }
   };
 }
-wrap("renderOverview", "overview", () => (typeof CLOSED !== "undefined" && CLOSED.overview) ? null : home());
+wrap("renderOverview", "overview", () => (typeof CLOSED !== "undefined" && CLOSED.overview) || isPar() ? null : home());
 wrap("renderSchedule", "schedule", schedule);
 wrap("renderHomework", "homework", () => (typeof CLOSED !== "undefined" && CLOSED.homework) ? null : homework());
 wrap("renderGradesRaw", "grades", grades);
@@ -29193,6 +29256,7 @@ wrap("renderGrades", "grades", grades);
 function re(v){ const f = { overview: window.renderOverview, schedule: window.renderSchedule, homework: window.renderHomework, grades: window.renderGrades }[v || state.tab]; if(f) try { f(); } catch(_) {} }
 function reAll(){ ["overview", "schedule", "homework", "grades"].forEach(re); }
 DK.re = re;
+window.DKH = { E, I, S, PL, top, seg, wnav, card, bar, av, tag, dayName, dur, wlab, msgCard, annCard };   // для слоя ro (сотрудники)
 
 /* ---------- шапка: поиск, тема и профиль справа вверху ---------- */
 const HOME = [];
@@ -29239,6 +29303,7 @@ document.addEventListener("click", e => {
   if(!html.classList.contains("dk-on") || html.classList.contains("pv4") || !e.target.closest(".dk")) return;
   if((b = e.target.closest("[data-dk-done]"))){ const h = HW.find(x => String(x.id) === b.dataset.dkDone); if(h){ setDone(h.id, !isDone(h)); if(isDone(h)) DK_KEEP.add(String(h.id)); } re(); if(state.tab !== "overview") re("overview"); return; }
   if(e.target.closest("[data-ai],[data-tch],[data-go]")) return;
+  if((b = e.target.closest("[data-dk-kid]"))){ const v = b.dataset.dkKid; if(v === "both"){ GRK.both = true; re("grades"); return; } const was = GRK.both; GRK.both = false; DK.g = null; if(+v !== PK.i) parPick(+v); else if(was) re("grades"); return; }
   if((b = e.target.closest("[data-dk-view]"))){ DK.view = b.dataset.dkView === "1" ? "day" : "week"; re("schedule"); return; }
   if((b = e.target.closest("[data-dk-wk]"))){ DK.mon += +b.dataset.dkWk; DK.day = null; re("schedule"); return; }
   if((b = e.target.closest("[data-dk-week]"))){ DK.view = "week"; DK.mon = 0; showTab("schedule", true); re("schedule"); return; }
@@ -29333,14 +29398,32 @@ html.dk-sh .layout:has(#journal:not([hidden])) > nav.tabs{margin-top:var(--dk-na
 .jr-tb .jr-ddb>span{display:none}.jr-tb .jr-find input{width:112px}
 .jr-tb .jr-ddb b{max-width:190px;overflow:hidden;text-overflow:ellipsis}
 }
-/* до 1840px столбцам уроков нужна вся ширина: виджеты под таблицей в ряд */
-@media(min-width:1101px) and (max-width:1839px){
+/* столбцам уроков нужна вся ширина страницы: виджеты под таблицей в ряд */
+@media(min-width:1101px){
 .jr-p.jr-u{grid-template-columns:minmax(0,1fr)!important}
 .jr-p.jr-u>.jr-aside{grid-column:1!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;border-left:0!important}
 .jr-p.jr-u .jr-aside>.jr-w,.jr-p.jr-u .jr-aside>.jr-w.jr-w-wide{align-self:stretch!important;grid-column:auto!important}
 .jr-p.jr-u .jr-aside>.jr-w.jr-w-wide:has(.jr-wk){grid-column:1/-1!important}
 }
 @media(min-width:901px) and (max-width:1100px){.jr-tb .jr-bulk-b{font-size:0;gap:0;padding:0 11px}}
+</style>
+<style id="sh-753">
+/* сборка 753: шапка, меню, заголовок и ширина стоят на одном месте во всех вкладках. Админка (#admin) ставит свой заголовок сама */
+@media(min-width:1000px){
+html.dk-sh .layout>nav.tabs{margin-top:var(--dk-nav,0px)!important}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child{margin-top:var(--dk-up,0px);min-height:44px;margin-bottom:18px;padding-right:var(--dk-tr,0px);display:flex;align-items:center;pointer-events:none}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child>*{pointer-events:auto}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child .eyebrow{display:none}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child .headline{font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1.2;margin:0}
+html.dk-sh section[role=tabpanel]:not(#admin):not(:has(>.view-head:first-child)):not(:has(.dk,.rh)){margin-top:var(--dk-nav,0px)}
+html.dk-sh #monitoring .ms-lay,html.dk-sh #online .vc-wrap{max-width:none}
+}
+/* переключатель недели: крупнее, в рамке, по центру страницы (над средой) */
+.dk-wn{gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--surface);box-shadow:0 1px 2px rgba(31,29,26,.05)}
+.dk-wn b{min-width:172px;text-align:center;font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.dk .dk-wn .dk-ib{color:var(--pen)}.dk .dk-wn .dk-ib svg{width:20px;height:20px}
+@media(min-width:1280px){.dk-top{position:relative}.dk-top>.dk-wn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+@media(min-width:901px) and (max-width:1199px){.dk-gl .gs{width:120px}.dk-top>.dk-wn b{min-width:0;padding:0 4px;font-size:15px}.dk-top{gap:10px}.dk .dk-top .dk-seg button{padding:0 11px}.dk-dh span{display:none}}
 </style>
 <style id="a6-css">
 /* Админка «Пульт»: плоские панели на тонких линиях, тёмная шапка с цифрами, моноширинные числа */
@@ -30223,6 +30306,277 @@ html.yx-lock{overflow:hidden}
     else if(id === "yx-wq" && A.wz){ A.wz.q = e.target.value; clearTimeout(qT); qT = setTimeout(draw, 120); }
     else if(id === "yx-wname" && A.wz){ A.wz.name = e.target.value; }
   });
+})();
+</script>
+<style id="ro-css">
+/* сборка 755: экраны сотрудников и родителя в общем дизайне; карточки и сетка из слоя dk */
+@media(min-width:1000px){html.dk-sh .layout>nav.tabs{width:228px;min-width:0}}
+.dk .bt.p{background:var(--pen);color:#fff}[data-theme=dark] .dk .bt.p{color:#1C1C1A}.dk .bt.p:hover{background:color-mix(in srgb,var(--pen) 88%,var(--ink))}
+.dk .sp{flex:1}.ro-nt{margin:-6px 0 14px!important}
+.dk .ro-gr{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr) 120px 52px;gap:14px;align-items:center;width:calc(100% + 24px);margin:0 -12px;padding:8px 12px;border-radius:12px;font-variant-numeric:tabular-nums}
+.dk .ro-gr.h{grid-template-columns:76px minmax(0,1fr) 74px 46px;gap:10px}
+.dk .ro-gr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.dk :is(.ro-gr,.ro-sr).sel{background:var(--pen-soft)}
+.ro-ln{display:block;height:28px}.ro-ln svg,.ro-ch svg{width:100%!important;display:block;overflow:visible}.ro-ch{margin:12px 0 4px}
+.dk .ro-a{text-align:right;font-size:17px;font-variant-numeric:tabular-nums}.ro-w{width:180px;height:28px;flex:none}.ro-w svg{width:100%!important;display:block;overflow:visible}.ro-sr .ro-a{width:52px}
+.dk .dk-row{font-variant-numeric:tabular-nums}.ro .ro-sr{padding:9px 12px;margin:0 -12px;width:calc(100% + 24px)}
+.dk .ro-go svg{width:15px;height:15px}
+.dk .ro-hw{width:100%;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.dk .dk-h+.ro-hw{border-top:0}.dk .ro-hw:hover b{color:var(--pen)}.ro-cl{margin-left:8px;font-size:13px}
+.ro-r{padding:7px 0}.ro-r+.ro-r{border-top:1px solid var(--line)}
+.ro-r2{display:flex;align-items:center;gap:12px;min-height:38px;margin:-6px 0 12px}
+.dk .ro-win .n{color:var(--muted)}
+.ro-ns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.dk .ro-n{border-radius:12px;padding:2px 8px;margin:-2px -8px}.dk .ro-n:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.ro-n b{display:block;font-size:27px;letter-spacing:-.025em;line-height:1.15}
+.ro-ac{display:flex;gap:8px;flex:none}
+.ro-back{appearance:none;border:0;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 15px 0 10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:500 13.5px var(--f-body);cursor:pointer;margin-left:16px;flex:none}.ro-back svg{width:16px;height:16px}.ro-back:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.ro-back:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.dk-schedule .ro-sub{margin-left:auto}@media(max-width:1439px){.dk-schedule>.dk-top>.ro-sub{display:none}}
+/* родитель: ребёнок и «Оба» */
+.dk-kd{margin:-4px 0 14px;display:flex}.dk-kd .dk-seg{overflow-x:auto;scrollbar-width:none}
+.dk-bt{display:grid;gap:16px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.dk-bt:first-child{border-top:0;color:var(--muted)}.dk-bt>span{display:flex;align-items:baseline;gap:13px;overflow:hidden}.dk-bt>span>b:first-child{width:48px;flex:none}.dk-bt.f{font-weight:500}
+.dk-stt{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;margin-top:1px;border:1.6px dashed color-mix(in srgb,var(--ink) 26%,transparent)}.dk-stt.on{background:var(--good);border:0;color:var(--surface)}.dk .dk-stt svg{width:14px;height:14px}
+/* журнал руководителя: плитки во всю ширину */
+@media(min-width:901px){#journal .jro{max-width:none}#journal .jro-tiles{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+#journal .jro-tile{border-radius:18px;padding:14px 16px}#journal .jro-tile b{font-size:17px;font-weight:500}
+@media(max-width:1280px){.dk .ro-gr:not(.h){grid-template-columns:76px minmax(0,1fr) 90px 48px}.dk .ro-gr:not(.h)>:nth-child(2){display:none}}
+@media(max-width:1100px){.ro-ac .bt:not(.p){display:none}}
+.ro .dk-top>.fl{flex:none}.ro .dk-h .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1400px){.ro-overview .dk-top>.mu,.dk-dh span{display:none}.dk .ro-gr.h{grid-template-columns:52px minmax(0,1fr) 48px 42px}.ro-overview .dk-2 .dk-h .mu{display:none}}
+@media(max-width:1180px){.ro .dk-2{grid-template-columns:minmax(0,1fr)}.ro .dk-top>*{flex:none}.ro .dk-top>.sp{flex:1}.ro .dk-top>.mu{display:none}.ro .dk-h .mu{white-space:nowrap}}
+@media(min-width:901px) and (max-width:1180px){.ro-homework .dk-top{flex-wrap:wrap;gap:8px 10px}.ro-homework .dk-top .sp{display:none}.ro-ns span{font-size:13px}}
+@media(max-width:900px){
+.ro .dk-top{flex-wrap:wrap;gap:8px 10px;margin-bottom:12px;min-height:0}.ro .dk-top h1{font-size:22px;margin-right:auto}.ro .dk-top .sp{display:none}.ro .dk-top>.mu{order:-1;flex:1 1 100%;display:none}
+.ro .dk-g,.ro .dk-2,.ro .dk-3{grid-template-columns:minmax(0,1fr)!important}
+.ro .dk-wk{grid-template-columns:repeat(2,minmax(0,1fr))}.ro .dk-wn{flex:1 1 100%;justify-content:space-between}
+.ro .dk-hw,.ro .dk-f{min-height:44px}.ro .bt{height:40px}.ro .fl{font-size:16px}
+}
+@media(max-width:600px){
+.ro-w{width:90px}
+.ro .dk-c{padding:15px 16px}.ro .dk-wk{grid-template-columns:minmax(0,1fr)}.ro .dk-g,.ro .dk-col,.ro .dk-2{gap:12px}
+.ro-ns{grid-template-columns:repeat(2,minmax(0,1fr))}.dk .ro-gr:not(.h){grid-template-columns:64px minmax(0,1fr) 62px 46px;gap:10px}
+.ro .dk-dl{grid-template-columns:48px minmax(0,1fr) auto!important;gap:10px}.ro .dk-dl>.dk-dr{max-width:96px}.ro .dk-dl>:last-child{display:none}
+.ro .dk-dp button{flex-direction:column;gap:0;height:50px}.ro-r2{flex-wrap:wrap}.ro-back{margin-left:0}
+}
+/* профиль родителя и сотрудников (дополнение к pf3) */
+.pf3 .pf3-ava.sm{width:46px;height:46px;font-size:18px}
+.pf3-kh{display:flex;align-items:center;gap:13px;margin-bottom:14px}.pf3-kh>span:nth-child(2){flex:1}.pf3-kh>span:nth-child(2)>b{font-size:17px}.pf3-kh small{display:block;color:var(--muted);font-size:13px}.pf3-kv{text-align:right}.pf3-kv b{font-size:24px;letter-spacing:-.02em;line-height:1.1}
+.pf3-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:18px}
+.pf3-kb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pf3-kc{padding-bottom:14px}.pf3-kc+.pf3-kc{border-top:1px solid var(--line)}.pf3-kc .pf3-r{border-top:0}.pf3-kc .pf3-kb{margin-top:4px}.pf3-r>.pf3-ka{font-size:19px;font-variant-numeric:tabular-nums}
+.pf3-ns{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin-bottom:16px}.pf3-ns b{display:block;font-size:26px;letter-spacing:-.025em;line-height:1.15;font-variant-numeric:tabular-nums}.pf3-ns span{color:var(--muted)}
+.pf3-tls{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 20px;margin:0 -10px}.pf3 .pf3-tls button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px}.pf3-tls button:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.pf3-tls span{flex:1}.pf3-tls small{display:block;color:var(--muted);font-size:13px}.pf3-tls button>b{font-size:17px;font-variant-numeric:tabular-nums}.pf3-tls .wa{color:var(--warn)}
+.pf3 .pf3-dl.one{grid-template-columns:minmax(0,1fr);margin:0}
+@media(max-width:600px){.pf3-ns{grid-template-columns:repeat(3,minmax(0,1fr))}.pf3-kb .pf3-b.s{height:38px}}
+@media(min-width:1000px){html.dk-sh #profile>.pf3:first-child .pf3-top,html.dk-sh #profile>.pf3:first-child{margin-top:0}}
+</style>
+<script id="ro">
+/* сборка 755: новый дизайн у сотрудников. Главная руководителей, расписание, оценки, домашка и мониторинг
+   в тех же карточках и на той же сетке, что у ученика (слой dk). Данные прежние: журнал (stfScope), домашка, расписания классов (T5X).
+   Главная и профиль учителя живут в слоях rh и pf3. При ошибке остаётся прежний экран. */
+(function(){
+  const H = window.DKH, L = window.RHX, X = window.T5X;
+  if(!H || !L || !X || typeof stfScope !== "function") return;
+  const { E, I, PL, top, seg, wnav, card, av, dayName, dur } = H;
+  const RO = window.RO = { g: null, gv: "cls", gs: null, par: "all", hw: "next", hc: "all", cls: null, view: "week", mon: 0, day: null, sel: null };
+  const UR = ["урок", "урока", "уроков"], UCH = ["ученик", "ученика", "учеников"], ZAD = ["задание", "задания", "заданий"], KL = ["класс", "класса", "классов"];
+  const low = t => { t = String(t || ""); return /^[А-ЯЁA-Z]{2}/.test(t) || /^ОБиЗР/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+  const NOW = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  const bad = (v, v5) => v != null && finS(v, v5) < 5;
+  const lnk = (t, a) => `<button type="button" class="l" ${a}>${t}</button>`;
+  const sel = (o, cur, at, l) => `<label class="fl"><select ${at} aria-label="${l}">${o.map(([k, t]) => `<option value="${E(k)}" ${k === cur ? "selected" : ""}>${E(t)}</option>`).join("")}</select>${I.d}</label>`;
+  const par = c => String(c).split(" ")[0], pars = () => [...new Set(JR_CLS.map(par))];
+  const empty = t => `<p class="dk-e mu">${t}</p>`;
+  const wdA = d => ["воскресенье", "понедельник", "вторник", "среду", "четверг", "пятницу", "субботу"][d.getDay()];
+  const onDay = d => { const n = diff(d); return n === 0 ? "сегодня" : n === 1 ? "завтра" : wdA(d); };
+  const iR = '<span class="mu ro-go">' + I.r + "</span>";
+
+  /* ---------- данные классов ---------- */
+  const TR = new WeakMap();
+  /* все оценки класса по порядку: линия среднего по времени */
+  function trackOf(q, useS){
+    const k = (useS || ["*"]).join(); let m = TR.get(q.C); if(m && m.k === k) return m.t;
+    const G = []; q.C.list.forEach(s => (useS || Object.keys(s.subj)).forEach(i => s.subj[i] && s.subj[i].marks.forEach(x => G.push({ v: x.v, w: x.w, date: x.d }))));
+    const t = L.track(G.sort((a, b) => a.date - b.date), 7); TR.set(q.C, { k, t }); return t;
+  }
+  /* предмет по всем своим классам: средний по времени */
+  const subTrack = (S0, k) => { const G = []; S0.cls.forEach(q => q.C.list.forEach(s => s.subj[k] && s.subj[k].marks.forEach(x => G.push({ v: x.v, w: x.w, date: x.d })))); return L.track(G.sort((a, b) => a.date - b.date), 7); };
+  const att = q => q.C.slots ? Math.round(q.C.att * 100) + "%" : "—";
+  const col = v => v == null ? "var(--muted)" : L.lowC(v);
+  const attn = (L0, n) => L0.slice(0, n).map((a, i) => `<button type="button" class="dk-f dk-row" data-stf-cls="${E(a.cls)}">${av(jroIni(a.s.nm), ["#C25E3A", "#7C62D6", "#2F74C4", "#1C8A5A"][i % 4])}<span class="t"><b class="el" style="display:block">${E(jroNm(a.s.nm))}</b><small class="el">${E(a.cls)}, ${E(a.t)}</small></span></button>`).join("");
+
+  /* ---------- оценки ---------- */
+  function grades(){
+    const S0 = stfScope(), me = S0.me, lead = me.lead, P = lead ? pars() : [];
+    if(!lead) RO.par = "all";
+    const R = S0.cls.filter(q => RO.par === "all" || par(q.cls) === RO.par).sort((a, b) => (avK(a) ?? 99) - (avK(b) ?? 99));
+    const head = top("Оценки", (S0.avg != null ? `<span class="mu">средний <b class="ink dk-av2">${jroNum(S0.avg, S0.avg5)}</b></span>` : "") + `<span class="sp"></span>` + (RO.gv === "cls" && P.length > 1 ? sel([["all", "Все классы"], ...P.map(p => [p, p + " классы"])], RO.par, "data-ro-par", "Какие классы") : "") + seg("Классы", "Предметы", RO.gv === "sub", "data-ro-gv"));
+    const why = lead ? "" : !me.subjNames.length ? "Предметы в вашей карточке не указаны, поэтому показаны все." : S0.useS && !S0.useS.length ? `Оценок по предмету «${E(me.subjNames.join(", "))}» в журнале пока нет.` : "";
+    const note = why ? `<p class="mu ro-nt">${why}</p>` : "";
+    if(RO.gv === "sub"){
+      const T = S0.subs.slice().sort((a, b) => avK(a) - avK(b)); if(!T.find(s => s.k === RO.gs)) RO.gs = (T[0] || {}).k || null;
+      const s = T.find(x => x.k === RO.gs), C = s ? S0.cls.map(q => ({ c: q.cls, v: q.C.subj[s.k] && q.C.subj[s.k].avg, v5: q.C.subj[s.k] && q.C.subj[s.k].avg5 })).filter(o => o.v != null).sort((a, b) => a.v - b.v) : [];
+      return head + note + `<div class="dk-g t"><section class="dk-c">${T.length ? T.map(x => `<button type="button" class="dk-f dk-row ro-sr ${x.k === RO.gs ? "sel" : ""}" data-ro-s="${E(x.k)}" aria-pressed="${x.k === RO.gs}"><b class="t el">${E(x.name)}</b><span class="ro-w">${L.line(subTrack(S0, x.k), 28, col(x.avg))}</span><b class="ro-a ${bad(x.avg, x.avg5) ? "wa" : ""}">${jroNum(x.avg, x.avg5)}</b></button>`).join("") : empty("Оценок в этой четверти пока нет")}</section>
+        ${s ? `<section class="dk-c"><b class="dk-pt">${E(s.name)}</b><small>по классам, от слабых к сильным</small><div class="dk-sec">${C.map(o => `<button type="button" class="dk-f dk-row" data-stf-cls-s="${E(o.c)}|${E(s.k)}"><span class="t">${E(o.c)}</span><b class="${bad(o.v, o.v5) ? "wa" : ""}">${jroNum(o.v, o.v5)}</b>${iR}</button>`).join("")}</div></section>` : "<div></div>"}</div>`;
+    }
+    if(!R.find(q => q.cls === RO.g)) RO.g = (R[0] || {}).cls || null;
+    const row = q => `<button type="button" class="ro-gr ${q.cls === RO.g ? "sel" : ""}" data-ro-g="${E(q.cls)}" aria-pressed="${q.cls === RO.g}"><b>${E(q.cls)}</b><span class="mu el">${PL(q.n, UCH)}</span><span class="el ${q.low ? "wa" : "mu"}">${q.low ? "ниже 5 у " + q.low : q.avg == null ? "" : "ниже 5 нет"}</span><span class="ro-ln">${L.line(trackOf(q, S0.useS), 28, col(q.avg))}</span><b class="ro-a ${bad(q.avg, q.avg5) ? "wa" : ""}">${jroNum(q.avg, q.avg5)}</b></button>`;
+    const G = lead && RO.par === "all" ? P.map(p => [p + " классы", R.filter(q => par(q.cls) === p)]).filter(g => g[1].length) : [["", R]];
+    const body = R.length ? G.map(([t, A], i) => (t ? `<div class="dk-gh"><b>${t}</b><span class="mu">${A.length}</span>${i ? "" : `<span class="mu dk-ghr">средний за четверть</span>`}</div>` : "") + A.map(row).join("")).join("") : empty("Классы в вашей карточке не указаны");
+    const q = R.find(x => x.cls === RO.g);
+    return head + note + `<div class="dk-g t"><section class="dk-c">${body}</section>${q ? clsPanel(q, S0) : "<div></div>"}</div>`;
+  }
+  function clsPanel(q, S0){
+    const T = trackOf(q, S0.useS), sub = (S0.useS || Object.keys(q.C.subj)).map(k => q.C.subj[k] && { k, ...q.C.subj[k] }).filter(x => x && x.avg != null).sort((a, b) => a.avg - b.avg);
+    return `<section class="dk-c"><b class="dk-pt">${E(q.cls)}</b><small>${PL(q.n, UCH)}</small>${T.length > 1 ? `<div class="ro-ch">${L.line(T, 88, col(q.avg), 1)}</div>` : ""}
+      <div class="dk-st"><span><b>${jroNum(q.avg, q.avg5)}</b><span class="mu">средний</span></span><span><b>${att(q)}</b><span class="mu">посещают</span></span><span><b class="${q.low ? "wa" : ""}">${q.low}</b><span class="mu">ниже 5</span></span></div>
+      <div class="dk-acts"><button type="button" class="bt s" data-stf-cls="${E(q.cls)}">Открыть журнал</button><button type="button" class="bt" data-ro-chat="${E(q.cls)}">${I.msg}Чат класса</button></div>
+      ${q.attn.length ? `<div class="dk-sec"><h3>Нужно внимание, ${q.attn.length}</h3>${attn(q.attn.map(a => ({ ...a, cls: q.cls })), 5).replace(new RegExp(E(q.cls).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ", ", "g"), "")}</div>` : q.avg != null ? `<div class="dk-sec"><span class="ok">Никто не отстаёт</span></div>` : ""}
+      ${sub.length > 1 ? `<div class="dk-sec"><h3>Предметы, от слабых</h3>${sub.slice(0, 6).map(x => `<button type="button" class="dk-f dk-row" data-stf-cls-s="${E(q.cls)}|${E(x.k)}"><span class="t el">${E(x.name)}</span><b class="${bad(x.avg, x.avg5) ? "wa" : ""}">${jroNum(x.avg, x.avg5)}</b></button>`).join("")}</div>` : ""}</section>`;
+  }
+
+  /* ---------- домашка ---------- */
+  /* одно задание нескольким классам показываем одной строкой */
+  function group(A){ const M = new Map(); A.forEach(h => { const k = h.id + "|" + key(h.dueD), g = M.get(k); if(g) g.cl.push(h.cl); else M.set(k, { h, cl: [h.cl] }); }); return [...M.values()]; }
+  function homework(){
+    const S0 = stfScope(), me = S0.me, lead = me.lead, C = S0.cls.map(q => q.cls); if(RO.hc !== "all" && !C.includes(RO.hc)) RO.hc = "all";
+    const all = S0.hw.filter(h => RO.hc === "all" || h.cl === RO.hc), past = RO.hw === "past", A = all.filter(h => past ? diff(h.dueD) < 0 : diff(h.dueD) >= 0);
+    const days = []; A.forEach(h => { let g = days.find(x => key(x.d) === key(h.dueD)); if(!g) days.push(g = { d: h.dueD, L: [] }); g.L.push(h); }); days.sort((a, b) => past ? b.d - a.d : a.d - b.d);
+    const row = ({ h, cl }) => `<button type="button" class="dk-hw ro-hw" data-stf-hwi="${E(h.id)}|${E(cl[0])}"><span class="t"><b>${E(subjName(h.s))}</b><span class="mu ro-cl">${E(cl.length > 4 ? PL(cl.length, KL) : cl.join(", "))}</span><small>${E(String(h.text || ""))}</small></span>${iR}</button>`;
+    const main = days.length ? `<div class="dk-2 dk-start">${days.map(g => { const R = group(g.L); return `<section class="dk-c"><div class="dk-h"><h2>${dayName(g.d)}</h2><span class="mu">${g.d.getDate()} ${MG[g.d.getMonth()]}, ${PL(R.length, ZAD)}</span></div>${R.map(row).join("")}</section>`; }).join("")}</div>`
+      : `<section class="dk-c">${empty(past ? "За прошедшую неделю заданий не было" : lead ? "Впереди заданий нет" : "Впереди заданий нет. Задайте домашку кнопкой справа вверху.")}</section>`;
+    let side = "";
+    if(!lead){ X.load(); const seen = new Set(), N = [];
+      for(let i = 1; i <= 7 && N.length < 6; i++) X.lessons(addDays(TODAY, i)).forEach(x => { const k = x.cls + "|" + x.sid; if(!x.sid || seen.has(k) || (RO.hc !== "all" && x.cls !== RO.hc)) return; seen.add(k); if(!S0.hw.some(h => h.cl === x.cls && h.s === x.sid && key(h.dueD) === key(x.date)) && N.length < 6) N.push(x); });
+      side += N.length ? card("Ещё не задано", "", "", N.map(x => `<div class="dk-f ro-r"><span class="t"><b class="el" style="display:block">${E(x.cls)}, ${E(low(x.name))}</b><small>на ${onDay(x.date)}, ${x.num} урок</small></span><button type="button" class="bt" data-t5-act="hw|${reg(x)}">Задать</button></div>`).join("")) : "";
+    } else { const d = days.length && !past ? days[0].d : null, K = d ? S0.cls.map(q => ({ c: q.cls, n: S0.hw.filter(h => h.cl === q.cls && key(h.dueD) === key(d)).length })).filter(x => x.n).sort((a, b) => b.n - a.n) : [];
+      side += K.length ? card("Сколько задано", "на " + onDay(d), "", K.slice(0, 8).map(x => `<button type="button" class="dk-f dk-row" data-ro-hc="${E(x.c)}"><span class="t">${E(x.c)}</span><span class="${x.n > 5 ? "wa" : "mu"}">${PL(x.n, ZAD)}</span></button>`).join("")) : ""; }
+    side += tests(S0, 4);
+    return top("Домашка", seg("Впереди", "Прошедшие", past, "data-ro-hw") + `<span class="sp"></span>` + (C.length > 1 ? sel([["all", "Все классы"], ...C.map(c => [c, c])], RO.hc, "data-ro-hcs", "Класс") : "") + (lead ? "" : `<button type="button" class="bt p" data-stf-hw>Задать домашку</button>`))
+      + `<div class="dk-g t ${side ? "" : "one"}"><div class="dk-col">${main}</div>${side ? `<div class="dk-col">${side}</div>` : ""}</div>`;
+  }
+  /* контрольные в базе есть только у 8 «А» */
+  function tests(S0, n){
+    if(!S0.me.classes.includes("8 «А»")) return "";
+    const T = TESTS.filter(t => diff(t.d) >= 0 && diff(t.d) <= 14 && (!S0.useS || S0.useS.includes(t.s))).slice(0, n);
+    return T.length ? card("Контрольные", "8 «А»", lnk("Календарь", 'data-go="calendar"'), T.map(t => `<button type="button" class="dk-f dk-tr" data-cal-test="${isoDate(t.d)}"><span class="dk-td ${diff(t.d) <= 1 ? "hot" : ""}"><b>${t.d.getDate()}</b><span>${WD[t.d.getDay()]}</span></span><span class="t"><b>${E(subjName(t.s))}</b><small>${E(t.topic || t.type || "")}</small></span></button>`).join("")) : "";
+  }
+
+  /* ---------- расписание ---------- */
+  /* кнопки уроков открывают готовое окно урока (T5): урок передаётся по номеру в общем списке */
+  const reg = x => { const R = X.T5.reg; let i = R.findIndex(y => X.key(y) === X.key(x) && !!y.win === !!x.win); if(i < 0) i = R.push(x) - 1; return "r" + i; };
+  const canSubs = () => { try { const r = VA.role || (CN.isAdmin ? "admin" : ME_ROLE); return ["teacher", "methodist", "zavuch", "deputy", "director", "admin"].includes(r) && (r === "admin" || (ADM.perm[r].res.subs || "n") !== "n") && !!document.getElementById("mtd"); } catch(_) { return false; } };
+  const subsBtn = () => canSubs() ? `<button type="button" class="bt ro-sub" data-sch-sw="mtd">Замены</button>` : "";
+  const src = c => { const s = X.T5.srv[c]; return s && s.timetable ? s : null; };
+  /* уроки класса на дату: особая неделя (замены) важнее обычного расписания */
+  function clsDay(c, d){
+    if(holidayOf(d) || !PERIODS.some(p => d >= p.s && d <= p.e)) return [];
+    const s = src(c), m = mondayOf(d); if(!s) return c === "8 «А»" ? lessonsFor(d).map(l => ({ cls: c, num: l.num, t: l.time.join("-"), sid: l.sid, name: l.sub.name, teacher: l.teacher, room: roomShort(l.room), off: l.off, ch: l.ch, date: d })) : [];
+    const w = (s.weeks || {})[String(m.getDate()).padStart(2, "0") + "." + String(m.getMonth() + 1).padStart(2, "0")], k = d.getDay(), A = (w && w[k] !== undefined ? w[k] : s.timetable[k]) || [];
+    return A.filter(x => x && x.s).map(x => ({ cls: c, num: x.n, t: String(x.t || ""), sid: x.s, name: (DATA.subjects[x.s] || (s.subjects || {})[x.s] || {}).name || String(x.s), teacher: x.teacher || "", room: roomShort(x.room || ""), off: !!x.off, ch: x.ch || null, date: d }));
+  }
+  const rm = x => x.room ? (/^\d/.test(x.room) ? "каб. " : "") + x.room : "";
+  function schedule(){
+    X.load();
+    const S0 = stfMe(), mon = addDays(mondayOf(TODAY), RO.mon * 7), m = NOW();
+    let own = !S0.lead; if(own){ let n = 0; for(let i = 0; i < 14 && !n; i++) n += X.lessons(addDays(mondayOf(TODAY), i)).length; if(!n && !X.loading()) own = false; }
+    const C = S0.classes; if(!own && !C.includes(RO.cls)) RO.cls = C.find(src) || C[0];
+    const get = d => own ? X.day(d) : clsDay(RO.cls, d), R = x => X.range(x.t), tm = x => { const a = X.tmin(R(x)[0]), b = X.tmin(R(x)[1]); return [a, b || (a != null ? a + 40 : null)]; };
+    const st = (x, d) => { const n = diff(d), [a, b] = tm(x); return n < 0 || (n === 0 && b != null && m >= b) ? "past" : n === 0 && a != null && m >= a && m < b ? "cur" : ""; };
+    const D = [0, 1, 2, 3, 4, 5].map(i => addDays(mon, i)).filter((d, i) => i < 5 || get(d).length);
+    const all = D.map(d => get(d).filter(x => !x.win)), total = all.reduce((a, x) => a + x.length, 0), by = {}; all.flat().forEach(x => { by[x.cls] = (by[x.cls] || 0) + 1; });
+    const head = top("Расписание", seg("Неделя", "День", RO.view === "day", "data-ro-view") + `<span class="sp"></span>` + wnav(mon, "data-ro-wk"));
+    const line = `<div class="ro-r2">${own ? `<span class="mu">${total ? PL(total, UR) + " за неделю: " + Object.entries(by).map(([c, n]) => `<b class="ink">${E(c)}</b> ${n}`).join(", ") : X.loading() ? "Загружаю расписание классов…" : "На этой неделе уроков нет"}</span>` : (C.length > 1 ? sel(C.map(c => [c, c]), RO.cls, "data-ro-cls", "Класс") : `<b>${E(RO.cls || "")}</b>`) + `<span class="mu">${total ? PL(total, UR) + " за неделю" : X.loading() ? "Загружаю расписание…" : ""}</span>`}<i class="sp"></i>${subsBtn()}</div>`;
+    if(!own && !total && !X.loading() && !src(RO.cls) && RO.cls !== "8 «А»") return head + line + `<section class="dk-c">${empty("Расписание этого класса ещё не загружено")}</section>`;
+    const ttl = x => own ? `${E(x.cls)}, ${E(low(SUBJ_SHORT[x.name] || x.name))}` : E(x.name);
+    if(RO.view !== "day") return head + line + `<div class="dk-wk" style="--n:${D.length}">${D.map(d => { const A = get(d), n = diff(d), l = A[A.length - 1];
+      return `<section class="dk-d ${n === 0 ? "td" : ""}"><div class="dk-dh"><button type="button" class="${n === 0 ? "pen" : ""}" data-ro-day="${isoDate(d)}">${WD[d.getDay()][0].toUpperCase() + WD[d.getDay()][1]}, ${d.getDate()} ${MG[d.getMonth()]}</button><span>${l ? "до " + R(l)[1] : ""}</span></div>${A.map(x => { const s = st(x, d);
+        return `<button type="button" class="dk-wl ${s} ${x.win ? "ro-win" : ""}" ${own ? `data-t5-l="${reg(x)}"` : `data-ro-les="${isoDate(d)}|${x.num}|${E(x.sid)}"`}><i>${x.num || ""}</i><span><span class="n el">${x.win ? "окно" : ttl(x)}</span><small class="el">${R(x)[0]}${x.off ? ` <b class="er">отменён</b>` : s === "cur" ? ` <b class="pen">ещё ${dur(tm(x)[1] - m)}</b>` : x.ch ? ` <b class="wa">замена</b>` : rm(x) ? ", " + E(rm(x)) : ""}</small></span></button>`; }).join("") || `<p class="mu dk-e">${holidayOf(d) ? "Каникулы" : X.loading() ? "Загружаю…" : "Уроков нет"}</p>`}</section>`; }).join("")}</div>`;
+    /* день: список уроков и панель выбранного */
+    if(!RO.day || mondayOf(RO.day) - mon !== 0){ RO.day = RO.mon === 0 ? TODAY : mon; if(!get(RO.day).length) RO.day = D.find(d => d >= RO.day && get(d).length) || RO.day; RO.sel = null; }
+    const d = RO.day, A = get(d), id = x => x.num + "|" + (x.cls || "") + "|" + (x.sid || ""), LS = A.filter(x => !x.win);
+    const pick = A.find(x => id(x) === RO.sel) || (diff(d) === 0 && LS.find(x => tm(x)[1] > m)) || LS[0];
+    const strip = `<div class="dk-dp">${[0, 1, 2, 3, 4, 5, 6].map(i => { const q = addDays(mon, i); return `<button type="button" aria-pressed="${key(q) === key(d)}" class="${get(q).length ? "" : "off"} ${diff(q) === 0 ? "td" : ""}" data-ro-day="${isoDate(q)}"><span>${WD[q.getDay()]}</span><b>${q.getDate()}</b></button>`; }).join("")}</div>`;
+    const rows = A.map(x => { const s = st(x, d), on = x === pick; let r = "";
+      if(own && !x.win){ const c = X.col(x); r = s === "cur" ? `<b class="pen">ещё ${dur(tm(x)[1] - m)}</b>` : s === "past" && c ? (c.mk.length ? `<span class="ok">${PL(c.mk.length, ["оценка", "оценки", "оценок"])}</span>` : `<span class="wa">нет оценок</span>`) : E(X.store["t|" + X.key(x)] || ""); }
+      else r = x.off ? `<b class="er">отменён</b>` : x.ch ? `<b class="wa">замена</b>` : s === "cur" ? `<b class="pen">ещё ${dur(tm(x)[1] - m)}</b>` : "";
+      return `<button type="button" class="dk-dl ${on ? "sel" : ""} ${s}" ${x.win ? `data-t5-l="${reg(x)}"` : `data-ro-sel="${E(id(x))}" aria-pressed="${on}"`}><span><b>${R(x)[0]}</b><small>${R(x)[1]}</small></span><span><b class="el" style="display:block">${x.win ? "Окно" : ttl(x)}</b><small class="el">${x.win ? "что успеть" : E([rm(x), own ? "" : x.teacher].filter(Boolean).join(", "))}</small></span><span class="mu dk-dr"><span class="el">${r}</span></span><span class="mu" style="width:18px">${on ? "" : I.r}</span></button>`; }).join("");
+    const title = Math.abs(diff(d)) <= 1 ? `${dayName(d)}, ${WDL[d.getDay()].toLowerCase()}` : `${WDL[d.getDay()]}, ${d.getDate()} ${MG[d.getMonth()]}`;
+    return head + line + strip + `<div class="dk-g t"><section class="dk-c"><div class="dk-h"><h2>${title}</h2><span class="mu">${LS.length ? PL(LS.length, UR) + ", до " + R(LS[LS.length - 1])[1] : ""}</span></div>${rows || empty(holidayOf(d) ? "Каникулы" : "Уроков нет")}</section>${pick && !pick.win ? panel(pick, d, own, R) : "<div></div>"}</div>`;
+  }
+  function panel(x, d, own, R){
+    const HWK = stfScope().hw.filter(h => h.cl === x.cls && (!x.sid || h.s === x.sid) && key(h.dueD) === key(d)), hw = `<div class="dk-sec"><h3>Домашка к уроку</h3>${HWK.length ? HWK.map(h => `<button type="button" class="dk-f dk-row" data-stf-hwi="${E(h.id)}|${E(h.cl)}"><span class="t">${E(String(h.text || ""))}</span>${iR}</button>`).join("") : `<span class="mu">Не задана</span>`}</div>`;
+    const t0 = `<span class="mu">${x.num ? x.num + " урок, " : ""}${R(x).filter(Boolean).join("–")}${rm(x) ? ", " + E(rm(x)) : ""}</span>`;
+    if(!own) return `<section class="dk-c dk-pn">${t0}<b class="dk-pt">${E(x.name)}</b><small>${E(x.cls)}</small>${x.teacher ? `<div class="dk-f dk-sec">${av(jroIni(x.teacher), "#7C62D6")}<span class="t"><b>${E(x.teacher)}</b><small>учитель</small></span></div>` : ""}<div class="dk-acts"><button type="button" class="bt s" data-stf-cls="${E(x.cls)}">Открыть журнал</button></div>${hw}</section>`;
+    const c = X.col(x), k = reg(x), tp = X.store["t|" + X.key(x)], nt = X.store["n|" + X.key(x)], line = (a, b) => `<div class="dk-f dk-lr"><span class="t">${a}</span>${b}</div>`;
+    return `<section class="dk-c dk-pn">${t0}<b class="dk-pt">${E(x.cls)}, ${E(low(x.name))}</b>
+      <div class="dk-acts"><button type="button" class="bt s" data-t5-act="mark|${k}">Поставить оценки</button><button type="button" class="bt" data-t5-act="att|${k}">Кого нет</button><button type="button" class="bt" data-t5-act="hw|${k}">Задать домашку</button><button type="button" class="bt" data-t5-act="jr|${k}">Журнал</button></div>
+      <div class="dk-sec">${line("Присутствие", c && c.has ? `<b>${c.n - c.abs.length} из ${c.n}</b>` : `<span class="mu">не отмечали</span>`)}${line("Оценки за урок", c && c.mk.length ? `<b>${c.mk.length}</b>` : `<span class="mu">пока нет</span>`)}</div>
+      <div class="dk-sec"><h3>Тема урока</h3><button type="button" class="dk-f dk-row" data-t5-l="${k}"><span class="t">${tp ? E(tp) : `<span class="pen">Указать тему</span>`}</span>${iR}</button></div>${hw}${nt ? `<div class="dk-note"><b>Заметка</b><small>${E(nt)}</small></div>` : ""}</section>`;
+  }
+
+  /* ---------- главная руководителя ---------- */
+  function home(){
+    const S0 = stfScope(), me = S0.me, hol = holidayOf(TODAY), left = diff(CUR.e), W = S0.cls.filter(q => q.avg != null).sort((a, b) => avK(a) - avK(b));
+    const G = []; S0.cls.forEach(q => { const t = trackOf(q, null); if(t.length) G.push(t); });
+    const n = Math.min(...G.map(t => t.length)), T = G.length && n > 1 ? Array.from({ length: n }, (_, i) => G.reduce((a, t) => a + t[t.length - n + i], 0) / G.length) : [];
+    const num = (b, t, a, c) => `<button type="button" class="ro-n" ${a}><b class="${c || ""}">${b}</b><span class="mu">${t}</span></button>`;
+    const sum = `<section class="dk-c ro-sum"><div class="ro-ns">${num(jroNum(S0.avg, S0.avg5), "средний по школе", 'data-go="grades"')}${num(Math.round(S0.att * 100) + "%", "посещаемость", 'data-go="grades"')}${num(S0.n, plural(S0.n, UCH), 'data-go="journal"')}${num(S0.attn.length, "нужно внимание", 'data-go="grades"', S0.attn.length ? "wa" : "")}</div>${T.length > 1 ? `<div class="ro-ch">${L.line(T, 76, col(S0.avg), 1)}</div>` : ""}</section>`;
+    const cls = W.length ? card("Классы", "сначала слабые", lnk("Все классы", 'data-go="grades"'), W.slice(0, 7).map(q => `<button type="button" class="ro-gr h" data-stf-cls="${E(q.cls)}"><b>${E(q.cls)}</b><span class="el ${q.low ? "wa" : "mu"}">${q.low ? "ниже 5 у " + q.low : PL(q.n, UCH)}</span><span class="ro-ln">${L.line(trackOf(q, null), 28, col(q.avg))}</span><b class="ro-a ${bad(q.avg, q.avg5) ? "wa" : ""}">${jroNum(q.avg, q.avg5)}</b></button>`).join("")) : card("Классы", "", "", empty("Оценок в этой четверти пока нет"));
+    const at = S0.attn.length ? card("Кому помочь", PL(S0.attn.length, UCH), "", attn(S0.attn, 7)) : "";
+    const days = [...new Set(S0.hw.filter(h => diff(h.dueD) >= 0).map(h => +h.dueD))].sort((a, b) => a - b), dn = days.length ? new Date(days[0]) : null, HW1 = dn ? group(S0.hw.filter(h => key(h.dueD) === key(dn))) : [];
+    const hw = HW1.length ? card("Домашка на " + onDay(dn), PL(HW1.length, ZAD), lnk("Вся", 'data-go="homework"'), HW1.slice(0, 4).map(({ h, cl }) => `<button type="button" class="dk-f dk-row" data-stf-hwi="${E(h.id)}|${E(cl[0])}"><span class="t"><b class="el" style="display:block">${E(subjName(h.s))}</b><small class="el">${E(cl.join(", "))}: ${E(String(h.text || ""))}</small></span></button>`).join("")) : "";
+    const ab = S0.cls.filter(q => q.C.slots && q.C.absN).sort((a, b) => a.C.att - b.C.att).slice(0, 4), abs = ab.length ? card("Посещаемость", "где ниже", "", ab.map(q => `<button type="button" class="dk-f dk-row" data-stf-cls="${E(q.cls)}"><span class="t">${E(q.cls)}</span><b>${att(q)}</b></button>`).join("")) : "";
+    const side = [tests(S0, 3), hw, abs].filter(Boolean).join(""), tail = [H.msgCard(), H.annCard()].filter(Boolean);
+    const acts = `${me.R === "controller" ? "" : `<button type="button" class="bt" data-jro-tpl-open>Шаблоны писем</button>`}<button type="button" class="bt p" data-go="journal">Открыть журнал</button>`;
+    return top(`${WDL[TODAY.getDay()]}, ${TODAY.getDate()} ${MG[TODAY.getMonth()]}`, `<span class="mu el">${hol ? E(hol.name || "Каникулы") : E(CUR.name) + (left > 0 ? `, до конца ${PL(left, ["день", "дня", "дней"])}` : "")}</span><span class="sp"></span><span class="ro-ac">${acts}</span>`)
+      + `<div class="dk-g ${side ? "" : "one"}"><div class="dk-col">${sum}<div class="${at ? "dk-2" : "dk-1"}" style="flex:1">${cls}${at}</div></div>${side ? `<div class="dk-col dk-fill">${side}</div>` : ""}</div>${tail.length ? `<div class="dk-3 n${tail.length}">${tail.join("")}</div>` : ""}`;
+  }
+  const monitoring = () => top("Мониторинг") + `<section class="dk-c"><div class="dk-h"><h2>Результатов по классам пока нет</h2></div><p class="mu">Они появятся, когда «Траекторию» подключат для всей школы. Сейчас в Ядре есть результаты только одного ученика, и видит их он сам.</p><div class="dk-acts"><button type="button" class="bt" data-go="journal">Открыть журнал</button></div></section>`;
+
+  /* ---------- подмена отрисовки ---------- */
+  function wrap(name, view, fn){
+    const was = window[name]; if(typeof was !== "function") return;
+    window[name] = function(){
+      let h = null; try { if(stfOn()) h = fn(); } catch(e) { console.warn("ro " + name, e); h = null; }
+      const el = document.getElementById(view); if(h == null || !el) return was.apply(this, arguments);
+      el.innerHTML = `<div class="dk ro ro-${view}">${h}</div>`;
+    };
+  }
+  wrap("renderOverview", "overview", () => stfLead() ? home() : null);
+  wrap("renderSchedule", "schedule", schedule);
+  wrap("renderGradesRaw", "grades", grades);
+  wrap("renderGrades", "grades", grades);
+  wrap("renderHomework", "homework", homework);
+  wrap("renderMonitoring", "monitoring", monitoring);
+  const re = v => { const f = { overview: window.renderOverview, schedule: window.renderSchedule, grades: window.renderGrades, homework: window.renderHomework }[v || state.tab]; if(f) try { f(); } catch(_) {} };
+  /* «Замены» у администратора: в новом расписании ученика входа в них не было */
+  { const was = window.renderSchedule; window.renderSchedule = function(){ const r = was.apply(this, arguments); try { const t = document.querySelector("#schedule>.dk-schedule>.dk-top"); if(t && canSubs()) t.insertAdjacentHTML("beforeend", subsBtn()); } catch(_) {} return r; }; }
+  /* «Замены и загрузка»: заголовок на общем месте, назад в расписание кнопкой рядом */
+  if(typeof window.renderMtd === "function"){ const was = window.renderMtd; const mt = window.renderMtd = function(){ const r = was.apply(this, arguments); fixMtd(); return r; };
+    try { renderMtd = mt; } catch(_) {} }
+  function fixMtd(){ const el = document.getElementById("mtd"), sw = el && el.querySelector(":scope>.sch-sw"), vh = el && el.querySelector(":scope>.view-head"); if(!sw || !vh) return; const back = document.createElement("button"); back.type = "button"; back.className = "ro-back"; back.dataset.schSw = "schedule"; back.innerHTML = I.l + "Расписание"; sw.remove(); vh.appendChild(back); }
+  if(window.MutationObserver){ const el = document.getElementById("mtd"); if(el) new MutationObserver(fixMtd).observe(el, { childList: true }); fixMtd(); }
+
+  /* ---------- события ---------- */
+  const P = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const setDay = d => { RO.day = d; RO.mon = Math.round((mondayOf(d) - mondayOf(TODAY)) / (7 * DAY)); RO.view = "day"; };
+  document.addEventListener("click", e => {
+    if(!e.target.closest || !e.target.closest(".ro")) return; const g = s => e.target.closest(s); let b, v = null;
+    if((b = g("[data-ro-gv]"))){ RO.gv = b.dataset.roGv === "1" ? "sub" : "cls"; v = "grades"; }
+    else if((b = g("[data-ro-g]"))){ RO.g = b.dataset.roG; v = "grades"; }
+    else if((b = g("[data-ro-s]"))){ RO.gs = b.dataset.roS; v = "grades"; }
+    else if((b = g("[data-ro-hw]"))){ RO.hw = b.dataset.roHw === "1" ? "past" : "next"; v = "homework"; }
+    else if((b = g("[data-ro-hc]"))){ RO.hc = b.dataset.roHc; v = "homework"; }
+    else if((b = g("[data-ro-view]"))){ RO.view = b.dataset.roView === "1" ? "day" : "week"; v = "schedule"; }
+    else if((b = g("[data-ro-wk]"))){ RO.mon += +b.dataset.roWk; RO.day = null; v = "schedule"; }
+    else if((b = g("[data-ro-day]"))){ setDay(P(b.dataset.roDay)); RO.sel = null; v = "schedule"; }
+    else if((b = g("[data-ro-les]"))){ const [d, n, s] = b.dataset.roLes.split("|"); setDay(P(d)); RO.sel = n + "|" + RO.cls + "|" + s; v = "schedule"; }
+    else if((b = g("[data-ro-sel]"))){ RO.sel = b.dataset.roSel; v = "schedule"; }
+    else if((b = g("[data-ro-chat]"))){ let c = null; try { c = RCH.on && RCH.chats.find(x => x.kind === "c" && x.cls === b.dataset.roChat); } catch(_) {} showTab("chats", true); if(c) try { tgOpenChat("s:" + c.id); } catch(_) {} return; }
+    if(!v) return;
+    const a = [...b.attributes].find(x => /^data-ro-/.test(x.name)), one = v === "schedule" || v === "grades" || v === "homework"; re(v);
+    if(one && a){ const n = document.querySelector(`#${v} [${a.name}="${CSS.escape(a.value)}"]`); if(n) try { n.focus({ preventScroll: true }); } catch(_) {} }
+    if(innerWidth < 901 && /-(g|s|sel)$/.test(a.name)){ const p = document.querySelector(`#${v} .dk-g.t>:last-child`); if(p) p.scrollIntoView({ block: "start", behavior: document.documentElement.dataset.motion === "off" ? "auto" : "smooth" }); }
+  });
+  document.addEventListener("change", e => { const t = e.target; if(!t.matches || !t.closest(".ro")) return;
+    if(t.matches("[data-ro-par]")){ RO.par = t.value; re("grades"); } else if(t.matches("[data-ro-hcs]")){ RO.hc = t.value; re("homework"); } else if(t.matches("[data-ro-cls]")){ RO.cls = t.value; RO.sel = null; re("schedule"); } });
+  try { if(stfOn()) ["overview", "schedule", "grades", "homework"].forEach(re), renderMonitoring(); } catch(_) {}
 })();
 </script>
 </body></html>
