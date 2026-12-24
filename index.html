@@ -17264,7 +17264,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "755";
+const BUILD = "756";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -28600,7 +28600,14 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
 .rh-m{display:grid;gap:12px}.rh-m>div>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.rh-m .chs{display:flex;flex-wrap:wrap;gap:6px}
 .rh-m .chs button{min-height:36px;padding:0 14px;border-radius:99px;border:0;font:inherit;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);cursor:pointer}.rh-m .chs button[aria-pressed=true]{background:var(--pen-soft);color:var(--pen)}
 .rh-m .chs button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}.rh-m .tx{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:14.5px;line-height:1.4;margin:0}
-@media(max-width:600px){.rh{display:none}}
+/* телефон: главная учителя */
+@media(max-width:600px){
+.rh-g,.rh-2,.rh-3,.rh-col{gap:12px}.rh-3,.rh-2+.rh-2{margin-top:12px}.rh-2,.rh-3{grid-template-columns:minmax(0,1fr)}
+.rh-c,.rh .rh-kr{padding:15px 16px}.rh-top{margin-bottom:12px;gap:4px 10px}.rh-top h1{font-size:22px}.rh-top>i{display:none}
+.rh-tb{width:100%;margin:6px 0 0}.rh-tb .rh-bt{flex:1;min-height:44px!important}
+.rh-now .big{font-size:21px}.rh-now .rh-f>.t{flex-basis:100%;min-height:32px}.rh .rh-now .rh-bt{flex:1 1 auto;min-height:40px;padding:0 12px}
+.rh .rh-l{min-height:44px;grid-template-columns:42px 54px minmax(0,1fr) auto}.rh .rh-k{min-height:48px;grid-template-columns:54px minmax(0,1fr) 72px 44px;gap:10px}.rh .rh-r .rh-bt{min-height:40px}.rh .rh-lk{padding:8px 0;margin-block:-8px}
+}
 </style>
 <script id="rh">
 /* сборка 748: главная родителя и учителя на компьютере по макетам владельца от 23.12.
@@ -28823,7 +28830,7 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
     const PL = plans(), multi = c => PL.filter(o => o.x.cls === c).length > 1, planC = PL.length ? card("План тем", "пройдено уроков", "", PL.slice(0, 5).map(({ x, p }) => { const q = p.stat, nod = (p.d || []).every(y => !y); return `<button type="button" class="rh-r rh-pl" data-rh-plan="${E(x.cls)}|${E(x.sid)}"><span class="rh-f"><b class="rh-el">${E(x.cls)}${multi(x.cls) ? ", " + E(s43Low(x.name)) : ""}</b><span class="rh-mu">${q.done} из ${q.total}</span></span>${bar(q.done / q.total * 100, C.blu)}${nod ? "" : `<small class="${q.lag > 0 ? "rh-er" : ""}">${q.lag > 0 ? "отставание " + les(q.lag) : q.lag < 0 ? "с опережением" : "по плану"}</small>`}</button>`; }).join(""), C.blu) : "";
     return `<div class="rh">${top(cap(day(TODAY)), E(sub), `<button type="button" class="rh-bt k" data-stf-hw>${I.plus}Задать домашку</button>${me.classes.length ? `<button type="button" class="rh-bt p" ${cur ? `data-t5-act="mark|${at(cur)}"` : `data-stf-cls="${E(me.classes[0])}"`}>${I.pen}Поставить оценки</button>` : ""}`)}<div class="rh-g ${side ? "" : "one"}"><div class="rh-col">${now}${grid("rh-2 gr", [lesC, todoC])}</div>${side ? `<div class="rh-col">${side}</div>` : ""}</div>${grid("rh-3", [clsC, planC, msgs(), ann("teacher")])}</div>`;
   }
-  if(X){ const was = stfHomeHtml; stfHomeHtml = function(){ if(wide.matches && !stfLead()) try { return teacher(); } catch(e) { console.warn("главная учителя", e); } return was.apply(this, arguments); }; }
+  if(X){ const was = stfHomeHtml; stfHomeHtml = function(){ if(!stfLead()) try { return teacher(); } catch(e) { console.warn("главная учителя", e); } return was.apply(this, arguments); }; }
 
   /* ---------- события и обновление ---------- */
   const shown = () => state.tab === "overview" && !!document.querySelector("#overview .rh");
