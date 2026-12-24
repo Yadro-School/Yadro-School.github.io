@@ -3660,8 +3660,6 @@ td.jr-abs{background:color-mix(in srgb,var(--pen) 24%,transparent)!important;box
 .hb-r.z .hb-n{color:var(--muted);font-weight:500}
 .hb-c{margin:8px 0 0;font-size:12px;color:var(--muted)}.hb-c b{color:var(--ink)}
 .jr-dist{min-height:0;justify-content:flex-start}
-/* журнал: только он тянется на всю ширину */
-@media(min-width:1480px){html[data-view=journal] .wrap{max-width:none;margin-left:max(0px,calc((100% - 1440px) / 2));margin-right:0;padding-right:28px}}
 
 /* имя: полностью, если влезает; иначе фамилия + инициалы */
 .jr-nm{container-type:normal}
@@ -17266,7 +17264,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "752";
+const BUILD = "753";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -30411,13 +30409,31 @@ html.dk-sh .layout:has(#journal:not([hidden])) > nav.tabs{margin-top:var(--dk-na
 .jr-tb .jr-ddb>span{display:none}.jr-tb .jr-find input{width:112px}
 .jr-tb .jr-ddb b{max-width:190px;overflow:hidden;text-overflow:ellipsis}
 }
-/* до 1840px столбцам уроков нужна вся ширина: виджеты под таблицей в ряд */
-@media(min-width:1101px) and (max-width:1839px){
+/* столбцам уроков нужна вся ширина страницы: виджеты под таблицей в ряд */
+@media(min-width:1101px){
 .jr-p.jr-u{grid-template-columns:minmax(0,1fr)!important}
 .jr-p.jr-u>.jr-aside{grid-column:1!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;border-left:0!important}
 .jr-p.jr-u .jr-aside>.jr-w,.jr-p.jr-u .jr-aside>.jr-w.jr-w-wide{align-self:stretch!important;grid-column:auto!important}
 .jr-p.jr-u .jr-aside>.jr-w.jr-w-wide:has(.jr-wk){grid-column:1/-1!important}
 }
 @media(min-width:901px) and (max-width:1100px){.jr-tb .jr-bulk-b{font-size:0;gap:0;padding:0 11px}}
+</style>
+<style id="sh-753">
+/* сборка 753: шапка, меню, заголовок и ширина стоят на одном месте во всех вкладках. Админка (#admin) ставит свой заголовок сама */
+@media(min-width:1000px){
+html.dk-sh .layout>nav.tabs{margin-top:var(--dk-nav,0px)!important}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child{margin-top:var(--dk-up,0px);min-height:44px;margin-bottom:18px;padding-right:var(--dk-tr,0px);display:flex;align-items:center;pointer-events:none}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child>*{pointer-events:auto}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child .eyebrow{display:none}
+html.dk-sh section[role=tabpanel]:not(#admin,#journal)>.view-head:first-child .headline{font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1.2;margin:0}
+html.dk-sh section[role=tabpanel]:not(#admin):not(:has(>.view-head:first-child)):not(:has(.dk,.rh)){margin-top:var(--dk-nav,0px)}
+html.dk-sh #monitoring .ms-lay,html.dk-sh #online .vc-wrap{max-width:none}
+}
+/* переключатель недели: крупнее, в рамке, по центру страницы (над средой) */
+.dk-wn{gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--surface);box-shadow:0 1px 2px rgba(31,29,26,.05)}
+.dk-wn b{min-width:172px;text-align:center;font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.dk .dk-wn .dk-ib{color:var(--pen)}.dk .dk-wn .dk-ib svg{width:20px;height:20px}
+@media(min-width:1280px){.dk-top{position:relative}.dk-top>.dk-wn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+@media(min-width:901px) and (max-width:1199px){.dk-gl .gs{width:120px}.dk-top>.dk-wn b{min-width:0;padding:0 4px;font-size:15px}.dk-top{gap:10px}.dk .dk-top .dk-seg button{padding:0 11px}.dk-dh span{display:none}}
 </style>
 </body></html>
