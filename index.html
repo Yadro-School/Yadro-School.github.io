@@ -6323,7 +6323,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
       /* как в роликах: у электронов нет обводки — орбиты вырезаны вокруг них (маска) */
       var orb = "M92,50 a42,15.5 0 1,1 -84,0 a42,15.5 0 1,1 84,0", ph = [0, -0.9, 0];
       var mv = function(k, rr){ return '<g transform="rotate(' + (k * 60) + ' 50 50)"><circle r="' + rr + '"' + (rr > 5 ? ' fill="#000"' : ' fill="currentColor"') + '><animateMotion dur="1.8s" begin="' + ph[k] + 's" repeatCount="indefinite" path="' + orb + '"/></circle></g>'; };
-      im.innerHTML = '<svg class="za" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="yd-zm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/>' + mv(0, 8) + mv(1, 8) + mv(2, 8) + '</mask></defs>' +
+      im.innerHTML = '<svg class="za" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="yd-zm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/>' + mv(0, 6.4) + mv(1, 6.4) + mv(2, 6.4) + '</mask></defs>' +
         '<g mask="url(#yd-zm)">' + [0, 60, 120].map(function(a){ return '<ellipse class="o" cx="50" cy="50" rx="42" ry="15.5" transform="rotate(' + a + ' 50 50)"/>'; }).join("") + '</g>' + mv(0, 5) + mv(1, 5) + mv(2, 5) + '<circle cx="50" cy="50" r="8" fill="currentColor"/></svg>';
       im.insertBefore(ab, im.firstChild); el.insertBefore(im, card.nextSibling);
       var sn = el.querySelector(".zs"); if(!sn){ sn = document.createElement("div"); sn.className = "zs"; sn.setAttribute("aria-hidden", "true"); el.insertBefore(sn, el.firstChild.nextSibling); }
