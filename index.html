@@ -15103,6 +15103,34 @@ document.addEventListener("click", e => {
   if((x = g("[data-stf-cls-s]"))){ const [c, k] = x.dataset.stfClsS.split("|"); tgModalClose(true); stfGoCls(c); if(jroOn()){ JRO.subj = k; renderJournal(); } else { JR.subj = k; renderJournal(); } return; }
 });
 
+/* сборка 752: столбцы журнала — это уроки из расписания класса на всю четверть. Урок без оценок в данных не хранится
+   (id вида «L3.11.0»), настоящая колонка появляется с первой оценкой. undefined — расписание грузится, null — его нет */
+const JR_SCH = {};
+function jrLessons(cls, s, P){
+  const S = JR_SCH[cls];
+  if(S === undefined){
+    if(typeof s45Sch !== "function") return null;
+    JR_SCH[cls] = 0;
+    s45Sch(cls).then(x => x, () => { setTimeout(() => { if(JR_SCH[cls] === null) delete JR_SCH[cls]; }, 60000); return null; }).then(x => {
+      JR_SCH[cls] = x;
+      if(state.tab !== "journal" || KT.v || JR.pop || (JR.cls || JR_CLS[0]) !== cls || !document.querySelector("#journal .jr-u")) return;
+      const q = document.activeElement && document.activeElement.id === "jr-q"; renderJournal(); if(q){ const i = document.getElementById("jr-q"); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+    });
+    return undefined;
+  }
+  if(S === 0) return undefined;
+  if(!S) return null;
+  const a = isoDate(P.s), z = isoDate(P.e), L = s45Days(S, s).filter(d => d >= a && d <= z);
+  return L.length ? L : null;
+}
+/* колонки с оценками плюс уроки, на которых оценок ещё нет */
+function jrColsAll(cols, L){
+  const have = {}, n = {}, out = cols.slice();
+  cols.forEach(c => { const k = isoDate(jrDt(c)); have[k] = (have[k] || 0) + 1; });
+  (L || []).forEach(iso => { const i = n[iso] = (n[iso] || 0) + 1; if(i > (have[iso] || 0)) out.push({ id: `L${+iso.slice(8)}.${+iso.slice(5, 7)}.${i}`, d: `${+iso.slice(8)}.${+iso.slice(5, 7)}`, k: "", t: "Работа на уроке", topic: "", les: iso }); });
+  return out.sort((a, b) => jrDt(a) - jrDt(b));
+}
+const jrLes = id => { const m = /^L(\d+\.\d+)\.\d+$/.exec(id || ""); return m ? { id: "c" + Date.now().toString(36), d: m[1], k: "", t: "Работа на уроке", topic: "" } : null; };
 function renderJournal(){
   const el = document.getElementById("journal"); if(!el) return;
   if(!jrCan()){ el.innerHTML = ""; return; }
@@ -15135,7 +15163,8 @@ function renderJournal(){
   const clsAvg = withAvg.length ? withAvg.reduce((a, [id]) => a + stats[id].avg, 0) / withAvg.length : null, clsAvg5 = avgOf(withAvg.map(([id]) => stats[id].avg5));
   const total = JR_STUD.reduce((a, [id]) => a + stats[id].n, 0);
   const lack = JR_STUD.filter(([id]) => stats[id].n < (DATA.minGrades || 3)).length;
-  const head = c => { const dt = jrDt(c), h = jrW(c.k) > 1; return `<th class="jr-h ${h ? "hv" : ""}"><button type="button" data-jr-col="${esc(c.id)}" title="${esc(dt.getDate() + " " + JR_MON[dt.getMonth()] + " · " + jrLbl(c) + (c.topic ? " · " + c.topic : ""))}"><b>${dt.getDate()}.${String(dt.getMonth() + 1).padStart(2, "0")}</b></button></th>`; };
+  const LS = jrLessons(JR.cls || JR_CLS[0], JR.subj, P), all = jrColsAll(cols, LS), tdI = isoDate(TODAY), JWD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  const head = c => { const dt = jrDt(c), h = jrW(c.k) > 1, fut = isoDate(dt) > tdI, day = `<b>${dt.getDate()}.${String(dt.getMonth() + 1).padStart(2, "0")}</b><small>${JWD[dt.getDay()]}</small>`, tt = dt.getDate() + " " + JR_MON[dt.getMonth()]; return `<th class="jr-h ${h ? "hv" : ""} ${fut ? "jr-ft" : ""} ${isoDate(dt) === tdI ? "jr-td" : ""}">${c.les ? `<button type="button" data-jr-les="${c.les}" ${fut ? "disabled" : ""} title="${tt}${fut ? ", урок ещё впереди" : ". Нажмите, чтобы указать вид работы и тему"}">${day}</button>` : `<button type="button" data-jr-col="${esc(c.id)}" title="${esc(tt + " · " + jrLbl(c) + (c.topic ? " · " + c.topic : ""))}">${day}</button>`}</th>`; };
   /* сборка 667: статистика класса одной строкой над журналом */
   const hv = cols.filter(c => jrW(c.k) > 1), lastH = hv[hv.length - 1];
   const hvV = lastH ? JR_STUD.map(([id]) => (D.marks[id] || {})[lastH.id]).filter(v => typeof v === "number" || /^\d+$/.test(String(v))).map(Number) : [];
@@ -15144,15 +15173,19 @@ function renderJournal(){
   const nFin = JR_STUD.filter(([id]) => stats[id].fin != null).length, nAbs = JR_STUD.filter(([id]) => Object.values(D.marks[id] || {}).includes("н")).length, late = jrLate();
   const chip = (k, t, n) => { const on = (JR.flt || "") === k; return `<button type="button" class="jr-fc" data-jr-flt="${k}" aria-pressed="${on}" ${n || on || !k ? "" : "disabled"}>${t} <b>${n}</b></button>`; };
   const jst = `<div class="jr-sb"><div class="jr-fl" role="group" aria-label="Кого показать">${chip("", "Все", JR_STUD.length)}${chip("non", late ? "Не аттестованы" : "Нужна ещё оценка", lack)}${chip("att", "Аттестованы", nFin)}${chip("abs", "С пропусками", nAbs)}</div>
-    <p class="jr-sx" aria-label="Класс в цифрах">${total ? `<span>Средний <b>${clsAvg != null ? da(clsAvg, clsAvg5) : "—"}</b></span>${lastH && hvV.length ? `<span>${esc(jrLbl(lastH))} ${jrDt(lastH).getDate()} ${JR_MON[jrDt(lastH).getMonth()]} <b>${daL(hvV, x => x, () => 1)}</b></span>` : ""}<span class="${risk ? "w" : ""}">Ниже 6 <b>${risk}</b></span><span>Оценок <b>${total}</b></span>` : `<span>Оценок пока нет. Нажмите «Оценка» или плюс в строке ученика</span>`}${late ? "" : `<span>До итогов <b>${Math.max(0, Math.ceil((P.e - TODAY) / 864e5))} дн.</b></span>`}</p></div>`;
+    <p class="jr-sx" aria-label="Класс в цифрах">${total ? `<span>Средний <b>${clsAvg != null ? da(clsAvg, clsAvg5) : "—"}</b></span>${lastH && hvV.length ? `<span>${esc(jrLbl(lastH))} ${jrDt(lastH).getDate()} ${JR_MON[jrDt(lastH).getMonth()]} <b>${daL(hvV, x => x, () => 1)}</b></span>` : ""}<span class="${risk ? "w" : ""}">Ниже 6 <b>${risk}</b></span><span>Оценок <b>${total}</b></span>` : `<span>${LS === null ? "Уроков этого предмета нет в расписании класса. Нажмите «Оценка», чтобы добавить дату" : "Оценок пока нет. Нажмите на клетку ученика под датой урока"}</span>`}${late ? "" : `<span>До итогов <b>${Math.max(0, Math.ceil((P.e - TODAY) / 864e5))} дн.</b></span>`}</p></div>`;
+  const sc0 = document.getElementById("jr-scroll"), sk = [JR.cls, JR.subj, JR.pi, !!LS].join("|"), sx = sc0 && JR._sk === sk ? sc0.scrollLeft : null; JR._sk = sk;
   el.innerHTML = top + jst + `
-    <section class="panel jr-p jr-u${cols.length ? "" : " jr-em"}"><div class="jr-l"><div class="jr-scroll" id="jr-scroll"><table class="jr-t">
-      <thead><tr><th class="jr-nm">Ученик</th>${cols.map(head).join("")}<th class="jr-h jr-nwh"><button type="button" data-jr-newcol title="Новый урок: дата и тема" aria-label="Новый урок"><b class="jr-pl">+</b></button></th><th class="jr-gp" aria-hidden="true"></th><th class="jr-av">Средний балл</th><th class="jr-fn">Итог</th></tr></thead>
-      <tbody>${JR_STUD.map(([id, nm], i) => { const st = stats[id], me = id === "u1"; const hideR = JR.flt === "att" ? st.fin == null : JR.flt === "non" ? !(st.n < (DATA.minGrades || 3)) : JR.flt === "abs" ? !Object.values(D.marks[id] || {}).includes("н") : false; return `<tr class="${st.n < (DATA.minGrades || 3) ? "jr-low" : ""} ${hideR ? "jr-hide" : ""}"><td class="jr-nm"><span class="jr-i">${i + 1}</span><button type="button" class="jr-sn" data-jr-stu="${id}" title="${esc(nm)}: профиль">${jrNmHtml(nm)}</button>${me ? ` <em title="Есть в дневнике">●</em>` : ""}</td>${cols.map(c => { const v = (D.marks[id] || {})[c.id]; return `<td class="jr-d"><button type="button" class="jr-c ${v == null ? "empty" : ""}" data-jr-cell="${esc(id)}|${esc(c.id)}" aria-label="${esc(jrShort(nm))}, ${esc(c.d)}" title="${esc(c.d + " · " + jrLbl(c) + (c.topic ? " · " + c.topic : ""))}">${v == null ? "" : jrChip(v, jrW(c.k))}</button></td>`; }).join("")}<td class="jr-d jr-nwc"><button type="button" class="jr-c jr-pl" data-jr-new="${id}" aria-label="Новая оценка: ${esc(jrShort(nm))}" title="Поставить оценку за новый урок">+</button></td><td class="jr-gp" aria-hidden="true"></td><td class="jr-av">${st.avg == null ? "–" : `<b>${da(st.avg, st.avg5)}</b>`}</td><td class="jr-fn"><button type="button" class="jr-fb ${st.ov ? "ov" : ""}" data-jr-fin="${id}" title="${st.ov ? "Итог выставлен вручную" : "Изменить итог"}">${st.fin != null ? `<span class="g g-final off ${band(st.fin)}">${dv(st.fin)}</span>` : (jrLate() && st.n ? `<span class="jr-na" title="Нужно ещё ${(DATA.minGrades || 3) - st.n} оценки для итога">н/а</span>` : "–")}</button></td></tr>`; }).join("")}</tbody>
+    <section class="panel jr-p jr-u${cols.length ? "" : " jr-em"}${LS === null ? " jr-ns" : ""}"><div class="jr-l"><div class="jr-scroll" id="jr-scroll"><table class="jr-t ${LS ? "jr-ls" : LS === null ? "jr-nl" : ""}">
+      <thead><tr><th class="jr-nm">Ученик</th>${all.map(head).join("")}${LS ? "" : `<th class="jr-h jr-nwh"><button type="button" data-jr-newcol title="Новый урок: дата и тема" aria-label="Новый урок"><b class="jr-pl">+</b></button></th>${LS === undefined ? `<th class="jr-gp" aria-hidden="true"></th>` : ""}`}<th class="jr-av">Средний балл</th><th class="jr-fn">Итог</th></tr></thead>
+      <tbody>${JR_STUD.map(([id, nm], i) => { const st = stats[id], me = id === "u1"; const hideR = JR.flt === "att" ? st.fin == null : JR.flt === "non" ? !(st.n < (DATA.minGrades || 3)) : JR.flt === "abs" ? !Object.values(D.marks[id] || {}).includes("н") : false; return `<tr class="${st.n < (DATA.minGrades || 3) ? "jr-low" : ""} ${hideR ? "jr-hide" : ""}"><td class="jr-nm"><span class="jr-i">${i + 1}</span><button type="button" class="jr-sn" data-jr-stu="${id}" title="${esc(nm)}: профиль">${jrNmHtml(nm)}</button>${me ? ` <em title="Есть в дневнике">●</em>` : ""}</td>${all.map(c => { const v = (D.marks[id] || {})[c.id]; if(c.les && c.les > tdI) return `<td class="jr-d jr-ft"></td>`; return `<td class="jr-d ${c.les === tdI || isoDate(jrDt(c)) === tdI ? "jr-td" : ""}"><button type="button" class="jr-c ${v == null ? "empty" : ""}" data-jr-cell="${esc(id)}|${esc(c.id)}" aria-label="${esc(jrShort(nm))}, ${esc(c.d)}" title="${esc(c.d + " · " + jrLbl(c) + (c.topic ? " · " + c.topic : ""))}">${v == null ? "" : jrChip(v, jrW(c.k))}</button></td>`; }).join("")}${LS ? "" : `<td class="jr-d jr-nwc"><button type="button" class="jr-c jr-pl" data-jr-new="${id}" aria-label="Новая оценка: ${esc(jrShort(nm))}" title="Поставить оценку за новый урок">+</button></td>${LS === undefined ? `<td class="jr-gp" aria-hidden="true"></td>` : ""}`}<td class="jr-av">${st.avg == null ? "–" : `<b>${da(st.avg, st.avg5)}</b>`}</td><td class="jr-fn"><button type="button" class="jr-fb ${st.ov ? "ov" : ""}" data-jr-fin="${id}" title="${st.ov ? "Итог выставлен вручную" : "Изменить итог"}">${st.fin != null ? `<span class="g g-final off ${band(st.fin)}">${dv(st.fin)}</span>` : (jrLate() && st.n ? `<span class="jr-na" title="Нужно ещё ${(DATA.minGrades || 3) - st.n} оценки для итога">н/а</span>` : "–")}</button></td></tr>`; }).join("")}</tbody>
     </table></div>${jrDist(D, cols, stats)}</div>${cols.length ? jrWidgets(D, stats) : ""}</section>
     ${typeof s40Bar === "function" ? s40Bar() : ""}`;
   jrLayout(); requestAnimationFrame(jrLayout); setTimeout(jrLayout, 350); jrPill(true); requestAnimationFrame(() => requestAnimationFrame(() => jrPill(true)));
-  jrFit(); requestAnimationFrame(() => { jrHBar(); requestAnimationFrame(jrHBar); }); setTimeout(jrHBar, 400);
+  jrFit();
+  /* не помещается — открываем на последнем прошедшем уроке */
+  { const sc = document.getElementById("jr-scroll"), H = sc ? [...sc.querySelectorAll("thead .jr-h:not(.jr-ft):not(.jr-nwh)")].pop() : null; if(sc && sx != null) sc.scrollLeft = sx; else if(H) sc.scrollLeft = Math.max(0, H.offsetLeft + H.offsetWidth * 2 - sc.clientWidth + 48); }
+  requestAnimationFrame(() => { jrHBar(); requestAnimationFrame(jrHBar); }); setTimeout(jrHBar, 400);
   jrFind();
 }
 function jrFind(){
@@ -15203,7 +15236,7 @@ function jrPop(cell){
   jrPopClose();
   const [sid, cid] = cell.dataset.jrCell.split("|"), D = jrData(), cur = (D.marks[sid] || {})[cid];
   const pop = document.createElement("div"); pop.className = "jr-pop"; pop.id = "jr-pop"; pop.dataset.cell = cell.dataset.jrCell;
-  const D2 = D, col = D2.cols.find(x => x.id === cid) || {}, stu = JR_STUD.find(x => x[0] === sid) || ["", ""], stt = jrStat(sid, D2), dt = col.d ? jrDt(col) : null;
+  const D2 = D, col = D2.cols.find(x => x.id === cid) || jrLes(cid) || {}, stu = JR_STUD.find(x => x[0] === sid) || ["", ""], stt = jrStat(sid, D2), dt = col.d ? jrDt(col) : null;
   const MN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
   pop.innerHTML = `<div class="jr-pi jr-pi2"><span class="pi-nm">${esc(stu[1])}</span>
     <div class="pi-w">${dt ? `<span class="pi-day"><b>${dt.getDate()}</b><i>${MN[dt.getMonth()].slice(0, 3)}</i></span>` : ""}<span class="pi-k"><b>${esc(jrLbl(col))}${jrW(col.k) > 1 ? `<em class="pi-x">×${jrW(col.k)}</em>` : ""}</b><span>${col.topic ? esc(col.topic) : "Тема не указана"}</span></span></div>
@@ -15398,14 +15431,15 @@ document.addEventListener("mouseout", e => { if(e.target.closest && e.target.clo
 function jrPopClose(){ const p = document.getElementById("jr-pop"); if(p) p.remove(); document.querySelectorAll(".jr-fa").forEach(x => x.classList.remove("jr-fa")); document.querySelectorAll(".jr-abs").forEach(x => x.classList.remove("jr-abs")); if(JR.pop) JR.pop.classList.remove("sel"); JR.pop = null; }
 function jrSet(val){
   const pop = document.getElementById("jr-pop"); if(!pop) return;
-  const [sid, cid] = pop.dataset.cell.split("|"), D = jrData(); D.marks[sid] = D.marks[sid] || {};
+  let [sid, cid] = pop.dataset.cell.split("|"); const D = jrData(), nc = val === "" ? null : jrLes(cid); D.marks[sid] = D.marks[sid] || {};
+  if(nc){ D.cols.push(nc); cid = nc.id; }
   const prev = D.marks[sid][cid];
   if(val === "") delete D.marks[sid][cid]; else D.marks[sid][cid] = val === "н" ? "н" : +val;
   let gone = null; if(val === "" && !JR_STUD.some(([id]) => (D.marks[id] || {})[cid] != null)){ gone = D.cols.find(x => x.id === cid); D.cols = D.cols.filter(x => x.id !== cid); }
   jrSave(); jrPopClose();
   const sc = (document.getElementById("jr-scroll") || {}).scrollLeft || 0;
   renderJournal(); const ns = document.getElementById("jr-scroll"); if(ns) ns.scrollLeft = sc;
-  tgToast(val === "" ? "Оценка убрана" : val === "н" ? "Отмечено: не был" : "Оценка " + val + " поставлена", () => { if(gone) D.cols.push(gone); if(prev == null) delete D.marks[sid][cid]; else D.marks[sid][cid] = prev; jrSave(); renderJournal(); });
+  tgToast(val === "" ? "Оценка убрана" : val === "н" ? "Отмечено: не был" : "Оценка " + val + " поставлена", () => { if(gone) D.cols.push(gone); if(prev == null) delete D.marks[sid][cid]; else D.marks[sid][cid] = prev; if(nc && !JR_STUD.some(([id]) => (D.marks[id] || {})[cid] != null)) D.cols = D.cols.filter(x => x !== nc); jrSave(); renderJournal(); });
 }
 
 /* ===== Файлы к домашке (сборка 739): загрузка частями, просмотр и сохранение ===== */
@@ -15624,11 +15658,11 @@ function jrHw(){
     tgToast("Задание добавлено: " + h.cls.join(", "));
   });
 }
-function jrColForm(cid){
+function jrColForm(cid, day){
   const D = jrData(), c = cid ? D.cols.find(x => x.id === cid) : null;
   const st = { ti: c ? (c.t && !JR_TYPES.some(x => x[0] === c.t) ? JR_TYPES.length - 1 : Math.max(0, JR_TYPES.findIndex((x, i) => jrTypeOn(c, i)))) : 0 };
-  const iso = c ? (() => { const d = jrDt(c); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })() : isoDate(jrTDate());
-  const o = tgModal(c ? "Колонка журнала" : "Новая оценка", `<p class="muted">${esc(DATA.subjects[JR.subj].name)}, ${esc(JR.cls || "8 «А»")}, ${esc(jrP().name)}</p>
+  const iso = c ? (() => { const d = jrDt(c); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })() : day || isoDate(jrTDate());
+  const o = tgModal(c ? "Колонка журнала" : day ? "Работа на уроке" : "Новая оценка", `<p class="muted">${esc(DATA.subjects[JR.subj].name)}, ${esc(JR.cls || "8 «А»")}, ${esc(jrP().name)}</p>
     <div class="cf-2"><div><label class="cf-l">Дата</label>${dpHtml("jr-date", iso)}</div><div><label class="cf-l">Тема</label><input class="tgm-in" id="jr-topic" maxlength="80" value="${esc(c ? c.topic : "")}" placeholder="Необязательно" autocomplete="off"></div></div>
     <label class="cf-l">Вид работы</label>${jtpHtml(c ? (c.t || JR_TYPES[st.ti][0]) : JR_TYPES[0][0])}
         ${c ? `<label class="cf-l">Заполнить пустые ячейки колонки</label><div class="jr-fill">${[10, 9, 8, 7, 6, 5].map(v => `<button type="button" class="g ${band(v)}" data-jr-fill="${v}">${v}</button>`).join("")}<button type="button" class="jr-fr" data-jr-fill="н">н</button></div>` : ""}
@@ -15669,6 +15703,7 @@ document.addEventListener("click", e => {
   if((x = g("[data-jr-dd]"))){ const w = x.closest(".jr-dd"), was = w.classList.contains("open"); document.querySelectorAll(".jr-dd.open").forEach(d => d.classList.remove("open")); if(!was){ w.classList.add("open"); const ul = w.querySelector(".jr-dl"); if(ul) requestAnimationFrame(() => glSync(ul)); } jrPopClose(); return; }
   if(!g(".jr-dd")) document.querySelectorAll(".jr-dd.open").forEach(d => d.classList.remove("open"));
   if((x = g("[data-jrq]"))){ JR.pi = +x.dataset.jrq; jrPopClose(); renderJournal(); return; }
+  if((x = g("[data-jr-les]"))){ jrPopClose(); if(jrEdit()) jrColForm(null, x.dataset.jrLes); else tgToast("Журнал открыт только для просмотра"); return; }
   if(g("[data-jr-newcol]")){ if(jrEdit()) jrColForm(null); return; }
   if((x = g("[data-jr-new]"))){ jrPopClose(); if(jrEdit()) jrQuick(x.dataset.jrNew); return; }
   if((x = g("[data-jr-stu]"))){ jrPopClose(); jrStu(x.dataset.jrStu); return; }
@@ -30336,6 +30371,12 @@ document.addEventListener("change", e => {
 .jr-sx{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 0 auto;font-size:13px;color:var(--muted)}
 .jr-sx b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}.jr-sx .w b{color:var(--bad)}
 .jr-gp{display:none}
+.jr-h small{font-size:10.5px;font-weight:400;line-height:1;color:var(--muted)}
+.jr-h.jr-ft button{cursor:default;background:none}.jr-h.jr-ft b{color:var(--muted);font-weight:400}
+.jr-t tbody .jr-ft{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+.jr-ls td.jr-d{border-left:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.jr-ls .jr-c.empty::after{opacity:0}.jr-ls .jr-c.empty:hover::after,.jr-ls .jr-c.empty:focus-visible::after{opacity:1}
+.jr-t .jr-td{background:color-mix(in srgb,var(--pen) 6%,transparent)}.jr-t thead .jr-td{background:color-mix(in srgb,var(--pen) 8%,var(--surface))}.jr-h.jr-td :is(b,small){color:var(--pen)}
 @media(max-width:900px){
 #journal>.view-head{gap:10px 16px;margin-bottom:12px}
 .jr-tb .jr-bulk-b{margin-left:0}.jr-sx{margin-left:0}
@@ -30346,11 +30387,13 @@ document.addEventListener("change", e => {
 #journal>.view-head .eyebrow{display:none}
 #journal>.view-head .headline{font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1.2;white-space:nowrap}
 .jr-p.jr-u .jr-scroll,.jr-p.jr-u .jr-scroll>table.jr-t{width:100%!important}
-/* свободное место таблицы: пустая клетка до «Средний балл», как в бумажном журнале */
-.jr-gp{display:table-cell;width:100%;background:repeating-linear-gradient(90deg,transparent 0 43px,color-mix(in srgb,var(--line) 55%,transparent) 43px 44px)}
-
-
-.jr-t thead th{height:38px}
+/* столбцы уроков делят ширину поровну, имя и итоги по содержимому. .jr-gp держит ширину, пока грузится расписание */
+.jr-gp{display:table-cell;width:100%}
+.jr-ls :is(.jr-nm,.jr-av,.jr-fn){width:1px}
+.jr-ls :is(.jr-d,.jr-h) button{min-width:37px!important;width:100%!important;padding:0}
+.jr-t .jr-av{border-left:1px solid var(--line)}
+.jr-p.jr-u.jr-em.jr-ns{width:fit-content!important}
+.jr-t thead th{height:42px}
 }
 @media(min-width:1000px){
 html.dk-sh #journal>.view-head{margin-top:var(--dk-up,0px);padding-right:var(--dk-tr,0px);pointer-events:none}
@@ -30358,7 +30401,7 @@ html.dk-sh #journal>.view-head>*{pointer-events:auto}
 html.dk-sh .layout:has(#journal:not([hidden])) > nav.tabs{margin-top:var(--dk-nav,0px)}
 }
 @media(min-width:1101px){
-.jr-p.jr-u{width:auto!important;max-width:none!important;grid-template-columns:minmax(0,1fr) 320px!important}
+.jr-p.jr-u{width:auto!important;max-width:none!important;grid-template-columns:minmax(0,1fr) 290px!important}
 .jr-p.jr-u.jr-em{grid-template-columns:minmax(0,1fr)!important}
 .jr-u .jr-aside .jr-wk{max-height:280px;padding-top:4px;overflow-y:auto;scrollbar-width:thin}
 .jr-u .jr-aside .jr-qt li{margin:0}.jr-u .jr-aside .jr-wk{margin:0 -8px}
@@ -30367,6 +30410,13 @@ html.dk-sh .layout:has(#journal:not([hidden])) > nav.tabs{margin-top:var(--dk-na
 @media(min-width:901px) and (max-width:1360px){
 .jr-tb .jr-ddb>span{display:none}.jr-tb .jr-find input{width:112px}
 .jr-tb .jr-ddb b{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+}
+/* до 1840px столбцам уроков нужна вся ширина: виджеты под таблицей в ряд */
+@media(min-width:1101px) and (max-width:1839px){
+.jr-p.jr-u{grid-template-columns:minmax(0,1fr)!important}
+.jr-p.jr-u>.jr-aside{grid-column:1!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;border-left:0!important}
+.jr-p.jr-u .jr-aside>.jr-w,.jr-p.jr-u .jr-aside>.jr-w.jr-w-wide{align-self:stretch!important;grid-column:auto!important}
+.jr-p.jr-u .jr-aside>.jr-w.jr-w-wide:has(.jr-wk){grid-column:1/-1!important}
 }
 @media(min-width:901px) and (max-width:1100px){.jr-tb .jr-bulk-b{font-size:0;gap:0;padding:0 11px}}
 </style>
