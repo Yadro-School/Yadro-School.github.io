@@ -7653,12 +7653,33 @@ function hwItem(h, ctx, showDue=true){
   </li>`;
 }
 
+/* В неделе из таблицы школы у урока может не быть учителя или кабинета. Берём их из остального расписания класса,
+   но только если ответ один: у предмета один учитель, у этого учителя по предмету один кабинет. Замены не трогаем. */
+const TT_IDX = new WeakMap();
+function ttIndex(base, weeks){
+  let h = TT_IDX.get(base); if(h && h.weeks === weeks) return h;
+  const put = (o, k, v) => { (o[k] = o[k] || new Set()).add(v); };
+  const read = list => { const q = { tch: {}, room: {} }; list.forEach(w => Object.values(w || {}).forEach(L => (Array.isArray(L) ? L : []).forEach(x => {
+    if(!x || !x.s || x.off || x.ch) return;
+    if(x.teacher) put(q.tch, x.s, x.teacher);
+    if(x.teacher && x.room && !/начало/i.test(x.room)) put(q.room, x.s + "|" + x.teacher, x.room);
+  }))); return q; };
+  const a = read([base]), b = read(Object.values(weeks || {}));   // обычное расписание важнее отдельных недель
+  h = { weeks, tch: { ...b.tch, ...a.tch }, room: { ...b.room, ...a.room } };
+  TT_IDX.set(base, h); return h;
+}
+function ttFill(x, base, weeks){
+  if(!x || !x.s || x.off || x.ch || (x.teacher && x.room) || !base) return x;
+  const h = ttIndex(base, weeks), one = q => q && q.size === 1 ? [...q][0] : "";
+  const teacher = x.teacher || one(h.tch[x.s]), room = x.room || (teacher && one(h.room[x.s + "|" + teacher])) || "";
+  return teacher || room ? { ...x, teacher, room } : x;
+}
 function lessonsFor(date){
   const list = ttFor(date);
   const k = key(date);
   const seen = new Set();
   return list.map((x, i) => {
-    let it = typeof x === "string" ? { s: x, n: i + 1, t: "" } : x;
+    let it = ttFill(typeof x === "string" ? { s: x, n: i + 1, t: "" } : x, DATA.timetable, DATA.weeks);
     const g = MY_GROUP[it.s];
     if(g && it.teacher && it.teacher.includes("/")){
       const ts = it.teacher.split("/").map(v => v.trim()), rs = String(it.room || "").split("/").map(v => v.trim());
@@ -17322,7 +17343,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "757";
+const BUILD = "758";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26617,9 +26638,9 @@ html.pv4 #bnav{touch-action:none}
 .p4-pr{display:block;grid-column:1/-1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--pen) 18%,transparent);margin-top:7px;overflow:hidden}
 .p4-pr i{display:block;height:100%;background:var(--pen);border-radius:2px}
 .p4-airy .p4-ls{padding-top:10px;padding-bottom:10px}
-.p4-one .p4-ls{padding:0 10px;min-height:34px;align-items:center}
+.p4-one .p4-ls{padding:4px 10px;min-height:34px;align-items:center}
 .p4 .p4-one .p4-ls.cur{background:var(--pen-soft)}.p4-one .p4-ls.cur .p4-t,.p4-one .p4-ls.cur .p4-s{color:var(--pen)}
-.p4-cd .p4-one .p4-ls{margin:0 -8px;width:calc(100% + 16px);padding:0 8px}
+.p4-cd .p4-one .p4-ls{margin:0 -8px;width:calc(100% + 16px);padding:4px 8px}
 /* раскрытый урок */
 .p4-op{margin:2px -10px;border-radius:16px;background:var(--pick);padding-bottom:12px}
 [data-theme=dark] .p4-op{background:var(--surface)}
@@ -26818,7 +26839,7 @@ function p4Lesson(L, o){
   const hw = I.hw[0], hwDone = hw && isDone(hw), test = I.today;
   const st = o.st || "", now = st === "now", k = L.k + "|" + L.i, isOpen = P4.open === k && !o.short;
   const right = now && o.left ? `<span class="p4-left">ещё ${o.left} мин</span>` : (L.grades && L.grades.length) ? `<span class="p4-g">${L.grades.map(g => dv(g.v)).join(" ")}</span>` : test ? p4Tag(test) : (o.short && hw) ? `<span class="p4-dz">ДЗ</span>` : isOpen ? `<span class="p4-chev up">${P4I.d}</span>` : "";
-  const sub = o.short && !now ? "" : `<span class="p4-x p4-el">${esc(place)}</span>`;
+  const sub = place ? `<span class="p4-x p4-el">${esc(place)}</span>` : "";
   const hwLine = !o.short && hw && !isOpen ? `<span class="p4-h ${hwDone ? "ok" : ""}">${hwDone ? P4I.ok : P4I.bk}<span class="p4-el">${esc(hw.text)}</span></span>` : "";
   const prog = now && o.prog != null ? `<span class="p4-pr"><i style="width:${o.prog}%"></i></span>` : "";
   const row = `<button type="button" class="p4-ls ${st}" ${o.short ? `data-go="schedule"` : `data-p4-les="${esc(k)}"`} aria-expanded="${isOpen}"><span class="p4-t">${a}${o.short ? "" : `<i>${b}</i>`}</span><span class="p4-mid"><span class="p4-s p4-el">${esc(L.sub.name)}</span>${sub}${hwLine}</span><span class="p4-rt">${right}</span>${prog}</button>`;
@@ -28967,6 +28988,9 @@ html.dk-sh #chats .tg>:first-child{border-right:1px solid var(--line)}
 .dk-now .r{display:flex;align-items:baseline;gap:10px}.dk-now .big{font-size:25px;font-weight:500;letter-spacing:-.015em;white-space:nowrap}.dk-now .dk-bar{margin:11px 0 10px;background:color-mix(in srgb,var(--pen) 18%,transparent)}
 .dk .dk-ls{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;width:calc(100% + 24px);padding:10px 12px;margin:0 -12px;border-radius:12px;font-variant-numeric:tabular-nums}
 .dk .dk-ls:hover,.dk .dk-row:hover,.dk .dk-tr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.dk-lc{container-type:inline-size}.dk-wl small.wr{white-space:normal}.dk-wl .wr>span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.dk .dk-ls{row-gap:0}.dk-ls .pl{grid-area:2/2/3/4;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:8px;color:var(--muted);font-size:13px;line-height:18px}.dk-ls .pl:empty,.dk-ls .pl .el:empty{display:none}
+@container (min-width:560px){.dk .dk-ls{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) minmax(88px,auto)}.dk-ls>:last-child{justify-self:end}.dk-ls .pl,.dk-ls .pl:empty{grid-area:auto;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;font-size:14px}.dk-ls .pl .el:empty{display:block}}
+@media(max-width:1279px){.dk-2 .dk-h .mu{display:none}}
 .dk-ls.past{color:var(--muted)}.dk .dk-ls.cur{background:var(--pen-soft);color:var(--pen);font-weight:500}
 .dk .ck{width:22px;height:22px;border-radius:50%;border:1.6px solid color-mix(in srgb,var(--ink) 34%,transparent);display:grid;place-items:center;flex:none}.dk .ck.on{background:var(--good);border-color:var(--good);color:var(--surface)}.dk .ck svg{width:14px;height:14px}
 .dk-hw{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.dk-h+.dk-hw,.dk-sec h3+.dk-hw{border-top:0}.dk-hw>.t{flex:1}.dk-hw .ck{margin-top:1px}.dk-hw.dk-dn>.t{opacity:.55}.dk .dk-hw .ai{color:var(--pen);margin-top:2px;padding:2px;border-radius:8px}
@@ -29106,8 +29130,8 @@ function lessonsCard(S){
   const L = today ? S.L : lessonsOf(d), m = NOW();
   const rows = L.map(l => { const a = M(l.time[0]), b = M(l.time[1]), st = !today ? "" : (b != null && m >= b) ? "past" : (a != null && m >= a && m < b) ? "cur" : "";
     const g = (l.grades || []).map(x => dv(x.v)).join(" "), t = testOn(l.sid, d);
-    return `<button type="button" class="dk-ls ${st}" data-dk-les="${isoDate(d)}|${E(l.k + "|" + l.i)}"><span>${T(l.time[0])}</span><span class="el">${E(l.sub.name)}</span>${g ? `<b>${g}</b>` : t ? tag(t) : "<i></i>"}</button>`; }).join("");
-  return card(today ? "Уроки" : dayName(d) === "Завтра" ? "Уроки завтра" : "Уроки, " + WDL[d.getDay()].toLowerCase(), `${PL(L.length, LES)}, до ${T(L[L.length - 1].time[1])}`, lnk("Неделя", 'data-dk-week="1"'), rows);
+    return `<button type="button" class="dk-ls ${st}" data-dk-les="${isoDate(d)}|${E(l.k + "|" + l.i)}"><span>${T(l.time[0])}</span><span class="el">${E(l.sub.name)}</span><span class="pl">${place(l) ? `<span class="el">${E(l.teacher)}</span><span class="el">${E(room(l))}</span>` : ""}</span>${g ? `<b>${g}</b>` : t ? tag(t) : "<i></i>"}</button>`; }).join("");
+  return card(today ? "Уроки" : dayName(d) === "Завтра" ? "Уроки завтра" : "Уроки, " + WDL[d.getDay()].toLowerCase(), `${PL(L.length, LES)}, до ${T(L[L.length - 1].time[1])}`, lnk("Неделя", 'data-dk-week="1"'), rows, "dk-lc");
 }
 function hwCard(){
   const nd = nextDay(TODAY); if(!nd) return "";
@@ -29185,8 +29209,8 @@ function week(mon){
   return `<div class="dk-wk" style="--n:${D.length}">${D.map(d => { const L = lessonsOf(d), n = diff(d), hol = holidayOf(d);
     const rows = L.map((l, k) => { const a = M(l.time[0]), b = M(l.time[1]), past = n < 0 || (n === 0 && b != null && m >= b), cur = n === 0 && a != null && m >= a && m < b;
       const t = testOn(l.sid, d), H = hwOf(l.sid, d), first = !L.slice(0, k).some(x => x.sid === l.sid), h = first ? H.find(x => !isDone(x)) : null;
-      const extra = t ? ` <b class="er">${E(String(t.type || "контрольная").split(" ")[0].toLowerCase())}</b>` : cur ? ` <b class="pen">ещё ${dur(b - m)}</b>` : h && !past ? ` <span class="pen">${E(h.text)}</span>` : room(l) ? ", " + E(room(l)) : "";
-      return `<button type="button" class="dk-wl ${past ? "past" : ""} ${cur ? "cur" : ""}" data-dk-les="${isoDate(d)}|${E(l.k + "|" + l.i)}"><i>${l.num || k + 1}</i><span><span class="n el">${E(l.sub.name)}</span><small class="el">${T(l.time[0])}${extra}</small></span></button>`; }).join("");
+      const extra = t ? ` <b class="er">${E(String(t.type || "контрольная").split(" ")[0].toLowerCase())}</b>` : cur ? ` <b class="pen">ещё ${dur(b - m)}</b>` : "", rt = room(l) || l.teacher, tl = room(l) && l.teacher ? `<small class="el">${E(l.teacher)}</small>` : "", hw = h && !past ? `<small class="el pen">${E(h.text)}</small>` : "";
+      return `<button type="button" class="dk-wl ${past ? "past" : ""} ${cur ? "cur" : ""}" data-dk-les="${isoDate(d)}|${E(l.k + "|" + l.i)}"><i>${l.num || k + 1}</i><span><span class="n el">${E(l.sub.name)}</span><small class="wr">${T(l.time[0])}${extra}${rt ? `, <span>${E(rt)}</span>` : ""}</small>${tl}${hw}</span></button>`; }).join("");
     return `<section class="dk-d ${n === 0 ? "td" : ""}"><div class="dk-dh"><button type="button" class="${n === 0 ? "pen" : ""}" data-dk-day="${isoDate(d)}">${WD[d.getDay()][0].toUpperCase() + WD[d.getDay()][1]}, ${d.getDate()} ${MG[d.getMonth()]}</button><span>${L.length ? "до " + T(L[L.length - 1].time[1]) : ""}</span></div>${rows || `<p class="mu dk-e">${hol ? "Каникулы" : "Уроков нет"}</p>`}</section>`; }).join("")}</div>`;
 }
 function pickDefault(D, L){
@@ -30533,9 +30557,10 @@ html.yx-lock{overflow:hidden}
     if(holidayOf(d) || !PERIODS.some(p => d >= p.s && d <= p.e)) return [];
     const s = src(c), m = mondayOf(d); if(!s) return c === "8 «А»" ? lessonsFor(d).map(l => ({ cls: c, num: l.num, t: l.time.join("-"), sid: l.sid, name: l.sub.name, teacher: l.teacher, room: roomShort(l.room), off: l.off, ch: l.ch, date: d })) : [];
     const w = (s.weeks || {})[String(m.getDate()).padStart(2, "0") + "." + String(m.getMonth() + 1).padStart(2, "0")], k = d.getDay(), A = (w && w[k] !== undefined ? w[k] : s.timetable[k]) || [];
-    return A.filter(x => x && x.s).map(x => ({ cls: c, num: x.n, t: String(x.t || ""), sid: x.s, name: (DATA.subjects[x.s] || (s.subjects || {})[x.s] || {}).name || String(x.s), teacher: x.teacher || "", room: roomShort(x.room || ""), off: !!x.off, ch: x.ch || null, date: d }));
+    return A.filter(x => x && x.s).map(x => ttFill(x, s.timetable, s.weeks)).map(x => ({ cls: c, num: x.n, t: String(x.t || ""), sid: x.s, name: (DATA.subjects[x.s] || (s.subjects || {})[x.s] || {}).name || String(x.s), teacher: x.teacher || "", room: roomShort(x.room || ""), off: !!x.off, ch: x.ch || null, date: d }));
   }
   const rm = x => x.room ? (/^\d/.test(x.room) ? "каб. " : "") + x.room : "";
+  const wh = (x, own) => rm(x) || (own ? "" : x.teacher);
   function schedule(){
     X.load();
     const S0 = stfMe(), mon = addDays(mondayOf(TODAY), RO.mon * 7), m = NOW();
@@ -30551,7 +30576,7 @@ html.yx-lock{overflow:hidden}
     const ttl = x => own ? `${E(x.cls)}, ${E(low(SUBJ_SHORT[x.name] || x.name))}` : E(x.name);
     if(RO.view !== "day") return head + line + `<div class="dk-wk" style="--n:${D.length}">${D.map(d => { const A = get(d), n = diff(d), l = A[A.length - 1];
       return `<section class="dk-d ${n === 0 ? "td" : ""}"><div class="dk-dh"><button type="button" class="${n === 0 ? "pen" : ""}" data-ro-day="${isoDate(d)}">${WD[d.getDay()][0].toUpperCase() + WD[d.getDay()][1]}, ${d.getDate()} ${MG[d.getMonth()]}</button><span>${l ? "до " + R(l)[1] : ""}</span></div>${A.map(x => { const s = st(x, d);
-        return `<button type="button" class="dk-wl ${s} ${x.win ? "ro-win" : ""}" ${own ? `data-t5-l="${reg(x)}"` : `data-ro-les="${isoDate(d)}|${x.num}|${E(x.sid)}"`}><i>${x.num || ""}</i><span><span class="n el">${x.win ? "окно" : ttl(x)}</span><small class="el">${R(x)[0]}${x.off ? ` <b class="er">отменён</b>` : s === "cur" ? ` <b class="pen">ещё ${dur(tm(x)[1] - m)}</b>` : x.ch ? ` <b class="wa">замена</b>` : rm(x) ? ", " + E(rm(x)) : ""}</small></span></button>`; }).join("") || `<p class="mu dk-e">${holidayOf(d) ? "Каникулы" : X.loading() ? "Загружаю…" : "Уроков нет"}</p>`}</section>`; }).join("")}</div>`;
+        return `<button type="button" class="dk-wl ${s} ${x.win ? "ro-win" : ""}" ${own ? `data-t5-l="${reg(x)}"` : `data-ro-les="${isoDate(d)}|${x.num}|${E(x.sid)}"`}><i>${x.num || ""}</i><span><span class="n el">${x.win ? "окно" : ttl(x)}</span><small class="wr">${R(x)[0]}${x.off ? ` <b class="er">отменён</b>` : s === "cur" ? ` <b class="pen">ещё ${dur(tm(x)[1] - m)}</b>` : x.ch ? ` <b class="wa">замена</b>` : ""}${x.off || !wh(x, own) ? "" : `, <span>${E(wh(x, own))}</span>`}</small>${!own && !x.off && rm(x) && x.teacher ? `<small class="el">${E(x.teacher)}</small>` : ""}</span></button>`; }).join("") || `<p class="mu dk-e">${holidayOf(d) ? "Каникулы" : X.loading() ? "Загружаю…" : "Уроков нет"}</p>`}</section>`; }).join("")}</div>`;
     /* день: список уроков и панель выбранного */
     if(!RO.day || mondayOf(RO.day) - mon !== 0){ RO.day = RO.mon === 0 ? TODAY : mon; if(!get(RO.day).length) RO.day = D.find(d => d >= RO.day && get(d).length) || RO.day; RO.sel = null; }
     const d = RO.day, A = get(d), id = x => x.num + "|" + (x.cls || "") + "|" + (x.sid || ""), LS = A.filter(x => !x.win);
