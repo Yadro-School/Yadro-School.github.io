@@ -17232,7 +17232,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "750";
+const BUILD = "751";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -28241,7 +28241,10 @@ html.pv4 #calendar .p4-cdy .cnote-f input{flex:1;min-width:0;height:38px;border-
 html.pv4 #calendar .p4-cdy .cnote-f button{height:38px;padding:0 14px;border-radius:12px;background:color-mix(in srgb,var(--pen) 12%,transparent);color:var(--pen);font-size:14px}
 html.pv4 #calendar .p4-cdy .p4-nb>b{display:none}
 html.pv4 #calendar .p4-mo .calx-g.swap{animation:p4mSl .3s cubic-bezier(.2,.8,.2,1) both}
-html.pv4 #calendar .calx-g>button{min-height:0!important}
+/* сборка 751: число и точки по центру клетки; общие стили календаря прижимали их влево и вытягивали точки */
+html.pv4 #calendar .calx-g>button{min-height:0!important;justify-content:center!important}
+html.pv4 #calendar :is(.cd-dots,.calx-lg) .cdc{height:5px!important;min-height:0!important}
+html.pv4 #calendar .calx-lg .cdc{height:7px!important}
 html.pv4 #calendar .p4-cdy .p4-one .p4-ls{min-height:46px;padding:5px 8px}
 html.pv4 #calendar .p4-cdy .p4-ls .p4-t i{display:block;font-style:normal;color:var(--muted);font-size:12.5px}
 html.pv4 #calendar .p4-cdy .p4-dinfo{margin:-2px 0 4px;font-size:13px;color:var(--muted)}
