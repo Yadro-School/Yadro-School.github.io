@@ -31,9 +31,9 @@ on:
         type: boolean
         default: true
       runner:
-        description: "Облачный Mac (macos-15, если macos-26 долго не выдаётся)"
+        description: "Облачный Mac (если долго не выдаётся, другой; у macos-15-intel своя очередь)"
         type: choice
-        options: [macos-26, macos-15]
+        options: [macos-26, macos-15, macos-15-intel]
         default: macos-26
 
 permissions:
