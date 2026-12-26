@@ -18,6 +18,12 @@ on:
     paths:
       - "ios-app/**"
       - ".github/workflows/ios-testflight.yml"
+  # Правки до слияния проверяются так же: сборка и запуск в симуляторе, без TestFlight.
+  pull_request:
+    branches: [ios-app]
+    paths:
+      - "ios-app/**"
+      - ".github/workflows/ios-testflight.yml"
   workflow_dispatch:
     inputs:
       upload:
@@ -39,7 +45,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}   # на macos-26 GitHub часто не даёт свободный Mac
     timeout-minutes: 45
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -48,6 +54,7 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       PROJECT: ios-app/ios/App/App.xcodeproj
       ENTITLEMENTS: ios-app/ios/App/App/App.entitlements
+      WIDGET_ENTITLEMENTS: ios-app/ios/App/YadroWidget/YadroWidget.entitlements
     steps:
       - name: Проверить секреты
         id: check
@@ -95,8 +102,26 @@ jobs:
         working-directory: ios-app
         run: |
           npm ci
+          python3 scripts/bundle_site.py
           npx cap sync ios
           xcodebuild -version
+
+      # Приложение должно запускаться без сайта: yadro-ed.ru на этой машине недоступен, снимки — в артефактах запуска.
+      - name: Проверить в симуляторе iPhone
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          OUT: ${{ runner.temp }}/check
+        run: |
+          printf '127.0.0.1 yadro-ed.ru\n127.0.0.1 www.yadro-ed.ru\n::1 yadro-ed.ru\n' | sudo tee -a /etc/hosts >/dev/null
+          ios-app/scripts/simulator_check.sh
+
+      - name: Снимки проверки
+        if: always() && github.event_name != 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: proverka
+          path: ${{ runner.temp }}/check
+          if-no-files-found: ignore
 
       - name: Ключ App Store Connect API
         if: steps.check.outputs.ready == 'true'
@@ -134,9 +159,17 @@ jobs:
             find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 \
               | xargs -0 -I{} codesign --force --sign - --timestamp=none {}
           fi
-          codesign --force --sign - --timestamp=none --entitlements "$ENTITLEMENTS" "$APP"
+          WIDGET="$APP/PlugIns/YadroWidget.appex"
+          test -d "$WIDGET" || { echo "::error::В архиве нет виджета"; exit 1; }
+          # Без подписи Xcode не подставляет Team ID в права: делаем это сами.
+          for f in "$ENTITLEMENTS" "$WIDGET_ENTITLEMENTS"; do
+            sed "s/\$(AppIdentifierPrefix)/${APPLE_TEAM_ID}./" "$f" > "$RUNNER_TEMP/$(basename "$f")"
+          done
+          codesign --force --sign - --timestamp=none --entitlements "$RUNNER_TEMP/$(basename "$WIDGET_ENTITLEMENTS")" "$WIDGET"
+          codesign --force --sign - --timestamp=none --entitlements "$RUNNER_TEMP/$(basename "$ENTITLEMENTS")" "$APP"
           echo "Entitlements в архиве:"
           codesign -d --entitlements - "$APP" || true
+          codesign -d --entitlements - "$WIDGET" || true
 
       - name: Проверить App Store Connect
         if: steps.check.outputs.ready == 'true'

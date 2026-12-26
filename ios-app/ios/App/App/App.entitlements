@@ -6,5 +6,9 @@
 	<array>
 		<string>webcredentials:yadro-ed.ru</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)ru.yadroed.shared</string>
+	</array>
 </dict>
 </plist>
