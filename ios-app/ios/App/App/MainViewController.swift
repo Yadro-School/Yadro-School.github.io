@@ -3,7 +3,7 @@ import WebKit
 import Capacitor
 
 /// Главный экран приложения «Ядро».
-/// Показывает сайт yadro-ed.ru через Capacitor и добавляет немного нативного:
+/// Показывает экраны Ядра, вшитые в приложение (SiteBundle.swift), через Capacitor и добавляет немного нативного:
 /// - файлы, которые сайт отдаёт на скачивание (выгрузки Excel, PDF, копии), открываются в меню «Поделиться»,
 ///   откуда их можно сохранить в «Файлы» или отправить;
 /// - цвет строки состояния (часы, батарея) подстраивается под светлую или тёмную тему сайта;
@@ -15,6 +15,8 @@ class MainViewController: CAPBridgeViewController {
     private var downloadTargets: [ObjectIdentifier: URL] = [:]
     private var launchCover: UIView?
     private var pendingTheme: String?
+    private var pendingTab: String?
+    private var pageLoaded = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -52,6 +54,35 @@ class MainViewController: CAPBridgeViewController {
 
         // Вход по Face ID (ключ доступа): окно Face ID открывает сама iOS, см. PasskeyBridge.swift.
         PasskeyBridge.install(in: webView)
+        // Библиотеки страницы отдаёт само приложение, а расписание уходит в виджет.
+        SiteBundle.install(in: webView)
+        WidgetBridge.install(in: webView)
+        #if DEBUG
+        SelfTest.runIfNeeded(webView)
+        #endif
+    }
+
+    // MARK: - Нажатие на виджет
+
+    /// Открыть раздел (виджет просит «Расписание»). Если страница ещё загружается, раздел откроется следом.
+    func open(tab: String) {
+        pendingTab = tab
+        if pageLoaded { openPendingTab() }
+    }
+
+    fileprivate func pageStarted() {
+        pageLoaded = false
+    }
+
+    fileprivate func pageFinished() {
+        pageLoaded = true
+        openPendingTab()
+    }
+
+    private func openPendingTab() {
+        guard let tab = pendingTab, tab == "schedule" else { return }
+        pendingTab = nil
+        webView?.evaluateJavaScript("window.yadroOpenTab && window.yadroOpenTab('\(tab)')")
     }
 
     // MARK: - Тема и строка состояния
@@ -220,6 +251,8 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 private final class NavigationProxy: NSObject, WKNavigationDelegate {
     private weak var inner: WebViewDelegationHandler?
     private weak var owner: MainViewController?
+    /// Адрес, который мы сами сейчас открываем из файла: этот переход пропускаем, а не перехватываем снова.
+    private var opening: URL?
 
     init(inner: WebViewDelegationHandler, owner: MainViewController) {
         self.inner = inner
@@ -245,13 +278,21 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
                  decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
         let scheme = navigationAction.request.url?.scheme?.lowercased() ?? ""
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
-        // Приложение показывает закреплённую копию сайта (yadro-ed.ru/app/), а не живой сайт:
-        // правки сайта попадают в приложение только когда копию обновляют по команде владельца.
-        // Переходы на главную живого сайта (возврат после входа через Яндекс, Макс, Telegram,
-        // ссылки «на главную») ведём в копию, сохраняя параметры (?code=, #token=…).
-        if isMainFrame, let url = navigationAction.request.url, let pinned = NavigationProxy.pinnedURL(for: url) {
+        // Экраны Ядра открываются из приложения, а не с сайта: и первый запуск, и перезагрузка, и возврат на главную
+        // после входа через Яндекс. Параметры адреса (?code=, #token=…) сохраняются.
+        if isMainFrame, let url = navigationAction.request.url, SiteBundle.isAvailable, let local = SiteBundle.localURL(for: url) {
+            if url == opening {
+                opening = nil
+                decisionHandler(.allow, preferences)
+                return
+            }
+            if navigationAction.navigationType != .reload, NavigationProxy.isAnchor(url, on: webView.url) {
+                decisionHandler(.allow, preferences)
+                return
+            }
             decisionHandler(.cancel, preferences)
-            webView.load(URLRequest(url: pinned))
+            opening = local
+            if !SiteBundle.load(local, in: webView) { webView.load(URLRequest(url: local)) }
             return
         }
         if navigationAction.shouldPerformDownload || (isMainFrame && (scheme == "blob" || scheme == "data")) {
@@ -267,16 +308,17 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
         }
     }
 
-    static let pinnedPath = "/app/"
+    /// Переход по якорю (#…) внутри уже открытой страницы: перезагружать её не нужно.
+    static func isAnchor(_ url: URL, on current: URL?) -> Bool {
+        guard url.fragment != nil, let current = current else { return false }
+        func base(_ u: URL) -> String { return String(u.absoluteString.prefix { $0 != "#" }) }
+        return base(url) == base(current)
+    }
 
-    static func pinnedURL(for url: URL) -> URL? {
-        guard url.scheme?.lowercased() == "https",
-              let host = url.host?.lowercased(), host == "yadro-ed.ru" || host == "www.yadro-ed.ru",
-              ["", "/", "/index.html"].contains(url.path),
-              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-        parts.host = "yadro-ed.ru"
-        parts.path = pinnedPath
-        return parts.url
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        opening = nil
+        owner?.pageStarted()
+        (inner as WKNavigationDelegate?)?.webView?(webView, didCommit: navigation)
     }
 
     // Ответ сервера, который WebView не умеет показать (или отдан «вложением»), — скачивание.
@@ -307,6 +349,7 @@ private final class NavigationProxy: NSObject, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         (inner as WKNavigationDelegate?)?.webView?(webView, didFinish: navigation)
         owner?.hideLaunchCover(after: 0.3)
+        owner?.pageFinished()
     }
 
     // Отменённый или прерванный переход — не ошибка связи, экран «Нет связи» не показываем.
