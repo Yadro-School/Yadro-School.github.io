@@ -7033,7 +7033,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
 })();
 </script>
 <script>try{var __d=JSON.parse(localStorage.getItem("bai-defaults")||"null");if(__d)for(var __k in __d)if(localStorage.getItem(__k)===null)localStorage.setItem(__k,__d[__k])}catch(e){}</script>
-<script>try{var __r=document.documentElement,__g=function(k){return localStorage.getItem(k)};if(__g("bai-ui")==="claude")__r.setAttribute("data-ui","claude");var __f=__g("bai-font");__r.setAttribute("data-font",["classic","claude","apple"].indexOf(__f)>=0?__f:"claude");var __c=__g("bai-chips");if(["outline","soft"].indexOf(__c)>=0)__r.setAttribute("data-chips",__c);var __sh=__g("bai-shape2")||"none";if(["round","none"].indexOf(__sh)>=0)__r.setAttribute("data-shape",__sh);var __t=__g("bai-theme");if(__t!=="system")__r.setAttribute("data-theme",__t==="dark"?"dark":"light");var __a=__g("bai-accent");if(__a)__r.setAttribute("data-accent",__a);var __i=__g("bai-icons");if(__i==="rich"||__i==="none")__r.setAttribute("data-icons",__i);var __mn=__g("bai-menu");if(__mn)__r.setAttribute("data-menu",__mn);if(__g("bai-glass")==="off")__r.setAttribute("data-gl","off");var __cb=__g("bai-chatbg");__r.setAttribute("data-chatbg",["warm","aurora","dusk","bubbles","dots","plain"].indexOf(__cb)>=0?__cb:"plain");var __gc=__g("bai-gcolor");if(__gc==="off")__r.setAttribute("data-gcolor","off");var __fn=__g("bai-fin");if(["pill","ring","col"].indexOf(__fn)>=0)__r.setAttribute("data-fin",__fn);var __tb=__g("bai-tabs");if(__tb)__r.setAttribute("data-tabs",__tb);if(__g("bai-density")==="compact")__r.setAttribute("data-density","compact");if(__g("bai-motion")==="off")__r.setAttribute("data-motion","off")}catch(e){}</script>
+<script>try{var __r=document.documentElement,__g=function(k){return localStorage.getItem(k)};if(__g("bai-ui")==="claude")__r.setAttribute("data-ui","claude");var __f=__g("bai-font");__r.setAttribute("data-font",["classic","claude","apple"].indexOf(__f)>=0?__f:"claude");var __c=__g("bai-chips");if(["outline","soft"].indexOf(__c)>=0)__r.setAttribute("data-chips",__c);var __sh=__g("bai-shape2")||"none";if(["round","none"].indexOf(__sh)>=0)__r.setAttribute("data-shape",__sh);var __t=__g("bai-theme");if(__t==="system")__t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";__r.setAttribute("data-theme",__t==="dark"?"dark":"light");var __a=__g("bai-accent");if(__a)__r.setAttribute("data-accent",__a);var __i=__g("bai-icons");if(__i==="rich"||__i==="none")__r.setAttribute("data-icons",__i);var __mn=__g("bai-menu");if(__mn)__r.setAttribute("data-menu",__mn);if(__g("bai-glass")==="off")__r.setAttribute("data-gl","off");var __cb=__g("bai-chatbg");__r.setAttribute("data-chatbg",["warm","aurora","dusk","bubbles","dots","plain"].indexOf(__cb)>=0?__cb:"plain");var __gc=__g("bai-gcolor");if(__gc==="off")__r.setAttribute("data-gcolor","off");var __fn=__g("bai-fin");if(["pill","ring","col"].indexOf(__fn)>=0)__r.setAttribute("data-fin",__fn);var __tb=__g("bai-tabs");if(__tb)__r.setAttribute("data-tabs",__tb);if(__g("bai-density")==="compact")__r.setAttribute("data-density","compact");if(__g("bai-motion")==="off")__r.setAttribute("data-motion","off")}catch(e){}</script>
 
 <header class="top">
   <div class="wrap">
@@ -14292,9 +14292,11 @@ function uiRadius(){
   for(const sh of document.styleSheets){ let rs; try { rs = sh.cssRules; } catch(e) { continue; } if(rs) walk(rs, out); }
   st = document.createElement("style"); st.id = "ui-claude-r"; st.textContent = out.join("\n"); document.head.appendChild(st);
 }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if(PREF.theme === "system") applyPrefs(); });   // сборка 767: телефон сменил тему, «Авто» идёт за ним
 function applyPrefs(){
   const r = document.documentElement;
-  if(PREF.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", PREF.theme);
+  /* сборка 767: «Авто» ставит на страницу готовое light/dark. Раньше метки не было, и тёмные правила [data-theme=dark] (обводка нижнего меню и ещё десятки) не срабатывали */
+  { const t = PREF.theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : PREF.theme; if(r.getAttribute("data-theme") !== t) r.setAttribute("data-theme", t); }
   if(PREF.accent === "orange") r.removeAttribute("data-accent"); else r.setAttribute("data-accent", PREF.accent);
   if(PREF.ui === "claude") r.setAttribute("data-ui", "claude"); else r.removeAttribute("data-ui"); uiRadius();
   if(PREF.icons === "line") r.removeAttribute("data-icons"); else r.setAttribute("data-icons", PREF.icons);
@@ -17463,7 +17465,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "766";
+const BUILD = "767";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -26901,6 +26903,15 @@ html.pv4 #bnav .bnb span{letter-spacing:0;overflow:hidden;text-overflow:ellipsis
 html.pv4 #bnav .bnb.is-open{color:var(--pen)}
 /* «Ещё»: окошко над кнопкой вместо листа */
 html.pv4 .bsheet-in{left:auto!important;right:12px!important;bottom:calc(var(--bn-h,64px) + 22px + env(safe-area-inset-bottom,0px))!important;width:236px!important;max-height:70vh;border-radius:20px!important;padding:6px!important}
+/* сборка 767: окно стоит на месте. Раньше прокручивалось само стекло, и под зажатым пальцем всё меню ездило вверх-вниз и вбок.
+   Теперь листается только список, и только по вертикали; поиск закреплён сверху */
+html.pv4 .bsheet-in{overflow:hidden!important;display:flex;flex-direction:column;overscroll-behavior:none;touch-action:none}
+html.pv4 .bsheet-in>.gs{flex:none}html.pv4 .bsheet-in .gs-r{min-width:0;background:var(--surface);max-height:min(50vh,360px);overflow:hidden auto;overscroll-behavior:none;touch-action:pan-y}
+html.pv4 .bsheet-list{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:none;touch-action:pan-y;scrollbar-width:none;border-radius:14px}
+html.pv4 .bsheet-list::-webkit-scrollbar{display:none}
+html.pv4 .bsheet-bg{touch-action:none}
+html.pv4 .bsheet-list,html.pv4 .bsheet-list :is(.rs-s,.rs-acc,.rs-list,.rs-n){grid-template-columns:minmax(0,1fr)}
+html.pv4 .bsheet-list .rs-n small{white-space:normal}
 /* чаты: на всю высоту, без рамки */
 html.pv4 #chats .panel{border:0;box-shadow:none;background:none}
 html.pv4 #bnav .bnb.is-open .bn-ic{transform:none}
@@ -28032,14 +28043,14 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
 [data-theme=dark] .pf3 .pf3-ava{color:#1C1C1A}
 .pf3-empty{color:var(--muted);font-size:14px;padding:4px 0 8px}
 /* переключатели: без стекла — свои; со стеклом (телефон) кружок и каплю рисует библиотека */
-.pf3 .pf3-sw{position:relative;display:block;width:44px;height:26px;border-radius:99px;flex:none;cursor:pointer;--glass-accent:var(--pen)}
+/* сборка 767: переключатель как в iOS, круглый бегунок. Стеклянный из библиотеки рисовал широкую белую плашку на две трети дорожки */
+.pf3 .pf3-sw{position:relative;display:block;width:50px;height:30px;border-radius:99px;flex:none;cursor:pointer;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:background-color .25s;-webkit-tap-highlight-color:transparent}
 .pf3 .pf3-sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-.pf3 .pf3-sw:not(.lg-host){background:color-mix(in srgb,var(--ink) 18%,transparent);transition:background-color .2s}
-.pf3 .pf3-sw:not(.lg-host)::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s;pointer-events:none}
-.pf3 .pf3-sw:not(.lg-host):has(input:checked){background:var(--pen)}
-.pf3 .pf3-sw:not(.lg-host):has(input:checked)::after{transform:translateX(18px)}
-.pf3 .pf3-sw:not(.lg-host):has(input:focus-visible){outline:2px solid var(--pen);outline-offset:2px}
-.pf3 .pf3-sw.lg-host{width:54px;height:28px}
+.pf3 .pf3-sw::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,.9,.3,1);pointer-events:none}
+.pf3 .pf3-sw:has(input:checked){background:var(--pen)}
+.pf3 .pf3-sw:has(input:checked)::after{transform:translateX(20px)}
+.pf3 .pf3-sw:has(input:focus-visible){outline:2px solid var(--pen);outline-offset:2px}
+html[data-motion="off"] .pf3 .pf3-sw,html[data-motion="off"] .pf3 .pf3-sw::after{transition:none}
 .pf3 .pf3-seg[role=tablist] button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .pf3 .pf3-seg.lg-host{--glass-accent:var(--ink)}
 .pf3 .pf3-seg.lg-host button[aria-selected=true]{background:none;box-shadow:none}
@@ -28093,7 +28104,7 @@ select.pf3-in{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='ht
   const line = (t, s, r, c = "") => `<div class="pf3-r ${c}"><span>${t}${s ? `<small>${s}</small>` : ""}</span>${r}</div>`;
   /* сегмент: на телефоне со стеклом выбранная пилюля — стеклянная капля (data-glass="tabs") */
   const seg = (k, o, cur, l, glass) => `<span class="pf3-seg" role="tablist" aria-label="${l}" ${glass ? 'data-glass="tabs"' : ""}>${o.map(([v, t]) => `<button type="button" role="tab" aria-selected="${v === cur}" data-pf3="${k}" data-v="${v}">${t}</button>`).join("")}</span>`;
-  const sw = (k, val, l) => `<label class="pf3-sw" data-glass="switch"><input type="checkbox" role="switch" data-pf3="${k}" ${val ? "checked" : ""} aria-label="${l}"></label>`;
+  const sw = (k, val, l) => `<label class="pf3-sw"><input type="checkbox" role="switch" data-pf3="${k}" ${val ? "checked" : ""} aria-label="${l}"></label>`;
   const dLong = d => `${d.getDate()} ${MG[d.getMonth()]}`;
 
   /* ---------- данные ---------- */
@@ -28635,19 +28646,6 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
     };
     if(document.documentElement.classList.contains("pv4") && window.__pf3) head();
   }
-  /* стеклянный переключатель: если палец чуть сдвинулся, библиотека считала касание перетаскиванием
-     и не переключала. Короткое касание без смены положения — переключаем сами */
-  let SWP = null;
-  document.addEventListener("pointerdown", e => {
-    const l = e.target.closest && e.target.closest("[data-glass=switch]"), i = l && l.querySelector("input[type=checkbox]");
-    SWP = i && !i.disabled ? { i, x: e.clientX, y: e.clientY, t: e.timeStamp, c: i.checked, id: e.pointerId } : null;
-  }, true);
-  document.addEventListener("pointerup", e => {
-    const s = SWP; SWP = null; if(!s || e.pointerId !== s.id) return;
-    if(Math.hypot(e.clientX - s.x, e.clientY - s.y) > 24 || e.timeStamp - s.t > 650) return;
-    setTimeout(() => { if(s.i.isConnected && s.i.checked === s.c) s.i.click(); }, 140);
-  }, true);
-
   /* ---------- календарь в стиле нового расписания ---------- */
   const calOn = () => document.documentElement.classList.contains("pv4") && typeof p4On === "function" && p4On();
   const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
