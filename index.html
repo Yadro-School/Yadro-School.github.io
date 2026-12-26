@@ -6065,7 +6065,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
   window.yadroIcs = API + "?ics=";
-  window.yadroApi = function(a, b){ return /^(ktp_(get|save|mark|del|list)$|load_(get|set)$|day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save|delete|move)$|class_(list|add|row|delete)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|sa_(get|set|draft|test)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(ktp_(get|save|mark|del|list)$|load_(get|set)$|day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save|delete|move)$|class_(list|add|row|delete)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|reg_mail$|user_card$|support_(list|close|reply|delete|send)$|sa_(get|set|draft|test)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -12440,13 +12440,23 @@ const INVU = { open: "", code: {}, busy: "" };
 const REGL = { link: "", svg: "" };
 /* заявки на регистрацию и обращения в поддержку (сборка 670): результат и ошибка всегда видны, отказ с причиной, ответ на обращение, история */
 const REGA = { list: null, sup: null, photo: {}, busy: "", err: "", msg: "", rej: null, rep: null, hist: false, shist: false };
-const REGA_WHY = ["Нет в списке класса", "Ошибка в ФИО", "Фото не подходит", "Аккаунт уже есть: войдите через «Код на почту»"];
+const REGA_WHY = ["Нет в списке класса", "Ошибка в ФИО", "Фото не подходит", "Аккаунт уже есть: войдите по Face ID"];
 function regaLoad(force){
   if(!window.yadroApi || (REGA.list && !force) || REGA.loading) return; REGA.loading = true;
-  Promise.all([window.yadroApi("reg_list", { fresh: !!force }), window.yadroApi("support_list").catch(e => ({ items: REGA.sup || [], bad: e.message || "Нет ответа сервера" }))]).then(([j, k]) => { REGA.list = j.apps || []; REGA.sup = k.items || [];
+  Promise.all([window.yadroApi("reg_list", { fresh: !!force }), window.yadroApi("support_list").catch(e => ({ items: REGA.sup || [], bad: e.message || "Нет ответа сервера" }))]).then(([j, k]) => { const old = REGA.list || []; REGA.list = (j.apps || []).map(x => { const o = old.find(y => y.id === x.id); return o && o.code && x.mail === false ? Object.assign(x, { code: o.code }) : x; }); REGA.sup = k.items || [];
       if(k.bad){ REGA.err = "Обращения в поддержку не загрузились. " + k.bad; REGA.lerr = true; } else if(REGA.lerr){ REGA.err = ""; REGA.lerr = false; } })
     .catch(e => { REGA.err = "Заявки не загрузились. " + (e.message || "Нет ответа сервера"); REGA.lerr = true; REGA.list = REGA.list || []; REGA.sup = REGA.sup || []; if(/перегруж/.test(REGA.err) && !REGA.retry){ REGA.retry = 1; setTimeout(() => { REGA.retry = 0; regaLoad(true); }, 120000); } })
-    .then(() => { REGA.loading = false; invRefresh(); });
+    .then(() => { REGA.loading = false; invRefresh(); regaFaces(); });
+}
+/* сборка 764: лица заявителей видны сразу в списке. Фото грузятся по одному (до 270 КБ каждое) и встают на место без перерисовки, чтобы не сбить набор текста */
+const regaFace = a => REGA.photo[a.id] ? `<img alt="Фото: ${esc(a.name)}" src="${esc(REGA.photo[a.id])}">` : "";
+async function regaFaces(){
+  if(REGA.facing) return; REGA.facing = true; const seen = {};
+  try { for(let n = 0; n < 40; n++){
+    const a = (REGA.list || []).find(x => x.status === "pending" && x.hasAvatar && !REGA.photo[x.id] && !seen[x.id]); if(!a) break; seen[a.id] = 1;
+    try { REGA.photo[a.id] = (await window.yadroApi("reg_avatar", { id: a.id })).avatar; } catch(e) { continue; }
+    document.querySelectorAll("[data-face]").forEach(el => { if(el.dataset.face === a.id) el.innerHTML = regaFace(a); });
+  } } finally { REGA.facing = false; }
 }
 /* после действия список не перечитываем: итог уже записан в REGA (так меньше запросов к базе); свежие данные — кнопкой «Обновить».
    После одобрения нужен только обновлённый список пользователей */
@@ -12454,13 +12464,30 @@ function regaUsers(){ if(!window.yadroApi) return; window.yadroApi("users_list",
 const regaHtml = () => regaApps() + regaSup();
 const REGA_MAIL = /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;   // ссылка «написать» — только для обычного адреса, без параметров
 const regaMask = m => String(m || "").replace(/^(.{2})[^@]*/, "$1***");
+/* сборка 764: письмо об одобрении не ушло — причина, код для передачи лично и повтор. Вход по почте закрыт, поэтому «Код на почту» больше не советуем */
+const REGA_IN = "yadro-ed.ru/?invite=1";
+const regaMailHelp = a => (a.mailWhy ? a.mailWhy + ". " : "") + (a.code ? `Передайте человеку: открыть ${REGA_IN} и ввести код ${a.code}. Код действует сутки, письмо сервер ещё попробует отправить сам.` : `Нажмите «Отправить ещё раз» или выдайте код в карточке человека: он вводится на ${REGA_IN}.`);
+const regaStuck = () => (REGA.list || []).filter(a => a.status === "approved" && a.mail === false && !a.entered && Date.now() - (a.decided || 0) < 14 * 864e5);
+function regaMail(id){
+  const a = (REGA.list || []).find(x => x.id === id); if(!a || REGA.busy) return;
+  REGA.busy = "m:" + id; REGA.err = ""; REGA.msg = ""; invRefresh();
+  window.yadroApi("reg_mail", { id })
+    .then(j => {
+      if(j.entered){ a.entered = true; REGA.msg = `${fioShort(a.name)}: человек уже вошёл, письмо больше не нужно`; return; }
+      a.mail = j.mail !== false; a.mailWhy = j.why || ""; a.code = j.code || "";
+      if(a.mail) tgToast("Письмо с кодом отправлено на " + regaMask(a.email)); else REGA.msg = `${fioShort(a.name)}: письмо снова не ушло. ${regaMailHelp(a)}`;
+    })
+    .catch(err => { REGA.err = "Письмо не отправлено. " + (err && err.message || "Нет ответа сервера"); })
+    .then(() => { REGA.busy = ""; invRefresh(); });
+}
 function regaDecide(id, ok, note){
   const a = (REGA.list || []).find(x => x.id === id); if(!a || REGA.busy) return;
   REGA.busy = "d:" + id; REGA.err = ""; REGA.msg = ""; invRefresh();
   window.yadroApi("reg_decide", { id, decision: ok ? "approve" : "reject", note: note || "" })
     .then(j => {
       a.status = ok ? "approved" : "rejected"; a.decided = Date.now(); a.note = ok ? "" : (note || ""); a.mail = j.mail !== false; a.hasAvatar = false; REGA.rej = null;
-      if(j.mail === false) REGA.msg = ok ? `${fioShort(a.name)}: заявка одобрена, но письмо не ушло. Передайте человеку: открыть yadro-ed.ru → «Код на почту» → ${a.email}.` : `${fioShort(a.name)}: заявка отклонена, но письмо с причиной не ушло.`;
+      a.mailWhy = j.why || ""; if(ok) a.code = j.code || "";
+      if(j.mail === false) REGA.msg = ok ? `${fioShort(a.name)}: заявка одобрена, но письмо не ушло. ${regaMailHelp(a)}` : `${fioShort(a.name)}: заявка отклонена, но письмо с причиной не ушло.${j.why ? " " + j.why + "." : ""}`;
       else tgToast(ok ? "Одобрено. Письмо с кодом входа отправлено на " + regaMask(a.email) : "Отклонено. Письмо с причиной отправлено");
       if(ok) regaUsers();
     })
@@ -12483,6 +12510,7 @@ document.addEventListener("click", e => {
   if(g("[data-sup-hist]")){ REGA.shist = !REGA.shist; invRefresh(); return; }
   if((x = g("[data-rega-ph]"))){ const id = x.dataset.regaPh; if(REGA.photo[id] || REGA.busy) return; REGA.busy = "p:" + id; REGA.err = ""; invRefresh();
     window.yadroApi("reg_avatar", { id }).then(j => { REGA.photo[id] = j.avatar; }).catch(err => { REGA.err = "Фото не открылось. " + (err && err.message || ""); }).then(() => { REGA.busy = ""; invRefresh(); }); return; }
+  if((x = g("[data-rega-mail]"))){ regaMail(x.dataset.regaMail); return; }
   if((x = g("[data-rega-ok]"))){ regaDecide(x.dataset.regaOk, true); return; }
   if((x = g("[data-rega-no]"))){ REGA.rej = { id: x.dataset.regaNo, note: "" }; REGA.err = ""; invRefresh(); const i = document.querySelector("[data-rega-note]"); if(i) i.focus(); return; }
   if((x = g("[data-rega-why]"))){ if(REGA.rej){ REGA.rej.note = REGA.rej.note === x.dataset.regaWhy ? "" : x.dataset.regaWhy; invRefresh(); } return; }
@@ -12612,10 +12640,10 @@ function regaApps(){
     return `<span class="rg-cs">${out.join("")}</span>`; };
   const who = a => `${INV_RN[a.role] || a.role}${a.cls ? " · " + esc(a.cls) : ""}`;
   const row = a => { const ph = REGA.photo[a.id], mine = REGA.busy === "d:" + a.id, dis = REGA.busy ? " disabled" : "", tel = String(a.phone || "").replace(/[^\d+]/g, "");
-    return `<li class="rg2-i"><button type="button" class="rg2-av" data-uc-app="${esc(a.id)}" data-tip="Открыть заявку|Фото, ФИО, телефон, почта" aria-label="Открыть заявку">${ph ? `<img alt="" src="${ph}">` : esc(initials(a.name))}</button>
+    return `<li class="rg2-i"><button type="button" class="rg2-av" data-uc-app="${esc(a.id)}" data-face="${esc(a.id)}" data-uc-face data-tip="Открыть заявку|Фото, ФИО, телефон, почта" aria-label="Открыть заявку">${ph ? `<img alt="" src="${ph}">` : esc(initials(a.name))}</button>
 <div class="rg2-m"><b><button type="button" class="rg2-nm" data-uc-app="${esc(a.id)}">${esc(a.name)}</button></b><small>${who(a)} · ${esc(regaWhen(a.t))}</small><small>${tel ? `<a href="tel:${esc(tel)}">${esc(typeof fmtPhone === "function" ? fmtPhone(a.phone) : a.phone)}</a>` : ""}${tel && a.email ? " · " : ""}${a.email ? (REGA_MAIL.test(a.email) ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : esc(a.email)) : ""}</small>${regaChecks(a)}</div>
 <div class="rg2-b"><button type="button" class="rg2-go" data-rega-ok="${esc(a.id)}"${dis}>${mine ? "Одобряю…" : "Принять"}</button><button type="button" class="rg2-x" data-rega-no="${esc(a.id)}"${dis}>Отклонить</button></div></li>`; };
-  const old = a => `<li class="rg2-i sm"><div class="rg2-m"><b><button type="button" class="rg2-nm" data-uc-app="${esc(a.id)}" title="Открыть заявку">${esc(fioShort(a.name))}</button></b><small>${who(a)} · ${esc(regaWhen(a.decided || a.t))}${a.status === "rejected" && a.note ? " · " + esc(a.note) : ""}${a.mail === false ? " · письмо не ушло" : ""}</small></div><span class="rg-c ${a.status === "approved" ? "ok" : "w"}">${a.status === "approved" ? "одобрена" : "отклонена"}</span></li>`;
+  const old = a => `<li class="rg2-i sm"><div class="rg2-m"><b><button type="button" class="rg2-nm" data-uc-app="${esc(a.id)}" title="Открыть заявку">${esc(fioShort(a.name))}</button></b><small>${who(a)} · ${esc(regaWhen(a.decided || a.t))}${a.status === "rejected" && a.note ? " · " + esc(a.note) : ""}${a.mail === false ? " · письмо не ушло" + (a.mailWhy ? ": " + esc(a.mailWhy) : "") : ""}</small></div>${a.status === "approved" && a.mail === false && !a.entered ? `<button type="button" class="rg2-t" data-rega-mail="${esc(a.id)}"${REGA.busy ? " disabled" : ""}>${REGA.busy === "m:" + a.id ? "Отправляю…" : "Отправить ещё раз"}</button>` : ""}<span class="rg-c ${a.status === "approved" ? "ok" : "w"}">${a.status === "approved" ? "одобрена" : "отклонена"}</span></li>`;
   const rj = REGA.rej && pend.find(a => a.id === REGA.rej.id); if(REGA.rej && !rj) REGA.rej = null;
   return `${pend.length ? `<ul class="rg2-l">${pend.map(row).join("")}</ul>` : `<p class="lk-0">Новых заявок нет</p>`}
 <div class="rg2-f">${done.length ? `<button type="button" class="rg2-t" data-rega-hist aria-expanded="${REGA.hist}">${REGA.hist ? "Скрыть рассмотренные" : "Рассмотренные · " + done.length}</button>` : ""}<button type="button" class="rg2-t" data-rega-re data-tip="Обновить|Перечитать заявки и обращения с сервера">Обновить</button></div>
@@ -12660,7 +12688,7 @@ const UC_IC = { tel: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11
 function ucOpen(src){
   const a = src.app;
   if(a && a.status === "approved" && a.uid) return ucOpen({ uid: a.uid, a });
-  UC.big = false; UC.cp = false; UC.err = ""; UC.ph = ""; UC.load = false;
+  UC.big = !!src.big; UC.cp = false; UC.err = ""; UC.ph = ""; UC.load = false;
   if(a && !src.uid){
     UC.d = { kind: "app", app: a, name: a.name, role: a.role, cls: a.cls, phone: a.phone, email: a.email };
     UC.ph = REGA.photo[a.id] || "";
@@ -12713,7 +12741,7 @@ function ucDraw(){
       if(g("[data-uc-big]")){ UC.big = !UC.big; ucDraw(); return; }
       if(g("[data-uc-cp]") && UC.d){ const d = UC.d, t = [d.name, d.phone ? fmtPhone(d.phone) : "", d.email].filter(Boolean).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { UC.cp = true; ucDraw(); }).catch(() => {}); return; }
       if((x = g("[data-uc-ok]"))){ const id = x.dataset.ucOk; ucClose(); regaDecide(id, true); return; }
-      if((x = g("[data-uc-no]"))){ const id = x.dataset.ucNo; ucClose(); REGA.rej = { id, note: "" }; REGA.err = ""; invRefresh(); const i = document.querySelector("[data-rega-note]"); if(i) i.focus(); return; }
+      if((x = g("[data-uc-no]"))){ const id = x.dataset.ucNo; ucClose(); if(!document.getElementById("inv-p") && window.YX){ window.YX.rej = id; invRefresh(); return; } REGA.rej = { id, note: "" }; REGA.err = ""; invRefresh(); const i = document.querySelector("[data-rega-note]"); if(i) i.focus(); return; }
     }); }
   w.innerHTML = ucHtml();
   const x = w.querySelector(".uc-x"); if(x && !w.contains(document.activeElement)) x.focus({ preventScroll: true });
@@ -12721,7 +12749,7 @@ function ucDraw(){
 document.addEventListener("keydown", e => { if(e.key === "Escape" && UC.d){ if(UC.big){ UC.big = false; ucDraw(); } else ucClose(); } });
 document.addEventListener("click", e => { const x = e.target.closest && e.target.closest("[data-uc-app],[data-uc-uid]"); if(!x || !window.yadroApi) return;
   if(x.dataset.ucUid){ ucOpen({ uid: x.dataset.ucUid }); return; }
-  const a = (REGA.list || []).find(q => q.id === x.dataset.ucApp); if(a) ucOpen({ app: a }); });
+  const a = (REGA.list || []).find(q => q.id === x.dataset.ucApp); if(a) ucOpen({ app: a, big: x.dataset.ucFace !== undefined }); });
 function invUser(u){
   const op = INVU.open === u.id, c = INVU.code[u.id], ways = [u.hasPasskey ? "ключ" : "", u.email ? "почта" : "", u.ya ? "Яндекс" : ""].filter(Boolean).join(", ");
   return `<li class="lk-i nm"><div data-invu="${esc(u.id)}" style="cursor:pointer"><b>${esc(fioShort(u.name || "Без имени"))}</b><small>${INV_RN[u.role] || u.role}${u.cls ? " · " + esc(u.cls) : ""} · ${ways ? esc(ways) : "только код"}${c ? " · код: " + esc(c) : ""}</small></div><div>${op ? `<button type="button" data-uc-uid="${esc(u.id)}">Заявка</button>${c ? `<button type="button" data-inv-cp="${esc(c)}">Копировать</button>` : ""}<button type="button" data-invu-code="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${c ? "Новый код" : "Код для входа"}</button><button type="button" data-invu-rv="${esc(u.id)}"${INVU.busy ? " disabled" : ""}>${INVU.done === u.id ? "Сеансы закрыты" : "Выйти везде"}</button>${u.role === "parent" && window.__tiersOn ? `<button type="button" data-s41-set="${esc(u.id)}">Тариф</button>` : ""}` : ""}</div>${op && u.role === "parent" ? pklHtml(u) : ""}</li>`;
@@ -17361,7 +17389,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "762";
+const BUILD = "764";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -29607,6 +29635,7 @@ html.dk-sh #monitoring .ms-lay,html.dk-sh #online .vc-wrap{max-width:none}
 .yx-rt{flex:1}.yx-rt b{display:block}
 .yx-ra{display:flex;gap:6px;flex:none}
 .yx-av{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:600;background:var(--yl2);color:var(--ink);font-family:var(--ym)}
+.yx .yx-fc{width:64px;height:64px;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:zoom-in;font-size:18px}.yx-fc img{width:100%;height:100%;object-fit:cover;display:block}.yx-fc:focus-visible,.yx-fn:focus-visible{outline:2px solid var(--ya);outline-offset:2px}.yx .yx-fn{all:unset;cursor:pointer}.yx .yx-fn:hover{text-decoration:underline}
 .yx-av.lg{width:48px;height:48px;font-size:16px;border-radius:12px}
 .yx-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--yl2)}
 .yx-ic.p{color:var(--ya)}.yx-ic.r{color:var(--bad)}.yx-ic.y{color:var(--warn)}
@@ -29953,7 +29982,7 @@ html.yx-lock{overflow:hidden}
   const sups = () => { saLoad(); return (REGA.sup || []).filter(x => x.status === "open" && !saBusy(x)); };   // без тех, что сейчас разбирает агент
   const reps = () => { try { return MOD.reports.filter(r => r.st === "new"); } catch(e) { return []; } };
   const errs = () => { try { return ACT.list.filter(a => a.k === "err" && a.t >= new Date().setHours(0, 0, 0, 0)).slice(-30).reverse(); } catch(e) { return []; } };
-  const inN = () => apps().length + sups().length + reps().length;
+  const inN = () => apps().length + regaStuck().length + sups().length + reps().length;
   /* ---------- детали интерфейса ---------- */
   const b = (t, k = "", i = "", at = "") => `<button type="button" class="yx-b ${k}" ${at}>${i ? I[i] : ""}${t ? `<span>${t}</span>` : ""}</button>`;
   const tag = (t, k = "") => `<span class="yx-t ${k}">${t}</span>`;
@@ -29981,14 +30010,19 @@ html.yx-lock{overflow:hidden}
       <div class="yx-kp">${kp.map((x, i) => `<button type="button" class="yx-k" data-yx-go="${["people", "people", "people", "in"][i]}"><b>${x[0]}</b><span>${x[1]}</span><small>${x[2]}</small></button>`).join("")}</div></div>`;
   }
   const rail = () => `<nav class="yx-rl" aria-label="Разделы админки">${SECS().map(([k, t, i]) => { const n = badge(k); return `<button type="button" aria-current="${A.s === k}" data-yx-s="${k}">${I[i]}<span>${t}</span>${n ? `<i>${n}</i>` : ""}</button>`; }).join("")}<div class="yx-rv">Сборка ${E(BUILD)}</div></nav>`;
-  const note = () => { const t = A.msg || REGA.msg || REGA.err || INV.err; return t ? `<div class="yx-msg ${/Не |не |ошиб/.test(t) ? "w" : ""}">${I.check}<span>${E(t)}</span>${b("", "i", "x", 'data-yx-msgx aria-label="Скрыть"')}</div>` : ""; };
+  const note = () => { const t = A.msg || REGA.msg || REGA.err || INV.err; return t ? `<div class="yx-msg ${/Не |не |ошиб/.test(t) ? "w" : ""}">${/Не |не |ошиб/.test(t) ? I.mail : I.check}<span>${E(t)}</span>${b("", "i", "x", 'data-yx-msgx aria-label="Скрыть"')}</div>` : ""; };
   /* ---------- входящие: строки ---------- */
   function appRow(a, full){
     const c = a.checks || {}, mine = REGA.busy === "d:" + a.id, dis = REGA.busy ? "disabled" : "";
     const chips = [c.inList === true ? tag("есть в списке класса", "ok") : c.inList === false ? tag("нет в списке класса", "wa") : "", c.child ? tag("ребёнок: " + E(c.child), "ok") : "", c.dup ? tag("почта уже занята", "wa") : ""].join("");
     const act = A.rej === a.id ? `<div class="yx-why">${REGA_WHY.map((w, i) => b(E(w), "s", "", `data-yx-why="${i}" data-id="${E(a.id)}" ${dis}`)).join("")}${b("Отмена", "s g", "", "data-yx-rejx")}</div>`
       : `<div class="yx-ra">${b(mine ? "Принимаю…" : "Принять", "p s", "check", `data-yx-ok="${E(a.id)}" ${dis}`)}${b("Отклонить", "s", "", `data-yx-no="${E(a.id)}" ${dis}`)}</div>`;
-    return `<div class="yx-r yx-in">${av(a.name)}<div class="yx-rt"><b>${E(a.name)}</b><small>Заявка · ${E(INV_RN[a.role] || a.role)}${a.cls ? ", " + E(clsT(a.cls)) : ""} · ${E(ago(a.t))}</small>${full && (chips || sidU(a)) ? `<div class="yx-tg">${sidU(a) ? tag(E(orgNm(sidU(a))), "p") : ""}${chips}</div>` : ""}</div>${act}</div>`;
+    return `<div class="yx-r yx-in"><button type="button" class="yx-av yx-fc" data-uc-app="${E(a.id)}" data-face="${E(a.id)}" data-uc-face aria-label="Открыть фото и анкету: ${E(a.name)}">${regaFace(a) || E(ini(a.name))}</button><div class="yx-rt"><b><button type="button" class="yx-fn" data-uc-app="${E(a.id)}">${E(a.name)}</button></b><small>Заявка · ${E(INV_RN[a.role] || a.role)}${a.cls ? ", " + E(clsT(a.cls)) : ""} · ${E(ago(a.t))}</small>${full && (chips || sidU(a)) ? `<div class="yx-tg">${sidU(a) ? tag(E(orgNm(sidU(a))), "p") : ""}${chips}</div>` : ""}</div>${act}</div>`;
+  }
+  /* одобрен, но письмо с кодом не ушло: причина, код и повтор */
+  function mailRow(a){
+    const mine = REGA.busy === "m:" + a.id;
+    return `<div class="yx-r yx-in">${av(a.name)}<div class="yx-rt"><b>${E(a.name)}</b><small>Одобрена ${E(ago(a.decided))}, письмо не ушло${a.mailWhy ? ". " + E(a.mailWhy) : ""}</small>${a.code ? `<div class="yx-tg">${tag("код " + E(a.code), "p")}${tag(REGA_IN)}</div>` : ""}</div><div class="yx-ra">${b(mine ? "Отправляю…" : "Отправить ещё раз", "s", "mail", `data-yx-ml="${E(a.id)}" ${REGA.busy ? "disabled" : ""}`)}</div></div>`;
   }
   /* ---------- агент обращений (сборка 762) ----------
      Сервер раз в 5 минут отвечает на обычные вопросы сам, нестандартные оставляет здесь с причиной и черновиком.
@@ -30070,7 +30104,7 @@ html.yx-lock{overflow:hidden}
   /* ---------- сводка ---------- */
   const tileC = (k, m) => { const a = m ? k.p : k.s, bb = m ? k.s : k.n, p = fill(a, bb); return `<button type="button" class="yx-tl ${bb && p < 90 ? "lo" : ""}" data-yx-kc="${E(k.c)}" aria-label="${E(clsT(k.c))}: ${a} из ${bb}"><i style="height:${p}%"></i><b>${E(clsS(k.c))}</b><span>${bb ? a + "/" + bb : "—"}</span></button>`; };
   function sum(){
-    const D = model(), L = [...apps().map(a => appRow(a)), ...sups().map(x => supRow(x)), ...reps().slice(0, 3).map(r => repRow(r))];
+    const D = model(), L = [...apps().map(a => appRow(a)), ...regaStuck().map(mailRow), ...sups().map(x => supRow(x)), ...reps().slice(0, 3).map(r => repRow(r))];
     const d0 = SECSTAT.data && SECSTAT.data.days && SECSTAT.data.days[0], ev = d0 && d0.ev || {}, deny = SEC_DENY.reduce((a, k) => a + (ev[k] || 0), 0);
     let st = {}; try { st = apimStats(); } catch(e) {}
     const bk = mkBackupAt();
@@ -30084,8 +30118,8 @@ html.yx-lock{overflow:hidden}
   }
   /* ---------- входящие ---------- */
   function inbox(){
-    const T = [["apps", "Заявки", apps().length], ["sup", "Обращения", sups().length], ["rep", "Рапорты из чатов", reps().length], ["err", "Ошибки сайта", errs().length]];
-    const k = A.ib, body = k === "apps" ? (REGA.list === null ? nil("Загружаем…") : apps().map(a => appRow(a, 1)).join("") || nil("Новых заявок нет. Заявка приходит, когда человек регистрируется по ссылке."))
+    const T = [["apps", "Заявки", apps().length + regaStuck().length], ["sup", "Обращения", sups().length], ["rep", "Рапорты из чатов", reps().length], ["err", "Ошибки сайта", errs().length]];
+    const k = A.ib, body = k === "apps" ? (REGA.list === null ? nil("Загружаем…") : apps().map(a => appRow(a, 1)).join("") + regaStuck().map(mailRow).join("") || nil("Новых заявок нет. Заявка приходит, когда человек регистрируется по ссылке."))
       : k === "sup" ? saPage()
       : k === "rep" ? (reps().map(r => repRow(r, 1)).join("") || nil("Новых рапортов нет. Сюда попадают сообщения, которые фильтр чатов скрыл."))
       : (errs().map(errRow).join("") || nil("Сегодня ошибок не было"));
@@ -30120,9 +30154,10 @@ html.yx-lock{overflow:hidden}
       (u.role === "student" ? kv("Родители", P.length ? E(P.map(p => p.name).join(", ")) : tag("не привязан", "wa")) : "") +
       (u.role === "parent" ? kv("Дети", K.length ? E(K.map(k => first(k.name) + (k.cls ? ", " + clsS(k.cls) : "")).join("; ")) : tag("не привязаны", "wa")) : "") +
       (r.extra ? `<div class="yx-msg w">${I.shield}<span>Нет в списке журнала ${E(clsT(r.cls))}. Проверьте, не перевели ли.</span></div>` : "") +
-      (code ? `<div class="yx-code"><small>Код для входа, одноразовый</small><b>${E(code)}</b></div>` : "") +
+      (code ? `<div class="yx-code"><small>Одноразовый код, вводится на ${REGA_IN}</small><b>${E(code)}</b></div>` : "") +
       `<div class="yx-acts">${peCan(u) ? act("pe", "school", u.role === "parent" ? "Привязать или отвязать детей" : u.role === "student" ? "Изменить класс" + (owner() && others().length ? " или школу" : "") : "Изменить классы" + (owner() && others().length ? " или школу" : ""), u.role === "parent" ? "Родитель видит оценки только привязанных детей" : u.role === "student" ? "От класса зависят расписание, домашка и чат" : "Учитель ведёт журнал только своих классов", `data-yx-pe="${E(u.id)}"`) : ""}
       ${u.role === "student" && !P.length ? act("par", "men", "Ссылка для родителя", `Родитель привяжется к ${E(nm)}`, `data-yx-invpar="${E(u.id)}"`) : ""}
+      ${act("uc", "man", "Фото и анкета", "Лицо, телефон, почта и дата заявки", `data-uc-uid="${E(u.id)}"`)}
       ${act("cd", "key", "Выдать код для входа", "Если потерял телефон или не может войти", `data-yx-code="${E(u.id)}"`, "Старые Face ID и MAX отключатся")}
       ${act("rv", "out", "Выйти на всех устройствах", "Закроет все входы аккаунта", `data-yx-rv="${E(u.id)}"`, `${E(nm)} войдёт заново, данные сохранятся`)}
       ${u.email ? act("em", "mail", "Отвязать почту", "Укажет почту заново при входе", `data-yx-em="${E(u.id)}"`, "Вход по коду на эту почту перестанет работать") : ""}
@@ -30719,6 +30754,7 @@ html.yx-lock{overflow:hidden}
     if((x = g("[data-yx-p]"))){ A.pe = null; A.rn = null; A.sel = x.dataset.yxP; A.conf = ""; draw(); window.scrollTo(0, 0); return; }
     if((x = g("[data-yx-p2]"))){ A.sel = x.dataset.yxP2; A.conf = ""; go("people"); return; }
     if(g("[data-yx-pback]")){ A.rn = null; A.conf = ""; A.sel = ""; draw(); return; }
+    if((x = g("[data-yx-ml]"))){ regaMail(x.dataset.yxMl); return; }
     if((x = g("[data-yx-ok]"))){ regaDecide(x.dataset.yxOk, true); return; }
     if((x = g("[data-yx-no]"))){ A.rej = x.dataset.yxNo; draw(); return; }
     if(g("[data-yx-rejx]")){ A.rej = ""; draw(); return; }
