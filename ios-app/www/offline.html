@@ -35,7 +35,7 @@
   function go() { location.replace(URL_HOME); }
   document.getElementById("retry").addEventListener("click", go);
   window.addEventListener("online", go);
-  setInterval(function () { if (navigator.onLine) { fetch(URL_HOME, { method: "HEAD", cache: "no-store", mode: "no-cors" }).then(go, function () {}); } }, 5000);
+  setInterval(function () { if (navigator.onLine) { fetch("https://functions.yandexcloud.net/", { method: "HEAD", cache: "no-store", mode: "no-cors" }).then(go, function () {}); } }, 5000);
 </script>
 </body>
 </html>
