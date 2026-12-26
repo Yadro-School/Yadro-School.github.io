@@ -15864,6 +15864,7 @@ function showTab(t, push){
   if(nc && lbl) nc.textContent = lbl.textContent;
   const nav = document.querySelector(".tabs"); if(nav) { nav.classList.remove("open"); const nb = nav.querySelector("[data-nav-toggle]"); if(nb) nb.setAttribute("aria-expanded", "false"); }
   if(typeof syncBnav === "function") syncBnav(!push);
+  if(typeof lgSrc === "function") lgSrc();
   if(t === "grades") placeQPill(null, true);
   if(t === "schedule") requestAnimationFrame(() => placeSPill(true));
   if(t === "settings"){ placeSetPill(false); requestAnimationFrame(() => placeSetPill(false)); }
@@ -15877,7 +15878,7 @@ function showTab(t, push){
 
 
 document.addEventListener("click", e => {
-  const bnb = e.target.closest("[data-bn]"); if(bnb){ const id = bnb.dataset.bn; if(BN_AT.id === id && Date.now() - BN_AT.t < 700){ BN_AT.id = ""; return; } bnGo(id); return; }
+  const bnb = e.target.closest("[data-bn]"); if(bnb){ const id = bnb.dataset.bn; if(e.isTrusted && BN_AT.id === id && Date.now() - BN_AT.t < 700){ BN_AT.id = ""; return; } bnGo(id); return; }
   const bsb = e.target.closest("[data-bs]"); if(bsb){ toggleSheet(false); showTab(bsb.dataset.bs, true); if(bsb.dataset.bs === "chats") renderChats(); return; }
   if(e.target.closest("[data-bs-close]")){ toggleSheet(false); return; }
   if(e.target.closest("[data-cn-new]")){ CN.form = !CN.form; CN.edit = null; CN.err = ""; renderAdmin(); return; }
@@ -17157,7 +17158,7 @@ function buildBnav(){
   lgOff();   // стекло держит свои слои внутри панели: снять его до перерисовки, lgBnav() наденет заново
   el.innerHTML = `<span class="bnav-pill" aria-hidden="true"></span>` +
     bnMain().filter(id => vaOk(id) && (id !== "journal" || jrCan())).map(id => `<button class="bnb ${CLOSED[id] ? "is-closed" : ""}" data-bn="${id}" aria-label="${BN_SHORT[id]}${CLOSED[id] ? ", скоро" : ""}">${(typeof p4On === "function" && p4On() && p4Icon(id)) || bnIcon(document.getElementById("tab-" + id))}<span>${BN_SHORT[id]}</span></button>`).join("");
-  const moreB = `<button class="bnb" data-bn="more" aria-haspopup="dialog" aria-expanded="false" aria-label="Ещё разделы"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>`;
+  const moreB = `<button class="bnb" data-bn="more" aria-haspopup="dialog" aria-expanded="false" aria-label="Ещё разделы"><svg class="bn-ic ic-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle class="d1" cx="5.5" cy="12" r="1.3"/><circle class="d2" cx="12" cy="12" r="1.3"/><circle class="d3" cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>`;
   const mo = document.getElementById("bnav-more"); if(typeof p4On === "function" && p4On()){ if(mo) mo.innerHTML = ""; el.insertAdjacentHTML("beforeend", moreB); } else if(mo) mo.innerHTML = moreB;
   syncBnav(true); lgBnav();
 }
@@ -17178,7 +17179,7 @@ let LG_AD = 0;
 function lgAdapt(){
   LG_AD = 0;
   const L = window.LiquidGlass, bar = document.getElementById("bnav"), mo = document.getElementById("bnav-more");
-  if(!L || !bar || !L.glass.get(bar)) return;
+  if(!L || !bar || !L.glass.get(bar) || document.documentElement.classList.contains("pv4")) return;   // сборка 765: на экранах телефона стекло всегда прозрачное
   const r = bar.getBoundingClientRect(); if(!r.width) return;
   let busy = false;
   for(const f of [.15, .5, .85, 1.12]){
@@ -17192,10 +17193,34 @@ function lgAdapt(){
   try { L.glass.get(bar).set(o); if(mo && L.glass.get(mo)) L.glass.get(mo).set(o); } catch(e) {}
 }
 addEventListener("scroll", () => { if(!LG_AD && document.documentElement.classList.contains("lg-on")) LG_AD = requestAnimationFrame(lgAdapt); }, { passive: true });
+/* сборка 765: пока капля летит, библиотека не должна перечитывать панель: она ставит каплю на место рывком. Перечитает, когда капля ляжет */
+function lgSteady(g, bar){
+  if(!g || !g.refresh || g.__steady) return; g.__steady = true;
+  const f = g.refresh; let t = 0;
+  g.refresh = function(){ if(bar.dataset.lgLive === undefined) return f.apply(g, arguments); clearTimeout(t); t = setTimeout(() => { if(!g.dead) g.refresh(); }, 160); return g; };
+}
+/* сборка 765: настоящее преломление на iPhone. Safari не умеет гнуть то, что под стеклом, поэтому библиотека гнёт копию открытого раздела
+   (source). Без неё она рисует матовое размытие. Копию меняем, когда капля легла, чтобы переключение не тормозило. Очень большие разделы
+   (журнал) не копируем: там прозрачное стекло без изгиба. */
+let LG_ST = 0;
+function lgSrc(){
+  const L = window.LiquidGlass, bar = document.getElementById("bnav"), g = L && bar && L.glass.get(bar);
+  if(!g || !g.bar || g.way !== "copy") return;
+  const cur = () => { const p = document.querySelector("main [role=tabpanel]:not([hidden])"); return p && p.querySelectorAll("*").length <= 700 ? p : null; };
+  clearTimeout(LG_ST);
+  if((g.bar.own.source || null) !== cur()) delete bar.dataset.lgSrc;
+  const put = () => {
+    if(g.dead) return;
+    if(bar.dataset.lgLive !== undefined || g.p){ LG_ST = setTimeout(put, 90); return; }
+    const p = cur(); if((g.bar.own.source || null) !== p){ g.bar.own.source = p; g.bar.refresh(); }
+    if(p) bar.dataset.lgSrc = ""; else delete bar.dataset.lgSrc;
+  };
+  LG_ST = setTimeout(put, 380);
+}
 function lgBnav(){
   const bar = document.getElementById("bnav"), mo = document.getElementById("bnav-more"); if(!bar || !mo) return;
   if(!lgWanted()) return lgOff();
-  lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) L.glass(bar, { type: "tabs" }); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); delete bar.dataset.lgDense; lgAdapt(); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
+  lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) lgSteady(L.glass(bar, { type: "tabs" }), bar); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); delete bar.dataset.lgDense; lgAdapt(); lgSrc(); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
 }
 /* остальное стекло ставится атрибутом data-glass: библиотека сама надевает его на новые узлы и снимает с удалённых.
    Свои метки помечаем data-lg-ui, чтобы снять только их. Стекло в стекле не ставим (вложенный backdrop-filter не работает) */
@@ -17234,7 +17259,7 @@ function syncBnav(instant){
   const tb = state.tab === "mtd" ? "schedule" : state.tab, cur = SHEET_OPEN ? "more" : bnMain().includes(tb) ? tb : "more";   // сборка 741: пока «Ещё» открыто, капля стоит на нём и не прыгает назад   // сборка 690: «Замены» — внутри «Расписания»
   el.querySelectorAll(".bnb").forEach(b => { const on = b.dataset.bn === cur; b.classList.toggle("is-on", on); if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const more = document.querySelector('#bnav [data-bn="more"]') || document.querySelector('#bnav-more [data-bn="more"]'); if(more){ more.classList.toggle("is-open", SHEET_OPEN); more.classList.toggle("is-on", cur === "more"); more.setAttribute("aria-expanded", String(SHEET_OPEN)); }
-  { const h = el.getBoundingClientRect().height; if(h) document.documentElement.style.setProperty("--bn-h", h + "px"); }
+  { const h = el.offsetHeight + "px", st = document.documentElement.style; if(st.getPropertyValue("--bn-h") !== h) st.setProperty("--bn-h", h); }   // сборка 765: только при изменении — библиотека стекла следит за <html> и на каждую запись ставит каплю на место рывком
   const b = el.querySelector(`[data-bn="${cur}"]`), pill = el.querySelector(".bnav-pill"); if(!pill) return;
   if(!b){ pill.style.opacity = "0"; return; } pill.style.opacity = "";
   if(instant) pill.style.transition = "none";
@@ -17277,11 +17302,56 @@ window.addEventListener("pageshow", resyncBnav);
 if(window.visualViewport) window.visualViewport.addEventListener("resize", resyncBnav);
 if(window.ResizeObserver){ const bnEl = document.getElementById("bnav"); if(bnEl) new ResizeObserver(() => syncBnav(true)).observe(bnEl); }
 document.addEventListener("keydown", e => { if(e.key === "Escape" && SHEET_OPEN) toggleSheet(false); });
-let BN_TAP = null, BN_AT = { t: 0, id: "" };
-function bnGo(id){ if(id === "more") toggleSheet(!SHEET_OPEN); else { if(SHEET_OPEN) toggleSheet(false); showTab(id, true); } }
-{ const inBar = e => { const b = e.target.closest && e.target.closest("#bnav [data-bn],#bnav-more [data-bn]"); return b || null; };
-  document.addEventListener("pointerdown", e => { const b = e.pointerType === "mouse" ? null : inBar(e); BN_TAP = b && e.isPrimary ? { id: b.dataset.bn, p: e.pointerId, x: e.clientX, y: e.clientY } : null; }, true);
-  document.addEventListener("pointerup", e => { const t = BN_TAP; BN_TAP = null; if(!t || t.p !== e.pointerId || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 12) return; BN_AT = { t: Date.now(), id: t.id }; bnGo(t.id); }, true); }
+let BN_AT = { t: 0, id: "" };
+function bnGo(id){
+  bnPlay(id);
+  if(id === "more") toggleSheet(!SHEET_OPEN); else { if(SHEET_OPEN) toggleSheet(false); showTab(id, true); }
+  setTimeout(() => syncBnav(false), 60);   // библиотека стекла через кадр сама отмечает нажатую кнопку: вернуть отметку, если «Ещё» закрыли
+}
+/* сборка 765: анимация значка нажатой вкладки (стили — nav5-css). Метка на панели, а не на кнопке: копия значка в стеклянной капле играет вместе с самим значком */
+let BN_PT = 0;
+function bnPlay(id){
+  const el = document.getElementById("bnav"); if(!el) return;
+  delete el.dataset.tap; void el.offsetWidth; el.dataset.tap = id;
+  clearTimeout(BN_PT); BN_PT = setTimeout(() => { delete el.dataset.tap; }, 1000);
+}
+/* сборка 765: касания нижнего меню и всех стеклянных переключателей. Раньше выбор ждал click от браузера, а iOS его часто не присылает:
+   палец сдвинулся на несколько точек, под каплей сменилась разметка, страница ещё докручивается. Капля уезжала и возвращалась.
+   Теперь короткое касание выбирает вкладку сразу, когда палец отпущен. Если палец повели вбок, касание отдаётся библиотеке: каплю можно тащить. */
+{ let T = null, GHOST = null;
+  const near = (host, e) => { let best = null, far = 28;
+    host.querySelectorAll(host.matches(".bnav") ? "[data-bn]" : "[data-lg-item]").forEach(b => {
+      if(b.closest("lg-layer")) return;
+      const r = b.getBoundingClientRect(); if(!r.width) return;
+      const d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if(d < far){ far = d; best = b; } });
+    return best; };
+  document.addEventListener("pointerdown", e => {
+    if(!e.isTrusted) return;
+    if(!e.isPrimary) { T = null; return; }
+    GHOST = null; T = null;
+    if(e.pointerType === "mouse" || e.button || !e.target.closest) return;
+    const host = e.target.closest("#bnav, #bnav-more, .lg-tabs"), b = host && near(host, e); if(!b || b.disabled || b.getAttribute("aria-disabled") === "true") return;
+    T = { host, b, id: e.pointerId, x: e.clientX, y: e.clientY, lib: host.classList.contains("lg-tabs"), type: e.pointerType };
+    if(T.lib) e.stopPropagation();
+  }, true);
+  document.addEventListener("pointermove", e => {
+    const t = T; if(!t || t.id !== e.pointerId) return;
+    const dx = Math.abs(e.clientX - t.x), dy = Math.abs(e.clientY - t.y);
+    if(t.lib && dx > 12 && dx > dy){ T = null; t.b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: t.id, pointerType: t.type, isPrimary: true, button: 0, buttons: 1, clientX: t.x, clientY: t.y })); }
+    else if(Math.hypot(dx, dy) > 28) T = null;
+  }, true);
+  document.addEventListener("pointercancel", e => { if(T && T.id === e.pointerId) T = null; }, true);
+  document.addEventListener("pointerup", e => {
+    const t = T; if(!t || t.id !== e.pointerId) return; T = null;
+    if(!t.b.isConnected) return;
+    GHOST = { x: e.clientX, y: e.clientY, t: Date.now() };
+    if(t.b.dataset.bn){ BN_AT = { t: Date.now(), id: t.b.dataset.bn }; bnGo(t.b.dataset.bn); } else t.b.click();
+  }, true);
+  /* click, который браузер всё-таки прислал вслед за касанием, второй раз не выбирает */
+  addEventListener("click", e => {
+    const g = GHOST; if(!g || !e.isTrusted) return; GHOST = null;
+    if(Date.now() - g.t < 1500 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 30){ e.stopPropagation(); e.preventDefault(); }
+  }, true); }
 buildBnav();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncBnav(true));
 /* Выпадающий список: раскрывается туда, где больше места (вверх или вниз), не заходит под нижнее меню, при нехватке места прокручивается сам */
@@ -17389,7 +17459,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "764";
+const BUILD = "765";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -27127,7 +27197,7 @@ const P4_ORIG = {};
 function p4Wrap(name, fn){
   const orig = window[name]; if(typeof orig !== "function") return; P4_ORIG[name] = orig;
   const view = { renderOverview: "overview", renderSchedule: "schedule", renderHomework: "homework", renderGradesRaw: "grades", renderGrades: "grades" }[name] || name;
-  window[name] = function(){ p4Sync(); const c = document.documentElement.classList; if(!p4On()){ c.remove("p4x-" + view); return orig.apply(this, arguments); } try { const r = fn.apply(this, arguments); c.remove("p4x-" + view); return r; } catch(e) { try { console.error("pv4", name, e); } catch(_) {} c.add("p4x-" + view); return orig.apply(this, arguments); } };
+  window[name] = function(){ p4Sync(); const c = document.documentElement.classList; const off = () => { if(c.contains("p4x-" + view)) c.remove("p4x-" + view); }; if(!p4On()){ off(); return orig.apply(this, arguments); } try { const r = fn.apply(this, arguments); off(); return r; } catch(e) { try { console.error("pv4", name, e); } catch(_) {} c.add("p4x-" + view); return orig.apply(this, arguments); } };
 }
 p4Wrap("renderOverview", function(){
   if(CLOSED.overview){ P4_ORIG.renderOverview(); return; }
@@ -27199,8 +27269,14 @@ async function p4ComSet(key, text){
   for(const path of gnLikeDocs()){ try { await DB.doc(path).set(data); GN.likeAt = path; if(text) tgToast("Комментарий отправлен"); return; } catch(_) {} }
   tgToast("Не сохранилось: нет связи с сервером");
 }
-const P4_IC = { overview: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', schedule: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', grades: '<path d="M5 19.5V13M10 19.5V9M15 19.5v-4M20 19.5V5"/>', homework: '<path d="M12 6.5c-1.8-1.4-4.4-2-7.5-2v13.5c3.1 0 5.7.6 7.5 2 1.8-1.4 4.4-2 7.5-2V4.5c-3.1 0-5.7.6-7.5 2z"/><path d="M12 6.5V20"/>', chats: '<path d="M5 6.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3.5v-3.5H7a2 2 0 0 1-2-2z"/>' };
-function p4Icon(id){ return P4_IC[id] ? `<svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P4_IC[id]}</svg>` : ""; }
+/* части значков названы, чтобы двигать их по отдельности (nav5-css); .lf, .pg и .dt в покое не видны */
+const P4_IC = {
+  overview: '<g class="hs"><path d="M14.5 20H19a1 1 0 0 0 1-1v-8.5L12 4l-8 6.5V19a1 1 0 0 0 1 1h4.5"/><path d="M9.5 20v-5.5h5V20"/></g>',
+  schedule: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16"/><path class="rg" d="M8.5 3.5v4M15.5 3.5v4"/><path class="lf l1" d="M4 10h16v7.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path class="lf l2" d="M4 10h16v7.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/>',
+  grades: '<path class="b1" d="M5 19.5V13"/><path class="b2" d="M10 19.5V9"/><path class="b3" d="M15 19.5v-4"/><path class="b4" d="M20 19.5V5"/>',
+  homework: '<path d="M12 6.5c-1.8-1.4-4.4-2-7.5-2v13.5c3.1 0 5.7.6 7.5 2 1.8-1.4 4.4-2 7.5-2V4.5c-3.1 0-5.7.6-7.5 2z"/><path d="M12 6.5V20"/><path class="pg p1" d="M12 6.5c1.8-1.4 4.4-2 7.5-2V18c-3.1 0-5.7.6-7.5 2"/><path class="pg p2" d="M12 6.5c1.8-1.4 4.4-2 7.5-2V18c-3.1 0-5.7.6-7.5 2"/>',
+  chats: '<path class="bb" d="M5 6.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3.5v-3.5H7a2 2 0 0 1-2-2z"/><g class="dt"><path class="d1" d="M8.5 10.5h.01"/><path class="d2" d="M12 10.5h.01"/><path class="d3" d="M15.5 10.5h.01"/></g>' };
+function p4Icon(id){ return P4_IC[id] ? `<svg class="bn-ic ic-${id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P4_IC[id]}</svg>` : ""; }
 p4Sync();
 setTimeout(() => { if(p4On()) p4ReAll(); }, 0);
 setInterval(() => { if(document.documentElement.classList.contains("pv4") && !document.hidden && state.tab === "overview" && !P4.com) try { p4Re("overview"); } catch(_) {} }, 60000);
@@ -31101,4 +31177,61 @@ html.yx-lock{overflow:hidden}
   try { if(stfOn()) ["overview", "schedule", "grades", "homework"].forEach(re), renderMonitoring(); } catch(_) {}
 })();
 </script>
+<style id="nav5-css">
+/* сборка 765: нижнее меню телефона (владелец 26.12) — прозрачное стекло, живые значки, страница без пустого хвоста */
+/* касания: лист не начинает ехать под пальцем, пока нажимают вкладку (библиотека пишет pan-y в style) */
+#bnav,#bnav-more,html.pv4 .p4-sg.lg-tabs{touch-action:none!important}
+/* стекло: значения из настройщика стекла */
+:root.lg-on.pv4 .bnav.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 38%,transparent);--glass-blur:1.8;--glass-depth:36;--glass-bezel:28;--glass-zoom:1.02;--glass-rainbow:.35;--glass-shine:.55;--glass-rim:1.4;--glass-shade:.1;--glass-saturate:1.3}
+/* Safari: под гнутой копией раздела — ровный фон, иначе сквозь неё виден настоящий текст; пока копии нет — прозрачно, а не матово */
+:root.lg-copy.pv4 #bnav.lg-host>.lg-pane>.lg-view{-webkit-backdrop-filter:blur(calc(var(--glass-blur)*1px)) saturate(var(--glass-saturate))!important;backdrop-filter:blur(calc(var(--glass-blur)*1px)) saturate(var(--glass-saturate))!important}
+:root.lg-copy.pv4 #bnav[data-lg-src]>.lg-pane>.lg-view{background-color:var(--paper);transition:background-color .2s ease}
+:root.lg-copy.pv4 #bnav[data-lg-src]>.lg-pane>.lg-view>.lg-bent{transition:opacity .2s ease}
+:root.lg-copy.pv4 #bnav:not([data-lg-src])>.lg-pane>.lg-view>.lg-bent{opacity:0}
+/* капля в полёте закрывает собой плашку под ней: иначе две серые плашки складывались и на посадке она темнела */
+:root.lg-copy.pv4 #bnav>.lg-drop .lg-bent{background:var(--paper)}
+/* в тёмной теме плашка выбранной вкладки светлее стекла: чёрная на чёрном не видна */
+[data-theme=dark].pv4 #bnav{--glass-pill:rgba(255,255,255,.13)}
+/* значок и его копия в капле одного размера: раньше выбранный был крупнее и на посадке капли дёргался */
+html.pv4 #bnav .bnb :is(.bn-ic),html.pv4 #bnav .bnb.is-on .bn-ic{transform:none}
+/* страница кончается сразу над меню и не оттягивается за край */
+html.pv4{overscroll-behavior-y:none}
+html.pv4 body{overscroll-behavior-y:none;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+html.pv4 .layout{padding-bottom:0}
+html.pv4 .p4,html.pv4 #profile .pf3{padding-bottom:0}
+/* значки */
+.bn-ic{overflow:visible}
+.bn-ic :is(.lf,.pg,.dt){opacity:0}
+.bn-ic :is(.hs,.rg,.lf,.b1,.b2,.b3,.b4,.pg,.bb,.d1,.d2,.d3){transform-box:view-box!important}
+.bn-ic .hs{transform-origin:12px 20px!important}
+.bn-ic .rg{transform-origin:12px 7px!important}.bn-ic .lf{transform-origin:12px 10px!important}
+.bn-ic :is(.b1,.b2,.b3,.b4){transform-origin:12px 19.5px!important}
+.bn-ic .pg{transform-origin:12px 13px!important}.bn-ic .bb{transform-origin:7px 19px!important}
+@keyframes n5hop{0%,100%{transform:none}22%{transform:scale(1.04,.93)}50%{transform:translateY(-2.2px) scale(.98,1.03)}76%{transform:scale(1.02,.975)}}
+@keyframes n5ring{0%,100%{transform:none}25%{transform:translateY(-1.8px)}50%{transform:translateY(.8px)}}
+/* лист календаря переворачивается вверх через пружинку, за ним второй */
+@keyframes n5leaf{0%{opacity:0;transform:none}6%{opacity:1;transform:none}30%{transform:scaleY(.72) scaleX(1.05)}58%{opacity:1;transform:scaleY(.03) scaleX(1.14)}82%{opacity:1;transform:scaleY(-.5) scaleX(1.06)}100%{opacity:0;transform:scaleY(-.72)}}
+@keyframes n5bar{0%,100%{transform:none}22%{transform:scaleY(.25)}52%{transform:scaleY(1.28)}74%{transform:scaleY(.92)}}
+@keyframes n5page{0%{opacity:0;transform:none}6%{opacity:1;transform:none}30%{transform:scaleX(.6) skewY(-14deg)}52%{transform:scaleX(.04) skewY(-20deg)}53%{transform:scaleX(-.04) skewY(20deg)}76%{transform:scaleX(-.6) skewY(14deg)}94%{opacity:1;transform:scaleX(-1)}100%{opacity:0;transform:scaleX(-1)}}
+@keyframes n5wave{0%,60%,100%{transform:none}28%{transform:translateY(-4.5px)}46%{transform:translateY(1px)}}
+@keyframes n5talk{0%,100%{transform:none}30%{transform:scale(1.1) rotate(-6deg)}60%{transform:scale(.97) rotate(3deg)}}
+@keyframes n5show{0%,100%{opacity:0}15%,80%{opacity:1}}
+#bnav[data-tap=overview] .ic-overview .hs{animation:n5hop .62s ease-out!important}
+#bnav[data-tap=schedule] .ic-schedule .rg{animation:n5ring .45s ease-out!important}
+#bnav[data-tap=schedule] .ic-schedule .l1{animation:n5leaf .5s ease-in-out!important}
+#bnav[data-tap=schedule] .ic-schedule .l2{animation:n5leaf .5s .24s ease-in-out!important}
+#bnav[data-tap=grades] .ic-grades .b1{animation:n5bar .56s ease-out!important}
+#bnav[data-tap=grades] .ic-grades .b2{animation:n5bar .56s .07s ease-out!important}
+#bnav[data-tap=grades] .ic-grades .b3{animation:n5bar .56s .14s ease-out!important}
+#bnav[data-tap=grades] .ic-grades .b4{animation:n5bar .56s .21s ease-out!important}
+#bnav[data-tap=homework] .ic-homework .p1{animation:n5page .55s ease-in-out!important}
+#bnav[data-tap=homework] .ic-homework .p2{animation:n5page .55s .2s ease-in-out!important}
+#bnav[data-tap=chats] .ic-chats .bb{animation:n5talk .5s ease-out!important}
+#bnav[data-tap=chats] .ic-chats .dt{animation:n5show .85s linear!important}
+#bnav:is([data-tap=more],[data-tap=chats]) :is(.ic-more,.ic-chats) .d1{animation:n5wave .6s ease-in-out!important}
+#bnav:is([data-tap=more],[data-tap=chats]) :is(.ic-more,.ic-chats) .d2{animation:n5wave .6s .1s ease-in-out!important}
+#bnav:is([data-tap=more],[data-tap=chats]) :is(.ic-more,.ic-chats) .d3{animation:n5wave .6s .2s ease-in-out!important}
+html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
+@media (prefers-reduced-motion:reduce){#bnav[data-tap] .bn-ic *{animation:none!important}}
+</style>
 </body></html>
