@@ -17203,6 +17203,9 @@ function lgSteady(g, bar){
    (source). Без неё она рисует матовое размытие. Копию меняем, когда капля легла, чтобы переключение не тормозило. Очень большие разделы
    (журнал) не копируем: там прозрачное стекло без изгиба. */
 let LG_ST = 0;
+/* сборка 766: на iPhone (Safari) нижнее меню без библиотеки. Копию раздела приходилось пересобирать и гнуть фильтром на каждом кадре
+   прокрутки, и телефон сильно тормозил. Там стекло рисует сама система (backdrop-filter), а плашку двигает видеокарта: стили nav6 */
+function lgLite(){ const c = document.documentElement.classList; return c.contains("lg-copy") && c.contains("pv4"); }
 function lgSrc(){
   const L = window.LiquidGlass, bar = document.getElementById("bnav"), g = L && bar && L.glass.get(bar);
   if(!g || !g.bar || g.way !== "copy") return;
@@ -17219,8 +17222,8 @@ function lgSrc(){
 }
 function lgBnav(){
   const bar = document.getElementById("bnav"), mo = document.getElementById("bnav-more"); if(!bar || !mo) return;
-  if(!lgWanted()) return lgOff();
-  lgLoad().then(L => { if(!L || !lgWanted() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) lgSteady(L.glass(bar, { type: "tabs" }), bar); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); delete bar.dataset.lgDense; lgAdapt(); lgSrc(); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
+  if(!lgWanted() || lgLite()) return lgOff();
+  lgLoad().then(L => { if(!L || !lgWanted() || lgLite() || !bar.offsetWidth) return; try { if(!L.glass.get(bar)) lgSteady(L.glass(bar, { type: "tabs" }), bar); if(!L.glass.get(mo)) L.glass(mo, { type: "button" }); delete bar.dataset.lgDense; lgAdapt(); lgSrc(); } catch(e) { try { console.error("liquid-glass:", e); } catch(x) {} } });
 }
 /* остальное стекло ставится атрибутом data-glass: библиотека сама надевает его на новые узлы и снимает с удалённых.
    Свои метки помечаем data-lg-ui, чтобы снять только их. Стекло в стекле не ставим (вложенный backdrop-filter не работает) */
@@ -17320,7 +17323,7 @@ function bnPlay(id){
    Теперь короткое касание выбирает вкладку сразу, когда палец отпущен. Если палец повели вбок, касание отдаётся библиотеке: каплю можно тащить. */
 { let T = null, GHOST = null;
   const near = (host, e) => { let best = null, far = 28;
-    host.querySelectorAll(host.matches(".bnav") ? "[data-bn]" : "[data-lg-item]").forEach(b => {
+    host.querySelectorAll(host.matches(".bnav") ? "[data-bn]" : host.matches(".lg-tabs") ? "[data-lg-item]" : ":scope > button").forEach(b => {
       if(b.closest("lg-layer")) return;
       const r = b.getBoundingClientRect(); if(!r.width) return;
       const d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if(d < far){ far = d; best = b; } });
@@ -17330,7 +17333,7 @@ function bnPlay(id){
     if(!e.isPrimary) { T = null; return; }
     GHOST = null; T = null;
     if(e.pointerType === "mouse" || e.button || !e.target.closest) return;
-    const host = e.target.closest("#bnav, #bnav-more, .lg-tabs"), b = host && near(host, e); if(!b || b.disabled || b.getAttribute("aria-disabled") === "true") return;
+    const host = e.target.closest("#bnav, #bnav-more, .lg-tabs, .p4-sg, .p4-wkd, .p4-flt, .p4-cseg, .p4-cf"), b = host && near(host, e); if(!b || b.disabled || b.getAttribute("aria-disabled") === "true") return;
     T = { host, b, id: e.pointerId, x: e.clientX, y: e.clientY, lib: host.classList.contains("lg-tabs"), type: e.pointerType };
     if(T.lib) e.stopPropagation();
   }, true);
@@ -17338,11 +17341,12 @@ function bnPlay(id){
     const t = T; if(!t || t.id !== e.pointerId) return;
     const dx = Math.abs(e.clientX - t.x), dy = Math.abs(e.clientY - t.y);
     if(t.lib && dx > 12 && dx > dy){ T = null; t.b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: t.id, pointerType: t.type, isPrimary: true, button: 0, buttons: 1, clientX: t.x, clientY: t.y })); }
-    else if(Math.hypot(dx, dy) > 28) T = null;
+    else if(Math.hypot(dx, dy) > 28 && !(t.host.id === "bnav" && dx > dy)) T = null;   // по нижнему меню можно провести пальцем: выберется вкладка, над которой его отпустили
   }, true);
   document.addEventListener("pointercancel", e => { if(T && T.id === e.pointerId) T = null; }, true);
   document.addEventListener("pointerup", e => {
     const t = T; if(!t || t.id !== e.pointerId) return; T = null;
+    if(t.host.id === "bnav" && Math.abs(e.clientX - t.x) > 28) t.b = near(t.host, e) || t.b;
     if(!t.b.isConnected) return;
     GHOST = { x: e.clientX, y: e.clientY, t: Date.now() };
     if(t.b.dataset.bn){ BN_AT = { t: Date.now(), id: t.b.dataset.bn }; bnGo(t.b.dataset.bn); } else t.b.click();
@@ -17459,7 +17463,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "765";
+const BUILD = "766";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -28529,7 +28533,7 @@ html.pv4 .p4 .p4m-dc .p4-op{margin-left:-2px;margin-right:-2px;width:auto}
 /* сборка 742: стекло и анимации на экранах телефона. См. комментарий в стилях p4m-css.
    сборка 744: уроки дня одной карточкой, переключатели с первого касания, календарь в стиле расписания */
 (function(){
-  const glassOn = () => document.documentElement.classList.contains("lg-on") && document.documentElement.classList.contains("pv4");
+  const glassOn = () => !lgLite() && document.documentElement.classList.contains("lg-on") && document.documentElement.classList.contains("pv4");
   const motion = () => document.documentElement.dataset.motion !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* переключатели экрана: ключ → селектор */
   const SW = [["sg", ".p4-sg"], ["wkd", ".p4-wkd"], ["flt", ".p4-flt"], ["cv", ".p4-cseg:not(.c2)"], ["cw", ".p4-cseg.c2"], ["cf", ".p4-cf"]];
@@ -31180,16 +31184,23 @@ html.yx-lock{overflow:hidden}
 <style id="nav5-css">
 /* сборка 765: нижнее меню телефона (владелец 26.12) — прозрачное стекло, живые значки, страница без пустого хвоста */
 /* касания: лист не начинает ехать под пальцем, пока нажимают вкладку (библиотека пишет pan-y в style) */
-#bnav,#bnav-more,html.pv4 .p4-sg.lg-tabs{touch-action:none!important}
+#bnav,#bnav-more,html.pv4 .p4-sg{touch-action:none!important}
+html.pv4 .p4-wkd:not(.lg-host){touch-action:pan-y}
 /* стекло: значения из настройщика стекла */
 :root.lg-on.pv4 .bnav.lg-host{--glass-tint:color-mix(in srgb,var(--surface) 38%,transparent);--glass-blur:1.8;--glass-depth:36;--glass-bezel:28;--glass-zoom:1.02;--glass-rainbow:.35;--glass-shine:.55;--glass-rim:1.4;--glass-shade:.1;--glass-saturate:1.3}
-/* Safari: под гнутой копией раздела — ровный фон, иначе сквозь неё виден настоящий текст; пока копии нет — прозрачно, а не матово */
-:root.lg-copy.pv4 #bnav.lg-host>.lg-pane>.lg-view{-webkit-backdrop-filter:blur(calc(var(--glass-blur)*1px)) saturate(var(--glass-saturate))!important;backdrop-filter:blur(calc(var(--glass-blur)*1px)) saturate(var(--glass-saturate))!important}
-:root.lg-copy.pv4 #bnav[data-lg-src]>.lg-pane>.lg-view{background-color:var(--paper);transition:background-color .2s ease}
-:root.lg-copy.pv4 #bnav[data-lg-src]>.lg-pane>.lg-view>.lg-bent{transition:opacity .2s ease}
-:root.lg-copy.pv4 #bnav:not([data-lg-src])>.lg-pane>.lg-view>.lg-bent{opacity:0}
-/* капля в полёте закрывает собой плашку под ней: иначе две серые плашки складывались и на посадке она темнела */
-:root.lg-copy.pv4 #bnav>.lg-drop .lg-bent{background:var(--paper)}
+/* nav6, сборка 766: iPhone — лёгкое прозрачное стекло самой системы, без копий страницы и SVG-фильтров */
+:root.lg-on.lg-copy.pv4 #bnav:not(.lg-host){background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 52%,transparent),color-mix(in srgb,var(--surface) 34%,transparent) 45%,color-mix(in srgb,var(--surface) 46%,transparent));border-color:transparent;
+  -webkit-backdrop-filter:blur(2px) saturate(1.3);backdrop-filter:blur(2px) saturate(1.3);
+  box-shadow:0 0 0 .5px rgba(60,45,30,.2),inset 0 1.2px .6px rgba(255,255,255,.95),inset 1px 0 .6px rgba(255,255,255,.5),inset -1px 0 .6px rgba(255,255,255,.5),inset 0 -1px .6px rgba(255,255,255,.6),inset 0 -7px 12px -8px rgba(60,45,30,.16),0 10px 26px rgba(40,30,20,.13)}
+:root[data-theme=dark].lg-on.lg-copy.pv4 #bnav:not(.lg-host){box-shadow:inset 0 1px .6px rgba(255,255,255,.3),inset 0 -1px .6px rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.45)}
+:root.lg-on.lg-copy.pv4 #bnav:not(.lg-host) .bnb{color:color-mix(in srgb,var(--ink) 90%,var(--surface));text-shadow:0 0 1px var(--surface),0 0 6px var(--surface)}
+:root.lg-on.lg-copy.pv4 #bnav:not(.lg-host) .bnb.is-on{color:color-mix(in srgb,var(--pen) 82%,var(--ink))}
+:root.lg-on.lg-copy.pv4 #bnav:not(.lg-host) .bnav-pill{background:none;box-shadow:none;will-change:transform;transition:transform .38s cubic-bezier(.3,.85,.25,1)}
+:root.lg-on.lg-copy.pv4 #bnav:not(.lg-host) .bnav-pill::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--glass-pill,color-mix(in srgb,var(--ink) 10%,transparent));box-shadow:inset 0 1px .5px rgba(255,255,255,.35)}
+@keyframes n6drop{0%,100%{transform:none}35%{transform:scale(1.1,.94)}72%{transform:scale(.97,1.02)}}
+#bnav[data-tap] .bnav-pill::after{animation:n6drop .44s ease-out}
+html[data-motion="off"] #bnav .bnav-pill,html[data-motion="off"] #bnav .bnav-pill::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#bnav .bnav-pill,#bnav .bnav-pill::after{animation:none!important;transition:none!important}}
 /* в тёмной теме плашка выбранной вкладки светлее стекла: чёрная на чёрном не видна */
 [data-theme=dark].pv4 #bnav{--glass-pill:rgba(255,255,255,.13)}
 /* значок и его копия в капле одного размера: раньше выбранный был крупнее и на посадке капли дёргался */
