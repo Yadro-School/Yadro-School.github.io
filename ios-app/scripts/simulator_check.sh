@@ -47,3 +47,9 @@ if b.get("runs") != a.get("runs", 0) + 1: bad.append("память страни�
 print("НЕ ПРОШЛО:\n" + "\n".join(bad) if bad else "Проверка пройдена: сайт недоступен, приложение работает")
 sys.exit(bool(bad))
 PY
+
+# Уменьшенные снимки ещё и в журнал: их видно без скачивания архива (base64, JPEG).
+for f in "$OUT"/*.png; do
+  sips -Z 1300 -s format jpeg -s formatOptions 70 "$f" --out /tmp/shot.jpg >/dev/null
+  echo "SHOT $(basename "$f" .png) $(base64 -i /tmp/shot.jpg | tr -d '\n')"
+done
