@@ -6065,7 +6065,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
   window.yadroIcs = API + "?ics=";
-  window.yadroApi = function(a, b){ return /^(ktp_(get|save|mark|del|list)$|load_(get|set)$|day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save|delete|move)$|class_(list|add|row|delete)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(ktp_(get|save|mark|del|list)$|load_(get|set)$|day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save|delete|move)$|class_(list|add|row|delete)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|user_card$|support_(list|close|reply|delete|send)$|sa_(get|set|draft|test)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -17361,7 +17361,7 @@ document.addEventListener("scroll", e => { if(e.target && e.target.id === "tg-bo
 window.addEventListener("resize", () => mmClose(true));
 
 /* ================= Агент «Проверка обновлений» ================= */
-const BUILD = "761";
+const BUILD = "763";
 try { document.title = "Ядро · сборка " + BUILD; } catch(e) {}
 const REG = { at: 0, res: [], build: BUILD };
 const REG_CHECKS = [
@@ -29862,7 +29862,7 @@ html.yx-lock{overflow:hidden}
 .yx .yx-wide>header:has(.yx-ph){padding-top:10px;padding-bottom:10px}
 .yx .yx-f .yx-inp,.yx .yx-f select,.yx .yx-bl .yx-inp,.yx textarea{font-size:16px}
 }
-/* сборка 761: школа, класс и человек в одном месте */
+/* сборка 763: школа, класс и человек в одном месте */
 .yx-cr{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:34px}
 .yx-cr>i{color:var(--muted);opacity:.6}.yx-cr>i svg{width:14px;height:14px}
 .yx-cr h2{font-size:20px;font-weight:600;letter-spacing:-.02em;padding:0 4px}
@@ -29892,6 +29892,68 @@ html.yx-lock{overflow:hidden}
 .yx.in .yx-kp{display:none}.yx.in .yx-hd{padding-bottom:14px}
 .yx-cr>.yx-lk~.yx-lk~h2{flex:1 0 100%;padding:2px 6px}.yx-cr>.yx-lk~.yx-lk~i:has(+h2){display:none}
 }
+/* шапка в одну строку, числа только в «Сводке» */
+.yx .yx-hd.yx-h1{align-items:center;gap:10px;padding:10px;overflow:visible}
+.yx-h1 .yx-os{flex:0 0 auto;padding-left:8px;font-size:14px}.yx-h1 .yx-os b{color:var(--yhi)}.yx .yx-h1 .yx-os select{height:36px;max-width:260px;min-width:180px}
+.yx .yx-h1 .yx-q{display:flex;flex:1;width:auto}
+.yx .yx-kp.lt{margin:0 0 14px;border:1px solid var(--yl);border-radius:12px;background:var(--surface);overflow:hidden}
+.yx .yx-kp.lt .yx-k{color:var(--ink)!important}.yx .yx-kp.lt .yx-k+.yx-k{border-color:var(--yl2)}.yx .yx-kp.lt .yx-k small{color:var(--muted)}.yx .yx-kp.lt .yx-k:hover{background:var(--yl2)!important}
+/* экран школы: карта слева, список справа */
+.yx-eco{display:grid;grid-template-columns:284px minmax(0,1fr);gap:14px;align-items:start}
+.yx-ri{display:flex;flex-direction:column;gap:12px}
+.yx.pc .yx-map{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}
+.yx-map{padding:12px}
+.yx-mt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 6px 8px}.yx-mt b{font-size:15px;font-weight:600}.yx .yx-map .yx-lk{font-size:13px;color:var(--muted);white-space:nowrap}
+.yx .yx-gi{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:9px;font-weight:500}
+.yx-gi svg{color:var(--muted)}.yx-gi span{flex:1}.yx-gi em{font-style:normal;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.yx .yx-gi:hover{background:var(--yl2)}
+.yx .yx-gi[aria-current=true]{background:var(--ink);color:var(--surface)}.yx-gi[aria-current=true] :is(svg,em){color:inherit}
+.yx-mh{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--yl2);margin-top:8px;padding:12px 6px 6px;font-size:13px;color:var(--muted)}
+.yx-mr{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px}
+.yx-mr>em{font-style:normal;font-weight:600;font-size:14px;text-align:center}.yx-mr>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.yx .yx-ct{position:relative;height:46px;border-radius:9px;overflow:hidden;background:var(--yl2);padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between}
+.yx-ct>i{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--good) 26%,transparent)}.yx-ct.lo>i{background:color-mix(in srgb,var(--warn) 28%,transparent)}
+.yx-ct>*:not(i){position:relative;line-height:1.15}.yx-ct b{font-size:14px;font-weight:600}.yx-ct span{font-size:12px;color:color-mix(in srgb,var(--ink) 66%,transparent);font-variant-numeric:tabular-nums}
+.yx-ct.z b,.yx-ct.z span{color:var(--muted)}
+.yx .yx-ct:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}.yx .yx-ct[aria-current=true]{box-shadow:inset 0 0 0 2px var(--ink)}.yx-ct[aria-current=true] :is(b,span){color:var(--ink)}
+/* список */
+.yx-lp{padding:0 0 6px}
+.yx-rt1{display:flex;align-items:center;gap:8px;min-height:32px}.yx-rh h2{font-size:20px;font-weight:600;letter-spacing:-.02em;flex:1}
+.yx-lp .yx-rh{padding:12px 14px 0 16px}.yx-rs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:8px;margin-left:-8px}
+.yx-tch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}.yx-tch>span:first-child{color:var(--muted)}
+.yx .yx-tch select{height:30px;border:1px solid var(--yl);border-radius:8px;background:var(--surface);padding:0 6px;font-size:13px;max-width:150px}
+.yx-chp{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 10px;border-radius:8px;background:var(--yl2);font-size:13.5px}.yx-chp small{display:inline}
+.yx .yx-chp .yx-lk{text-decoration:none}.yx .yx-chp .yx-lk:hover{text-decoration:underline}
+.yx .yx-chp>button:last-child{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;color:var(--muted)}.yx .yx-chp>button:last-child:hover{background:var(--yl);color:var(--ink)}.yx-chp>button:last-child svg{width:13px;height:13px}
+.yx-fb{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 10px 16px}
+.yx .yx-fb button{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--yl);font-size:13.5px}.yx-fb b{font-weight:600;font-variant-numeric:tabular-nums;margin-left:3px}.yx-fb .w b{color:var(--warn)}
+.yx .yx-fb button:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}.yx .yx-fb [aria-pressed=true]{background:var(--yl2);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:550}
+.yx-rw{display:grid;grid-template-columns:minmax(200px,1.25fr) 150px minmax(170px,1fr) 18px;gap:12px;align-items:center;min-height:46px;padding:0 14px 0 16px;cursor:pointer;font-size:13.5px}
+.yx-lis.hp .yx-rw{grid-template-columns:20px minmax(200px,1.25fr) 150px minmax(170px,1fr) 18px}
+.yx-ro{border-top:1px solid var(--yl2)}.yx-ro:not(.on)>.yx-rw:hover{background:var(--yl2)}.yx-ro.sl>.yx-rw{background:var(--yl2)}
+.yx .yx-rhd{min-height:30px;font-size:12.5px;color:var(--muted);cursor:default}
+.yx .yx-rw .yx-ckc{width:20px;display:grid;place-items:center;height:100%;cursor:pointer}
+.yx .yx-nb{display:flex;align-items:center;gap:10px;width:100%;height:100%}.yx-nb b{font-size:14px;font-weight:550}.yx-nb span span{display:block}.yx-nb small.wa{color:var(--warn)}
+.yx-rw .yx-ok{flex-wrap:wrap}.yx-rw .yx-b.s{height:30px}.yx-rw small{display:inline}.yx .yx-nb small{display:block}
+.yx-ch{color:var(--muted);transition:transform .15s}.on>.yx-rw .yx-ch{transform:rotate(90deg)}
+.yx-ro.on{background:color-mix(in srgb,var(--ink) 3%,transparent);box-shadow:inset 3px 0 0 var(--ink)}
+.yx-xp{padding:2px 16px 14px;cursor:default}
+.yx .yx-xp .yx-pfg{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:4px 0 10px}
+.yx-sv{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:10px;background:var(--yh);color:var(--yhi);margin:2px 0 12px;font-size:13.5px}.yx-sv span:first-child{flex:1}.yx .yx-sv .yx-b:not(.p){background:transparent!important;color:var(--yhi);border-color:color-mix(in srgb,var(--yhi) 25%,transparent)!important}
+.yx-fam{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--yl2)}.yx-fam>span{color:var(--muted);font-size:13px;line-height:30px}.yx-fam>div{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.yx .yx-fam .yx-q.in{width:270px;height:30px;margin:0}.yx-ff{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.yx-xa{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--yl2);padding-top:10px}.yx .yx-b.cf{border-color:var(--warn)!important;background:color-mix(in srgb,var(--warn) 12%,transparent)!important}
+.yx .yx-xp .yx-hint{padding:8px 0 0;margin:0}.yx .yx-hint.wa{color:var(--warn)}
+@media (max-width:1180px) and (min-width:761px){.yx-eco{grid-template-columns:236px minmax(0,1fr)}.yx-mr>div{grid-template-columns:repeat(3,minmax(0,1fr))}.yx-rw{grid-template-columns:minmax(150px,1fr) 118px minmax(130px,1fr) 18px;gap:8px}.yx-lis.hp .yx-rw{grid-template-columns:20px minmax(150px,1fr) 118px minmax(130px,1fr) 18px}}
+@media (max-width:760px){
+.yx-eco{grid-template-columns:minmax(0,1fr)}.yx .yx-gi{height:44px}.yx .yx-ct{height:52px}
+.yx-rt1{flex-wrap:wrap}.yx-rh .yx-ph{width:100%;flex-wrap:wrap}.yx-rh .yx-ph .yx-b{flex:1}.yx-rh .yx-ph:empty{display:none}
+.yx-fb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.yx .yx-fb button{flex:none}
+.yx-rhd{display:none!important}.yx-rw,.yx-lis.hp .yx-rw{grid-template-columns:minmax(0,1fr) 18px;gap:4px 8px;padding:9px 14px}.yx-rw .yx-nb{grid-column:1;grid-row:1;height:auto}.yx-rw .yx-ch{grid-column:2;grid-row:1}.yx-rw .c1,.yx-rw .c2{grid-column:1/-1;padding-left:42px}
+.yx .yx-xp .yx-pfg{grid-template-columns:repeat(2,minmax(0,1fr))}.yx .yx-xp .yx-pfg .x2{grid-column:1/-1}.yx-fam{grid-template-columns:minmax(0,1fr)}.yx .yx-fam .yx-q.in{width:100%;height:40px}.yx-xa .yx-b{flex:1 1 auto}.yx-sv{flex-wrap:wrap}.yx-sv span:first-child{flex:1 0 100%}
+}
+.yx.in.pc .yx-h1 .yx-b.p{background:transparent!important;border-color:color-mix(in srgb,var(--yhi) 28%,transparent)!important;color:var(--yhi)}.yx.in.pc .yx-h1 span.yx-os{display:none}
+@media (max-width:760px){.yx-rh .yx-ph .yx-b{flex:1 0 auto}.yx-rw .dsh{display:none}.yx-rw,.yx-lis.hp .yx-rw{display:flex;flex-wrap:wrap;align-items:center}.yx-rw .yx-nb{flex:1 0 calc(100% - 26px);width:auto}.yx-rw .c1{padding-left:42px;order:2}.yx-rw .c2{padding-left:4px;order:3}.yx-rw .yx-ch{order:1}.yx-rs{margin-left:0;gap:8px}}
 </style>
 <script id="a6">
 /* Админка «Пульт» (макет v6, 24.12): все разделы внутри одной админки, свой стиль.
@@ -29899,7 +29961,7 @@ html.yx-lock{overflow:hidden}
 (function(){
   if(typeof _renderAdmin !== "function") return;
   const OLD = _renderAdmin;
-  const A = window.YX = { s: "sum", ib: "apps", role: "all", cls: "", st: "all", q: "", sel: "", kc: "", more: 0, rej: "", rep: "", conf: "", msg: "", busy: "", code: {}, wz: null, bt: null, sch: {}, schN: -1, schAt: 0, sys: "sec", sc: "ann", menu: false, cp: "", lg: "all", ann: null, doc: "", perm: null, org: "", orgs: null, ok: "", cl: {}, clE: {}, of: null, ac: null, na: null, mv: null, pe: null, rn: null, oe: "", h: [], v: "cls", kv: "student", pk: {}, pf: null, fq: "", lv: 0, undo: null };
+  const A = window.YX = { s: "sum", ib: "apps", role: "all", cls: "", st: "all", q: "", sel: "", kc: "", more: 0, rej: "", rep: "", conf: "", msg: "", busy: "", code: {}, wz: null, bt: null, sch: {}, schN: -1, schAt: 0, sys: "sec", sc: "ann", menu: false, cp: "", lg: "all", ann: null, doc: "", perm: null, org: "", orgs: null, ok: "", cl: {}, clE: {}, of: null, ac: null, na: null, mv: null, pe: null, rn: null, oe: "", h: [], go: 0, v: "student", kv: "student", pk: {}, pf: null, fq: "", lv: 0, undo: null };
   try { A.on = localStorage.getItem("yd-adm6") !== "0"; } catch(e) { A.on = true; }
   const E = s => esc(String(s == null ? "" : s));
   const pc = () => innerWidth > 760;
@@ -29980,7 +30042,7 @@ html.yx-lock{overflow:hidden}
   const who = u => u.role === "student" ? (u.cls ? "Ученик, " + clsT(kCls(u.cls) || u.cls) : "Ученик") : u.role === "parent" ? "Родитель" : (INV_RN[u.role] || u.role) + (u.classes && u.classes.length ? ", " + u.classes.map(clsS).join(", ") : "");
   const ways = u => [u.hasPasskey ? "Face ID" : "", u.email ? "почта" : "", u.ya ? "Яндекс ID" : ""].filter(Boolean).join(", ");
   const apps = () => (REGA.list || []).filter(a => a.status === "pending");
-  const sups = () => (REGA.sup || []).filter(x => x.status === "open");
+  const sups = () => { saLoad(); return (REGA.sup || []).filter(x => x.status === "open" && !saBusy(x)); };   // без тех, что сейчас разбирает агент
   const reps = () => { try { return MOD.reports.filter(r => r.st === "new"); } catch(e) { return []; } };
   const errs = () => { try { return ACT.list.filter(a => a.k === "err" && a.t >= new Date().setHours(0, 0, 0, 0)).slice(-30).reverse(); } catch(e) { return []; } };
   const inN = () => apps().length + sups().length + reps().length;
@@ -30004,7 +30066,7 @@ html.yx-lock{overflow:hidden}
     let dt = d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }); dt = dt.charAt(0).toUpperCase() + dt.slice(1);
     const kp = [[ok ? D.today : "…", "вошли сегодня", ok ? "из " + D.U.length : ""], [ok ? D.stu.length : "…", "учеников", D.rosAll ? "из " + D.rosAll + " по спискам" : ""], [ok ? D.withPar : "…", "с родителем", ok && D.stu.length ? fill(D.withPar, D.stu.length) + "%" : ""], [inN(), "ждут решения", inN() ? "открыть" : "всё разобрано"]];
     if(pc()) return `<div class="yx-top"><h1>Пульт школы</h1><nav class="yx-tabs" aria-label="Разделы админки">${SECS().map(([k, t]) => { const n = badge(k); return `<button type="button" aria-current="${A.s === k}" data-yx-s="${k}">${t}${n ? `<i>${n}</i>` : ""}</button>`; }).join("")}</nav></div>
-      <div class="yx-hd yx-hb"><div class="yx-kp">${kp.map((x, i) => `<button type="button" class="yx-k" data-yx-go="${["log", "student", "nopar", "in"][i]}"><b>${x[0]}</b><span>${x[1]}</span><small>${x[2]}</small></button>`).join("")}</div><div class="yx-hx">${orgSel() || `<small>${E(dt)}</small>`}<div><label class="yx-q">${I.s}<input id="yx-q" type="search" placeholder="Имя, класс, школа" value="${E(A.q)}" autocomplete="off" aria-label="Найти человека, класс или школу"></label>${b("Пригласить", "p", "plus", "data-yx-inv")}</div></div></div>`;
+      <div class="yx-hd yx-hb yx-h1">${orgSel() || `<span class="yx-os">${I.school}<b>${E(orgNm("main"))}</b></span>`}<label class="yx-q">${I.s}<input id="yx-q" type="search" placeholder="Найти ученика, родителя, сотрудника, класс" value="${E(A.q)}" autocomplete="off" aria-label="Найти человека, класс или школу"></label>${b("Пригласить", "p", "plus", "data-yx-inv")}</div>${A.s === "sum" && !A.q ? `<div class="yx-kp lt">${kp.map((x, i) => `<button type="button" class="yx-k" data-yx-go="${["log", "student", "nopar", "in"][i]}"><b>${x[0]}</b><span>${x[1]}</span><small>${x[2]}</small></button>`).join("")}</div>` : ""}`;
     return `<div class="yx-hd"><div class="yx-ht"><div><small>${E(dt)}</small><h1>Пульт школы</h1></div>${orgSel()}
       <label class="yx-q">${I.s}<input id="yx-q" type="search" placeholder="Человек, класс или школа" value="${E(A.q)}" autocomplete="off" aria-label="Найти человека, класс или школу"></label>
       ${b(pc() ? "Пригласить" : "", "p", "plus", 'data-yx-inv aria-label="Пригласить"')}</div>
@@ -30020,9 +30082,80 @@ html.yx-lock{overflow:hidden}
       : `<div class="yx-ra">${b(mine ? "Принимаю…" : "Принять", "p s", "check", `data-yx-ok="${E(a.id)}" ${dis}`)}${b("Отклонить", "s", "", `data-yx-no="${E(a.id)}" ${dis}`)}</div>`;
     return `<div class="yx-r yx-in">${av(a.name)}<div class="yx-rt"><b>${E(a.name)}</b><small>Заявка · ${E(INV_RN[a.role] || a.role)}${a.cls ? ", " + E(clsT(a.cls)) : ""} · ${E(ago(a.t))}</small>${full && (chips || sidU(a)) ? `<div class="yx-tg">${sidU(a) ? tag(E(orgNm(sidU(a))), "p") : ""}${chips}</div>` : ""}</div>${act}</div>`;
   }
+  /* ---------- агент обращений (сборка 762) ----------
+     Сервер раз в 5 минут отвечает на обычные вопросы сам, нестандартные оставляет здесь с причиной и черновиком.
+     x.ag: wait — ждёт решения, try / send — агент ещё работает, sent — ответил. Настройки и готовые ответы видят владелец и основная школа */
+  const SA = { d: null, q: 0, at: 0, open: "", txt: {}, keep: false, kq: "", ed: null, eq: "", ea: "", busy: "", tq: "", tr: null, err: "" };
+  const SA_IN = { "sa-kq": "kq", "sa-eq": "eq", "sa-ea": "ea", "sa-tq": "tq" };
+  function saLoad(){
+    if(SA.q || !plat() || !window.yadroApi) return; SA.q = 1;
+    window.yadroApi("sa_get").then(j => { SA.d = j; SA.err = ""; }).catch(e => { SA.err = e.message || "сервер не ответил"; }).then(soon);
+  }
+  function saFresh(){ if(Date.now() - SA.at < 6e4) return; SA.at = Date.now(); SA.q = 0; saLoad(); if(REGA.list) regaLoad(true); }
+  const saLive = () => SA.d && SA.d.mode !== "off" && !SA.d.off && SA.d.since && Date.now() - SA.d.run.t < 40 * 6e4;
+  const saBusy = x => !!(saLive() && x.t >= SA.d.since && (!x.ag || x.ag.st === "try" || x.ag.st === "send"));
+  const saMail = x => /^[^\s@]+@[^\s@]+$/.test(x.contact || "");
   function supRow(x, full){
-    const op = A.rep === x.id;
-    return `<div class="yx-r yx-in"><span class="yx-ic">${I.mail}</span><div class="yx-rt"><b>${E(x.topic || "Обращение в поддержку")}</b><small>${E(x.name || "Без имени")}${sidU(x) ? " · " + E(orgNm(sidU(x))) : ""} · ${E(ago(x.t))}</small>${full ? `<p class="yx-qt">${E(x.text)}</p>` : ""}${op ? `<textarea id="yx-rep" rows="3" placeholder="Ответ уйдёт письмом на ${E(x.contact || "почту")}"></textarea>` : ""}</div><div class="yx-ra">${op ? b("Отправить", "p s", "", `data-yx-send="${E(x.id)}"`) + b("Отмена", "s g", "", "data-yx-repx") : b("Ответить", "s", "", `data-yx-rep="${E(x.id)}"`) + (full ? b("Закрыть", "s g", "", `data-yx-close="${E(x.id)}"`) : "")}</div></div>`;
+    const op = A.rep === x.id, ag = x.ag || {}, dr = ag.st === "wait" && ag.draft || SA.txt["d:" + x.id] || "", dis = SA.busy === x.id ? "disabled" : "";
+    const why = ag.st === "wait" ? `<div class="yx-tg">${tag(E(ag.why), ag.urg ? "er" : "wa")}</div>` : "";
+    const ed = op ? `<textarea id="yx-rep" rows="4" aria-label="Ответ" placeholder="${saMail(x) ? "Ответ уйдёт письмом на " + E(x.contact) : "Позвоните: " + E(x.contact || "номер не указан") + ". Здесь запишите, что ответили"}">${E(SA.txt[x.id] != null ? SA.txt[x.id] : dr)}</textarea>` +
+      (plat() ? `<label class="sa-k"><input type="checkbox" data-sa-keep ${SA.keep ? "checked" : ""}>Запомнить ответ для похожих вопросов</label>${SA.keep ? inp('aria-label="На какой вопрос этот ответ"', "sa-kq", SA.kq, "На какой вопрос это ответ, без имён", 140) : ""}` : "") : "";
+    const act = op ? b(SA.busy === x.id ? "Отправляю…" : saMail(x) ? "Отправить" : "Записать", "p s", "", `data-sa-send="${E(x.id)}" ${dis}`) + b("Отмена", "s g", "", "data-yx-repx")
+      : full && dr && saMail(x) ? b(SA.busy === x.id ? "Отправляю…" : "Отправить", "p s", "", `data-sa-asis="${E(x.id)}" ${dis}`) + b("Изменить", "s", "", `data-yx-rep="${E(x.id)}"`) + b("Закрыть", "s g", "", `data-yx-close="${E(x.id)}"`)
+      : b("Ответить", "s", "", `data-yx-rep="${E(x.id)}"`) + (full ? (plat() && SA.d && !dr ? b(SA.busy === "d:" + x.id ? "Пишу…" : "Черновик", "s g", "", `data-sa-draft="${E(x.id)}" ${SA.busy ? "disabled" : ""}`) : "") + b("Закрыть", "s g", "", `data-yx-close="${E(x.id)}"`) : "");
+    return `<div class="yx-r yx-in sa-r"><span class="yx-ic ${ag.urg ? "r" : ""}">${I.mail}</span><div class="yx-rt"><b>${E(x.topic || "Обращение в поддержку")}</b><small>${E(x.name || "Без имени")}${sidU(x) ? " · " + E(orgNm(sidU(x))) : ""} · ${E(ago(x.t))}</small>${why}${full ? `<p class="yx-qt">${E(x.text)}</p>` : ""}${full && dr && !op ? `<div class="sa-d"><small>Черновик агента, не отправлен</small>${E(dr)}</div>` : ""}${ed}</div><div class="yx-ra">${act}</div></div>`;
+  }
+  /* полоса агента над обращениями */
+  function saHead(){
+    if(!plat()) return "";
+    const d = SA.d; if(!d) return `<div class="sa-h"><span class="yx-ic p">${I.bot}</span><div class="yx-rt"><b>Агент обращений</b><small>${SA.err ? "Не загрузился: " + E(SA.err) : "Загружаем…"}</small></div>${SA.err ? b("Повторить", "s", "sy", "data-sa-re") : ""}</div>`;
+    const via = d.via === "tg" ? "О нестандартных сообщит в Telegram." : d.via === "mail" ? "О нестандартных сообщит письмом." : "Нестандартные ждут здесь.";
+    const st = d.off ? "Остановлен вместе с другими агентами. Включить: «Система», «Агенты»." : d.mode === "off" ? "Выключен, все обращения ждут вас." : (d.mode === "auto" ? "Отвечает письмом по готовым ответам. " : "Готовит черновики, письма отправляете вы. ") + via;
+    const run = d.mode === "off" || d.off ? "" : d.run.err ? " Последняя ошибка: " + E(d.run.err) : d.run.t ? " Проверял " + E(ago(d.run.t)) + "." : " Первый запуск в течение нескольких минут.";
+    const h = `<div class="sa-h"><span class="yx-ic p">${I.bot}</span><div class="yx-rt"><b>Агент обращений</b><small>${st}${run}</small></div>${sg([["auto", "Отвечает сам"], ["draft", "Черновики"], ["off", "Выключен"]], d.mode, "data-sa-mode", "Режим агента")}<div class="yx-ra">${b("Готовые ответы", "s", "list", `data-sa-open="kb" aria-expanded="${SA.open === "kb"}"`)}${b("Проверить", "s", "chat", `data-sa-open="test" aria-expanded="${SA.open === "test"}"`)}</div></div>`;
+    return h + (SA.open === "kb" ? saKb(d) : SA.open === "test" ? saTest() : "");
+  }
+  const saForm = () => `<label class="yx-f"><span>Вопрос</span>${inp("", "sa-eq", SA.eq, "Например: не приходит письмо с кодом", 140)}</label><label class="yx-f"><span>Ответ</span><textarea id="sa-ea" rows="4" maxlength="1200" placeholder="Так, как вы ответили бы человеку">${E(SA.ea)}</textarea></label><div class="yx-ra" style="margin-top:8px">${b(SA.busy === "kb" ? "Сохраняю…" : "Сохранить", "p s", "", `data-sa-ksave ${SA.busy ? "disabled" : ""}`)}${b("Отмена", "s g", "", "data-sa-kx")}</div>`;
+  function saKb(d){
+    return `<div class="sa-w"><p class="yx-hint">Агент отвечает только этими сведениями. Чего здесь нет, то ждёт вас.</p>${d.kb.map(k => SA.ed === k.id ? `<div class="sa-w">${saForm()}</div>` : `<div class="yx-r sa-r"><div class="yx-rt"><b>${E(k.q)}</b><small>${E(k.a)}${k.till ? " (до " + E(dd(k.till)) + ")" : ""}</small></div><div class="yx-ra">${b("", "i", "pen", `data-sa-ked="${E(k.id)}" aria-label="Изменить: ${E(k.q)}"`)}${A.conf === "sak:" + k.id ? b("Удалить?", "s", "", `data-sa-kdel="${E(k.id)}"`) : b("", "i", "brush", `data-sa-kdel="${E(k.id)}" aria-label="Удалить: ${E(k.q)}"`)}</div></div>`).join("")}${SA.ed === "new" ? `<div class="sa-w">${saForm()}</div>` : `<div class="yx-acts">${b("Добавить ответ", "s", "plus", 'data-sa-ked="new"')}</div>`}</div>`;
+  }
+  const saTest = () => `<div class="sa-w"><label class="yx-f"><span>Задайте вопрос, как задал бы его ученик или родитель. Письмо никуда не уйдёт</span><textarea id="sa-tq" rows="2" maxlength="1500">${E(SA.tq)}</textarea></label><div class="yx-ra" style="margin-top:8px">${b(SA.busy === "test" ? "Думает…" : "Спросить агента", "p s", "", `data-sa-tgo ${SA.busy ? "disabled" : ""}`)}</div>${SA.tr ? `<div class="sa-d"><small>${SA.tr.err ? "Проверка не прошла" : SA.tr.do === "answer" ? "Ответил бы сам" : "Позвал бы вас: " + E(SA.tr.why)}</small>${E(SA.tr.err || SA.tr.text)}</div>` : ""}</div>`;
+  function saPage(){
+    const W = sups(), all = REGA.sup || [], work = all.filter(x => x.status === "open" && saBusy(x)), done = all.filter(x => x.by === "agent" && x.status === "closed").sort((a, c) => c.replied - a.replied);
+    const gr = (t, n) => `<div class="sa-g">${t}<i class="yx-cnt">${n}</i></div>`;
+    return saHead() + (W.length ? gr("Ждут вашего решения", W.length) + W.slice().sort((a, c) => ((c.ag && c.ag.urg) || 0) - ((a.ag && a.ag.urg) || 0)).map(x => supRow(x, 1)).join("") : nil(REGA.sup === null ? "Загружаем…" : "Обращений, которые ждут вас, нет")) +
+      (work.length ? gr("Разбирает агент", work.length) + work.map(x => supRow(x, 1)).join("") : "") +
+      (done.length ? gr("Агент ответил", done.length) + done.slice(0, 10).map(x => `<div class="yx-r sa-r"><span class="yx-ic p">${I.bot}</span><div class="yx-rt"><b>${E(x.topic || "Обращение в поддержку")}</b><small>${E(x.name || "Без имени")} · ${E(ago(x.replied))}</small><details><summary>Вопрос и ответ</summary><p class="yx-qt">${E(x.text)}</p><div class="sa-d"><small>Ответ агента</small>${E(x.reply)}</div></details></div></div>`).join("") : "");
+  }
+  function saSend(id, txt, keep){
+    const x = (REGA.sup || []).find(y => y.id === id); if(!x || !txt || SA.busy) return;
+    if(keep !== undefined && keep.trim().length < 5){ A.msg = "Не сохранено: напишите, на какой вопрос этот ответ"; draw(); return; }
+    SA.busy = id; draw();
+    window.yadroApi("support_reply", Object.assign({ id, text: txt }, keep !== undefined ? { keep: keep.trim() } : {})).then(j => {
+      Object.assign(x, { status: "closed", reply: txt, replied: Date.now(), by: "" }); delete SA.txt[id]; A.rep = ""; SA.keep = false; SA.kq = "";
+      A.msg = (j.sent ? "Ответ отправлен" : "Ответ записан") + (j.kept === true ? " и запомнен" : j.kept === false ? ". Запомнить не удалось: сократите готовые ответы" : ""); if(j.kept){ SA.q = 0; saLoad(); }
+    }).catch(er => { A.msg = "Не отправлено: " + (er.message || "сервер не ответил"); }).then(() => { SA.busy = ""; draw(); });
+  }
+  function saSet(o, okT){
+    SA.busy = "kb"; draw();
+    window.yadroApi("sa_set", o).then(j => { SA.d = j; SA.ed = null; A.msg = okT; }).catch(er => { A.msg = "Не сохранено: " + (er.message || "сервер не ответил"); }).then(() => { SA.busy = ""; draw(); });
+  }
+  function saClick(g){
+    let x;
+    if((x = g("[data-sa-asis]"))){ const s = (REGA.sup || []).find(y => y.id === x.dataset.saAsis); if(s) saSend(s.id, (s.ag && s.ag.draft) || SA.txt["d:" + s.id]); return true; }
+    if((x = g("[data-sa-send]"))){ const ta = document.getElementById("yx-rep"); saSend(x.dataset.saSend, ta ? ta.value.trim() : "", SA.keep ? SA.kq : undefined); return true; }
+    if((x = g("[data-sa-draft]"))){ const id = x.dataset.saDraft; SA.busy = "d:" + id; draw(); window.yadroApi("sa_draft", { id }).then(j => { if(j.draft) SA.txt["d:" + id] = j.draft; else A.msg = "Не получилось составить черновик: " + (j.why || "нет готового ответа"); }).catch(er => { A.msg = "Не получилось: " + (er.message || "сервер не ответил"); }).then(() => { SA.busy = ""; draw(); }); return true; }
+    if((x = g("[data-sa-keep]"))){ SA.keep = x.checked; draw(); if(SA.keep){ const i = document.getElementById("sa-kq"); if(i) i.focus(); } return true; }
+    if(g("label.sa-k")) return true;
+    if(g("[data-sa-re]")){ SA.q = 0; SA.err = ""; saLoad(); draw(); return true; }
+    if((x = g("[data-sa-mode]"))){ const m = x.dataset.saMode; if(!SA.busy && SA.d && m !== SA.d.mode) saSet({ mode: m }, m === "auto" ? "Агент отвечает сам" : m === "draft" ? "Агент готовит только черновики" : "Агент выключен"); return true; }
+    if((x = g("[data-sa-open]"))){ SA.open = SA.open === x.dataset.saOpen ? "" : x.dataset.saOpen; SA.ed = null; SA.tr = null; draw(); return true; }
+    if((x = g("[data-sa-ked]"))){ const k = SA.d.kb.find(y => y.id === x.dataset.saKed); SA.ed = x.dataset.saKed; SA.eq = k ? k.q : ""; SA.ea = k ? k.a : ""; A.conf = ""; draw(); const i = document.getElementById("sa-eq"); if(i) i.focus(); return true; }
+    if(g("[data-sa-kx]")){ SA.ed = null; draw(); return true; }
+    if(g("[data-sa-ksave]")){ const n = { q: SA.eq.trim(), a: SA.ea.trim() }; saSet({ kb: SA.ed === "new" ? SA.d.kb.concat([n]) : SA.d.kb.map(k => k.id === SA.ed ? Object.assign({}, k, n) : k) }, "Готовый ответ сохранён"); return true; }
+    if((x = g("[data-sa-kdel]"))){ const id = x.dataset.saKdel; if(A.conf !== "sak:" + id){ A.conf = "sak:" + id; draw(); return true; } A.conf = ""; saSet({ kb: SA.d.kb.filter(k => k.id !== id) }, "Готовый ответ удалён"); return true; }
+    if(g("[data-sa-tgo]")){ if(SA.tq.trim().length < 10){ SA.tr = { err: "Напишите вопрос подробнее" }; draw(); return true; } SA.busy = "test"; SA.tr = null; draw(); window.yadroApi("sa_test", { text: SA.tq.trim() }).then(j => { SA.tr = j; }).catch(er => { SA.tr = { err: er.message || "сервер не ответил" }; }).then(() => { SA.busy = ""; draw(); }); return true; }
+    return false;
   }
   const repRow = (r, full) => `<div class="yx-r yx-in"><span class="yx-ic r">${I.flag}</span><div class="yx-rt"><b>Рапорт: ${E(r.user)}</b><small>${E(r.chat)} · ${E(ago(Date.parse(r.at)))}</small>${full ? `<p class="yx-qt">«${E(r.text)}»</p>` : ""}</div><div class="yx-ra">${b("Принять меры", "s", "", `data-yx-mod="${E(r.id)}" data-v="done"`)}${full ? b("Без нарушения", "s g", "", `data-yx-mod="${E(r.id)}" data-v="ok"`) : ""}</div></div>`;
   const errRow = a => `<div class="yx-r"><span class="yx-ic r">${I.bug}</span><div class="yx-rt"><b>${E(a.x)}</b><small>${hm(a.t)} · ${E(a.w || "")}</small></div></div>`;
@@ -30045,7 +30178,7 @@ html.yx-lock{overflow:hidden}
   function inbox(){
     const T = [["apps", "Заявки", apps().length], ["sup", "Обращения", sups().length], ["rep", "Рапорты из чатов", reps().length], ["err", "Ошибки сайта", errs().length]];
     const k = A.ib, body = k === "apps" ? (REGA.list === null ? nil("Загружаем…") : apps().map(a => appRow(a, 1)).join("") || nil("Новых заявок нет. Заявка приходит, когда человек регистрируется по ссылке."))
-      : k === "sup" ? (sups().map(x => supRow(x, 1)).join("") || nil("Открытых обращений нет"))
+      : k === "sup" ? saPage()
       : k === "rep" ? (reps().map(r => repRow(r, 1)).join("") || nil("Новых рапортов нет. Сюда попадают сообщения, которые фильтр чатов скрыл."))
       : (errs().map(errRow).join("") || nil("Сегодня ошибок не было"));
     return sec(sg(T, k, "data-yx-ib", "Входящие"), body, "", "yx-wide");
@@ -30202,7 +30335,7 @@ html.yx-lock{overflow:hidden}
       let t = isNew ? "Школа создана" : "Карточка сохранена";
       if(isNew && P.L.length) try { const k = await window.yadroApi("class_add", { org: id, cls: P.L }); t += ", " + pl(k.made.length, ["класс добавлен", "класса добавлено", "классов добавлено"]); } catch(e) { t = oErr("Школа создана, но классы не добавились", e); }
       try { actLog("adm", (isNew ? "Создана школа: " : "Изменена карточка школы: ") + v.name); } catch(e) {}
-      await orgsLoad(); A.of = null; nav({ ok: j.org.main ? "main" : id, v: isNew ? "cls" : "card" }, 1); A.msg = t;
+      await orgsLoad(); A.of = null; nav({ ok: j.org.main ? "main" : id, v: isNew ? "student" : "card" }, 1); A.msg = t;
     } catch(e) { w.busy = false; w.err = oErr("Не сохранилось", e); }
     draw(); window.scrollTo(0, 0);
   }
@@ -30264,7 +30397,7 @@ html.yx-lock{overflow:hidden}
     if(A.conf !== key){ A.conf = key; draw(); return; }
     A.conf = ""; A.busy = "o"; A.oe = ""; draw();
     try {
-      if(k === "del"){ await window.yadroApi("org_delete", { id }); if(A.org === id) setOrg(""); delete A.cl[id]; A.h = A.h.filter(y => y.ok !== id); nav({ ok: "" }, 1); A.msg = "Школа удалена"; }
+      if(k === "del"){ await window.yadroApi("org_delete", { id }); if(A.org === id) setOrg(""); delete A.cl[id]; A.h = A.h.filter(y => y.ok !== id); nav({ ok: "", v: "orgs" }, 1); A.msg = "Школа удалена"; }
       else if(k === "pause"){ await window.yadroApi("org_save", Object.assign({}, o, { main: 0, status: o.status === "paused" ? "active" : "paused" })); A.msg = o.status === "paused" ? "Школа снова подключена" : "Школа на паузе"; }
       else if(k === "main"){ await window.yadroApi("org_save", Object.assign({}, o, { main: 1 })); if(A.org === id) setOrg(""); A.ok = "main"; A.msg = "Основная школа отмечена"; }
       try { actLog("adm", { del: "Удалена школа: ", pause: "Изменён статус школы: ", main: "Основная школа: " }[k] + o.name); } catch(e) {}
@@ -30297,7 +30430,7 @@ html.yx-lock{overflow:hidden}
   }
   document.addEventListener("change", e => {
     if(!document.getElementById("yx")) return; const t = e.target, v = t.value;
-    if(t.id === "yx-org"){ if(A.s === "eco") nav({ ok: v }); else { if(!leaveOk()) return; setOrg(v); A.ok = ""; A.of = null; A.mv = null; A.ac = null; A.msg = ""; draw(); window.scrollTo(0, 0); } }
+    if(t.id === "yx-org"){ if(A.s === "eco") nav({ ok: v, v: ["parent", "staff", "admin", "card"].includes(A.v) && !A.kc ? A.v : "student" }); else { if(!leaveOk()) return; setOrg(v); A.ok = ""; A.of = null; A.mv = null; A.ac = null; A.msg = ""; draw(); window.scrollTo(0, 0); } }
     else if(t.dataset && t.dataset.yxOf && A.of) A.of.v[t.dataset.yxOf] = v;
     else if(/^yx-mv-(from|role|cls)$/.test(t.id) && A.mv){ A.mv[t.id.slice(6)] = v; draw(); }
   });
@@ -30510,10 +30643,9 @@ html.yx-lock{overflow:hidden}
   if(typeof mkPanelRedraw === "function"){ const PR = mkPanelRedraw; mkPanelRedraw = function(){ const r = PR.apply(this, arguments); soon(); return r; }; }
   let lastW = pc();
   addEventListener("resize", () => { const w = pc(); if(w !== lastW){ lastW = w; if(live()) draw(); } });
-  /* ---------- единая навигация (сборка 761) ----------
-     Школа → класс → человек: одно место, один путь. Любое имя, класс или школа в админке — ссылка сюда.
-     A.ok — школа ("" — список школ), A.kc — класс, A.sel — человек, A.v — что показать в школе, A.kv — в классе. */
-  const VSCH = ["cls", "student", "parent", "staff", "admin", "card"];
+  /* ---------- школа на одном экране (сборка 763) ----------
+     Слева карта классов и группы людей, справа список выбранного. Человек раскрывается прямо в своей строке.
+     A.ok — школа ("" — список школ), A.kc — класс, A.sel — раскрытый человек, A.v — группа, если класс не выбран, A.kv — вид класса. */
   const curS = () => A.ok || (A.org || "main");
   const place = () => ({ s: A.s, ok: A.ok, kc: A.kc, sel: A.sel, v: A.v, kv: A.kv, sc: A.sc, sys: A.sys });
   const many = () => plat() && others().length > 0;
@@ -30524,74 +30656,78 @@ html.yx-lock{overflow:hidden}
   function nav(o, back){
     if(!leaveOk()) return;
     if(!back){ A.h.push(place()); if(A.h.length > 40) A.h.shift(); }
-    const t = Object.assign({ s: "eco", ok: "", kc: "", sel: "", v: A.v || "cls", kv: "student" }, o);
+    const t = Object.assign({ s: "eco", ok: "", kc: "", sel: "", v: "student", kv: "student" }, o);
     if(t.ok && owner()) setOrg(t.ok);
     Object.assign(A, t, { q: "", cls: "", st: "all", more: 0, pk: {}, pf: null, lv: 0, fq: "", undo: null, of: null, mv: null, ac: null, na: null, bt: null, wz: null, ed: null, conf: "", msg: "", oe: "" });
-    draw(); window.scrollTo(0, 0);
+    draw(); window.scrollTo(0, 0); seeP();
   }
+  const seeP = () => { const x = A.sel && document.querySelector("#yx .yx-xp"); if(x) { const t = x.getBoundingClientRect(); if(t.bottom > innerHeight - 20 || t.top < 60) window.scrollTo(0, Math.max(0, t.top + scrollY - 130)); } };
   const goBack = () => { if(!leaveOk()) return; const p = A.h.pop(); if(p) nav(p, 1); };
-  const go = s => s === "orgs" || s === "eco" ? nav({ ok: many() ? "" : "main", v: "cls" }) : s === "people" ? nav({ ok: curS(), v: "student" }) : s === "cls" ? nav({ ok: curS(), v: "cls" }) : nav({ s: s === "school" ? "set" : s === "sys" ? "set" : s });
-  const toP = key => { const u = (INV.users || []).find(x => x.id === key); nav({ ok: u && owner() ? sidU(u) || "main" : curS(), sel: key }); };
+  const go = s => ["orgs", "eco", "people", "cls"].includes(s) ? nav({ ok: curS() }) : nav({ s: s === "school" || s === "sys" ? "set" : s });
+  /* где живёт человек: класс ученика или своя группа */
+  const homeP = (u, r) => { const c = u ? u.role === "student" && kCls(u.cls || "") || "" : r ? r.cls : ""; return { kc: c, v: !u || u.role === "student" ? "student" : u.role === "parent" ? "parent" : u.role === "admin" || u.owner ? "admin" : "staff" }; };
+  const toP = key => { const u = (INV.users || []).find(x => x.id === key), r = u ? null : findP(key), ok = u && owner() ? sidU(u) || "main" : curS(); if(!leaveOk()) return; if(owner()) { const p = place(), o0 = A.org; setOrg(ok); if(o0 !== A.org) Object.assign(A, { kc: p.kc, sel: p.sel }); } nav(Object.assign({ ok, sel: key }, homeP(u, r))); };
   const lk = (t, at, k = "") => `<button type="button" class="yx-lk ${k}" ${at}>${t}</button>`;
-  const lkP = u => lk(E(u.name), `data-yx-p="${E(u.id)}"`);
+  const lkP = u => lk(E(u.name), `data-yx-to="${E(u.id)}"`);
   const lkC = c => { const k = kCls(c); return k ? lk(E(clsS(k)), `data-yx-kc="${E(k)}"`) : E(clsS(c)); };
-  const clsOpt = (v, no) => (kCls(v || "") && v ? "" : `<option value="">${no || "Без класса"}</option>`) + KL().map(c => `<option value="${E(c)}" ${kCls(v || "") === c ? "selected" : ""}>${E(clsS(c))}</option>`).join("");
-  /* путь: Школы › Школа › Класс › Человек */
-  function crumbs(p){
-    const L = [], u = p && p.u, c = p ? (u ? u.role === "student" ? kCls(u.cls || "") || "" : "" : p.cls) : A.kc, ok = curS();
-    if(plat()) L.push(lk("Школы", 'data-yx-nv="all"'));
-    L.push(p || c ? lk(E(orgNm(ok)), 'data-yx-nv="school"') : `<h2>${E(orgNm(ok))}</h2>`);
-    if(p){ const r = u && u.role; if(c) L.push(lk(E(clsT(c)), `data-yx-kc="${E(c)}"`)); else if(r) L.push(r === "parent" ? lk("Родители", 'data-yx-vw="parent"') : r === "admin" || u.owner ? lk("Админы", 'data-yx-vw="admin"') : r === "student" ? lk("Ученики", 'data-yx-vw="student"') : lk("Сотрудники", 'data-yx-vw="staff"')); L.push(`<h2>${E(p.name)}</h2>`); }
-    else if(c) L.push(`<select id="yx-ck" class="yx-ck2" aria-label="Перейти в другой класс">${KL().map(k => `<option value="${E(k)}" ${k === c ? "selected" : ""}>${E(clsT(k))}</option>`).join("")}</select>`);
-    return `<nav class="yx-cr" aria-label="Где вы сейчас">${A.h.length ? b("", "i", "l", 'data-yx-hb aria-label="Назад" title="Назад"') : ""}${L.join(`<i>${I.r}</i>`)}</nav>`;
-  }
-  function eco(){
-    if(A.sel){ const p = findP(A.sel); if(p) return personP(p); return crumbs() + sec("", nil(loaded() ? "Такого человека здесь больше нет" : "Загружаем…"), "", "yx-wide"); }
-    if(!A.ok && plat()) return orgs();
-    if(!A.ok) A.ok = "main";
-    return A.kc ? classP() : schoolP();
-  }
-  const clsWait = () => A.org && !A.cl[A.org] ? nil(E(A.clE[A.org] && A.clE[A.org] !== "…" ? A.clE[A.org] : "Загружаем классы…")) : "";
-  /* ---------- школа ---------- */
-  function schoolP(){
-    const id = A.ok, main = id === "main", o = orgOf(id);
-    if(!main && !o) return crumbs() + sec("", nil("Школа не найдена"), "", "yx-wide");
-    if(!owner() && !main) return crumbs() + orgCard();
-    if(owner()) clsNeed(main ? "" : id);
-    const D = model(), n = { cls: KL().length, student: D.stu.length + D.noAcc, parent: D.par.length, staff: D.staff.length, admin: D.adm.length }, T = [["cls", "Классы"], ["student", "Ученики"], ["parent", "Родители"], ["staff", "Сотрудники"], ["admin", "Админы"]].concat(plat() ? [["card", "Карточка школы"]] : []);
-    if(!T.some(x => x[0] === A.v)) A.v = "cls";
-    const v = A.v, tabs = sg(T.map(([k, t]) => [k, t, n[k] || 0]), v, "data-yx-vw", "Что показать");
-    const inv = (r, t) => b(t, "s", "plus", `data-yx-invr="${r}"`);
-    const act = v === "cls" ? b("Добавить классы", "s", "plus", "data-yx-acnew") + (D.noAcc ? b(`Пригласить ${D.noAcc} без аккаунта`, "s p", "plus", "data-yx-batch") : "")
-      : v === "student" ? (many() && owner() ? b("Перевести из другой школы", "s", "sy", 'data-yx-oa="move"') : "") + inv("student", "Пригласить ученика") : v === "parent" ? inv("parent", "Пригласить родителя") : v === "staff" ? inv("staff", "Пригласить сотрудника") : v === "admin" && owner() ? inv("admin", "Пригласить админа") : "";
-    const body = v === "card" ? "" : clsWait() || (v === "cls" ? clsTable() : pTable(v, ""));
-    return crumbs() + warn(A.oe) + (A.ac ? clsForm() : "") + sec(tabs, body, act, "yx-wide yx-eh") + (v === "card" ? orgCard() : "") + bulk();
-  }
-  function clsTable(){
-    const D = model(), L = KL(); if(!L.length) return nil("Классов ещё нет. Добавьте их, и можно будет приглашать учеников и заполнять расписание.");
-    const sch = c => A.schN < 0 ? "…" : hasSch(c) ? `<span class="yx-ok">${I.check}есть</span>` : tag("нет", "wa"), tch = k => k.tch.map(t => lkP(t)).join(", ") || `<span class="mu">не назначены</span>`;
-    return pc() ? `<table class="yx-tb"><thead><tr><th>Класс</th><th>В дневнике</th><th>С родителем</th><th>Расписание</th><th>Педагоги</th></tr></thead><tbody>${L.map(c => { const k = D.C[c]; return `<tr data-yx-kc="${E(c)}" tabindex="0"><td><b>${E(clsT(c))}</b></td><td class="yx-mono ${k.n && k.s < k.n ? "wa" : ""}">${k.n ? k.s + " из " + k.n : "—"}</td><td class="yx-mono">${k.s ? k.p + " из " + k.s : "—"}</td><td>${sch(c)}</td><td class="yx-wr">${tch(k)}</td></tr>`; }).join("")}</tbody></table>`
-      : L.map(c => { const k = D.C[c]; return `<button type="button" class="yx-r yx-pr" data-yx-kc="${E(c)}"><div class="yx-rt"><b>${E(clsT(c))}</b><small>${k.n ? k.s + " из " + k.n + " в дневнике" : "список пуст"}${k.s ? " · с родителем " + k.p : ""}</small></div>${sch(c)}</button>`; }).join("");
-  }
-  /* одна таблица людей для школы и для класса: правка прямо в строке */
   const canPk = r => !(r.u && (r.u.owner || r.u.role === "parent" || r.u.role === "admin"));
-  function pTable(role, cls){
-    const D = model(), R = rowsP(role, cls || A.cls), lim = 80 + A.more * 80, stu = role === "student", pk = pc() && (stu || role === "staff" && many() && owner());
-    const sts = [["all", "Любой статус"]].concat(stu ? [["noacc", "Нет аккаунта"], ["nopar", "Без родителя"]] : [], [["away", "Не заходил неделю"]], stu ? [["ex", "Нет в журнале"]] : []);
-    const flt = role === "admin" ? "" : `<div class="yx-fl">${cls ? "" : `<select id="yx-cls" aria-label="Класс">${opts([["", "Все классы"]].concat(KL().map(c => [c, clsS(c)])), A.cls)}</select>`}<select id="yx-st" aria-label="Статус">${opts(sts, A.st)}</select>${R.length ? `<small>Найдено: ${R.length}</small>` : ""}</div>`;
-    const last = u => `<td class="yx-mono ${u && u.last && Date.now() - u.last < 7 * 864e5 ? "" : "wa"}">${u ? E(u.last ? ago(u.last) : "не входил") : "нет аккаунта"}</td>`;
-    const ck = (r, on) => pk ? `<td class="yx-ckc">${canPk(r) ? `<label><input type="checkbox" data-yx-pk="${E(r.key)}" ${on ? "checked" : ""} aria-label="Выбрать: ${E(r.name)}"></label>` : ""}</td>` : "";
-    const nm = r => `<td><span class="yx-nm">${av(r.name)}<b>${E(r.name)}</b>${r.extra ? tag("нет в журнале", "wa") : ""}</span></td>`;
-    const tr = r => { const u = r.u, P = u && D.pOf[u.id], K = u ? kidsOf(u).map(i => D.byId[i]).filter(Boolean) : [];
-      const mid = stu ? `<td><select class="yx-ic2" data-yx-ic="${E(r.key)}" aria-label="Класс: ${E(r.name)}" ${A.busy === "ic" ? "disabled" : ""}>${clsOpt(r.cls)}</select></td><td class="yx-wr">${!u ? lk("Пригласить ученика", `data-yx-invp="${E(r.key)}"`, "a") : P ? P.map(lkP).join(", ") : lk("Пригласить родителя", `data-yx-invpar="${E(u.id)}"`, "a")}</td>`
-        : role === "parent" ? `<td class="yx-wr">${K.map(k => lkP(k) + (k.cls ? " " + lkC(k.cls) : "")).join(", ") || tag("не привязаны", "wa")}</td>`
-        : role === "staff" ? `<td>${E(INV_RN[u.role] || u.role)}</td><td class="yx-wr">${(u.classes || []).map(lkC).join(", ") || (INV_CLR.includes(u.role) ? tag("не назначены", "mu") : "—")}</td>`
-        : `<td>${u.owner ? "Владелец" : "Администратор"}</td><td>${E(ways(u) || "не настроен")}</td>`;
-      return `<tr class="${A.pk[r.key] ? "on" : ""}" data-yx-p="${E(r.key)}" tabindex="0">${ck(r, A.pk[r.key])}${nm(r)}${mid}${last(u)}</tr>`; };
-    const H = { student: ["Ученик", "Класс", "Родители"], parent: ["Родитель", "Дети"], staff: ["Сотрудник", "Должность", "Классы"], admin: ["Администратор", "Права", "Вход"] }[role];
-    const mob = r => { const u = r.u, P = u && D.pOf[u.id]; return `<button type="button" class="yx-r yx-pr" data-yx-p="${E(r.key)}">${av(r.name)}<div class="yx-rt"><b>${E(r.name)}</b><small>${E(stu ? [r.cls ? clsS(r.cls) : "без класса", !u ? "" : P ? "родитель: " + P.map(p => first(p.name)).join(", ") : "без родителя"].filter(Boolean).join(" · ") : who(u))}</small></div><span class="yx-mono ${u && u.last ? "" : "wa"}">${u ? E(u.last ? ago(u.last) : "не входил") : "нет аккаунта"}</span></button>`; };
-    const V = R.slice(0, lim), all = V.filter(canPk), none = !loaded() ? "Загружаем людей…" : A.st !== "all" || A.cls ? "Никого не нашли. Смените фильтр." : { student: cls ? "Список класса пуст. Нажмите «Добавить учеников» и вставьте ФИО столбиком." : "Учеников пока нет", parent: "Родителей пока нет", staff: "Сотрудников пока нет", admin: "Админов пока нет" }[role];
-    return flt + (!R.length ? nil(none) : pc() ? `<table class="yx-tb"><thead><tr>${pk ? `<th class="yx-ckc"><label><input type="checkbox" data-yx-pkall ${all.length && all.every(r => A.pk[r.key]) ? "checked" : ""} aria-label="Выбрать всех"></label></th>` : ""}${H.map(t => `<th>${t}</th>`).join("")}<th>Был на сайте</th></tr></thead><tbody>${V.map(tr).join("")}</tbody></table>` : V.map(mob).join("")) +
+  const clsWait = () => A.org && !A.cl[A.org] ? nil(E(A.clE[A.org] && A.clE[A.org] !== "…" ? A.clE[A.org] : "Загружаем классы…")) : "";
+  function eco(){
+    if(!A.ok && plat() && A.v === "orgs") return orgs();
+    if(!A.ok) A.ok = "main";
+    const id = A.ok, main = id === "main", o = orgOf(id);
+    if(!main && !o) return sec("", nil("Школа не найдена"), "", "yx-wide");
+    if(!owner() && !main) return `<div class="yx-bk">${b("Все школы", "g", "l", 'data-yx-nv="all"')}<h2>${E(orgNm(id))}</h2></div>` + orgCard();
+    if(owner()) clsNeed(main ? "" : id);
+    const inner = !pc() && (A.kc || A.go);
+    return `<div class="yx-eco">${inner ? "" : mapP()}${pc() || inner ? `<div class="yx-ri">${rightP()}</div>` : ""}</div>`;
+  }
+  /* ---------- слева: карта школы ---------- */
+  function mapP(){
+    const D = model(), G = {}, L = KL(), cur = (v, k) => !A.kc && A.v === v && (pc() || A.go);
+    L.forEach(c => { const g = (String(c).match(/^\d+/) || ["·"])[0]; (G[g] = G[g] || []).push(c); });
+    const tile = c => { const k = D.C[c], p = fill(k.s, k.n), t = clsS(c).replace(/^\d+\s*/, ""); return `<button type="button" class="yx-ct ${k.n ? p < 100 ? "lo" : "" : "z"}" aria-current="${A.kc === c}" data-yx-kc="${E(c)}" aria-label="${E(clsT(c))}: ${k.n ? k.s + " из " + k.n + " в Ядре" : "пусто"}"><i style="height:${p}%"></i><b>${E(t || c)}</b><span>${k.n ? k.s + "/" + k.n : "—"}</span></button>`; };
+    const it = (v, ic, t, n) => `<button type="button" class="yx-gi" aria-current="${cur(v)}" data-yx-vw="${v}">${I[ic]}<span>${t}</span>${n == null ? "" : `<em>${n}</em>`}</button>`;
+    return `<aside class="yx-p yx-map" aria-label="Школа"><div class="yx-mt"><b>${E(orgNm(A.ok))}</b>${plat() ? lk("Все школы", 'data-yx-nv="all"') : ""}</div>` +
+      it("student", "man", "Все ученики", D.stu.length + D.noAcc) + it("parent", "men", "Родители", D.par.length) + it("staff", "doc", "Сотрудники", D.staff.length) + it("admin", "shield", "Админы", D.adm.length) + (plat() ? it("card", "school", "Карточка школы") : "") +
+      `<div class="yx-mh"><span>Классы</span>${lk("+ Добавить", "data-yx-acnew")}</div>` + (clsWait() || (L.length ? Object.keys(G).sort((a, c) => a - c).map(g => `<div class="yx-mr"><em>${E(g)}</em><div>${G[g].map(tile).join("")}</div></div>`).join("") + `<p class="yx-hint">6/8: 6 из 8 по списку уже в Ядре</p>` : nil("Классов ещё нет"))) + `</aside>`;
+  }
+  /* ---------- справа: выбранное ---------- */
+  function rightP(){
+    const D = model(), kc = A.kc, v = kc ? "student" : A.v, T = { student: "Все ученики", parent: "Родители", staff: "Сотрудники", admin: "Админы", card: "Карточка школы" };
+    const back = pc() ? A.h.length && A.sel ? b("", "i", "l", 'data-yx-hb aria-label="Назад" title="Назад"') : "" : b("", "i", "l", 'data-yx-nv="map" aria-label="К карте школы"');
+    const hd = (t, act, sub = "") => `<div class="yx-rh"><div class="yx-rt1">${back}<h2>${t}</h2><div class="yx-ph">${act}</div></div>${sub}</div>`;
+    const pre = warn(A.oe) + (A.ac ? clsForm() : "") + (A.na && A.na.cls === kc && kc ? kidsForm() : ""), inv = (r, t) => b(t, "s p", "plus", `data-yx-invr="${r}"`);
+    if(!kc && v === "card") return pre + `<div class="yx-rh"><div class="yx-rt1">${back}<h2>${T.card}</h2></div></div>` + orgCard();
+    if(!kc && v === "student" && !clsWait() && !KL().length && !D.stu.length) return pre + sec("", `<div class="yx-dw0">${I.cls}<p>Начните с классов. Потом добавьте учеников списком и пригласите их.</p>${b("Добавить классы", "p", "plus", "data-yx-acnew")}</div>`, "", "yx-wide");
+    if(kc){
+      const k = D.C[kc]; if(!k) return pre + sec("", clsWait() || nil("Такого класса в этой школе нет"), "", "yx-wide");
+      const F = D.staff.filter(u => INV_CLR.includes(u.role) && !k.tch.includes(u)), sch = A.kv === "sch";
+      const act = sch ? b("Изменить расписание", "s p", "pen", `data-yx-schg="${E(kc)}"`) : (!k.rows.length && !(!A.org && JR_CLS0.includes(kc)) ? b(A.conf === "kd:" + kc ? "Точно удалить" : "Удалить класс", "s g", "", `data-yx-kdel="${E(kc)}"`) : "") + b("Добавить учеников", k.no ? "s" : "s p", "plus", `data-yx-nanew="${E(kc)}"`) + (k.no ? b(`Пригласить ${k.no} без аккаунта`, "s p", "plus", `data-yx-batch="${E(kc)}"`) : "");
+      const tch = `<div class="yx-tch"><span>Педагоги</span>${k.tch.map(u => `<span class="yx-chp">${lkP(u)}<button type="button" data-yx-tx="${E(u.id)}" aria-label="Снять с класса: ${E(u.name)}" title="Снять с класса">${I.x}</button></span>`).join("")}${F.length ? `<select id="yx-tadd" aria-label="Назначить педагога"><option value="">+ Назначить</option>${F.map(u => `<option value="${E(u.id)}">${E(u.name)}</option>`).join("")}</select>` : k.tch.length ? "" : `<small>не назначены</small>`}</div>`;
+      return pre + `<section class="yx-p yx-lp">${hd(E(clsT(kc)), act, `<div class="yx-rs">${sg([["student", "Ученики"], ["sch", "Расписание"]], sch ? "sch" : "student", "data-yx-kv", "Что показать")}${tch}</div>`)}${sch ? weekT(kc) : listP("student", kc)}</section>` + bulk();
+    }
+    const act = v === "student" ? (many() && owner() ? b("Перевести из другой школы", "s", "sy", 'data-yx-oa="move"') : "") + (D.noAcc ? b(`Пригласить ${D.noAcc} без аккаунта`, "s p", "plus", "data-yx-batch") : inv("student", "Пригласить ученика")) : v === "parent" ? inv("parent", "Пригласить родителя") : v === "staff" ? inv("staff", "Пригласить сотрудника") : owner() ? inv("admin", "Пригласить админа") : "";
+    return pre + `<section class="yx-p yx-lp">${hd(T[v], act)}${clsWait() || listP(v, "")}</section>` + bulk();
+  }
+  /* список: фильтры с числами, строки, раскрытый человек */
+  function listP(role, cls){
+    const D = model(), st0 = A.st; A.st = "all"; const all = rowsP(role, cls); A.st = st0;
+    const wk = Date.now() - 7 * 864e5, stu = role === "student", n = { all: all.length, noacc: all.filter(r => !r.u).length, nopar: all.filter(r => r.u && r.u.role === "student" && !D.pOf[r.u.id]).length, away: all.filter(r => r.u && (!r.u.last || r.u.last < wk)).length, ex: all.filter(r => r.extra).length };
+    const F = [["all", "Все"]].concat(stu ? [["noacc", "Нет аккаунта"], ["nopar", "Без родителя"]] : [], [["away", "Давно не заходили"]], stu ? [["ex", "Нет в журнале"]] : []).filter(x => x[0] === "all" || n[x[0]] || A.st === x[0]);
+    const R = rowsP(role, cls), pk = pc() && (stu || role === "staff" && many() && owner()), at = A.sel ? R.findIndex(r => r.key === A.sel) : -1, lim = Math.max(80 + A.more * 80, at + 1), V = R.slice(0, lim), can = V.filter(canPk);
+    if(!all.length) return nil(!loaded() ? "Загружаем людей…" : stu && cls ? "В классе пока никого. Нажмите «Добавить учеников» и вставьте ФИО столбиком." : "Пока никого нет");
+    const yes = t => `<span class="yx-ok">${I.check}${t}</span>`, seen = u => u.last ? yes(E(ago(u.last))) : `<span class="mu">ещё не входил</span>`;
+    const cells = r => { const u = r.u, P = u && D.pOf[u.id], K = u ? kidsOf(u).map(i => D.byId[i]).filter(Boolean) : [];
+      if(stu) return `<span class="c1">${u ? seen(u) : b("Пригласить", "s", "", `data-yx-invp="${E(r.key)}"`)}</span><span class="c2">${P ? yes(P.map(lkP).join(", ")) : u ? b(pc() ? "Пригласить" : "Пригласить родителя", "s", "", `data-yx-invpar="${E(u.id)}"`) : `<span class="mu dsh">—</span>`}</span>`;
+      if(role === "parent") return `<span class="c1">${seen(u)}</span><span class="c2">${K.map(k => lkP(k) + (k.cls ? `<small>, ${E(clsS(k.cls))}</small>` : "")).join("; ") || `<span class="wa">ребёнок не привязан</span>`}</span>`;
+      if(role === "staff") return `<span class="c1">${seen(u)}</span><span class="c2">${(u.classes || []).map(lkC).join(", ") || `<span class="mu">${INV_CLR.includes(u.role) ? "классы не назначены" : "вся школа"}</span>`}</span>`;
+      return `<span class="c1">${seen(u)}</span><span class="c2">${E(ways(u) || "вход не настроен")}</span>`; };
+    const sub = r => stu ? (cls ? "" : r.cls ? clsS(r.cls) : "без класса") : role === "parent" ? "" : r.u.owner ? "Владелец" : INV_RN[r.u.role] || "";
+    const row = r => { const on = A.sel === r.key; return `<div class="yx-ro ${on ? "on" : ""} ${A.pk[r.key] ? "sl" : ""}"><div class="yx-rw" data-yx-p="${E(r.key)}">${pk ? `<label class="yx-ckc">${canPk(r) ? `<input type="checkbox" data-yx-pk="${E(r.key)}" ${A.pk[r.key] ? "checked" : ""} aria-label="Выбрать: ${E(r.name)}">` : ""}</label>` : ""}<button type="button" class="yx-nb" aria-expanded="${on}">${av(r.name)}<span><b>${E(r.name)}</b>${sub(r) ? `<small>${E(sub(r))}</small>` : ""}${r.extra ? `<small class="wa">нет в журнале</small>` : ""}</span></button>${cells(r)}<i class="yx-ch">${I.r}</i></div>${on ? `<div class="yx-xp">${personP(r)}</div>` : ""}</div>`; };
+    const H = { student: ["Ученик", "Был на сайте", "Родитель"], parent: ["Родитель", "Был на сайте", "Дети"], staff: ["Сотрудник", "Был на сайте", "Классы"], admin: ["Админ", "Был на сайте", "Способ входа"] }[role];
+    return `<div class="yx-fb" role="group" aria-label="Показать">${F.map(([k, t]) => `<button type="button" aria-pressed="${A.st === k}" class="${k !== "all" && k !== "away" ? "w" : ""}" data-yx-ff="${k}">${t} <b>${n[k]}</b></button>`).join("")}</div>` +
+      `<div class="yx-lis ${pk ? "hp" : ""}"><div class="yx-rw yx-rhd">${pk ? `<label class="yx-ckc"><input type="checkbox" data-yx-pkall ${can.length && can.every(r => A.pk[r.key]) ? "checked" : ""} aria-label="Выбрать всех"></label>` : ""}<span>${H[0]}</span><span class="c1">${H[1]}</span><span class="c2">${H[2]}</span><i></i></div>${V.map(row).join("") || nil("Здесь никого")}</div>` +
       (R.length > lim ? `<button type="button" class="yx-more" data-yx-more>Показать ещё ${Math.min(80, R.length - lim)}</button>` : "");
   }
   function bulk(){
@@ -30599,23 +30735,9 @@ html.yx-lock{overflow:hidden}
     const R = K.map(findP).filter(Boolean), stu = R.length && R.every(r => !r.u || r.u.role === "student"), acc = R.filter(r => r.u).length;
     return `<div class="yx-bar yx-bk3"><span><b>Выбрано: ${K.length}</b></span>${stu ? `<select id="yx-bk-c" aria-label="Перевести в класс" ${A.busy ? "disabled" : ""}><option value="">Перевести в класс…</option>${KL().map(c => `<option value="${E(c)}">${E(clsS(c))}</option>`).join("")}</select>` : ""}${owner() && many() && acc ? `<select id="yx-bk-o" aria-label="Перевести в другую школу"><option value="">В другую школу…</option>${[["main", orgNm("main")]].concat(others().map(o => [o.id, o.name])).filter(x => x[0] !== curS()).map(([k, t]) => `<option value="${E(k)}">${E(t)}</option>`).join("")}</select>` : ""}${b("Снять выбор", "s", "", "data-yx-pkx")}</div>`;
   }
-  /* ---------- класс ---------- */
-  function classP(){
-    const D = model(), kc = A.kc, k = D.C[kc];
-    if(!k) return crumbs() + sec("", clsWait() || nil("Такого класса в этой школе нет"), "", "yx-wide");
-    const T = [["student", "Ученики", k.rows.length], ["parent", "Родители", rowsP("parent", kc).length], ["staff", "Педагоги", k.tch.length], ["sch", "Расписание"]], v = T.some(x => x[0] === A.kv) ? A.kv : "student";
-    const act = v === "student" ? b("Добавить учеников", "s", "plus", `data-yx-nanew="${E(kc)}"`) + (k.no ? b(`Пригласить ${k.no} без аккаунта`, "p s", "plus", `data-yx-batch="${E(kc)}"`) : "") + (!k.rows.length && !(!A.org && JR_CLS0.includes(kc)) ? b(A.conf === "kd:" + kc ? "Точно удалить" : "Удалить класс", "s g", "", `data-yx-kdel="${E(kc)}"`) : "")
-      : v === "parent" ? (k.np ? b(`Ссылки ${k.np} родителям`, "s p", "plus", `data-yx-batch="${E(kc)}"`) : "") : v === "sch" ? b("Изменить расписание", "s", "pen", `data-yx-schg="${E(kc)}"`) : "";
-    return crumbs() + (A.na && A.na.cls === kc ? kidsForm() : "") + sec(sg(T, v, "data-yx-kv", "Что показать"), v === "sch" ? weekT(kc) : v === "staff" ? tchT(k) : pTable(v, kc), act, "yx-wide yx-eh") + bulk();
-  }
   function weekT(kc){
     const mx = Math.max(5, ...DAYS.map(([d]) => dayL(kc, d).length));
     return A.schN < 0 ? nil("Загружаем расписание…") : !hasSch(kc) ? nil("Расписания нет. Нажмите «Изменить расписание», чтобы заполнить неделю.") : `<div class="yx-wk"><table><thead><tr><th></th>${DAYS.map(([, t]) => `<th>${t}</th>`).join("")}</tr></thead><tbody>${Array.from({ length: mx }, (_, i) => `<tr><td class="yx-mono">${i + 1}</td>${DAYS.map(([d]) => { const l = dayL(kc, d)[i]; return `<td>${l && (l.s || l.subj) ? (pc() ? `<b>${E(sN(l))}</b>${l.room ? `<small>каб. ${E(l.room)}</small>` : ""}` : `<b title="${E(sN(l) + (l.room ? ", каб. " + l.room : ""))}">${E(shS(sN(l)))}</b>`) : l ? `<b class="mu">урок</b>` : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
-  }
-  function tchT(k){
-    const F = model().staff.filter(u => INV_CLR.includes(u.role) && !k.tch.includes(u));
-    return (k.tch.map(u => `<div class="yx-r">${av(u.name)}<div class="yx-rt"><b>${lkP(u)}</b><small>${E(INV_RN[u.role] || u.role)} · ведёт: ${E((u.classes || []).map(clsS).join(", "))}</small></div>${b("Снять с класса", "s g", "", `data-yx-tx="${E(u.id)}"`)}</div>`).join("") || nil("Педагоги классу не назначены")) +
-      (F.length ? `<div class="yx-fl"><select id="yx-tadd" aria-label="Назначить педагога"><option value="">Назначить педагога…</option>${F.map(u => `<option value="${E(u.id)}">${E(u.name)}</option>`).join("")}</select></div>` : `<p class="yx-hint">Других сотрудников, которые ведут классы, в школе нет.</p>`);
   }
   /* ---------- человек ---------- */
   const ROLE_P = ["student", "parent", "teacher", "methodist", "zavuch", "deputy", "director", "controller", "admin"];
@@ -30627,34 +30749,32 @@ html.yx-lock{overflow:hidden}
     if(!pfDirty() && !A.pf.busy) A.pf = pfInit(r);
     const D = model(), u = r.u, w = A.pf, nm = first(r.name), own = owner(), ow = !!(u && u.owner), busy = A.busy ? "disabled" : "", here = w.org === (A.org || "main"), C = here ? KL() : w.org === "main" ? JR_CLS : (A.cl[w.org] || []).map(x => x.c);
     const roles = ROLE_P.filter(k => k !== "admin" || own || u && u.role === "admin").map(k => [k, k === "admin" ? "Администратор" : INV_RN[k] || k]), lockR = ow || u && u.role === "admin" && !own;
-    const fld = `<div class="yx-fg yx-pfg">${f("n", "ФИО", inp("data-yx-pf=\"name\"" + (ow && !own ? " disabled" : ""), "yx-pf-name", w.name, "Иванов Иван Иванович"), "x3")}
+    const fld = `<div class="yx-fg yx-pfg">${f("n", "ФИО", inp("data-yx-pf=\"name\"" + (ow && !own ? " disabled" : ""), "yx-pf-name", w.name, "Иванов Иван Иванович"), "x2")}
       ${u ? f("r", "Роль", `<select id="yx-pf-role" data-yx-pf="role" ${lockR ? "disabled" : ""}>${opts(roles, w.role)}</select>`) : ""}
       ${u && own && many() && !ow && u.role !== "parent" ? f("o", "Школа", `<select id="yx-pf-org" data-yx-pf="org">${opts([["main", orgNm("main")]].concat(others().map(o => [o.id, o.name])), w.org)}</select>`) : ""}
       ${w.role === "student" ? f("c", "Класс", `<select id="yx-pf-cls" data-yx-pf="cls">${(w.cls ? "" : `<option value="">Выберите класс</option>`) + opts(C.map(c => [c, clsS(c)]), w.cls)}</select>`) : ""}</div>` +
       (INV_CLR.includes(w.role) && here ? `<p class="yx-lb">Ведёт классы</p>` + (C.length ? `<div class="yx-kg yx-kg7">${C.map(c => `<button type="button" class="${w.cl.includes(c) ? "on" : ""}" aria-pressed="${w.cl.includes(c)}" data-yx-pfc="${E(c)}"><b>${E(clsS(c))}</b></button>`).join("")}</div>` : nil("В школе ещё нет классов")) : "");
     const dirty = pfDirty(), i0 = pfInit(r), why = !dirty ? "" : !here ? "Сменится школа: прежние классы снимутся, вход будет заново" : w.role !== i0.role ? "Сменится роль: человек войдёт заново и увидит другие разделы" : w.name.trim() !== i0.name && r.rid ? "ФИО изменится и в журнале, учитель подтвердит аккаунт заново" : w.cls !== i0.cls && w.role === "student" ? "Сменятся класс, расписание и список в журнале" : "Изменения увидят сразу";
-    const save = dirty ? barR("Есть изменения", why, b("Отменить", "s", "", "data-yx-pfx") + b(w.busy ? "Сохраняем…" : "Сохранить", "p", "", `data-yx-pfgo ${w.busy || w.name.trim().split(/\s+/).length < 2 && w.name.trim() !== i0.name || w.role === "student" && !w.cls ? "disabled" : ""}`)) : "";
-    const data = sec("Данные", (r.extra ? warn(`Нет в списке журнала ${clsS(r.cls)}. Проверьте, не перевели ли.`) : "") + fld + kv("Аккаунт", u ? (u.last ? "был " + E(ago(u.last)) : tag("ещё не входил", "wa")) : tag("не зарегистрирован", "wa")) + (u ? kv("Способ входа", E(ways(u) || "не настроен")) + (u.email && own ? kv("Почта", E(u.email)) : "") : ""));
-    if(!u){ const rw = A.conf === "rw:" + r.key || A.conf === "rwf:" + r.key;
-      return crumbs(r) + `<div class="yx-g2 yx-pg">${data}${sec("Что можно сделать", `<div class="yx-acts">${b(`Пригласить ${E(nm)}`, "p", "plus", `data-yx-invp="${E(r.key)}"`)}</div><p class="yx-hint">Родителя можно пригласить после регистрации ученика: ссылка привязывается к его аккаунту.</p>` + rowDel(r, rw))}</div>` + save; }
-    const cf = A.conf, code = A.code[u.id], act = (k, i, t, s, at, wt) => `<button type="button" class="yx-ac ${cf === k + ":" + u.id ? "w" : ""}" ${at} ${busy}>${I[i]}<span><b>${cf === k + ":" + u.id ? "Нажмите ещё раз" : t}</b><small>${cf === k + ":" + u.id ? wt : s}</small></span></button>`;
-    const me = (() => { try { return window.__ydUser && window.__ydUser.id === u.id; } catch(e) { return false; } })();
-    const acts = sec("Вход и аккаунт", (code ? `<div class="yx-code"><small>Код для входа, одноразовый</small><b>${E(code)}</b></div>` : "") + `<div class="yx-acts">${act("cd", "key", "Выдать код для входа", "Если потерял телефон или не может войти", `data-yx-code="${E(u.id)}"`, "Старые Face ID и MAX отключатся")}
-      ${act("rv", "out", "Выйти на всех устройствах", "Закроет все входы аккаунта", `data-yx-rv="${E(u.id)}"`, `${E(nm)} войдёт заново, данные сохранятся`)}
-      ${u.email && !ow ? act("em", "mail", "Отвязать почту", "Укажет почту заново при входе", `data-yx-em="${E(u.id)}"`, "Вход по коду на эту почту перестанет работать") : ""}
-      ${ow || me || u.role === "admin" && !own ? "" : act("dl", "brush", "Удалить аккаунт", "Вход, почта и личные данные сотрутся, оценки останутся в журнале", `data-yx-dl="${E(u.id)}"`, "Вернуть аккаунт будет нельзя")}</div>` + (r.rid ? rowDel(r, cf === "rw:" + r.key || cf === "rwf:" + r.key) : ""));
-    return crumbs(r) + `<div class="yx-g2 yx-pg"><div class="yx-st2">${data}${famP(u)}</div>${acts}</div>` + save;
+    const save = dirty ? `<div class="yx-sv"><span>${why}</span>${b("Отменить", "s", "", "data-yx-pfx")}${b(w.busy ? "Сохраняем…" : "Сохранить", "s p", "", `data-yx-pfgo ${w.busy || w.name.trim().split(/\s+/).length < 2 && w.name.trim() !== i0.name || w.role === "student" && !w.cls ? "disabled" : ""}`)}</div>` : "";
+    const cf = A.conf, bt = [], wn = [], act = (k, i, t, s, at) => { const on = cf === k + ":" + (u ? u.id : r.key); bt.push(b(on ? "Нажмите ещё раз" : t, "s" + (on ? " cf" : ""), i, `${at} ${busy}`)); if(on) wn.push(s); };
+    const me = (() => { try { return window.__ydUser && u && window.__ydUser.id === u.id; } catch(e) { return false; } })();
+    if(u){
+      act("cd", "key", "Код для входа", "Старые Face ID и MAX отключатся, человек войдёт по новому коду", `data-yx-code="${E(u.id)}"`);
+      act("rv", "out", "Закрыть все входы", `${E(nm)} войдёт заново, данные сохранятся`, `data-yx-rv="${E(u.id)}"`);
+      if(u.email && !ow) act("em", "mail", "Отвязать почту", "Вход по коду на эту почту перестанет работать", `data-yx-em="${E(u.id)}"`);
+    } else bt.push(b(`Пригласить ${E(nm)}`, "s p", "plus", `data-yx-invp="${E(r.key)}"`));
+    if(r.rid){ const f2 = cf === "rwf:" + r.key, on = f2 || cf === "rw:" + r.key; bt.push(b(on ? "Нажмите ещё раз" : "Убрать из списка класса", "s" + (on ? " cf" : ""), "list", `data-yx-rd="${E(r.key)}" ${busy}`)); if(on) wn.push(f2 ? "Есть оценки. Они останутся в журнале, строка пропадёт" : u ? "Из журнала строка пропадёт, аккаунт и вход останутся" : "Ученик пропадёт из журнала"); }
+    if(u && !(ow || me || u.role === "admin" && !own)) act("dl", "brush", "Удалить аккаунт", "Вход, почта и личные данные сотрутся без возврата, оценки останутся в журнале", `data-yx-dl="${E(u.id)}"`);
+    const code = u && A.code[u.id];
+    return (r.extra ? warn(`Нет в списке журнала ${clsS(r.cls)}. Проверьте, не перевели ли.`) : "") + fld + save + (u ? famP(u) : "") + (code ? `<div class="yx-code"><small>Код для входа, одноразовый</small><b>${E(code)}</b></div>` : "") +
+      `<div class="yx-xa">${bt.join("")}</div>${wn.map(t => `<p class="yx-hint wa">${t}</p>`).join("")}${u ? `<p class="yx-hint">Способ входа: ${E(ways(u) || "не настроен")}${u.email && own ? " · " + E(u.email) : ""}</p>` : ""}`;
   }
-  const rowDel = (r, rw) => `<div class="yx-acts"><button type="button" class="yx-ac ${rw ? "w" : ""}" data-yx-rd="${E(r.key)}" ${A.busy === r.key ? "disabled" : ""}>${I.list}<span><b>${rw ? "Нажмите ещё раз" : "Убрать из списка класса"}</b><small>${rw ? (A.conf === "rwf:" + r.key ? "Есть оценки. Они останутся в журнале, строка пропадёт" : "Аккаунт и вход останутся") : "Если ушёл из класса или добавлен по ошибке"}</small></span></button></div>`;
   /* семья: родители ученика или дети родителя, правка сразу */
   function famP(u){
     const D = model(), stu = u.role === "student"; if(!stu && u.role !== "parent") return "";
     const L = stu ? D.pOf[u.id] || [] : kidsOf(u).map(id => D.byId[id] || (INV.users || []).find(x => x.id === id) || { id, name: "Ученик из другой школы" }), q = nk(A.fq), ids = L.map(x => x.id);
     const F = q ? (stu ? D.par : D.stu).filter(x => !ids.includes(x.id) && (nk(x.name).includes(q) || nk(x.name).split(" ").reverse().join(" ").includes(q))).slice(0, 6) : [];
-    const sub = x => stu ? "Родитель" : x.cls ? clsS(x.cls) : "";
-    return sec(stu ? "Родители" : "Дети", (L.map(x => `<div class="yx-r">${av(x.name)}<div class="yx-rt"><b>${lkP(x)}</b><small>${E(sub(x))}</small></div>${b("Отвязать", "s g", "", `data-yx-fx="${E(x.id)}" ${A.busy ? "disabled" : ""}`)}</div>`).join("") || nil(stu ? "Родитель ещё не привязан" : "Ребёнок ещё не привязан")) +
-      `<label class="yx-q in">${I.s}<input id="yx-fq" type="search" placeholder="${stu ? "Найти родителя и привязать" : "Найти ученика и привязать"}" value="${E(A.fq)}" autocomplete="off" aria-label="${stu ? "Найти родителя" : "Найти ученика"}"></label>` +
-      F.map(x => `<div class="yx-r">${av(x.name)}<div class="yx-rt"><b>${E(x.name)}</b><small>${E(stu ? "детей: " + kidsOf(x).length : x.cls ? clsS(x.cls) : "без класса")}</small></div>${b("Привязать", "s", "plus", `data-yx-fa="${E(x.id)}" ${A.busy ? "disabled" : ""}`)}</div>`).join("") + (q && !F.length ? nil("Никого не нашли. Привязать можно только того, у кого есть аккаунт.") : ""), stu ? b("Пригласить родителя", "s", "plus", `data-yx-invpar="${E(u.id)}"`) : "");
+    return `<div class="yx-fam"><span>${stu ? "Родители" : "Дети"}</span><div>${L.map(x => `<span class="yx-chp">${lkP(x)}${!stu && x.cls ? `<small>${E(clsS(x.cls))}</small>` : ""}<button type="button" data-yx-fx="${E(x.id)}" ${A.busy ? "disabled" : ""} aria-label="Отвязать: ${E(x.name)}" title="Отвязать">${I.x}</button></span>`).join("")}${stu ? b("Пригласить родителя", "s", "plus", `data-yx-invpar="${E(u.id)}"`) : ""}<label class="yx-q in">${I.s}<input id="yx-fq" type="search" placeholder="${stu ? "Привязать из списка" : "Привязать ученика"}" value="${E(A.fq)}" autocomplete="off" aria-label="${stu ? "Найти родителя" : "Найти ученика"}"></label>${F.length || q ? `<div class="yx-ff">${F.map(x => b(E(x.name) + (!stu && x.cls ? ", " + E(clsS(x.cls)) : ""), "s", "plus", `data-yx-fa="${E(x.id)}" ${A.busy ? "disabled" : ""}`)).join("") || "<small>Никого не нашли среди тех, у кого есть аккаунт</small>"}</div>` : ""}</div></div>`;
   }
   /* ---------- поиск по всему ---------- */
   function finder(){
@@ -30665,7 +30785,7 @@ html.yx-lock{overflow:hidden}
     const row = (at, ic, t, s) => `<button type="button" class="yx-r yx-pr" ${at}>${ic}<div class="yx-rt"><b>${E(t)}</b><small>${E(s)}</small></div>${I.r}</button>`;
     const out = (O.length ? "<h4>Школы</h4>" + O.map(x => row(`data-yx-ok2="${E(x[0])}"`, `<span class="yx-ic">${I.school}</span>`, x[1], x[2] || "Школа")).join("") : "") +
       (C.length ? "<h4>Классы</h4>" + C.slice(0, 12).map(c => row(`data-yx-kc="${E(c)}"`, `<span class="yx-ic">${I.cls}</span>`, clsT(c), orgNm(A.org) + " · " + pl(D.C[c].rows.length, ["ученик", "ученика", "учеников"]))).join("") : "") +
-      (P.length + R.length ? "<h4>Люди</h4>" + P.slice(0, 40).map(u => row(`data-yx-p="${E(u.id)}"`, av(u.name), u.name, [u.role === "student" ? "Ученик" + (u.cls ? ", " + clsS(u.cls) : "") : u.role === "parent" ? "Родитель" : INV_RN[u.role] || u.role, many() ? orgNm(sidU(u)) : ""].filter(Boolean).join(" · "))).join("") + R.slice(0, 20).map(r => row(`data-yx-p="${E(r.key)}"`, av(r.name), r.name, "Ученик, " + clsS(r.cls) + " · нет аккаунта")).join("") : "");
+      (P.length + R.length ? "<h4>Люди</h4>" + P.slice(0, 40).map(u => row(`data-yx-to="${E(u.id)}"`, av(u.name), u.name, [u.role === "student" ? "Ученик" + (u.cls ? ", " + clsS(u.cls) : "") : u.role === "parent" ? "Родитель" : INV_RN[u.role] || u.role, many() ? orgNm(sidU(u)) : ""].filter(Boolean).join(" · "))).join("") + R.slice(0, 20).map(r => row(`data-yx-to="${E(r.key)}"`, av(r.name), r.name, "Ученик, " + clsS(r.cls) + " · нет аккаунта")).join("") : "");
     return sec("Найдено", out || nil("Ничего не нашли. Ищите по фамилии, классу или названию школы."), b("Закрыть поиск", "s g", "x", "data-yx-qx"), "yx-wide yx-fnd");
   }
   /* ---------- сохранение ---------- */
@@ -30702,8 +30822,9 @@ html.yx-lock{overflow:hidden}
       let t = "Сохранено", rid = r.rid;
       if(name !== i0.name){ if(r.rid) await api("class_row", { cls: r.cls, row: r.rid, name }); if(u) await uset(u.id, { name }); r.name = name; }
       if(u && (w.role !== i0.role || here && INV_CLR.includes(w.role) && pfS(w) !== pfS(Object.assign({}, w, { cl: i0.cl })))) await uset(u.id, Object.assign(w.role !== i0.role ? { role: w.role } : {}, here && INV_CLR.includes(w.role) ? { classes: w.cl } : {}));
-      if(!here){ const j = await window.yadroApi("org_move", Object.assign({ org: w.org, ids: [u.id] }, w.role === "student" ? { cls: w.cls } : {})); t = `Переведено в «${orgNm(w.org)}»` + (j.parents ? ", родитель тоже" : ""); A.pf = null; const id = u.id, i = INV.users.findIndex(y => y.id === id); INV.users[i] = Object.assign({}, INV.users[i], { org: w.org === "main" ? "" : w.org, cls: w.role === "student" ? w.cls : "", classes: [] }); setOrg(w.org); A.ok = w.org; A.sel = id; again(); }
-      else { if(w.role === "student" && w.cls !== i0.cls){ const z = await clsMove([r], w.cls); if(z.kept) t = "Сохранено. Строка с оценками осталась в прежнем классе"; if(!u) { M = null; const n = model().C[w.cls].rows.find(x => !x.u && nk(x.name) === nk(name)); if(n) A.sel = n.key; } } else if(rid) await clsLoad(A.org); }
+      if(!here){ const j = await window.yadroApi("org_move", Object.assign({ org: w.org, ids: [u.id] }, w.role === "student" ? { cls: w.cls } : {})); t = `Переведено в «${orgNm(w.org)}»` + (j.parents ? ", родитель тоже" : ""); A.pf = null; const id = u.id, i = INV.users.findIndex(y => y.id === id); INV.users[i] = Object.assign({}, INV.users[i], { org: w.org === "main" ? "" : w.org, cls: w.role === "student" ? w.cls : "", classes: [] }); setOrg(w.org); A.ok = w.org; A.sel = id; A.kc = ""; A.v = w.role === "student" ? "student" : "staff"; again(); }
+      else { if(w.role === "student" && w.cls !== i0.cls){ const z = await clsMove([r], w.cls); if(z.kept) t = "Сохранено. Строка с оценками осталась в прежнем классе"; if(!u) { M = null; const n = model().C[w.cls].rows.find(x => !x.u && nk(x.name) === nk(name)); if(n) A.sel = n.key; } if(A.kc) A.kc = w.cls; } else if(rid) await clsLoad(A.org); }
+      if(here && u && w.role !== i0.role){ M = null; const h = homeP(model().byId[u.id]); A.kc = A.kc && h.kc; A.v = h.v; A.st = "all"; }
       try { actLog("adm", "Изменена карточка: " + name); } catch(e) {}
       A.pf = null; A.msg = t;
     } catch(e) { if(A.pf) A.pf.busy = false; A.msg = oErr("Не сохранилось", e); }
@@ -30721,13 +30842,14 @@ html.yx-lock{overflow:hidden}
     if(g("[data-yx-undo]")){ const u = A.undo; A.undo = null; if(u) u(); return true; }
     if(g("[data-yx-hb]")){ goBack(); return true; }
     if(g("[data-yx-qx]")){ A.q = ""; draw(); return true; }
-    if((x = g("[data-yx-p]"))){ toP(x.dataset.yxP); return true; }
     if((x = g("[data-yx-invp]"))){ const r = findP(x.dataset.yxInvp); if(r) wNew({ role: "student", cls: r.cls, pick: r, n: 2 }); return true; }
-    if((x = g("[data-yx-nv]"))){ nav(x.dataset.yxNv === "all" ? { ok: "" } : { ok: curS() }); return true; }
-    if((x = g("[data-yx-vw]"))){ const v = x.dataset.yxVw; if(A.sel || A.kc) nav({ ok: curS(), v }); else { A.v = v; A.cls = ""; A.st = "all"; A.more = 0; A.pk = {}; A.conf = ""; A.ac = null; draw(); } return true; }
-    if((x = g("[data-yx-kv]"))){ A.kv = x.dataset.yxKv; A.st = "all"; A.more = 0; A.pk = {}; A.conf = ""; draw(); return true; }
-    if((x = g("[data-yx-kc]"))){ nav({ ok: curS(), kc: x.dataset.yxKc }); return true; }
-    if((x = g("[data-yx-ok2]"))){ nav({ ok: x.dataset.yxOk2, v: "cls" }); return true; }
+    if((x = g("[data-yx-to]"))){ toP(x.dataset.yxTo); return true; }
+    if((x = g("[data-yx-nv]"))){ A.go = 0; nav(x.dataset.yxNv === "all" ? { ok: "", v: "orgs" } : { ok: curS() }, x.dataset.yxNv !== "all"); return true; }
+    if((x = g("[data-yx-ff]"))){ if(!leaveOk()) return true; A.st = x.dataset.yxFf; A.more = 0; A.pk = {}; A.sel = ""; A.pf = null; draw(); return true; }
+    if((x = g("[data-yx-vw]"))){ nav({ ok: curS(), v: x.dataset.yxVw }, 1); A.go = 1; if(!pc()) draw(); return true; }
+    if((x = g("[data-yx-kv]"))){ if(!leaveOk()) return true; A.kv = x.dataset.yxKv; A.sel = ""; A.pf = null; A.st = "all"; A.more = 0; A.pk = {}; A.conf = ""; draw(); return true; }
+    if((x = g("[data-yx-kc]"))){ nav({ ok: curS(), kc: x.dataset.yxKc }, A.s === "eco" && !A.q); return true; }
+    if((x = g("[data-yx-ok2]"))){ nav({ ok: x.dataset.yxOk2 }); return true; }
     if((x = g("[data-yx-invr]"))){ wNew(x.dataset.yxInvr === "admin" ? { role: "admin", n: 1 } : { role: x.dataset.yxInvr, n: 1 }); return true; }
     if((x = g("[data-yx-set]"))){ const k = x.dataset.yxSet; A.sc = ["ann", "docs", "perm"].includes(k) ? k : ""; if(!A.sc) A.sys = k; A.conf = ""; draw(); return true; }
     if(g("[data-yx-pkx]")){ A.pk = {}; draw(); return true; }
@@ -30735,18 +30857,17 @@ html.yx-lock{overflow:hidden}
     if((x = g("[data-yx-pfc]"))){ const c = x.dataset.yxPfc, w = A.pf; w.cl = w.cl.includes(c) ? w.cl.filter(y => y !== c) : w.cl.concat(c); draw(); return true; }
     if(g("[data-yx-pfx]")){ A.pf = null; A.lv = 0; A.msg = ""; draw(); return true; } if(g("[data-yx-pfgo]")){ pfGo(); return true; }
     if((x = g("[data-yx-fx]"))){ famSet(x.dataset.yxFx, false); return true; } if((x = g("[data-yx-fa]"))){ famSet(x.dataset.yxFa, true); return true; }
+    if((x = g("[data-yx-p]")) && !g(".yx-xp") && !g("[data-yx-invp],[data-yx-invpar]")){ if(!leaveOk()) return true; const k = x.dataset.yxP; A.sel = A.sel === k ? "" : k; A.pf = null; A.lv = 0; A.fq = ""; A.conf = ""; A.msg = ""; A.undo = null; draw(); if(A.sel){ const e = document.querySelector("#yx .yx-xp"); if(e && e.scrollIntoView) e.scrollIntoView({ block: "nearest" }); } return true; }
     if((x = g("[data-yx-dl]"))){ const id = x.dataset.yxDl, u = model().byId[id]; if(A.conf !== "dl:" + id){ A.conf = "dl:" + id; draw(); return true; } A.conf = ""; A.pf = null;
-      doing(id, async () => { await window.yadroApi("user_delete", { id }); INV.users = (INV.users || []).filter(y => y.id !== id); A.h = A.h.filter(y => y.sel !== id); nav({ ok: curS(), v: u.role === "student" || u.role === "parent" ? u.role : "staff" }, 1); try { actLog("adm", "Удалён аккаунт"); } catch(e) {} return "Аккаунт удалён: " + u.name; }); return true; }
+      doing(id, async () => { await window.yadroApi("user_delete", { id }); INV.users = (INV.users || []).filter(y => y.id !== id); A.h = A.h.filter(y => y.sel !== id); nav(Object.assign({ ok: curS() }, homeP(u), A.kc ? {} : { kc: "" }), 1); try { actLog("adm", "Удалён аккаунт"); } catch(e) {} return "Аккаунт удалён: " + u.name; }); return true; }
     return false;
   }
   document.addEventListener("change", e => {
     if(!document.getElementById("yx")) return; const t = e.target, d = t.dataset || {}, v = t.value;
-    if(d.yxIc){ clsGo([findP(d.yxIc)], v); }
-    else if(d.yxPk){ if(t.checked) A.pk[d.yxPk] = 1; else delete A.pk[d.yxPk]; draw(); }
+    if(d.yxPk){ if(t.checked) A.pk[d.yxPk] = 1; else delete A.pk[d.yxPk]; draw(); }
     else if("yxPkall" in d){ const on = t.checked; document.querySelectorAll("#yx [data-yx-pk]").forEach(c => { if(on) A.pk[c.dataset.yxPk] = 1; else delete A.pk[c.dataset.yxPk]; }); draw(); }
     else if(t.id === "yx-bk-c"){ clsGo(Object.keys(A.pk).map(findP), v); }
     else if(t.id === "yx-bk-o" && v){ const sel = {}; Object.keys(A.pk).forEach(k => { const r = findP(k); if(r && r.u) sel[k] = 1; }); A.mv = { to: v, q: "", role: "all", from: curS(), cls: "", sel, tc: "", busy: false, err: "" }; clsNeed(v === "main" ? "" : v); draw(); window.scrollTo(0, 0); }
-    else if(t.id === "yx-ck"){ const kv2 = A.kv; nav({ ok: curS(), kc: v, kv: kv2 }); }
     else if(t.id === "yx-tadd" && v){ const u = model().byId[v], was = (u.classes || []).slice(), kc = A.kc; doing("t", () => uset(v, { classes: was.concat(kc) }), "Назначено: " + u.name, () => doing("t", () => uset(v, { classes: was }), "Вернули как было")); }
     else if(d.yxPf && d.yxPf !== "name" && A.pf){ A.pf[d.yxPf] = v; A.lv = 0; if(d.yxPf === "org"){ if(v !== "main") clsNeed(v); const i0 = pfInit(findP(A.pf.key)); A.pf.cls = v === i0.org ? i0.cls : ""; } draw(); }
   });
@@ -30805,8 +30926,8 @@ html.yx-lock{overflow:hidden}
     }
     if((x = g("[data-yx-batch]"))){ const c = x.dataset.yxBatch, s = {}; if(c) s[c] = 1; else { const D = model(); KL().forEach(k => { if(D.C[k].no) s[k] = 1; }); } btNew(s); return; }
     if((x = g("[data-yx-s]"))){ if(x.dataset.ib) A.ib = x.dataset.ib; go(x.dataset.yxS); return; }
-    if((x = g("[data-yx-go]"))){ const k = x.dataset.yxGo; if(k === "log"){ A.sc = ""; A.sys = "sec"; go("set"); } else if(k === "in") go("in"); else { nav({ ok: curS(), v: "student" }); if(k === "nopar" && !A.sel){ A.st = "nopar"; draw(); } } return; }
-    if((x = g("[data-yx-ib]"))){ A.ib = x.dataset.yxIb; draw(); return; }
+    if((x = g("[data-yx-go]"))){ const k = x.dataset.yxGo; if(k === "log"){ A.sc = ""; A.sys = "sec"; go("set"); } else if(k === "in") go("in"); else { A.go = 1; nav({ ok: curS() }); if(k === "nopar" && !A.sel){ A.st = "nopar"; draw(); } } return; }
+    if((x = g("[data-yx-ib]"))){ if(x.dataset.yxIb === "sup") saFresh(); A.ib = x.dataset.yxIb; draw(); return; }
     if((x = g("[data-yx-sc]"))){ A.sc = x.dataset.yxSc; draw(); return; }
     if((x = g("[data-yx-sys]"))){ A.sys = x.dataset.yxSys; A.sc = ""; go("set"); return; }
     if((x = g("[data-yx-lg]"))){ A.lg = x.dataset.yxLg; draw(); return; }
@@ -30817,8 +30938,8 @@ html.yx-lock{overflow:hidden}
     if(g("[data-yx-rejx]")){ A.rej = ""; draw(); return; }
     if((x = g("[data-yx-why]"))){ A.rej = ""; regaDecide(x.dataset.id, false, REGA_WHY[+x.dataset.yxWhy]); return; }
     if((x = g("[data-yx-rep]"))){ A.rep = x.dataset.yxRep; draw(); const ta = document.getElementById("yx-rep"); if(ta) ta.focus(); return; }
-    if(g("[data-yx-repx]")){ A.rep = ""; draw(); return; }
-    if((x = g("[data-yx-send]"))){ const ta = document.getElementById("yx-rep"), txt = ta ? ta.value.trim() : ""; if(!txt) return; const id = x.dataset.yxSend; window.yadroApi("support_reply", { id, text: txt }).then(() => { const s = (REGA.sup || []).find(y => y.id === id); if(s){ s.status = "closed"; s.reply = txt; } A.rep = ""; A.msg = "Ответ отправлен"; }).catch(er => { A.msg = "Ответ не ушёл: " + (er.message || "сервер не ответил"); }).then(draw); return; }
+    if(g("[data-yx-repx]")){ delete SA.txt[A.rep]; SA.keep = false; A.rep = ""; draw(); return; }
+    if(saClick(g)) return;
     if((x = g("[data-yx-close]"))){ const id = x.dataset.yxClose; window.yadroApi("support_close", { id }).then(() => { const s = (REGA.sup || []).find(y => y.id === id); if(s) s.status = "closed"; }).catch(er => { A.msg = "Не закрылось: " + (er.message || ""); }).then(draw); return; }
     if((x = g("[data-yx-mod]"))){ try { const r = MOD.reports.find(y => y.id === x.dataset.yxMod); if(r){ r.st = "done"; r.v = x.dataset.v; modSave(); } } catch(er) {} draw(); return; }
     if((x = g("[data-yx-code]"))){ const id = x.dataset.yxCode; if(A.conf !== "cd:" + id){ A.conf = "cd:" + id; draw(); return; } A.conf = ""; A.busy = id; draw();
@@ -30863,6 +30984,8 @@ html.yx-lock{overflow:hidden}
   });
   document.addEventListener("input", e => {
     const id = e.target && e.target.id;
+    if(id === "yx-rep") SA.txt[A.rep] = e.target.value;
+    else if(SA_IN[id]) SA[SA_IN[id]] = e.target.value;
     if(id === "yx-q"){ clearTimeout(qT); const v = e.target.value; qT = setTimeout(() => { A.q = v; if(v){ A.ed && A.ed.dirty || (A.ed = null); A.wz = null; A.bt = null; A.of = null; A.mv = null; } draw(); }, 160); }
     else if(e.target.dataset && e.target.dataset.yxEf && A.ed){ const [d, i, f] = e.target.dataset.yxEf.split(":"), l = (A.ed.d[d] || [])[+i]; if(l){ let v = e.target.value; if(f === "s"){ const subs = Object.keys(DATA.subjects || {}), hit = subs.find(k => sN({ s: k }).toLowerCase() === v.trim().toLowerCase()); v = hit || v; } l[f] = v; if(!A.ed.dirty){ A.ed.dirty = true; A.conf = ""; const st = document.querySelector("[data-yx-edst]"), sv = document.querySelector("[data-yx-esave]"); if(st) st.textContent = "Есть несохранённые изменения"; if(sv) sv.disabled = false; } } }
     else if(e.target.dataset && e.target.dataset.yxEb && A.ed){ A.ed.bell[e.target.dataset.yxEb] = e.target.value; A.ed.dirty = true; const st = document.querySelector("[data-yx-edst]"), sv = document.querySelector("[data-yx-esave]"); if(st) st.textContent = "Есть несохранённые изменения"; if(sv) sv.disabled = false; }
@@ -30873,6 +30996,21 @@ html.yx-lock{overflow:hidden}
   try { if(CN.isAdmin && document.getElementById("admin")) _renderAdmin(); } catch(e) {}
 })();
 </script>
+<style id="sa-css">
+/* агент обращений (сборка 762): живёт во «Входящих», вкладка «Обращения» */
+.sa-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--yl2)}
+.sa-h .yx-rt{min-width:240px}.sa-h .yx-rt small,.sa-g{color:var(--muted);font-size:12.5px}
+.sa-h .yx-sg{background:var(--yl2);border-radius:10px;padding:2px;flex:none}.sa-h .yx-sg [aria-selected=true]{background:var(--surface)}
+.sa-g{padding:14px 0 4px;font-weight:600;display:flex;gap:6px;align-items:center}
+.sa-w{padding:10px 0 12px;border-bottom:1px solid var(--yl2)}.sa-w .yx-f{display:block;margin-top:8px}
+.yx .sa-w textarea{margin-top:0}.sa-w .yx-acts{margin-top:8px}
+.sa-r{align-items:flex-start!important}.yx .sa-r .yx-tg .yx-t{height:auto;min-height:21px;padding:2px 7px;white-space:normal}.sa-d{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px dashed var(--yl);font-size:13.5px;white-space:pre-line}.sa-d small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.yx .sa-r .yx-qt{white-space:pre-line;overflow-wrap:anywhere}
+.sa-k{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;cursor:pointer}.sa-k input{width:16px;height:16px;accent-color:var(--ya);flex:none}
+.sa-r details summary{cursor:pointer;color:var(--ya);font-size:13px;margin-top:4px}.sa-r .yx-inp{margin-top:8px}
+@media(max-width:760px){.sa-h .yx-sg{width:100%}.sa-h .yx-sg button{flex:1;justify-content:center;padding:0 6px}.sa-h>.yx-ra{width:100%}.sa-h>.yx-ra .yx-b{flex:1}.sa-k{min-height:40px}
+.yx-wide>header .yx-sg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.yx-wide>header .yx-sg button{flex:none}}
+</style>
 <style id="ro-css">
 /* сборка 755: экраны сотрудников и родителя в общем дизайне; карточки и сетка из слоя dk */
 @media(min-width:1000px){html.dk-sh .layout>nav.tabs{width:228px;min-width:0}}
