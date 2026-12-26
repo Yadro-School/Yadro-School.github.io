@@ -29954,6 +29954,8 @@ html.yx-lock{overflow:hidden}
 }
 .yx.in.pc .yx-h1 .yx-b.p{background:transparent!important;border-color:color-mix(in srgb,var(--yhi) 28%,transparent)!important;color:var(--yhi)}.yx.in.pc .yx-h1 span.yx-os{display:none}
 @media (max-width:760px){.yx-rh .yx-ph .yx-b{flex:1 0 auto}.yx-rw .dsh{display:none}.yx-rw,.yx-lis.hp .yx-rw{display:flex;flex-wrap:wrap;align-items:center}.yx-rw .yx-nb{flex:1 0 calc(100% - 26px);width:auto}.yx-rw .c1{padding-left:42px;order:2}.yx-rw .c2{padding-left:4px;order:3}.yx-rw .yx-ch{order:1}.yx-rs{margin-left:0;gap:8px}}
+.yx-sm>div{display:grid;gap:14px;align-content:start;min-width:0}
+@media (max-width:760px){.yx-sm>div{display:contents}.yx-sm>div:first-child>:last-child{order:1}.yx-sm>div:last-child>:last-child{order:2}}
 </style>
 <script id="a6">
 /* Админка «Пульт» (макет v6, 24.12): все разделы внутри одной админки, свой стиль.
@@ -30172,7 +30174,7 @@ html.yx-lock{overflow:hidden}
       (!bk || Date.now() - bk > 6 * 864e5 ? `<div class="yx-r yx-in"><span class="yx-ic y">${I.save}</span><div class="yx-rt"><b>${bk ? "Копию данных не делали " + ago(bk).replace(" назад", "") : "Копию данных ещё не делали"}</b><small>Файл скачается на это устройство</small></div><div class="yx-ra">${b("Скачать копию", "s", "", 'data-yx-qa="backup"')}</div></div>` : ""));
     const acts = ACT.list.slice(-5).reverse();
     const log = sec("Последние действия", acts.length ? acts.map(a => `<div class="yx-lg"><time>${hm(a.t)}</time><span>${E(a.x)}</span><em>${E(a.w || "")}</em></div>`).join("") : nil("Действий пока нет"), b("Журнал", "s g", "r", 'data-yx-sys="log"'));
-    return `<div class="yx-g2">${todo}${cls}</div><div class="yx-g2">${site}${log}</div>`;
+    return `<div class="yx-g2 yx-sm"><div>${todo}${site}</div><div>${cls}${log}</div></div>`;
   }
   /* ---------- входящие ---------- */
   function inbox(){
