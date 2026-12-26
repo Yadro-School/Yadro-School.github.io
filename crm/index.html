@@ -4099,7 +4099,7 @@ const schoolStatus=key=>schoolStatuses.find(s=>s[0]===key)||schoolStatuses[0]
 let selectedSchool=''
 let supportFilter={status:'open',text:''}
 let regFilter='pending'
-const DEFAULT_ADMIN_URL=webHost?location.origin+'/':'https://yadro-dnevnik.ru/'
+const DEFAULT_ADMIN_URL=webHost?location.origin+'/':'https://yadro-ed.ru/'
 // Ссылка на панель администратора сайта. Раздел открывается по якорю вкладки.
 function adminUrl(hash=''){
   let base=db.platformSettings?.adminUrl||DEFAULT_ADMIN_URL
