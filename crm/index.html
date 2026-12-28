@@ -1981,7 +1981,7 @@ const sections=[
   ['overview','Обзор','Home'],['leads','Заявки школ','Inbox'],['schools','Школы','MortarBoard'],
   ['users','Пользователи','People'],['support','Обращения','CommentDiscussion'],
   ['tasks','Задачи','Checklist'],['campaigns','Продвижение','Megaphone'],['analytics','Аналитика','Graph'],
-  ['agents','Агенты','Hubot'],['settings','Настройки','Gear'],
+  ['agents','Сценарии CRM','Hubot'],['settings','Настройки','Gear'],
   ['questions','Вопросы с сайта','Question','support'],['registrations','Заявки на регистрацию','PersonAdd','users'],
   ['content','Контент','File','campaigns'],['channels','Каналы','Broadcast','campaigns']
 ]
@@ -2009,6 +2009,10 @@ function tabs(submenu=false) {
     ${icon(symbol)}${text}${values[id]?counter(values[id],id==='tasks'?'':'alert'):''}</button>`).join('')
 }
 function renderHeader() {
+  if(platformSession.supportOnly){
+    $('header').innerHTML=`<div class="platform-top">${mark}<strong>Поддержка школы</strong>${adminLink('#admin','Админка')}</div>`
+    return
+  }
   const current=sections.find(([key])=>key===sectionGroup(active))
   const {leads,support}=counts()
   let alerts=0;try{alerts=attentionCount()}catch{}
@@ -2020,6 +2024,7 @@ function renderHeader() {
       <button class="section-name" id="section-picker" aria-haspopup="menu">${current[1]} ${icon('TriangleDown',12)}</button>
     </nav>
     <div class="row end top-actions">
+      ${adminLink('#admin','Админка','btn outline desktop-action')}
       <button class="btn outline" id="search-trigger" aria-label="Поиск по CRM" aria-keyshortcuts="/" aria-haspopup="dialog">
         ${icon('Search')}<span>Поиск по CRM</span><kbd class="end">/</kbd>
       </button>
@@ -2065,7 +2070,7 @@ function showDrawer(){
   const el=$('drawer')
   el.innerHTML=`<div class="between drawer-head"><div class="row">${mark}<strong>Ядро School</strong></div>
     ${iconButton('X','Закрыть меню','data-close')}</div>
-    <nav aria-label="Меню разделов">${tabs(true)}</nav>
+    <nav aria-label="Меню разделов">${tabs(true)}${adminLink('#admin','Управление платформой','menu-option')}</nav>
     <hr><div class="between recent-head"><strong>Последние заявки</strong>${iconButton('Search','Поиск по CRM','data-act="search"','small invisible')}</div>
     ${db.leads.slice(0,5).map(s=>`<button class="menu-option" data-open-lead="${esc(s.id)}">${icon('Organization')}${esc(s.name)}</button>`).join('') || '<small>Заявок пока нет</small>'}`
   el.showModal()
@@ -2078,7 +2083,6 @@ function pickTheme(mode) {
 }
 function showNotifications(anchor){
   const entries=[
-    ...(()=>{const e=platformData().errorItems.length;return e?[{icon:'Bug',text:'Ошибки сервера · '+e,action:()=>showServerErrors()}]:[]})(),
     ...db.leads.filter(s=>s.stage===0).map(s=>({icon:'IssueOpened',text:'Новая заявка · '+s.name,action:()=>openLead(s.id)})),
     ...db.questions.filter(q=>!q.answered).map(q=>({icon:'CommentDiscussion',text:'Вопрос · '+q.name,action:()=>questionForm(q)})),
     ...platformData().support.filter(t=>t.status==='open').slice(0,6).map(t=>({icon:'Inbox',text:'Обращение · '+(t.name||'без имени'),action:()=>{nav('support');openTicket(t.id)}})),
@@ -2102,7 +2106,7 @@ function headerAction(b){
       {text:'Настройки',icon:'Gear',action:()=>openSettings('data')},null,
       ...themes.map(([mode,text,symbol])=>({text,icon:symbol,checked:mode===theme,action:()=>pickTheme(mode)})),null,
       {text:'Резервная копия',icon:'Download',action:backup},
-      ...(isPlatformLive()?[{text:'Выйти из платформы',icon:'SignOut',action:()=>platformAction('logout')}]:[])
+      ...(isPlatformLive()?[{text:webHost?'Скрыть данные CRM':'Выйти из платформы',icon:'SignOut',action:()=>platformAction('logout')}]:[])
     ])
   }
 }
@@ -2192,7 +2196,7 @@ function directory(name){
     <tbody>${rows}</tbody></table>`:blank(sym,'Записей пока нет','Используйте кнопку «+» для добавления.')}</section>`
 }
 function agentRender(){
-  return pageTitle('Агенты',iconButton('Plus','Добавить поручение','data-agent-task','primary small'),label('Сценарии'))+`<div class="flash">${icon('Info')}<div><strong>Поручения и сценарии помощников</strong><p>Можно записать поручение голосом или текстом — оно попадёт в «Мой план». Автоматическое исполнение, Codex и рассылка сводок требуют отдельного подключения.</p></div></div>
+  return pageTitle('Сценарии CRM',iconButton('Plus','Добавить поручение','data-agent-task','primary small'),label('Сценарии'))+`<div class="flash">${icon('Info')}<div><strong>Поручения и сценарии помощников</strong><p>Можно записать поручение голосом или текстом — оно попадёт в «Мой план». Автоматическое исполнение, Codex и рассылка сводок требуют отдельного подключения.</p></div></div>
     <div class="box agents">${agents.map(([name,description],i)=>`<div class="compact-item row">
       ${icon('Agent')}<div><h3>${name}</h3><div class="subline">${description}</div></div>
       <span class="end">${label(i===3?'Локальные шаблоны':db.agentSettings?.[i]?.instruction?'Сценарий сохранён':'Не подключён',db.agentSettings?.[i]?.instruction?'accent':'neutral')}</span>
@@ -2207,7 +2211,7 @@ function stageSettings(){
   return '<p>Переносите карточки мышью или выбирайте этап в меню карточки. Автопереход выполняется только после подтверждения события.</p><div class="box stage-rules"><div class="box-head"><h2>Автоматические переходы</h2></div>'+check('quoteSent','КП отправлено → «КП отправлено»','После фактической отправки нажмите «Отметить КП отправленным».')+check('trialStarted','Пилот начат → «Пилот / тестирование»','Включите, чтобы зафиксировать начало пробного запуска отдельным действием.')+check('connected','Подтверждение запуска → «Подключена»','Срабатывает после подтверждения, что школа начала работу.')+'</div><div class="flash"><div><strong>Рекомендация по процессу</strong><p>Подготовка КП сама по себе не меняет этап. В «Отложена» укажите дату и следующий шаг. В «Закрыта» переносите отказ или нецелевой запрос. История хранит автора, время и причину перехода.</p></div></div>'
 }
 function settings(){
-  const entries=[['platform','Платформа','Organization'],['communications','Коммуникации','Comment'],['channelAnalytics','Сводки каналов','Graph'],['agents','Агенты','Agent'],['stages','Этапы заявок','Project'],['appearance','Оформление','Paintbrush'],['profile','Профиль','Person'],['services','Приём заявок','Plug'],['data','Данные и копии','Database']]
+  const entries=[['platform','Рабочее пространство','Organization'],['communications','Коммуникации','Comment'],['channelAnalytics','Сводки каналов','Graph'],['agents','Сценарии CRM','Agent'],['stages','Этапы заявок','Project'],['appearance','Оформление','Paintbrush'],['profile','Профиль','Person'],['services','Приём заявок','Plug'],['data','Данные и копии','Database']]
   const title=entries.find(x=>x[0]===settingsTab)[1]
   const content={
     data:`<p>Изменения хранятся в этом браузере на этом устройстве. В резервную копию входят заявки, переписка, задачи и настройки рабочего пространства.</p>
@@ -2221,10 +2225,10 @@ function settings(){
       <p class="muted">Имя отображается в локальной переписке и истории заявок.</p>`,
     appearance:`<h2>Тема</h2><div class="box">${themes.map(([mode,name,sym])=>`<label class="row theme-row"><input type="radio" name="theme" value="${mode}" ${theme===mode?'checked':''}>${icon(sym)}${name}</label>`).join('')}</div>
       <h2>Шрифт заголовков</h2><div class="box">${[['brand','Unbounded'],['Golos Text','Golos Text'],['Inter','Inter'],['Montserrat','Montserrat'],['Onest','Onest'],['Source Serif 4','Source Serif 4'],['system','Системный']].map(([value,name])=>`<label class="row theme-row"><input type="radio" name="typeface" value="${value}" ${(document.documentElement.dataset.typeface||'brand')===value?'checked':''}>${name}</label>`).join('')}</div>`,
-    platform:`<p>Основные параметры пространства «Ядро School». Изменения хранятся локально в этом браузере.</p><div class="row wrap"><button class="btn" data-local-settings="platform">${icon('Pencil')} Настроить платформу</button></div><div class="box stage-rules"><div class="compact-item"><strong>${esc(db.platformSettings.appName)}</strong><div class="subline">${esc(db.platformSettings.website||'Сайт пока не указан')} · ${esc(db.platformSettings.timezone)}</div></div><div class="compact-item"><strong>Источник по умолчанию</strong><div class="subline">${esc(db.platformSettings.defaultSource)}</div></div><div class="compact-item"><strong>Описание</strong><div class="subline">${esc(db.platformSettings.productSummary||'Добавьте описание «Ядра» для работы сценариев агентов.')}</div></div></div>`,
+    platform:`<p>Название, часовой пояс и источник заявок действуют только в этой CRM. ${adminLink('?panel=system#admin','Сайт и приложение','link')}</p><div class="row wrap"><button class="btn" data-local-settings="platform">${icon('Pencil')} Настроить CRM</button></div><div class="box stage-rules"><div class="compact-item"><strong>${esc(db.platformSettings.appName)}</strong><div class="subline">${esc(db.platformSettings.website||'Сайт пока не указан')} · ${esc(db.platformSettings.timezone)}</div></div><div class="compact-item"><strong>Источник по умолчанию</strong><div class="subline">${esc(db.platformSettings.defaultSource)}</div></div><div class="compact-item"><strong>Описание</strong><div class="subline">${esc(db.platformSettings.productSummary||'Добавьте описание «Ядра» для работы сценариев агентов.')}</div></div></div>`,
     communications:`<p>Подготовьте ответы для школ и родителей. Здесь хранится текст сообщения; фактическая отправка доступна после подключения почты, Telegram или другого канала.</p><div class="box stage-rules">${[['Заявка принята',db.communicationSettings.accepted],['Заявка в работе',db.communicationSettings.inProgress],['Школа подключена',db.communicationSettings.connected]].map(([n,t])=>`<div class="compact-item"><strong>${n}</strong><div class="subline">${esc(t)}</div></div>`).join('')}</div><div class="row wrap"><button class="btn" data-local-settings="communications">${icon('Pencil')} Настроить сообщения</button><span class="muted">Режим · ${db.communicationSettings.sendMode==='manual'?'вручную':'после подключения канала'}</span></div>`,
     channelAnalytics:`<p>Настройте будущую ежедневную сводку. Данные и расписание сохраняются сейчас; опрос каналов и отправка появятся после подключения Telegram-бота и API статистики.</p><div class="box stage-rules"><div class="compact-item"><strong>${db.channelAnalytics.dailyEnabled?'Сводка подготовлена':'Сводка выключена'}</strong><div class="subline">${esc(db.channelAnalytics.dailyAt)} · ${esc(db.channelAnalytics.delivery)} · ${esc(db.channelAnalytics.destination||'получатель не указан')}</div></div><div class="compact-item"><strong>Каналы</strong><div class="subline">${esc(db.channelAnalytics.channels)}</div></div><div class="compact-item"><strong>Метрики</strong><div class="subline">${esc(db.channelAnalytics.metrics)}</div></div></div><button class="btn" data-local-settings="channelAnalytics">${icon('Gear')} Настроить сводку</button>`,
-    agents:`<p>Восемь сценариев под ежедневные задачи. Для каждого можно задать инструкцию, рабочий сценарий голосом или текстом, источник данных, режим работы и будущего провайдера.</p><button class="btn" data-tab="agents">${icon('Agent')} Открыть агентов и поручения</button>`,
+    agents:`<p>Локальные сценарии для работы с заявками и продвижением. ${adminLink('?panel=agents#admin','Агенты платформы','link')} Для каждого можно задать инструкцию, рабочий сценарий голосом или текстом, источник данных, режим работы и будущего провайдера.</p><button class="btn" data-tab="agents">${icon('Agent')} Сценарии и поручения</button>`,
     stages:stageSettings(),
     services:settingsService(),
 
@@ -2410,9 +2414,9 @@ function taskForm(t={},leadId=''){
 }
 function localSettingsForm(kind){
   const definitions={
-    platform:{title:'Настройки платформы',key:'platformSettings',fields:s=>
-      pair(field('Название платформы','appName',s.appName,required),field('Сайт платформы','website',s.website,{type:'url',placeholder:'https://'}))+
-      pair(field('Почта поддержки','supportEmail',s.supportEmail,{type:'email'}),field('Часовой пояс','timezone',s.timezone,{items:['Asia/Yekaterinburg','Europe/Moscow','Asia/Novosibirsk','UTC']}))+
+    platform:{title:'Настройки CRM',key:'platformSettings',fields:s=>
+      pair(field('Название CRM','appName',s.appName,required),field('Ссылка на сайт для переписки','website',s.website,{type:'url',placeholder:'https://'}))+
+      pair(field('Почта для связи','supportEmail',s.supportEmail,{type:'email'}),field('Часовой пояс','timezone',s.timezone,{items:['Asia/Yekaterinburg','Europe/Moscow','Asia/Novosibirsk','UTC']}))+
       field('Источник по умолчанию','defaultSource',s.defaultSource,{items:['Лендинг','Telegram','TikTok','YouTube','MAX','Рекомендация','Вручную']})+field('Описание продукта для CRM','productSummary',s.productSummary,{area:true,placeholder:'Электронный дневник для школ: оценки, задания, расписание и связь с родителями.'})},
     communications:{title:'Коммуникации с заявителями',key:'communicationSettings',fields:s=>
       field('Подтверждение приёма','accepted',s.accepted,{area:true,required:true,hint:'Шаблон для первого ответа. Отправка подключается отдельно.'})+
@@ -3809,12 +3813,12 @@ function platformGuide(){
   dialog.classList.remove('wide')
   dialog.innerHTML=`<div class="dialog-head between"><h2 id="dialog-title">Подключить платформу «Ядро»</h2>${iconButton('X','Закрыть','data-close')}</div>
     <div class="form-body">
-      <p>CRM с живыми данными открывается в отдельной вкладке: пользователи, обращения, заявки на регистрацию и сводка журнала. Нужен доступ администратора платформы.</p>
+      <p>CRM с живыми данными открывается в отдельной вкладке: пользователи, обращения, регистрации и заявки школ. Нужен доступ администратора платформы.</p>
       <ol class="platform-steps">
         <li>Запустите <code>start-users.cmd</code> в папке с CRM, если локальный сервер ещё не работает.</li>
         <li>Откройте страницу входа и запросите код на почту владельца. При необходимости подтвердите вход через Яндекс Ключ.</li>
       </ol>
-      <small>Доступ только для чтения. Данные платформы не попадают в резервные копии CRM. Записи CRM этой вкладки можно перенести через экспорт и импорт JSON.</small>
+      <small>Ответы в поддержку и статусы обращений сохраняются на сервере. Данные платформы не попадают в резервные копии CRM. Записи CRM этой вкладки можно перенести через экспорт и импорт JSON.</small>
     </div>
     <div class="dialog-actions"><button class="btn" data-close>Отмена</button>
     <a class="btn primary" href="${peopleEndpoint}" target="_blank" rel="noopener noreferrer">Открыть вход ${icon('LinkExternal')}</a></div>`
@@ -3862,10 +3866,8 @@ function hideLiveData(){
   session.orgs=[]
   session.leads=[]
   session.warnings=[]
-  session.errorItems=[]
-  session.security=null
-  session.paused=false
-  session.errors=null
+  session.supportOnly=false
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close())
   session.updated=0
   session.expires=0
   session.busy=false
@@ -3934,10 +3936,7 @@ async function platformAction(action,fields={}){
     state.registrations=Array.isArray(data.registrations)?data.registrations:[]
     state.orgs=Array.isArray(data.orgs)?data.orgs:[]
     state.leads=Array.isArray(data.leads)?data.leads:[]
-    state.errors=data.errors
-    state.errorItems=Array.isArray(data.errorItems)?data.errorItems:[]
-    state.security=data.security||null
-    state.paused=data.paused===true
+    state.supportOnly=data.supportOnly===true
     state.warnings=Array.isArray(data.warnings)?data.warnings:[]
     state.updated=Date.now()
     state.step='directory'
@@ -4006,7 +4005,7 @@ async function webCall(a,extra={}){
   let data=null
   try{data=await res.json()}catch{}
   const reason=typeof data?.error==='string'?data.error.slice(0,200):''
-  if(res.status===401||res.status===403)throw webError(403,'Сервер не принял вход. CRM открывается только под аккаунтом администратора: проверьте, что на сайте вы вошли почтой администратора, и нажмите «Обновить».')
+  if(res.status===401||res.status===403)throw webError(res.status,'Сервер не принял вход. CRM открывается только под аккаунтом администратора: проверьте, что на сайте вы вошли почтой администратора, и нажмите «Обновить».')
   if(res.status===429)throw webError(429,reason||'Достигнут лимит запросов Ядра. Попробуйте позже.')
   if(!res.ok||data?.ok!==true)throw webError(res.status>=500?502:400,reason||'Не удалось получить ответ от Ядра. Попробуйте позже.')
   return data
@@ -4017,7 +4016,6 @@ const webClip=(v,n)=>webText(v).slice(0,n)
 const webNum=v=>Number.isFinite(v)?v:0
 const webStrings=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[]
 const webList=(v,map)=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(map):null
-const WEB_DENIED=['login_blocked','session_blocked','code_fail','brute_block','passkey_fail','code_limit','limited','forbidden','unknown_action','max_bad']
 async function webSnapshot(){
   const users=await webCall('users_list',{fresh:true})
   if(!Array.isArray(users.users))throw webError(502,'Не удалось получить ответ от Ядра. Попробуйте позже.')
@@ -4025,35 +4023,41 @@ async function webSnapshot(){
     id:webText(u.id),name:webText(u.name),email:webText(u.email),role:webText(u.role),owner:u.owner===true,cls:webText(u.cls),classes:webStrings(u.classes),
     child:webText(u.child),children:webStrings(u.children),created:webText(u.created),last:webNum(u.last),school:webText(u.school),schoolId:webText(u.schoolId),org:webText(u.org)}))}
   const warnings=[]
+  // lead_list разрешён только владельцу и основной школе. При отказе доступна
+  // лишь поддержка своей школы, которую уже отфильтровал сервер.
+  let supportOnly=false
   const optional=async(name,a,extra,pick)=>{
     try{return pick(await webCall(a,extra))}
-    catch(error){if(error.status===401||error.status===403)throw error;warnings.push(name);return null}
+    catch(error){
+      if(a==='lead_list'&&error.status===403){supportOnly=true;return []}
+      if(a==='lead_list'||error.status===401||error.status===403)throw error
+      warnings.push(name);return null
+    }
   }
-  const [support,leads,registrations,errorItems,security,orgs,paused]=await Promise.all([
+  const [support,leads,registrations,orgs]=await Promise.all([
     optional('Обращения','support_list',{},d=>webList(d.items,x=>({id:webText(x.id),name:webClip(x.name,120),contact:webClip(x.contact,160),topic:webClip(x.topic,160),
       text:webClip(x.text,2000),status:x.status==='closed'?'closed':'open',t:webNum(x.t),uid:webText(x.uid),role:webText(x.role),cls:webClip(x.cls,20),
-      reply:webClip(x.reply,2000),replied:webNum(x.replied),closed:webNum(x.closed),sent:x.sent===true}))),
+      reply:webClip(x.reply,2000),replied:webNum(x.replied),closed:webNum(x.closed),sent:x.sent===true,
+      agentReply:x.by==='agent',urgent:!!x.ag?.urg,draft:x.ag?.st==='wait'?webClip(x.ag.draft,2000):'',
+      reason:webClip(x.ag?.why,300),processing:x.ag?.st==='send',foreignMail:!!x.uid&&x.own===false}))),
     optional('Заявки школ','lead_list',{},d=>webList(d.items,x=>({id:webText(x.id),org:webClip(x.org,120),name:webClip(x.name,80),role:webClip(x.role,60),
       contact:webClip(x.contact,80),text:webClip(x.text,1300),src:webClip(x.src,30),status:x.status==='taken'?'taken':'new',t:webNum(x.t)}))),
     optional('Регистрации','reg_list',{},d=>webList(d.apps,x=>({id:webText(x.id),status:webText(x.status),role:webText(x.role),cls:webClip(x.cls,20),name:webClip(x.name,120),
       phone:webClip(x.phone,40),email:webClip(x.email,160),t:webNum(x.t),decided:webNum(x.decided),note:webClip(x.note,400),uid:webText(x.uid)}))),
-    optional('Ошибки сервера','err_list',{},d=>webList(d.items,x=>({t:webNum(x.t),where:webClip(x.w,40),message:webClip(x.m,160)}))),
-    optional('Безопасность','sec_stats',{},d=>{
-      const days=Array.isArray(d.days)?d.days:[], denied=day=>WEB_DENIED.reduce((n,k)=>n+webNum(day?.ev?.[k]),0)
-      return {lock:d.lock===true,deniedToday:denied(days[0]),denied7d:days.reduce((n,day)=>n+denied(day),0),
-        suspicious:Array.isArray(d.feed)?d.feed.filter(f=>f?.many===true).length:0,activeToday:webNum(days[0]?.act)}
-    }),
     optional('Организации','org_list',{fresh:true},d=>webList(d.items,x=>({id:webClip(x.id,60),name:webClip(x.name,120),kind:webClip(x.kind,20),city:webClip(x.city,60),
-      region:webClip(x.region,60),status:webClip(x.status,20),contact:webClip(x.contact,120),users:webNum(x.users)}))),
-    optional('Состояние агентов','ping',{},d=>d.agentsPaused===true)
+      region:webClip(x.region,60),status:webClip(x.status,20),contact:webClip(x.contact,120),users:webNum(x.users)})))
   ])
   if(orgs)for(const u of result.users){const o=u.org&&orgs.find(x=>x.id===u.org);if(o&&!u.school)u.school=o.name}
-  return {...result,support,leads,registrations,errorItems,errors:errorItems?errorItems.length:null,security,orgs,paused,warnings}
+  return {...result,support,leads,registrations,orgs,supportOnly,warnings}
 }
 if(webHost){
   platformRequest=async function(action,values={}){
     if(action==='logout'){webPaused=true;return {ok:true,step:'signedOut'}}
     if(action==='snapshot'||action==='users'){webPaused=false;return webSnapshot()}
+    if(action==='sa_draft'&&!platformSession.supportOnly){
+      const d=await webCall('sa_draft',{id:values.id})
+      return {draft:webClip(d.draft,2000),why:webClip(d.why,300)}
+    }
     if(action==='support_reply'){const d=await webCall('support_reply',{id:values.id,text:values.text});return {ok:true,sent:d.sent===true}}
     if(action==='support_close'){await webCall('support_close',{id:values.id,...(values.reopen?{reopen:true}:{})});return {ok:true}}
     if(action==='lead_done'){await webCall('lead_done',{id:values.id,...(values.crm?{crm:values.crm}:{})});return {ok:true}}
@@ -4083,7 +4087,7 @@ if(webHost){
   document.addEventListener('submit',e=>{if(e.target.id==='web-login')e.preventDefault()})
   // Вход на сайте в соседней вкладке записывает сеанс в общее хранилище: подхватываем его без перезагрузки.
   const webRetry=()=>{if(!isPlatformLive()&&!platformSession.busy&&!webPaused)platformScreen()}
-  window.addEventListener('storage',e=>{if(e.key===WEB_TOKEN&&e.newValue)webRetry()})
+  window.addEventListener('storage',e=>{if(e.key===WEB_TOKEN||e.key===null){hideLiveData();platformScreen()}})
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')webRetry()})
 }
 if(webHost){
@@ -4099,10 +4103,10 @@ const schoolStatus=key=>schoolStatuses.find(s=>s[0]===key)||schoolStatuses[0]
 let selectedSchool=''
 let supportFilter={status:'open',text:''}
 let regFilter='pending'
-const DEFAULT_ADMIN_URL=webHost?location.origin+'/':'https://yadro-dnevnik.ru/'
+const DEFAULT_ADMIN_URL=webHost?location.origin+'/':'https://yadro-ed.ru/'
 // Ссылка на панель администратора сайта. Раздел открывается по якорю вкладки.
 function adminUrl(hash=''){
-  let base=db.platformSettings?.adminUrl||DEFAULT_ADMIN_URL
+  let base=webHost?DEFAULT_ADMIN_URL:db.platformSettings?.adminUrl||DEFAULT_ADMIN_URL
   if(!/^https:\/\//i.test(base))base=DEFAULT_ADMIN_URL
   return base.replace(/#.*$/,'')+hash
 }
@@ -4132,20 +4136,19 @@ function demoPlatformSnapshot(){
     {id:'r-4',status:'approved',role:'student',cls:'5А',name:'Артём Соловьёв',phone:'',email:'user2@example.com',t:now-12*d,decided:now-12*d+h,note:'',uid:'demo-2'},
     {id:'r-5',status:'rejected',role:'student',cls:'',name:'Тест Тестов',phone:'',email:'test@example.com',t:now-9*d,decided:now-9*d+h,note:'Нет в списке класса',uid:''}
   ]
-  const errorItems=[{t:now-3*h,where:'агент',message:'Не удалось получить сводку по каналу'},{t:now-27*h,where:'почта',message:'Письмо не ушло, повтор через 5 минут'}]
   const orgs=[{id:'o_demo1',name:'Лицей «Рассвет»',kind:'school',city:'Пермь',region:'Пермский край',status:'active',users:7},{id:'o_demo2',name:'Колледж связи',kind:'college',city:'Пермь',region:'Пермский край',status:'pilot',users:0},{id:'o_demo3',name:'ПГНИУ',kind:'university',city:'Пермь',region:'Пермский край',status:'pilot',users:0}]
   const leads=[
     {id:'l_demo1',org:'Гимназия №3, Пермь',name:'Марина Ковалёва',role:'Заместитель директора',contact:'marina@example.com',text:'Хотим попробовать журнал в двух восьмых классах.',src:'about',status:'new',t:now-3*h},
     {id:'l_demo2',org:'Школа №47, Екатеринбург',name:'Сергей',role:'Учитель информатики',contact:'+7 900 000-00-21',text:'',src:'about',status:'new',t:now-26*h}
   ]
   support.push(ticket('t-5','Ирина Белова','','','Другое','Заявка от школы: Лицей №1, Казань.\nТри параллели, начать с января.',30*h))
-  return {users,support,registrations,orgs,leads,errors:errorItems.length,errorItems,security:{lock:true,deniedToday:3,denied7d:19,suspicious:1,activeToday:6},paused:false,warnings:[],updated:now}
+  return {users,support,registrations,orgs,leads,warnings:[],updated:now}
 }
 let demoPlatformCache=null
 function platformData(){
   if(platformHost){
     const s=platformSession
-    return {live:isPlatformLive(),users:s.users,support:s.support||[],registrations:s.registrations||[],orgs:s.orgs||[],leads:s.leads||[],errors:s.errors,errorItems:s.errorItems||[],security:s.security||null,paused:!!s.paused,warnings:s.warnings||[],updated:s.updated}
+    return {live:isPlatformLive(),users:s.users,support:s.support||[],registrations:s.registrations||[],orgs:s.orgs||[],leads:s.leads||[],warnings:s.warnings||[],updated:s.updated}
   }
   demoPlatformCache??=demoPlatformSnapshot()
   return {live:false,...demoPlatformCache}
@@ -4231,9 +4234,9 @@ const ORG_KIND={school:'Школа',college:'Колледж',university:'Вуз'
 const orgLinked=o=>db.schools.find(s=>s.orgId===o.id||(s.platformName||s.name).trim().toLocaleLowerCase('ru')===o.name.trim().toLocaleLowerCase('ru'))
 function orgStrip(p){
   const free=(p.orgs||[]).filter(o=>!orgLinked(o))
-  if(!(p.orgs||[]).length)return `<div class="org-strip muted">${icon('Info')} Организаций на платформе пока нет. Их заводят в админке сайта: ${adminLink('#admin','Пользователи → Организации','link')}</div>`
+  if(!(p.orgs||[]).length)return `<div class="org-strip muted">${icon('Info')} Организаций на платформе пока нет. Их заводят в админке сайта: ${adminLink('?panel=schools#admin','Управление → Школы','link')}</div>`
   if(!free.length)return ''
-  return `<section class="box org-strip-box"><div class="box-head"><h2>${icon('Plug')} На платформе, но не в CRM ${counter(free.length)}</h2>${adminLink('#admin','Организации в админке','link')}</div>
+  return `<section class="box org-strip-box"><div class="box-head"><h2>${icon('Plug')} На платформе, но не в CRM ${counter(free.length)}</h2>${adminLink('?panel=schools#admin','Школы в админке','link')}</div>
     ${free.map(o=>`<div class="compact-item row"><span class="school-mark">${esc(o.name.replace(/[«»"]/g,'').trim().slice(0,1).toLocaleUpperCase('ru'))}</span><span class="org-strip-text"><strong>${esc(o.name)}</strong><small class="muted">${esc([ORG_KIND[o.kind]||'',o.city,o.region].filter(Boolean).join(' · '))} · ${o.users||0} польз.</small></span><button class="btn small end" data-org-import="${esc(o.id)}">${icon('Plus')} В CRM</button></div>`).join('')}</section>`
 }
 function importOrg(id){
@@ -4289,7 +4292,7 @@ function schoolForm(s={}){
     pair(field('Телефон','phone',s.phone,{type:'tel'}),field('Дата подключения','since',s.since||new Date().toISOString().slice(0,10),{type:'date'}))+
     pair(field('Тариф или условия','plan',s.plan),field('План по ученикам','studentsPlan',s.studentsPlan,{type:'number'}))+
     field('Название на платформе','platformName',s.platformName,{placeholder:s.name||'Как в профилях пользователей',hint:'Пользователи платформы с этой школой в профиле попадут в карточку.'})+
-    `<label class="row stage-rule"><input type="checkbox" name="primary" ${s.primary?'checked':''}><span><strong>Основная школа платформы</strong><small>К ней относятся аккаунты, у которых школа не указана.</small></span></label>`+
+    `<label class="row stage-rule"><input type="checkbox" name="primary" ${s.primary?'checked':''}><span><strong>Основная школа в CRM</strong><small>К ней относятся аккаунты, у которых школа не указана.</small></span></label>`+
     field('Связанная заявка','leadId',s.leadId||'',{items:leads})+field('Заметка','note',s.note,{area:true}),
     v=>{
       v.primary=v.primary==='on'
@@ -4300,6 +4303,12 @@ function schoolForm(s={}){
 }
 
 // Обращения в поддержку платформы.
+function ticketStatus(t){
+  if(t.urgent)return label('Срочно','danger')
+  if(t.processing)return label('Агент отправляет ответ','accent')
+  if(t.draft)return label('Есть черновик','accent')
+  return label('Ждёт ответа','attention')
+}
 function ticketRow(t){
   const open=t.status==='open'
   const who=[t.name||'Без имени',peopleRoles.get(t.role)||(t.role?t.role:'без входа'),t.cls].filter(Boolean).join(' · ')
@@ -4308,11 +4317,12 @@ function ticketRow(t){
     <span class="ticket-main"><strong class="record-title">${esc(t.topic||firstLine(t.text))}</strong>
       <span class="subline">${esc(who)} · ${esc(ago(t.t))}</span>
       <span class="ticket-text">${esc(t.text)}</span></span>
-    ${open?label('Ждёт ответа','attention'):label(t.sent?'Отвечено письмом':t.reply?'Отвечено':'Закрыто','done')}
+    ${open?ticketStatus(t):label(t.agentReply?'Ответил агент':t.sent?'Отвечено письмом':t.reply?'Отвечено':'Закрыто','done')}
   </button>`
 }
 const firstLine=x=>String(x||'').split('\n')[0].slice(0,90)
 function supportNav(){
+  if(platformSession.supportOnly)return ''
   const p=platformData()
   const open=p.support.filter(t=>t.status==='open').length, q=db.questions.filter(x=>!x.answered).length
   return subnav([['support','Поддержка платформы','Inbox',open],['questions','Вопросы с сайта','Question',q]])
@@ -4323,7 +4333,7 @@ function ticketMatches(t,f){
 }
 function renderSupport(){
   const p=platformData(), f=supportFilter
-  const list=p.support.filter(t=>ticketMatches(t,f)).sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)||(a.status==='open'?a.t-b.t:b.t-a.t))
+  const list=p.support.filter(t=>ticketMatches(t,f)).sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)||(a.status==='open'?(Number(!!b.urgent)-Number(!!a.urgent)||a.t-b.t):b.t-a.t))
   const count=s=>p.support.filter(t=>s==='all'||t.status===s).length
   return supportNav()+pageTitle('Обращения',liveControls(),sourceLabel())+
     `<div class="people-controls"><label class="people-search">${icon('Search')}<input type="search" id="support-query" autocomplete="off" placeholder="Имя, контакт, тема или текст" aria-label="Поиск обращений" value="${esc(f.text)}"></label></div>
@@ -4333,25 +4343,27 @@ function renderSupport(){
 function openTicket(id){
   const t=platformData().support.find(x=>x.id===id)
   if(!t)return toast('Обращение не найдено. Обновите данные.')
-  const user=t.uid&&platformData().users.find(u=>u.id===t.uid)
+  const user=!platformSession.supportOnly&&t.uid&&platformData().users.find(u=>u.id===t.uid)
   const open=t.status==='open', mail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t.contact||'')
   const dialog=$('dialog')
   dialog.classList.add('wide')
   dialog.innerHTML=`<div class="dialog-head between"><h2 id="dialog-title">${esc(t.topic||'Обращение')}</h2>${iconButton('X','Закрыть','data-close')}</div>
     <form id="ticket-form" data-ticket-id="${esc(t.id)}"><div class="form-body">
-      <div class="row wrap">${open?label('Ждёт ответа','attention'):label('Закрыто','done')}<small class="muted">${esc(new Date(t.t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}</small></div>
+      <div class="row wrap">${open?ticketStatus(t):label(t.agentReply?'Ответил агент':'Закрыто','done')}<small class="muted">${esc(new Date(t.t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}</small></div>
       <dl class="school-details"><dt>От кого</dt><dd>${esc(t.name||'Без имени')}${user?` · <button type="button" class="link" data-person-open="${esc(user.id)}">профиль</button>`:''}</dd>
       <dt>Роль</dt><dd>${esc(peopleRoles.get(t.role)||'Без входа')}${t.cls?' · '+esc(t.cls):''}</dd>
       <dt>Контакт</dt><dd>${esc(t.contact||'—')} ${t.contact?iconButton('Copy','Скопировать контакт','data-copy="'+esc(t.contact)+'"','invisible small'):''}</dd></dl>
       <blockquote class="ticket-quote pre">${esc(t.text)}</blockquote>
+      ${t.foreignMail&&mail?'<p class="muted">Адрес для ответа отличается от почты аккаунта. Не отправляйте личные данные.</p>':''}
+      ${open&&t.reason?`<small class="muted">${esc(t.reason)}</small>`:''}
       ${t.reply?`<h3>Ответ${t.sent?' · отправлен письмом':''}</h3><blockquote class="ticket-quote pre">${esc(t.reply)}</blockquote>`:''}
-      ${open?`<label class="field">Ответ<textarea name="text" rows="4" maxlength="2000" placeholder="Напишите ответ человеку" required></textarea></label>
+      ${open&&!t.processing?`<label class="field">${t.draft?'Черновик агента · проверьте перед отправкой':'Ответ'}<textarea name="text" rows="4" maxlength="2000" placeholder="Напишите ответ человеку" required>${esc(t.draft||'')}</textarea></label>
+        ${webHost&&!platformSession.supportOnly&&!t.draft?'<div><button type="button" class="btn small" data-ticket-draft>Подготовить черновик</button> <small role="status" id="draft-note"></small></div>':''}
         <small class="muted">${mail?'Ответ уйдёт письмом на '+esc(t.contact)+'. В письме будет только текст ответа.':'Контакт не почта: ответ сохранится в обращении, свяжитесь с человеком сами.'}${platformData().live?'':' Демо: на платформу ничего не отправляется.'}</small>`:''}
     </div><div class="dialog-actions">
-      <button type="button" class="btn" data-ticket-task="${esc(t.id)}">${icon('Checklist')} Задача</button>
-      ${adminLink('#admin','На сайте')}
+      ${platformSession.supportOnly?'':`<button type="button" class="btn" data-ticket-task="${esc(t.id)}">${icon('Checklist')} Задача</button>`}
       <span class="end"></span>
-      ${open?`<button type="button" class="btn" data-ticket-close="${esc(t.id)}">Закрыть без ответа</button><button class="btn primary" type="submit">${mail?'Отправить письмом':'Сохранить ответ'}</button>`
+      ${open&&t.processing?'<button type="button" class="btn" data-close>Закрыть окно</button>':open?`<button type="button" class="btn" data-ticket-close="${esc(t.id)}">Закрыть без ответа</button><button class="btn primary" type="submit">${mail?'Отправить письмом':'Сохранить ответ'}</button>`
         :`<button type="button" class="btn" data-ticket-reopen="${esc(t.id)}">Вернуть в работу</button>`}
     </div></form>`
   dialog.showModal()
@@ -4363,13 +4375,14 @@ async function changeTicket(id,action,fields={}){
   if(!t){toast('Обращение не найдено. Обновите данные.');return false}
   const note=await platformWrite(action,{id,...fields})
   if(!note)return false
-  if(action==='support_reply')Object.assign(t,{status:'closed',reply:fields.text,replied:Date.now(),closed:Date.now(),sent:note.sent===true})
+  if(action==='support_reply')Object.assign(t,{agentReply:false,draft:'',status:'closed',reply:fields.text,replied:Date.now(),closed:Date.now(),sent:note.sent===true})
   else if(fields.reopen)Object.assign(t,{status:'open',closed:0})
   else Object.assign(t,{status:'closed',closed:Date.now()})
   return note
 }
 async function platformWrite(action,fields){
-  if(!platformHost||!isPlatformLive())return {sent:false,demo:true}
+  if(!platformHost)return {sent:false,demo:true}
+  if(!isPlatformLive())return false
   try{
     const data=await platformRequest(action,fields)
     platformSession.expires=Date.now()+600000
@@ -4397,10 +4410,10 @@ function renderRegistrations(){
       ${r.note?`<div class="subline">Причина: ${esc(r.note)}</div>`:''}</div>
       ${label(st[1],st[2])}<span class="muted date">${esc(ago(r.t))}</span></div>`
   }).join('')
-  return usersNav()+pageTitle('Заявки на регистрацию',liveControls()+adminLink('#admin','Решить на сайте','btn'),sourceLabel())+
+  return usersNav()+pageTitle('Заявки на регистрацию',liveControls()+adminLink('?panel=access#admin','Проверить в админке','btn'),sourceLabel())+
     `<section class="box"><div class="box-head people-groups">${states.map(([k,t])=>`<button data-reg-status="${k}" aria-pressed="${regFilter===k}">${t}${counter(p.registrations.filter(r=>k==='all'||r.status===k).length)}</button>`).join('')}</div>
     ${rows||blank('PersonAdd','Заявок нет')}</section>
-    <p class="muted hint">Одобрение открывает человеку доступ, поэтому решение принимается на сайте.</p>`
+    <p class="muted hint">Здесь виден статус регистрации. Доступ выдаётся в админке в разделе «Доступ».</p>`
 }
 
 // Общая полоса подразделов для объединённых пунктов меню.
@@ -4421,7 +4434,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='ticket-form')return
   e.preventDefault()
-  const form=e.target, id=form.dataset.ticketId, text=form.elements.text.value.trim()
+  const form=e.target, id=form.dataset.ticketId, text=form.elements.text?.value.trim()
+  if(!text||form.querySelector('[type=submit]')?.disabled)return
   const submit=form.querySelector('[type=submit]')
   if(text.length<2)return
   submit.disabled=true
@@ -4452,6 +4466,21 @@ document.addEventListener('click',async e=>{
   if(d.schoolPeople){const s=findById(db.schools,d.schoolPeople);peopleFilters={...newPeopleFilters(),school:s.primary?'':(s.platformName||s.name)};return nav('users')}
   if(d.schoolClass){peopleFilters={...newPeopleFilters(),cls:d.schoolClass};return nav('users')}
   if(d.schoolTask){const s=findById(db.schools,d.schoolTask);return addTask('Школа «'+s.name+'»: ',{kind:'Школа'})||taskForm(db.tasks[0])}
+  if('ticketDraft' in d){
+    const form=b.form, field=form.elements.text, note=$('draft-note')
+    if(field.value.trim()){note.textContent='Сохраните свой текст перед созданием черновика.';return}
+    b.disabled=true
+    note.textContent='Готовим черновик…'
+    try{
+      const result=await platformRequest('sa_draft',{id:form.dataset.ticketId})
+      if(!form.isConnected)return
+      if(!result.draft)note.textContent=result.why||'Нет подходящего ответа'
+      else if(field.value.trim())note.textContent='Ваш текст оставлен без изменений.'
+      else {field.value=result.draft;note.textContent='Проверьте текст перед отправкой.';field.focus()}
+    }catch(error){note.textContent=error.message}
+    finally{b.disabled=false}
+    return
+  }
   if(d.ticket)return openTicket(d.ticket)
   if(d.ticketTask){const t=platformData().support.find(x=>x.id===d.ticketTask);$('dialog').close();return addTask('Обращение: '+(t.topic||firstLine(t.text))+' ('+(t.name||'без имени')+')',{kind:'Обращение'})}
   if(d.ticketClose||d.ticketReopen){
@@ -4539,7 +4568,6 @@ function digest(){
     {tab:'registrations',icon:'PersonAdd',title:'Регистрации',n:p.registrations.filter(r=>r.t>since).length,tone:'accent'},
     {tab:'users',icon:'People',title:'Новые пользователи',n:p.users.filter(u=>u.created>since).length,tone:'success'}
   ]
-  if(p.live||p.errorItems.length)items.push({tab:'overview',icon:'Bug',title:'Ошибки сервера',n:p.errorItems.filter(e=>e.t>since).length,tone:'danger',errors:true})
   return items
 }
 
@@ -4548,9 +4576,6 @@ function attentionItems(){
   const p=platformData(), now=Date.now(), out=[]
   const add=(level,iconName,title,detail,tab,extra={})=>out.push({level,icon:iconName,title,detail,tab,...extra})
   const rank={danger:0,attention:1,accent:2}
-  if(p.security&&!p.security.lock)add('danger','ShieldLock','Защита входа выключена','Включите защиту на сервере платформы.','settings')
-  if(p.errorItems.length)add('danger','Bug','Ошибки сервера: '+p.errorItems.length,'Последняя: '+(p.errorItems[0].message||p.errorItems[0].where),'overview',{errors:true,admin:'#agents',fix:'Открыть в агентах'})
-  if(p.security?.suspicious)add('danger','ShieldLock','Подозрительные попытки входа','С одного адреса пробовали несколько почт. Отклонено сегодня: '+p.security.deniedToday+'.','overview',{admin:'#admin',fix:'Открыть в админке'})
   const inbox=inboxItems()
   if(inbox.length)add(inbox.some(x=>now-x.t>DAY)?'danger':'attention','Inbox',inbox.length+' '+plural(inbox.length,'заявка с сайта ждёт','заявки с сайта ждут','заявок с сайта ждут')+' переноса в CRM',inbox.slice(0,2).map(x=>x.org).join(', '),'leads')
   const fresh=db.leads.filter(s=>Number(s.stage)===0)
@@ -4566,8 +4591,7 @@ function attentionItems(){
   const unanswered=db.questions.filter(q=>!q.answered)
   if(unanswered.length)add('attention','Question',unanswered.length+' '+plural(unanswered.length,'вопрос с сайта','вопроса с сайта','вопросов с сайта'),unanswered[0].note,'questions')
   const pending=p.registrations.filter(r=>r.status==='pending')
-  if(pending.length)add('attention','PersonAdd',pending.length+' '+plural(pending.length,'человек ждёт','человека ждут','человек ждут')+' регистрации','Решение принимается на сайте: Администратор → Пользователи.','registrations',{admin:'#admin',fix:'Решить на сайте'})
-  if(p.paused)add('attention','Hubot','Агенты платформы остановлены','Автоматические задачи не выполняются.','agents',{admin:'#agents',fix:'Включить в агентах'})
+  if(pending.length)add('attention','PersonAdd',pending.length+' '+plural(pending.length,'человек ждёт','человека ждут','человек ждут')+' регистрации','Проверить анкету и выдать доступ можно в админке.','registrations',{admin:'?panel=access#admin',fix:'Проверить в админке'})
   for(const s of db.schools){
     const users=schoolUsers(s,p.users)
     if(!users.length)continue
@@ -4585,20 +4609,17 @@ function attentionCount(){
 function healthRow(iconName,title,value,tone,hint=''){
   return `<div class="health-row"><span class="metric-icon" data-tone="${tone}">${icon(iconName)}</span><div><strong>${title}</strong>${hint?`<small>${hint}</small>`:''}</div>${label(value,tone)}</div>`
 }
-function platformHealth(){
+function audienceSummary(){
   const p=platformData(), now=Date.now()
   const active=p.users.filter(u=>activityGroup(u.last,now)==='week').length
   const created=p.users.filter(u=>u.created>now-7*DAY).length
-  const sec=p.security
   const rows=[
-    healthRow('ShieldLock','Защита входа',sec?(sec.lock?'Включена':'Выключена'):'Нет данных',sec?(sec.lock?'success':'danger'):'neutral'),
-    healthRow('Hubot','Агенты',p.paused?'Остановлены':'Работают',p.paused?'attention':'success'),
-    healthRow('Bug','Ошибки сервера',p.errorItems.length?String(p.errorItems.length):'Нет',p.errorItems.length?'danger':'success',p.errorItems.length?'<button class="link" data-show-errors>Показать</button>':'за 14 дней'),
-    healthRow('ShieldLock','Отклонённые входы',sec?String(sec.deniedToday):'—',sec&&sec.deniedToday>=10?'attention':'neutral',sec?'сегодня · за 7 дней '+sec.denied7d:''),
+    healthRow('CommentDiscussion','Ждут ответа',String(p.support.filter(t=>t.status==='open').length),'attention'),
+    healthRow('Question','Вопросы с сайта',String(db.questions.filter(q=>!q.answered).length),'accent'),
     healthRow('Pulse','Активны за неделю',active+' из '+p.users.length,active/(p.users.length||1)>=.5?'success':'attention'),
     healthRow('People','Новые за 7 дней',String(created),created?'accent':'neutral')
   ]
-  return `<section class="box"><div class="box-head"><h2>${icon('Server')} Платформа</h2>${p.live?label('Живые данные','success'):label('Демо')}</div>${rows.join('')}</section>`
+  return `<section class="box"><div class="box-head"><h2>${icon('People')} Аудитория</h2>${p.live?label('Живые данные','success'):label('Демо')}</div>${rows.join('')}</section>`
 }
 function schoolsPanel(){
   const p=platformData()
@@ -4625,29 +4646,19 @@ function overview(){
   const heading=pageTitle('Обзор',iconButton('Inbox','Новая заявка','data-act="new-lead"','primary small'),urgent?label(urgent+' '+plural(urgent,'требует внимания','требуют внимания','требуют внимания'),'danger'):label('Всё спокойно','success'))
   const digestCard=`<section class="box digest"><div class="box-head"><h2>${icon('History')} Пока вас не было</h2>
       <div class="row"><small class="muted">${periodText(digestSince)}</small><button class="btn small" data-digest-read>${icon('Check')} Просмотрено</button></div></div>
-    <div class="digest-grid">${dig.map(d=>`<button class="digest-tile" data-tab="${d.tab}" ${d.errors?'data-show-errors':''} data-empty="${d.n?'false':'true'}">
+    <div class="digest-grid">${dig.map(d=>`<button class="digest-tile" data-tab="${d.tab}" data-empty="${d.n?'false':'true'}">
       <span class="metric-icon" data-tone="${d.n?d.tone:'default'}">${icon(d.icon)}</span><strong>${d.n}</strong><span>${d.title}</span>${d.hint?`<small>${d.hint}</small>`:''}</button>`).join('')}</div></section>`
   const attention=`<section class="box"><div class="box-head"><h2>${icon('Flame')} Требует внимания ${items.length?counter(items.length,urgent?'alert':''):''}</h2></div>
-    ${items.slice(0,5).map(x=>`<div class="compact-item attn" data-level="${x.level}"><button class="attn-main" ${x.errors?'data-show-errors ':''}${x.stage?`data-lead-stage="${x.stage}" `:''}${x.school?`data-school="${esc(x.school)}" `:''}data-tab="${x.tab}">
-      <span class="attn-icon" data-tone="${x.level}">${icon(x.icon)}</span><span class="attn-text"><strong>${esc(x.title)}</strong><small>${esc(x.detail)}</small></span></button>${x.admin?adminLink(x.admin,x.fix,'btn small attn-fix'):icon('ChevronRight')}</div>`).join('')+(items.length>5?`<div class="compact-item muted">и ещё ${items.length-5}</div>`:'')||blank('CheckCircle','Всё разобрано','Новых заявок, обращений и сбоев нет.')}</section>`
+    ${items.slice(0,5).map(x=>`<div class="compact-item attn" data-level="${x.level}"><button class="attn-main" ${x.stage?`data-lead-stage="${x.stage}" `:''}${x.school?`data-school="${esc(x.school)}" `:''}data-tab="${x.tab}">
+      <span class="attn-icon" data-tone="${x.level}">${icon(x.icon)}</span><span class="attn-text"><strong>${esc(x.title)}</strong><small>${esc(x.detail)}</small></span></button>${x.admin?adminLink(x.admin,x.fix,'btn small attn-fix'):icon('ChevronRight')}</div>`).join('')+(items.length>5?`<div class="compact-item muted">и ещё ${items.length-5}</div>`:'')||blank('CheckCircle','Всё разобрано','Нет новых заявок, обращений и вопросов.')}</section>`
   const open=db.tasks.filter(t=>!t.done)
   const plan=`<section class="box"><div class="box-head"><h2>${icon('Checklist')} Мой план ${counter(open.length)}</h2><div class="row"><button class="link" data-tab="tasks">Все задачи</button>${iconButton('Plus','Новая задача','data-act="new-task"','invisible small')}</div></div>
     ${open.slice(0,5).map(t=>`<div class="compact-item mini-task row"><input type="checkbox" data-toggle-task="${esc(t.id)}" aria-label="Готово · ${esc(t.title)}"><button class="record-title" data-edit-task="${esc(t.id)}">${esc(t.title)}</button><span class="end muted date">${esc(t.due)}</span></div>`).join('')||blank('CheckCircle','Открытых задач нет')}</section>`
-  return heading+digestCard+`<div class="repo-grid"><div class="home-content">${attention}${schoolsPanel()}${plan}</div><aside class="home-side overview-side">${platformHealth()}${funnelPanel()}</aside></div>`
-}
-function showServerErrors(){
-  const p=platformData(), dialog=$('dialog')
-  dialog.classList.remove('wide')
-  dialog.innerHTML=`<div class="dialog-head between"><h2 id="dialog-title">Ошибки сервера</h2>${iconButton('X','Закрыть','data-close')}</div>
-    <div class="form-body">${p.errorItems.map(e=>`<div class="error-line"><strong>${esc(e.where||'сервер')}</strong><span>${esc(e.message)}</span><small class="muted">${esc(new Date(e.t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small></div>`).join('')||'<p class="muted">Ошибок за последние 14 дней нет.</p>'}
-    <small class="muted">Очищать журнал ошибок нужно на сайте платформы.</small></div>
-    <div class="dialog-actions"><button class="btn" data-close>Закрыть</button></div>`
-  dialog.showModal()
+  return heading+digestCard+`<div class="repo-grid"><div class="home-content">${attention}${schoolsPanel()}${plan}</div><aside class="home-side overview-side">${audienceSummary()}${funnelPanel()}</aside></div>`
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
-  if('showErrors' in b.dataset){e.stopImmediatePropagation();return showServerErrors()}
   if('digestRead' in b.dataset){digestSince=Date.now();writeTime(DIGEST_KEY,digestSince);markSeen();return render()}
 },true)
 
@@ -4933,6 +4944,7 @@ function stageEvent(kind,id){
   render()
 }
 function render(){
+  if(platformSession.supportOnly)active='support'
   const main=$('main')
   const focus=document.activeElement
   // Сохраняем фокус после перерисовки содержимого формы или панели.
@@ -4961,6 +4973,7 @@ function render(){
     case 'agents':main.innerHTML=agentRender();break
     default:main.innerHTML=subnav([['campaigns','Кампании','Megaphone',db.campaigns.length],['content','Контент','File',db.posts.length],['channels','Каналы','Broadcast',db.channels.length]])+directory(active)
   }
+  if(platformSession.warnings?.length)main.insertAdjacentHTML('afterbegin',`<div class="flash" role="alert">Не удалось загрузить данные: ${esc(platformSession.warnings.join(', '))}. Обновите страницу.</div>`)
   document.body.dataset.section=active
   document.title=(lead?.name || question?.name || school?.name || sections.find(s=>s[0]===active)[1])+' · Ядро School'
   if(selector && !focus.isConnected){
@@ -5004,7 +5017,7 @@ function fromUrl(){
   if(tab==='settings')settingsTab=['platform','communications','channelAnalytics','agents','stages','appearance','profile','services','data'].includes(key)?key:'platform'
   if($('dialog').open)$('dialog').close()
   document.querySelector('.crm-search[open]')?.close()
-  route(sections.some(x=>x[0]===tab)?tab:'overview',tab==='leads'||tab==='schools'?key:'')
+  route(sections.some(x=>x[0]===tab)?tab:'overview',['leads','schools','questions'].includes(tab)?key:'')
 }
 window.addEventListener('popstate',fromUrl)
 function toggleTask(id){
