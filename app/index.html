@@ -31258,7 +31258,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
   const post=msg=>{try{if(native()){native().postMessage(msg);return true;}}catch(_){}return false;};
   const get=(k,f=null)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f;}catch(_){return f;}};
   const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
-  const S={uid:'',account:'',ready:{},loaded:false,server:false,available:false,busy:false,permission:'unknown',deviceToken:'',registered:false,enableRequested:false,registering:false,assessmentAt:0,assessmentBusy:false,saveTimer:0,version:0,widgetTimer:0,widgetSig:'',route:'',local:{showGrades:false,liveActivity:false},status:'Настройки загружаются',closing:false,initialClear:false,saveChain:Promise.resolve()};
+  const S={uid:'',account:'',ready:{},loaded:false,server:false,available:false,busy:false,permission:'unknown',deviceToken:'',registered:false,enableRequested:false,registering:false,assessmentAt:0,assessmentBusy:false,saveTimer:0,version:0,widgetTimer:0,widgetSig:'',lastWidgetAt:0,route:'',local:{showGrades:false,liveActivity:false},status:'Настройки загружаются',closing:false,initialClear:false,saveChain:Promise.resolve()};
   function user(){
     try{
       const u=window.__ydUser, m=ME_INFO;
@@ -31280,7 +31280,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
   const status=t=>{S.status=t;document.querySelectorAll('[data-yd-notify-status]').forEach(x=>{x.textContent=t;});};
   function clear(){
     clearTimeout(S.saveTimer);clearTimeout(S.widgetTimer);
-    S.ready={};S.uid='';S.account='';S.loaded=false;S.server=false;S.available=false;S.deviceToken='';S.registered=false;S.enableRequested=false;S.registering=false;S.assessmentAt=0;S.assessmentBusy=false;S.busy=false;window.__yadroRealTests=[];S.widgetSig='';S.permission='unknown';S.version++;
+    S.ready={};S.uid='';S.account='';S.loaded=false;S.server=false;S.available=false;S.deviceToken='';S.registered=false;S.enableRequested=false;S.registering=false;S.assessmentAt=0;S.assessmentBusy=false;S.busy=false;window.__yadroRealTests=[];S.widgetSig='';S.lastWidgetAt=0;S.permission='unknown';S.version++;
     S.local={showGrades:false,liveActivity:false};
     try{NT=normalPrefs({});}catch(_){}
     post({type:'clearSession'});
@@ -31314,7 +31314,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
       if(same(id)&&generation===S.version){
         S.loaded=true;S.busy=false;
         if(native())post({type:'getPushPermission'});
-        rerender();scheduleWidget();assessment();
+        post({type:'setForegroundPush',show:!!NT.ch.push&&!NT.ch.app});rerender();scheduleWidget();assessment();
         if(S.route){const route=S.route;S.route='';openRoute(route);}
       }
     }
@@ -31330,13 +31330,14 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
       const j=await pending;
       if(!same(id))return false;
       S.available=!!j.push_available;
-      status('Настройки сохранены');
+      post({type:'setForegroundPush',show:!!NT.ch.push&&!NT.ch.app});status('Настройки сохранены');
       return true;
     }catch(_){if(same(id))status('Настройки не синхронизированы. Повторите изменение.');return false;}
   }
   function changed(){
     const u=user();if(!u)return;
     put(keyOf(u,'prefs'),normalPrefs(NT));
+    post({type:'setForegroundPush',show:!!NT.ch.push&&!NT.ch.app});
     clearTimeout(S.saveTimer);S.saveTimer=setTimeout(save,400);
   }
   async function togglePush(on){
@@ -31378,9 +31379,25 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
       }
     }catch(_){}
   }
+  let pushRefreshAt={};
+  function refreshForPush(route,event=''){
+    const u=user();if(!u||!S.loaded||document.hidden)return;
+    const k=String(route);if(!['home','grades','homework','schedule','chats','chat','notifications'].includes(k))return;
+    if(Date.now()-(pushRefreshAt[k]||0)<4000)return;
+    pushRefreshAt[k]=Date.now();
+    try{
+      if(k==='grades'){const id=u.role==='parent'?parKid()?.id:u.role==='student'?u.id:null;if(id)gradesForMe(id);if(event==='abs'&&inApp('abs'))tgToast('Новая отметка об отсутствии');}
+      if(k==='homework'&&['student','parent'].includes(u.role))hwFeedPull();
+      if(k==='schedule'&&['student','parent'].includes(u.role)){const cls=u.role==='parent'?parKid()?.cls:u.cls;if(cls)schForStudent(cls);}
+      if(k==='chats'||k==='chat')rchPoll(true);
+      if(event==='test'){S.assessmentAt=0;assessment();}
+    }catch(_){}
+    scheduleWidget();
+  }
   async function nativeEvent(d){
     if(!d||typeof d!=='object')return;
-    if(d.type==='openRoute'){openRoute(d.route);return;}
+    if(d.type==='openRoute'){openRoute(d.route);refreshForPush(d.route,d.event||d.category);return;}
+    if(d.type==='pushReceived'){refreshForPush(d.route,d.event||d.category);return;}
     if(d.type==='nativeReady'){load();return;}
     if(d.type==='pushPermission'){
       S.permission=String(d.status||'unknown');if(S.permission==='denied')status('Уведомления запрещены в настройках iPhone');
@@ -31459,8 +31476,8 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
       const d=sourceData();if(!d)return;
       const snapshot=makeSnapshot(d);
       const sig=JSON.stringify({...snapshot,generatedAt:0});
-      if(sig===S.widgetSig)return;
-      S.widgetSig=sig;post({type:'widgetSnapshot',snapshot});
+      if(sig===S.widgetSig&&Date.now()-S.lastWidgetAt<30*60000)return;
+      S.widgetSig=sig;S.lastWidgetAt=Date.now();post({type:'widgetSnapshot',snapshot});
     },180);
   }
   const eventText={hw:'Новое домашнее задание',test:'Новая контрольная',sched:'Расписание изменилось',chat:'Новое сообщение'};
