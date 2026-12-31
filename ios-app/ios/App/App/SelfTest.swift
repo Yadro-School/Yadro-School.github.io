@@ -21,10 +21,11 @@ enum SelfTest {
             case .success(let value): out = value as? [String: Any] ?? ["error": "пустой ответ"]
             case .failure(let error): out = ["error": String(describing: error)]
             }
-            out["widgetLesson"] = ScheduleStore.load()?.days.first?.l.first?.s ?? ""
-            webView.evaluateJavaScript("window.webkit.messageHandlers.yadroWidget.postMessage('')") { _, _ in
+            out["widgetLesson"] = SchoolSnapshotStore.load()?.schedule.first?.subject ?? ""
+            out["widgetNoGrade"] = SchoolSnapshotStore.load()?.grades.isEmpty == true
+            webView.evaluateJavaScript("window.webkit.messageHandlers.yadroNative.postMessage({type:'clearSession'})") { _, _ in
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                    out["widgetCleared"] = ScheduleStore.load() == nil
+                    out["widgetCleared"] = SchoolSnapshotStore.load() == nil
                     let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("selftest.json")
                     if let data = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: file) }
                 }
@@ -46,7 +47,12 @@ enum SelfTest {
     await t('xlsx', async () => { await loadScript(LIBS.xlsx); return typeof XLSX.read; });
     await t('ocr', async () => { const c = document.createElement('canvas'); c.width = 700; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 700, 160); x.fillStyle = '#000'; x.font = '60px Arial'; x.fillText('Алгебра и физика', 30, 100); const b = await new Promise(r => c.toBlob(r)); return (await impOcrText(b)).trim(); });
     await t('pdfWorker', async () => { await loadScript(LIBS.pdf); const w = new Worker(LIBS.pdfWorker); return await new Promise((ok, no) => { w.onerror = e => no(new Error('воркер не запустился')); w.onmessage = () => ok(true); }); });
-    window.webkit.messageHandlers.yadroWidget.postMessage(JSON.stringify({ v: 1, who: '', days: [{ d: '2026-12-26', l: [{ n: 1, s: 'Алгебра', a: '08:30', b: '09:10', r: '214', t: '' }] }] }));
+    const now = Date.now(), demo = { subject:'Алгебра',start:now-600000,end:now+600000,room:'214' };
+    window.webkit.messageHandlers.yadroNative.postMessage({type:'widgetSnapshot',snapshot:{
+      schemaVersion:1,role:'student',generatedAt:now,currentLesson:demo,schedule:[demo],homework:[],tests:[],
+      grades:[{subject:'Алгебра',value:9,date:now}],changes:[],day:{totalLessons:1,completedLessons:0},
+      showGrades:false,liveActivity:false
+    }});
     await new Promise(r => setTimeout(r, 800));
     return out;
     """

@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1D0C0DE0000000000000401 /* SchoolSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0C0DE0000000000000400 /* SchoolSnapshot.swift */; };
+		A1D0C0DE0000000000000402 /* SchoolSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0C0DE0000000000000400 /* SchoolSnapshot.swift */; };
+		A1D0C0DE0000000000000404 /* BrandFonts in Resources */ = {isa = PBXBuildFile; fileRef = A1D0C0DE0000000000000403 /* BrandFonts */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -28,6 +31,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A1D0C0DE0000000000000400 /* SchoolSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolSnapshot.swift; sourceTree = "<group>"; };
+		A1D0C0DE0000000000000403 /* BrandFonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BrandFonts; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -140,6 +145,7 @@
 			isa = PBXGroup;
 			children = (
 				A1D0C0DE0000000000000101 /* Schedule.swift */,
+				A1D0C0DE0000000000000400 /* SchoolSnapshot.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -151,6 +157,7 @@
 				A1D0C0DE0000000000000102 /* WidgetViews.swift */,
 				A1D0C0DE0000000000000104 /* Info.plist */,
 				A1D0C0DE0000000000000105 /* YadroWidget.entitlements */,
+				A1D0C0DE0000000000000403 /* BrandFonts */,
 			);
 			path = YadroWidget;
 			sourceTree = "<group>";
@@ -257,6 +264,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1D0C0DE0000000000000404 /* BrandFonts in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -271,6 +279,7 @@
 				A1D0C0DE00000000000000A1 /* MainViewController.swift in Sources */,
 				A1D0C0DE00000000000000B1 /* PasskeyBridge.swift in Sources */,
 				A1D0C0DE0000000000000201 /* Schedule.swift in Sources */,
+				A1D0C0DE0000000000000401 /* SchoolSnapshot.swift in Sources */,
 				A1D0C0DE0000000000000206 /* SiteBundle.swift in Sources */,
 				A1D0C0DE0000000000000207 /* WidgetBridge.swift in Sources */,
 				A1D0C0DE0000000000000208 /* SelfTest.swift in Sources */,
@@ -282,6 +291,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1D0C0DE0000000000000202 /* Schedule.swift in Sources */,
+				A1D0C0DE0000000000000402 /* SchoolSnapshot.swift in Sources */,
 				A1D0C0DE0000000000000203 /* WidgetViews.swift in Sources */,
 				A1D0C0DE0000000000000204 /* YadroWidget.swift in Sources */,
 			);
@@ -432,6 +442,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				YADRO_APNS_ENVIRONMENT = development;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -455,6 +466,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				YADRO_APNS_ENVIRONMENT = production;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;

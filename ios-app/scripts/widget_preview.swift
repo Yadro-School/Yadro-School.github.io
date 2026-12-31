@@ -1,49 +1,74 @@
 import SwiftUI
 import AppKit
 
-/// Рисует виджеты в PNG на Mac без симулятора: вызывается из scripts/simulator_check.sh.
+/// Synthetic snapshots only. Run on macOS CI; no Apple credentials, no push/device requests.
 @main struct Preview {
     @MainActor static func main() throws {
         let out = URL(fileURLWithPath: CommandLine.arguments[1])
-        func l(_ n: Int, _ s: String, _ a: String, _ b: String, _ r: String, c: Int? = nil, x: Int? = nil) -> Schedule.Lesson {
-            return Schedule.Lesson(n: n, s: s, a: a, b: b, r: r, t: "", c: c, x: x)
-        }
-        let wed = Schedule.Day(d: "2027-01-13", l: [
-            l(1, "Литература", "08:30", "09:10", "201"), l(2, "Английский", "09:20", "10:00", "312"),
-            l(3, "Физкультура", "10:15", "10:55", "Спортзал"), l(4, "Алгебра", "11:10", "11:50", "214", c: 1),
-            l(5, "Доп. главы по математике", "12:00", "12:40", "205"), l(6, "Физика", "12:50", "13:30", "118", x: 1),
-            l(7, "Русский", "13:40", "14:20", "305")])
-        let thu = Schedule.Day(d: "2027-01-14", l: [l(1, "Химия", "08:30", "09:10", "110"), l(2, "История", "09:20", "10:00", "207")])
-        let one = Schedule(v: 1, who: "", days: [wed, thu]), kid = Schedule(v: 1, who: "Александр", days: [wed, thu])
-        func at(_ h: Int, _ m: Int) -> Date { return Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 13, hour: h, minute: m))! }
-        let cases: [(String, ScheduleMoment)] = [
-            ("urok", ScheduleMoment(one, at: at(9, 30))), ("peremena", ScheduleMoment(kid, at: at(10, 58))),
-            ("vecher", ScheduleMoment(kid, at: at(18, 0))), ("bez-vhoda", ScheduleMoment(nil, at: at(9, 30)))]
-        for (name, m) in cases {
-            for scheme in [ColorScheme.light, .dark] {
-                let view = HStack(alignment: .top, spacing: 16) {
-                    card(SmallView(moment: m), 158, 158, scheme)
-                    card(DayView(moment: m, rows: 4), 338, 158, scheme)
-                    card(DayView(moment: m, rows: 9), 338, 354, scheme)
-                    VStack(alignment: .leading, spacing: 10) {
-                        LineView(moment: m).font(.system(size: 15, weight: .semibold))
-                        LockView(moment: m).frame(width: 160, height: 72)
-                    }.foregroundColor(.white).padding(16).background(Color(red: 0.25, green: 0.3, blue: 0.4)).cornerRadius(20)
-                }
-                .padding(20).background(scheme == .dark ? Color.black : Color(white: 0.85)).environment(\.colorScheme, scheme)
-                let r = ImageRenderer(content: view); r.scale = 2
-                let png = NSBitmapImageRep(cgImage: r.cgImage!).representation(using: .png, properties: [:])!
-                try png.write(to: out.appendingPathComponent("vidzhet-\(name)-\(scheme == .dark ? "temnaya" : "svetlaya").png"))
-            }
-        }
-        precondition(ScheduleMoment(one, at: at(9, 30)).focus?.s == "Английский")
-        precondition(ScheduleMoment(one, at: at(12, 45)).focus?.s == "Русский", "отменённый урок не показываем")
-        precondition(ScheduleMoment(one, at: at(14, 20)).title == "Завтра")
-        precondition(ScheduleMoment(one, at: at(0, 1).addingTimeInterval(86400 * 5)).kind == .stale)
-        precondition(ScheduleMoment.changes(one, after: at(9, 30)).first == at(10, 0))
-    }
+        let now = Date()
+        let sample = SchoolSnapshot.sample(at: now)
+        let moment = SchoolMoment(sample, now: now)
+        precondition(moment.current?.subject == "Алгебра")
+        precondition(moment.next?.subject == "Русский язык")
+        precondition(moment.pendingHomework.count == 2 && moment.recentGrades.count == 2)
+        precondition(SchoolMoment(sample, now: now.addingTimeInterval(13 * 60)).current == nil)
+        precondition(SchoolMoment(sample, now: now.addingTimeInterval(13 * 60)).next?.subject == "Русский язык")
+        precondition(SchoolMoment(sample, now: now.addingTimeInterval(37 * 3600)).snapshot == nil)
+        precondition(SchoolMoment.dates(sample, after: now).contains(sample.currentLesson!.ends))
 
+        let ms = now.timeIntervalSince1970 * 1000
+        let lesson: [String: Any] = ["subject": "Алгебра", "start": ms - 600000, "end": ms + 600000, "teacher":"PRIVATE-TEACHER", "room":"214"]
+        var raw: [String: Any] = ["schemaVersion": 1, "role": "student", "generatedAt": ms, "schedule":[lesson],
+            "grades":[["subject":"Математика","date":ms,"value":9]], "showGrades":false,
+            "token":"PRIVATE-TOKEN", "name":"PRIVATE-STUDENT", "day":["totalLessons":1,"completedLessons":0]]
+        let sanitized = SchoolSnapshot.parse(raw, at: now)!
+        precondition(sanitized.grades.isEmpty)
+        let json = String(data: try JSONEncoder().encode(sanitized), encoding: .utf8)!
+        precondition(!json.contains("PRIVATE"))
+        precondition(sanitized.schedule.first?.subject == "Алгебра")
+        raw["showGrades"] = true
+        precondition(SchoolSnapshot.parse(raw, at: now)?.grades.first?.value == "9")
+        raw["role"] = "parent"; precondition(SchoolSnapshot.parse(raw, at: now) == nil)
+        raw["role"] = "student"; raw["generatedAt"] = ms - 37 * 3600 * 1000
+        precondition(SchoolSnapshot.parse(raw, at: now) == nil)
+        raw["generatedAt"] = ms; raw["schemaVersion"] = 2
+        precondition(SchoolSnapshot.parse(raw, at: now) == nil)
+
+        for scheme in [ColorScheme.light, .dark] {
+            let suffix = scheme == .dark ? "temnaya" : "svetlaya"
+            let cards = VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 16) {
+                    card(SchoolCard(moment: moment, mode: .schedule, small: true), 158, 158, scheme)
+                    card(SchoolCard(moment: moment, mode: .current), 338, 158, scheme)
+                    card(SchoolCard(moment: moment, mode: .schedule), 338, 158, scheme)
+                }
+                HStack(alignment: .top, spacing: 16) {
+                    card(SchoolCard(moment: moment, mode: .homework), 338, 158, scheme)
+                    card(SchoolCard(moment: moment, mode: .tests), 338, 158, scheme)
+                }
+                HStack(alignment: .top, spacing: 16) {
+                    card(SchoolCard(moment: moment, mode: .grades), 338, 158, scheme)
+                    card(SchoolCard(moment: moment, mode: .changes), 338, 158, scheme)
+                }
+                HStack(alignment: .top, spacing: 16) {
+                    card(SchoolCard(moment: moment, mode: .day, large: true), 338, 354, scheme)
+                    VStack(spacing: 16) {
+                        card(SchoolCard(moment: moment, mode: .homework, small: true), 158, 158, scheme)
+                        card(SchoolCard(moment: SchoolMoment(nil, now: now), mode: .schedule, small: true), 158, 158, scheme)
+                        SchoolLockView(moment: moment, mode: .schedule, style: .rectangular).frame(width: 160, height: 72)
+                        SchoolLockView(moment: moment, mode: .homework, style: .circular).frame(width: 72, height: 72)
+                    }
+                }
+            }.padding(20).background(scheme == .dark ? Color.black : Color(white: 0.94)).environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: cards); renderer.scale = 2
+            guard let cg = renderer.cgImage, let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) else {
+                fatalError("Не удалось отрисовать виджеты")
+            }
+            try png.write(to: out.appendingPathComponent("vidzhety-" + suffix + ".png"))
+        }
+        print("Проверены временные границы, действия после выхода, скрытые оценки, schemaVersion и отсутствие полей имени/токена в снимке.")
+    }
     static func card<V: View>(_ v: V, _ w: CGFloat, _ h: CGFloat, _ s: ColorScheme) -> some View {
-        return v.padding(16).frame(width: w, height: h).background(WidgetPalette(s).paper).cornerRadius(22)
+        v.padding(15).frame(width: w, height: h).background(WidgetPalette(s).paper).cornerRadius(22)
     }
 }

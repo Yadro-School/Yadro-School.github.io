@@ -1,70 +1,76 @@
-/* Приложение «Ядро»: расписание для виджета iPhone.
-   Берём уроки на три недели вперёд ровно теми же функциями, что рисуют экран «Расписание», и отдаём приложению
-   (WidgetBridge.swift, канал yadroWidget). Сами оценки и домашка в виджет не уходят. Вышли из аккаунта — виджет пустеет. */
+/* Legacy bundled site compatibility only. The new site owns the versioned snapshot contract and notification choices.
+   No pupil/teacher names, roles other than student, or credentials are sent here. */
 (function () {
-  var h; try { h = window.webkit.messageHandlers.yadroWidget; } catch (e) {}
+  if (window.yadroNativeIntegration === true) return;
+  var h;
+  try { h = window.webkit.messageHandlers.yadroNative; } catch (_) {}
   if (!h) return;
-  var DAYS = 21, last = "", ready = false;
-  function send(o) { var s = o ? JSON.stringify(o) : ""; if (s === last) return; last = s; h.postMessage(s); }
-  function signed() { try { return !!localStorage.getItem("yadro-token"); } catch (e) { return true; } }
-  if (!signed()) { last = "?"; send(null); }
-
-  /* настоящее расписание класса пришло с сервера: до этого на странице может быть пример или пусто */
+  var DAYS = 21, ready = false, previous = "", lastAt = 0, cleared = false;
+  function send(type, extra) { try { h.postMessage(Object.assign({type: type}, extra || {})); } catch (_) {} }
+  function signed() { try { return !!localStorage.getItem("yadro-token"); } catch (_) { return false; } }
+  function ownStudent() {
+    try { return signed() && ME_ROLE === "student" && !VA.role && !stfOn(); }
+    catch (_) { return false; }
+  }
+  function clear() {
+    if (!cleared) { cleared = true; ready = false; previous = ""; send("clearSession"); }
+  }
+  function time(day, raw) {
+    var m = /^\s*(\d{1,2})[:.](\d{2})/.exec(raw || "");
+    if (!m) return 0;
+    var d = new Date(day); d.setHours(+m[1], +m[2], 0, 0); return d.getTime();
+  }
+  function snapshot() {
+    var now = Date.now(), all = [], today = [], tomorrow = [], d0 = sod(new Date());
+    for (var i = 0; i < DAYS; i++) {
+      var d = addDays(d0, i);
+      if (holidayOf(d)) continue;
+      var L = lessonsFor(d).filter(function (x) { return !x.off; }).map(function (x) {
+        return {subject: String(x.sub.name || ""), start: time(d, x.time[0]), end: time(d, x.time[1]), room: roomShort(x.room) || ""};
+      }).filter(function (x) { return x.subject && x.start && x.end > x.start; });
+      if (i === 0) today = L;
+      if (i === 1) tomorrow = L;
+      all = all.concat(L);
+    }
+    all.sort(function (a,b) { return a.start - b.start; });
+    return {schemaVersion: 1, role: "student",
+      currentLesson: all.find(function (x) { return x.start <= now && now < x.end; }) || null,
+      nextLesson: all.find(function (x) { return x.start > now; }) || null,
+      schedule: all, homework: [], tests: [], grades: [], changes: [], showGrades: false, liveActivity: false,
+      day: {totalLessons: today.length, completedLessons: today.filter(function(x){return x.end <= now;}).length,
+        end: today.length ? today[today.length-1].end : null, tomorrowFirst: tomorrow[0] || null}};
+  }
+  function tick() {
+    if (!ownStudent()) { clear(); return; }
+    cleared = false;
+    if (!ready) return;
+    try {
+      var data = snapshot(), sig = JSON.stringify(data), now = Date.now();
+      if (sig === previous && now - lastAt < 15 * 60 * 1000) return;
+      previous = sig; lastAt = now; data.generatedAt = now;
+      send("widgetSnapshot", {snapshot:data});
+    } catch (_) {}
+  }
   var orig = window.schForStudent;
   if (typeof orig === "function") window.schForStudent = async function () {
     ready = false;
-    var r = await orig.apply(this, arguments);
-    ready = Object.keys(DATA.timetable || {}).length > 0 || Object.keys(DATA.weeks || {}).length > 0;
-    setTimeout(tick, 50);
-    return r;
+    var result = await orig.apply(this, arguments);
+    if (ownStudent()) ready = Object.keys(DATA.timetable || {}).length > 0 || Object.keys(DATA.weeks || {}).length > 0;
+    setTimeout(tick, 50); return result;
   };
-  /* данные успели загрузиться раньше, чем браузер дочитал страницу до этого места: спрашиваем ещё раз */
-  try { if (SCH_LIVE) window.schForStudent(SCH_LIVE[0], SCH_LIVE[1]); } catch (e) {}
-
-  function two(n) { return (n < 10 ? "0" : "") + n; }
-  function time(t) { var m = /^\s*(\d{1,2})[:.](\d{2})/.exec(t || ""); return m ? two(+m[1]) + ":" + m[2] : ""; }
-  function short(n) { try { return subjShort(n); } catch (e) { return n; } }
-
-  function snapshot() {
-    if (VA.role) return null;                       // «Смотреть как»: чужое расписание в виджет не ставим
-    var staff = stfOn(), own = staff && stfRole() === "teacher";
-    if (staff && (!own || T5X.loading())) return null;
-    if (own) T5X.load(); else if (!ready) return null;
-    var days = [], any = 0, d0 = sod(new Date());
-    for (var i = 0; i < DAYS; i++) {
-      var d = addDays(d0, i), hol = holidayOf(d), L = [];
-      if (own) L = T5X.day(d).filter(function (x) { return !x.win; }).map(function (x) {
-        var r = T5X.range(x.t); return { n: x.num, s: short(x.name), a: time(r[0]), b: time(r[1]), r: x.room || "", t: x.cls || "" }; });
-      else if (!hol) L = lessonsFor(d).map(function (x) {
-        var o = { n: +x.num || 0, s: short(x.sub.name), a: time(x.time[0]), b: time(x.time[1]), r: roomShort(x.room), t: x.teacher || "" };
-        if (x.off) o.x = 1; else if (x.ch) o.c = 1;
-        return o; });
-      any += L.length;
-      var day = { d: isoDate(d), l: L }; if (hol) day.h = hol.name || "Каникулы";
-      days.push(day);
-    }
-    var who = ME_ROLE === "parent" ? String(DATA.studentName || "") : "";
-    return { any: any, o: { v: 1, who: who, days: days } };
-  }
-
-  var had = "";
-  function tick() {
-    if (!signed()) { send(null); return; }
-    var s; try { s = snapshot(); } catch (e) { return; }
-    if (!s) return;
-    if (!s.any && had === s.o.who + "|1") return;    // связь пропала и уроки не загрузились: прежний виджет лучше пустого
-    if (s.any) had = s.o.who + "|1";
-    send(s.o);
-  }
-  setTimeout(tick, 4000); setInterval(function () { if (!document.hidden) tick(); }, 30000);
-  document.addEventListener("visibilitychange", tick);
-
-  /* нажали на виджет: открыть «Расписание», когда данные человека уже на экране */
-  window.yadroOpenTab = function (t) {
+  try { if (ownStudent() && SCH_LIVE && typeof orig === "function") window.schForStudent(SCH_LIVE[0], SCH_LIVE[1]); } catch (_) {}
+  window.addEventListener("yadro-native", function(e) {
+    if (!e.detail || e.detail.type !== "openRoute") return;
+    var route = {schedule:"schedule", homework:"homework", grades:"grades", home:"overview", notifications:"overview", chats:"chats"}[e.detail.route];
+    if (!route) return;
     var n = 0; (function go() {
-      var c = document.documentElement.classList;
-      if (c.contains("yd-boot") && n++ < 60) { setTimeout(go, 150); return; }
-      try { if (signed()) showTab(t, true); } catch (e) {}
+      if (document.documentElement.classList.contains("yd-boot") && n++ < 60) { setTimeout(go, 150); return; }
+      try { if (signed()) showTab(route, true); } catch (_) {}
     })();
-  };
+  });
+  // Clearing doesn't need network: do it on role/sign-in change even when no schedule refresh occurs.
+  setInterval(function(){ if (!ownStudent()) clear(); }, 750);
+  setTimeout(tick, 4000); setInterval(function(){if (!document.hidden) tick();}, 30000);
+  document.addEventListener("visibilitychange", tick);
+  send("ready");
 })();

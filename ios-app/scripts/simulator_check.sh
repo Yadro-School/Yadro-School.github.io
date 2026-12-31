@@ -6,7 +6,7 @@ OUT="${OUT:-$PWD/check}"; mkdir -p "$OUT"
 APP_ID=ru.yadroed.app
 DD="${RUNNER_TEMP:-/tmp}/yadro-dd"
 
-swiftc -parse-as-library -o "$OUT/preview" ios-app/ios/App/Shared/Schedule.swift \
+swiftc -parse-as-library -o "$OUT/preview" ios-app/ios/App/Shared/SchoolSnapshot.swift \
   ios-app/ios/App/YadroWidget/WidgetViews.swift ios-app/scripts/widget_preview.swift
 "$OUT/preview" "$OUT"; rm "$OUT/preview"
 
@@ -40,7 +40,7 @@ a, b = (json.load(open(p)) for p in sys.argv[1:])
 bad = []
 for r in (a, b):
     want = {"href": "https://yadro-ed.ru/app/", "secure": 1, "login": 1, "fonts": 1, "site": "недоступен", "api": "object", "qr": 1,
-            "xlsx": "function", "pdfWorker": 1, "widgetLesson": "Алгебра", "widgetCleared": 1, "passkey": 1}
+            "xlsx": "function", "pdfWorker": 1, "widgetLesson": "Алгебра", "widgetCleared": 1, "widgetNoGrade": 1, "passkey": 1}
     bad += [f"{k}: {r.get(k)!r}" for k, v in want.items() if r.get(k) != v]
     if "физика" not in str(r.get("ocr")): bad.append(f"ocr: {r.get('ocr')!r}")
 if b.get("runs") != a.get("runs", 0) + 1: bad.append("память страницы не пережила перезапуск")

@@ -1,13 +1,14 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 @UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
 
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        UNUserNotificationCenter.current().delegate = self
         return true
     }
 
@@ -34,10 +35,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        // Нажатие на виджет: yadro://schedule.
+        // Нажатие на виджет: только заранее определённые разделы.
         if url.scheme == "yadro", let tab = url.host {
-            (window?.rootViewController as? MainViewController)?.open(tab: tab)
-            return true
+            return WidgetBridge.open(route: tab)
         }
         // Called when the app was launched with a url. Feel free to add additional processing here,
         // but if you want the App API to support tracking app url opens, make sure to keep this call
@@ -51,4 +51,31 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+    // APNs token callbacks are intentionally in memory only. Website registers the token after a signed-in opt-in.
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        WidgetBridge.registered(deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        WidgetBridge.registrationFailed()
+    }
+
+    // Refresh the foreground UI; only opt-in to a banner when its in-app channel is disabled.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        let payload = notification.request.content.userInfo
+        let route = payload["route"] as? String
+        let category = payload["event"] as? String ?? payload["category"] as? String
+        DispatchQueue.main.async {
+            completionHandler(WidgetBridge.foregroundReceived(route: route, category: category))
+        }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        if let route = response.notification.request.content.userInfo["route"] as? String {
+            DispatchQueue.main.async { _ = WidgetBridge.open(route: route) }
+        }
+        completionHandler()
+    }
 }
