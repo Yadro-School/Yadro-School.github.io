@@ -6056,7 +6056,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   var pkOk = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
 
   /* ---------- вход ---------- */
-  function logout(){ try { localStorage.removeItem(TK); } catch(e) {} location.reload(); }
+  async function logout(){ try { if(window.yadroNotifyPrefs) await window.yadroNotifyPrefs.beforeLogout(); } catch(e) {} try { localStorage.removeItem(TK); } catch(e) {} location.reload(); }
   window.yadroLogout = logout;
   window.yadroSec = function(){ return call("sec_stats"); };
   window.yadroTg = function(a, b){ return /^(tg_|ag_|hw_|hwf_|site_|err_)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
@@ -6065,7 +6065,7 @@ a.tgm-md:hover{background:var(--pen-soft);transform:translateY(-1px)}.tgm-md:act
   window.yadroAi = function(payload, signal){ return fetch(AI_URL, { signal: signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, payload || {}, { t: tok || undefined, p: S41.pass || undefined })) }); };
   window.yadroSecClear = function(what){ return call("sec_clear", { what: what }); };
   window.yadroIcs = API + "?ics=";
-  window.yadroApi = function(a, b){ return /^(ktp_(get|save|mark|del|list)$|load_(get|set)$|day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save|delete|move)$|class_(list|add|row|delete)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|reg_mail$|user_card$|support_(list|close|reply|delete|send)$|sa_(get|set|draft|test)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
+  window.yadroApi = function(a, b){ return /^(push_(register|unregister)$|notify_prefs_(get|set)$|assessment_feed$|ktp_(get|save|mark|del|list)$|load_(get|set)$|day_feed$|hw_done$|data_(export|import)$|esia_unbind$|plan_(me|set|list)$|ai_permit$|an_(topics|year)$|report_q$|rev_plan$|fam_(code|join|leave)$|fcal_(get|add|del)$|ics_(make|off)$|jlink_(get|set)$|grade_log$|grades_check$|erase_(request|list|decide)$|org_(list|save|delete|move)$|class_(list|add|row|delete)$|invite_|users_list$|user_set$|user_delete$|user_email_unbind$|user_email_set$|reg_link_make$|reg_list$|reg_avatar$|reg_decide$|reg_mail$|user_card$|support_(list|close|reply|delete|send)$|sa_(get|set|draft|test)$|avatar_get$|sec_block_ip$|sec_revoke_all$|chat_(poll|get|send|edit|people|new)$)/.test(a) ? call(a, b) : Promise.reject(new Error("Нельзя")); };
   /* способы входа своего аккаунта (вкладка «Настройки» → «Вход и безопасность») */
   window.yadroAuth = {
     methods: function(){ return call("auth_methods"); },
@@ -7544,7 +7544,7 @@ try { doneMap = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch(e) {
 const isDone = h => (h.id in doneMap) ? !!doneMap[h.id] : !!h.done;
 const hwdIco = on => on ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.5 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>';
 const isLate = h => !isDone(h) && diff(h.dueD) < 0;
-function setDone(id, v){ doneMap[id] = v; try { if(ME_ROLE === "student" && !VA.role && /^jh/.test(id) && window.yadroApi){ setDone.q = Object.assign(setDone.q || {}, { [id]: !!v }); clearTimeout(setDone.s); setDone.s = setTimeout(hwDoneSend, 700); } } catch(e) {} try { localStorage.setItem(LS, JSON.stringify(doneMap)); } catch(e) {} try { clearTimeout(setDone.t); setDone.t = setTimeout(() => remindPush(), 3000); } catch(e) {} }
+function setDone(id, v){ doneMap[id] = v; try { if(ME_ROLE === "student" && !VA.role && /^jh/.test(id) && window.yadroApi){ setDone.q = Object.assign(setDone.q || {}, { [id]: !!v }); clearTimeout(setDone.s); setDone.s = setTimeout(hwDoneSend, 700); } } catch(e) {} try { localStorage.setItem(LS, JSON.stringify(doneMap)); } catch(e) {} try { clearTimeout(setDone.t); setDone.t = setTimeout(() => remindPush(), 3000); } catch(e) {} try { window.yadroNotifyPrefs?.refresh(); } catch(e) {} }
 function hwRank(a, b){
   const la = isLate(a), lb = isLate(b);
   if(la !== lb) return la ? -1 : 1;
@@ -9807,7 +9807,7 @@ async function rchPoll(force){
   if(!rchLive() || RCH.busy) return; if(!force && document.hidden) return; RCH.busy = true;
   try {
     const j = await rchApi("chat_poll", {}); const was = RCH.on, sig = JSON.stringify(RCH.chats.map(c => [c.id, c.v, c.unread]));
-    RCH.on = !j.off; RCH.me = j.me || RCH.me; RCH.write = j.write !== false; RCH.dm = j.dm !== false; RCH.chats = j.chats || [];
+    RCH.on = !j.off; RCH.me = j.me || RCH.me; RCH.write = j.write !== false; RCH.dm = j.dm !== false; RCH.chats = j.chats || []; window.yadroNotifyPrefs?.mark("chats");
     if(!was && RCH.on){ if(String(CHAT.open).startsWith("s:") === false && !["ai", "bot"].includes(CHAT.open)) CHAT.open = RCH.chats[0] ? "s:" + RCH.chats[0].id : "ai"; rchPaint(); }
     const cur = String(CHAT.open || ""); let changed = sig !== JSON.stringify(RCH.chats.map(c => [c.id, c.v, c.unread]));
     if(cur.startsWith("s:")){ const c = RCH.chats.find(x => "s:" + x.id === cur); if(c && RCH.lv[cur] !== c.v && CHAT.view === "chat") { await rchLoad(cur); changed = false; } }
@@ -11896,7 +11896,7 @@ function hwFeedPull(){
   window.yadroTg("hw_feed", (() => { try { const k = ME_ROLE === "parent" ? parKid() : null; return k && k.cls ? { cls: k.cls, child: k.id } : {}; } catch(_) { return {}; } })()).then(j => {
     if(!j || !Array.isArray(j.items)) return; hwDoneMerge(j);
     HW.length = 0; j.items.forEach(h => { try { HW.push({ ...h, files: Array.isArray(h.files) ? h.files : [], dueD: dd(h.due), givenD: dd(h.given) }); } catch(_) {} });
-    try { renderAll(); } catch(_) {}
+    try { window.yadroNotifyPrefs?.mark("hw"); renderAll(); } catch(_) {}
   }).catch(() => {});
 }
 function hwFeedStart(){ if(HWF.on) return; HWF.on = true; hwFeedPull(); }
@@ -11937,7 +11937,7 @@ async function gradesForMe(uid){
   try {
     const snap = await DB.collection("grades/" + uid).get(); const out = {};
     const sig = JSON.stringify(snap.docs.map(d => [d.id, d.data()])); GN.at = Date.now();
-    if(sig === GN.sig) return;                       // ничего не изменилось: не перерисовываем страницу
+    if(sig === GN.sig){ window.yadroNotifyPrefs?.mark("grades",uid); return; } // ничего не изменилось: не перерисовываем страницу
     GN.sig = sig;
     snap.docs.forEach(d => { const x = d.data(), G = gDoc(x); if(!G) return; const subj = String(x.key).split("|")[0];
       (out[subj] = out[subj] || []);
@@ -11947,7 +11947,7 @@ async function gradesForMe(uid){
     Object.keys(DATA.subjects).forEach(id => { ALLG[id] = (out[id] || []).sort((a, b) => a.date - b.date); });
     STATS.length = 0; try { statsFor(CUR).forEach(x => STATS.push(x)); } catch(_) {}
     try { Object.keys(ST).forEach(k => { delete ST[k]; }); STATS.forEach(x => { ST[x.id] = x; }); } catch(_) {}
-    try { gnCheck(uid); } catch(_) {}
+    try { gnCheck(uid); window.yadroNotifyPrefs?.mark("grades",uid); } catch(_) {}
     try { renderAll(); } catch(e) {}
   } catch(e) {}
 }
@@ -12041,7 +12041,7 @@ function gnKeys(){
   return out;
 }
 function gnStart(uid){
-  if(GN.uid === uid) return; GN.uid = uid;
+  if(GN.uid === uid) return; GN.uid = uid; GN.sig = ""; GN.at = 0;
   try { GN.fresh = JSON.parse(localStorage.getItem("yadro-gn-f-" + uid) || "[]").filter(x => Date.now() - x.t < 3 * 864e5); } catch(e) { GN.fresh = []; }
   clearInterval(GN.timer); GN.timer = setInterval(() => { if(!document.hidden) gradesForMe(GN.uid); }, 120000);
   if(!GN.vis){ GN.vis = true; document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - GN.at > 30000) gradesForMe(GN.uid); }); }   // сборка 675: у родителя ребёнок переключается — смотрим всегда текущего
@@ -12057,9 +12057,10 @@ function gnCheck(uid){
   add.forEach(x => GN.fresh.push({ key: x.key, t: Date.now() }));
   GN.fresh = GN.fresh.slice(-30); try { localStorage.setItem("yadro-gn-f-" + uid, JSON.stringify(GN.fresh)); } catch(e) {}
   const who = ME_ROLE === "parent" ? (DATA.studentName || "Ребёнок") + ": " : "";
-  const txt = add.slice(0, 3).map(x => subjName(x.sid) + " — " + dv(x.g.v)).join(", ") + (add.length > 3 ? " и ещё " + (add.length - 3) : "");
-  tgToast((add.length === 1 ? "Новая оценка. " : "Новые оценки. ") + who + txt);
-  if(gnPerm() === "granted" && document.hidden){ try { new Notification(add.length === 1 ? "Ядро: новая оценка" : "Ядро: новые оценки", { body: who + txt, icon: "icon-192.png", tag: "yadro-grade" }); } catch(e) {} }
+  const notify = add.filter(x => window.yadroNotifyPrefs?.inApp(x.g.v < 4 ? "low" : "grade") || (x.g.v < 4 && window.yadroNotifyPrefs?.inApp("grade")));
+  if(!notify.length || document.hidden) return; // фоновые push доставляются только сервером, без дублирования
+  const txt = notify.slice(0, 3).map(x => subjName(x.sid) + " — " + dv(x.g.v)).join(", ") + (notify.length > 3 ? " и ещё " + (notify.length - 3) : "");
+  tgToast((notify.length === 1 ? "Новая оценка. " : "Новые оценки. ") + who + txt);
   try { actLog("other", "Новые оценки: " + txt); } catch(e) {}
 }
 const gnLast = () => GN.at ? "Проверено в " + ag3hm(GN.at) + (GN.fresh.length ? " · новых за 3 дня: " + GN.fresh.length : "") : "Работает у ученика и родителя после входа";
@@ -12096,7 +12097,7 @@ function gnCardHtml(){
     return `<li class="gn-r${nw ? " nw" : ""}">${gradeChip(x.g)}<span class="gn-s"><b>${esc(subjName(x.sid))}</b><small>${esc([x.g.label, x.g.date.getDate() + " " + MS[x.g.date.getMonth()]].filter(Boolean).join(" · "))}</small></span>${nw ? `<em class="gn-new">новая</em>` : ""}${par
       ? `<button type="button" class="gn-like${liked ? " on" : ""}" data-gn-like="${esc(x.key)}" aria-pressed="${liked}" aria-label="${liked ? "Убрать ♥" : "Поставить ♥"}" data-tip="${liked ? "Вы отметили" : "Похвалить"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`
       : liked ? `<span class="gn-like on" data-tip="Родитель отметил"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>` : ""}</li>`; };
-  const perm = gnPerm() === "default" && ME_ROLE ? `<button type="button" class="link" data-gn-perm>Уведомлять</button>` : `<button class="link" data-go="grades">Все</button>`;
+  const perm = `<button class="link" data-go="grades">Все</button>`;
   return `<section class="panel ovc-p gn"><div class="panel-head"><h2>${par ? "Оценки за неделю" : "Новые оценки"}</h2>${perm}</div>${L.length ? `<p class="gn-sum">${L.length} ${plural(L.length, ["оценка", "оценки", "оценок"])} за 7 дней · средний ${daL(vals)}${GN.fresh.length ? ` · новых ${fr.size}` : ""}</p>` : ""}
     ${L.length ? `<ul class="gn-l">${L.slice(0, 6).map(row).join("")}</ul>${L.length > 6 ? `<button class="link gn-more" data-go="grades">Ещё ${L.length - 6}</button>` : ""}` : `<p class="muted">За неделю оценок нет.</p>`}</section>`;
 }
@@ -12104,7 +12105,7 @@ let SCH_LIVE = null;
 async function schForStudent(cls, sheetOnly){
   if(!DB) return;
   if(!SCH_LIVE){ SCH_LIVE = [cls, sheetOnly]; setInterval(() => { if(!document.hidden) schForStudent(SCH_LIVE[0], SCH_LIVE[1]); }, 15 * 60000); }   // замены подтягиваются сами
-  try { const snap = await DB.doc(schKey(cls)).get(), d = snap.exists ? snap.data() : {}; if(sheetOnly && d.source !== "sheet") return; DATA.timetable = d.timetable || {}; DATA.weeks = Object.assign({}, d.weeks || {}); if(d.subjects){ Object.assign(DATA.subjects, d.subjects); Object.keys(d.subjects).forEach(id => { if(!ALLG[id]) ALLG[id] = []; }); } }
+  try { const snap = await DB.doc(schKey(cls)).get(), d = snap.exists ? snap.data() : {}; if(sheetOnly && d.source !== "sheet") return; DATA.timetable = d.timetable || {}; DATA.weeks = Object.assign({}, d.weeks || {}); if(d.subjects){ Object.assign(DATA.subjects, d.subjects); Object.keys(d.subjects).forEach(id => { if(!ALLG[id]) ALLG[id] = []; }); } window.yadroNotifyPrefs?.mark("schedule"); }
   catch(e) { DATA.timetable = {}; }
   try { renderAll(); } catch(e) {}
 }
@@ -14406,8 +14407,8 @@ document.addEventListener("click", e => {
 
 /* ===== Уведомления и данные ===== */
 const NT_DEF = { ev: { grade: 1, low: 1, hw: 1, test: 1, sched: 1, chat: 1, abs: 0, mod: 1 }, ch: { app: 1, push: 0, tg: 0, mail: 0 }, quiet: 1, qf: "21:00", qt: "07:00", digest: "off", sound: "soft" };
-let NT = JSON.parse(JSON.stringify(NT_DEF)); try { const v = JSON.parse(localStorage.getItem("bai-notif") || "null"); if(v) NT = { ...NT, ...v, ev: { ...NT.ev, ...(v.ev || {}) }, ch: { ...NT.ch, ...(v.ch || {}) } }; } catch(e) {}
-const ntSave = () => { try { localStorage.setItem("bai-notif", JSON.stringify(NT)); } catch(e) {} };
+let NT = JSON.parse(JSON.stringify(NT_DEF)); // Настройки загружаются отдельно для фактического аккаунта.
+const ntSave = () => { try { window.yadroNotifyPrefs?.changed(); } catch(e) {} };
 const NT_EV = [["grade", "Новая оценка", "Сразу, как только учитель поставил"], ["low", "Оценка ниже 4", "Отдельное, более заметное предупреждение"], ["hw", "Домашка и сроки", "Новое задание и напоминание за день"], ["test", "Контрольные", "За 3 дня и накануне"], ["sched", "Изменения в расписании", "Замены, отмены, перенос уроков"], ["chat", "Сообщения в чатах", "Упоминания и ответы вам"], ["abs", "Пропуски", "Когда в журнале отмечено «н»"], ["mod", "Решения модератора", "Предупреждения и рапорты"]];
 const NT_CH = [["app", "В платформе", "Колокольчик и значки на вкладках", 0], ["push", "Push на телефон", "Уведомление поверх экрана", 1], ["tg", "Telegram", "Сообщение от бота «Ядра»", 1], ["mail", "Почта", "Письмо со сводкой", 1]];
 const NT_DIG = { off: "Выключена", morning: "Каждое утро, 7:30", evening: "Каждый вечер, 19:00", week: "Раз в неделю, в пятницу" };
@@ -14420,7 +14421,7 @@ function ntHtml(acc, line, D){
   const dd = (key, names, cur, aria) => D(key, names, cur, aria);
   return [
     acc("nt-ev", "Что присылать", `Включено ${on} из ${NT_EV.length}`, NT_EV.map(([k, t, d]) => row(t, d, ntSw("ev." + k, NT.ev[k]))).join("")),
-    acc("nt-ch", "Куда присылать", NT.ch.app ? "В платформе" : "Никуда", NT_CH.map(([k, t, d, srv]) => row(t, d, ntSw("ch." + k, NT.ch[k] && !srv, srv), srv)).join("") + `<p class="set-hint">Push, Telegram и почта заработают, когда появится сервер платформы. Сейчас уведомления приходят внутри «Ядра».</p>`),
+    acc("nt-ch", "Куда присылать", NT.ch.app ? "В платформе" : "Никуда", NT_CH.map(([k, t, d, srv]) => row(t, d, ntSw("ch." + k, NT.ch[k] && !srv, srv), srv)).join("") + `<p class="set-hint">Push на iPhone настраиваются в профиле в разделе «Уведомления». Telegram и почтовая доставка пока не подключены.</p>`),
     acc("nt-q", "Тихие часы", NT.quiet ? `${NT.qf} – ${NT.qt}` : "Выключены",
       row("Не беспокоить ночью", "Уведомления придут утром одним списком", ntSw("quiet", NT.quiet)) + line("С", dd("ntqf", Object.fromEntries(NT_T1.map(t => [t, t])), NT.qf, "Начало тихих часов")) + line("До", dd("ntqt", Object.fromEntries(NT_T2.map(t => [t, t])), NT.qt, "Конец тихих часов"))),
     acc("nt-d", "Сводка и звук", `${NT_DIG[NT.digest]} · ${NT_SND[NT.sound]}`,
@@ -28184,7 +28185,7 @@ html[data-motion="off"] .pf3 .pf3-sw,html[data-motion="off"] .pf3 .pf3-sw::after
   }
 
   /* ---------- настройки ---------- */
-  const NTL = [["grade", "Новые оценки", "сразу, как поставил учитель"], ["hw", "Домашка", "новое задание и напоминание за день"], ["test", "Контрольные", "за 3 дня и накануне"], ["sched", "Замены в расписании", "отмены и переносы уроков"], ["chat", "Сообщения", "ответы вам и новые чаты"]];
+  const NTL = [["grade", "Новые оценки", "когда учитель выставил оценку"], ["low", "Низкие оценки", "отдельно: ниже 4 баллов"], ["hw", "Домашка", "новые задания и сроки"], ["test", "Контрольные", "назначенные работы и подготовка"], ["sched", "Замены в расписании", "отмены, переносы, изменения кабинетов"], ["chat", "Сообщения", "новые сообщения в чатах"], ["abs", "Пропуски", "новая отметка об отсутствии"]];
   const SEC = [["me", "Обо мне"], ["acc", "Аккаунт"], ["nt", "Уведомления"], ["view", "Вид"]];
   const ACC = [["orange", "#C25E3A", "Оранжевый"], ["rose", "#D0457A", "Розовый"], ["violet", "#7D58E0", "Фиолетовый"], ["blue", "#2F6BFF", "Синий"], ["green", "#16966A", "Зелёный"]];
   const LK = `<span class="pf3-lk">${I.lock}меняется через поддержку</span>`;
@@ -28235,6 +28236,7 @@ html[data-motion="off"] .pf3 .pf3-sw,html[data-motion="off"] .pf3 .pf3-sw::after
       </div><div class="pf3-col">
       ${isVA() ? "" : account()}
       <section class="pf3-c gr" id="pf3-s-nt"><div class="pf3-h" style="margin-bottom:4px"><h2>Уведомления</h2></div><div class="pf3-rs">${ntl.map(([k, t, s]) => line(t, s, sw("nt.ev." + k, NT.ev[k], t))).join("")}
+        ${window.yadroNotifyPrefs?.profileHtml() || ""}
         ${line("Не беспокоить ночью", "", `<span class="pf3-tm" style="flex:none" ${NT.quiet ? "" : "hidden"}>с <select class="pf3-in" id="pf3-q1" aria-label="Начало">${Q1.map(t => `<option ${t === NT.qf ? "selected" : ""}>${t}</option>`).join("")}</select> до <select class="pf3-in" id="pf3-q2" aria-label="Конец">${Q2.map(t => `<option ${t === NT.qt ? "selected" : ""}>${t}</option>`).join("")}</select></span>` + sw("nt.quiet", NT.quiet, "Не беспокоить ночью"), "stk")}</div></section>
       </div></div>`;
   }
@@ -31248,4 +31250,321 @@ html.pv4 .p4,html.pv4 #profile .pf3{padding-bottom:0}
 html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
 @media (prefers-reduced-motion:reduce){#bnav[data-tap] .bn-ic *{animation:none!important}}
 </style>
+<script id="yd-notify-widgets-v1">
+/* Ядро: нативные уведомления и виджеты. Без токенов/имён в снимке WidgetKit. */
+(function(root, factory){
+  const helpers=factory();
+  if(typeof module==='object'&&module.exports){module.exports=helpers;return;}
+  if(!root||!root.document)return;
+  root.YadroNotifyModel=helpers;root.yadroNativeIntegration=true;
+  const {clean,normalPrefs,allowed,makeSnapshot,newItems}=helpers;
+  const native=()=>window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.yadroNative;
+  const post=msg=>{try{if(native()){native().postMessage(msg);return true;}}catch(_){}return false;};
+  const get=(k,f=null)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f;}catch(_){return f;}};
+  const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+  const S={uid:'',account:'',ready:{},loaded:false,server:false,available:false,busy:false,permission:'unknown',deviceToken:'',registered:false,enableRequested:false,registering:false,assessmentAt:0,assessmentBusy:false,saveTimer:0,version:0,widgetTimer:0,widgetSig:'',route:'',local:{showGrades:false,liveActivity:false},status:'Настройки загружаются',closing:false};
+  function user(){
+    try{
+      const u=window.__ydUser, m=ME_INFO;
+      if(!u||!m||!m.id||String(u.id)!==String(m.id)||!localStorage.getItem('yadro-token'))return null;
+      if(typeof VA!=='undefined'&&VA.role)return null;
+      return m;
+    }catch(_){return null;}
+  }
+  const keyOf=(u,kind)=>'yd-notify-v2:'+String(u.id)+':'+kind;
+  const rerender=()=>{
+    try{
+      const p=window.__pf3;
+      if(p&&p.PF.view==='settings'&&state.tab==='profile'){
+        p.render();
+      }
+    }catch(_){}
+    try{if(state.tab==='settings')renderSettings(true);}catch(_){}
+  };
+  const status=t=>{S.status=t;document.querySelectorAll('[data-yd-notify-status]').forEach(x=>{x.textContent=t;});};
+  function clear(){
+    clearTimeout(S.saveTimer);clearTimeout(S.widgetTimer);
+    S.ready={};S.uid='';S.account='';S.loaded=false;S.server=false;S.available=false;S.deviceToken='';S.registered=false;S.enableRequested=false;S.registering=false;S.assessmentAt=0;S.assessmentBusy=false;S.busy=false;window.__yadroRealTests=[];S.widgetSig='';S.permission='unknown';S.version++;
+    S.local={showGrades:false,liveActivity:false};
+    try{NT=normalPrefs({});}catch(_){}
+    post({type:'clearSession'});
+  }
+  function same(id){const u=user();return !!u&&String(u.id)===id&&S.uid===id&&!S.closing;}
+  async function load(){
+    const u=user();
+    if(!u){try{if(typeof VA!=='undefined'&&VA.role&&window.__ydUser&&String(window.__ydUser.id)===S.uid)return;}catch(_){}if(S.uid)clear();return;}
+    const id=String(u.id);
+    if(S.uid===id&&S.loaded){assessment();return;}
+    if(S.uid===id&&S.busy)return;
+    if(S.uid&&S.uid!==id)clear();
+    if(S.closing)return;
+    const generation=++S.version;
+    S.uid=id;S.busy=true;S.loaded=false;S.server=false;S.available=false;
+    S.local={showGrades:false,liveActivity:false,...get(keyOf(u,'widgets'),{})};
+    NT=normalPrefs(get(keyOf(u,'prefs'),{}));
+    status('Загрузка настроек…');
+    try{
+      const j=await window.yadroApi('notify_prefs_get',{});
+      if(!same(id)||generation!==S.version)return;
+      S.server=true;S.available=!!j.push_available;
+      NT=normalPrefs(j.prefs);
+      put(keyOf(u,'prefs'),NT);
+      status(S.available?'Настройки синхронизированы':'Push пока недоступен на сервере');
+    }catch(_){
+      if(!same(id)||generation!==S.version)return;
+      S.server=false;S.available=false;NT.ch.push=0;
+      status('Нет связи с настройками сервера. В приложении действует локальный выбор.');
+    }finally{
+      if(same(id)&&generation===S.version){
+        S.loaded=true;S.busy=false;
+        if(native())post({type:'getPushPermission'});
+        rerender();scheduleWidget();assessment();
+        if(S.route){const route=S.route;S.route='';openRoute(route);}
+      }
+    }
+  }
+  async function save(){
+    const u=user();if(!u||!same(String(u.id)))return false;
+    const id=String(u.id), cfg=normalPrefs(NT);
+    put(keyOf(u,'prefs'),cfg);
+    if(!S.server){status('Сохранено только на этом устройстве');return false;}
+    status('Сохраняем настройки…');
+    try{
+      const j=await window.yadroApi('notify_prefs_set',{prefs:cfg});
+      if(!same(id))return false;
+      S.available=!!j.push_available;
+      status('Настройки сохранены');
+      return true;
+    }catch(_){if(same(id))status('Настройки не синхронизированы. Повторите изменение.');return false;}
+  }
+  function changed(){
+    const u=user();if(!u)return;
+    put(keyOf(u,'prefs'),normalPrefs(NT));
+    clearTimeout(S.saveTimer);S.saveTimer=setTimeout(save,400);
+  }
+  async function togglePush(on){
+    if(!S.loaded||!S.server||!S.available||!native()){
+      status('Push недоступен: нужен поддерживаемый iPhone и активная серверная доставка.');
+      rerender();return;
+    }
+    const id=S.uid;
+    if(on){
+      S.enableRequested=true;S.registering=true;
+      status('Разрешите уведомления в системном окне iPhone');
+      post({type:'requestPushPermission'});
+      return;
+    }
+    NT.ch.push=0;S.enableRequested=false;S.registered=false;S.registering=false;
+    await save();
+    if(!same(id))return;
+    const token=S.deviceToken;S.deviceToken='';
+    post({type:'disablePush'});
+    try{await window.yadroApi('push_unregister',token?{token}:{});}catch(_){}
+    status('Push отключены');rerender();
+  }
+  async function beforeLogout(){
+    if(S.closing){post({type:'clearSession'});return;}
+    S.closing=true;clearTimeout(S.saveTimer);
+    const token=S.deviceToken;S.deviceToken='';S.registered=false;
+    post({type:'clearSession'});
+    await Promise.race([window.yadroApi('push_unregister',token?{token}:{}).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1500))]);
+  }
+  function openRoute(route){
+    const map={home:'overview',schedule:'schedule',homework:'homework',grades:'grades',chats:'chats',chat:'chats',notifications:'profile'};
+    if(!Object.prototype.hasOwnProperty.call(map,route))return;
+    if(!user()){S.route=route;return;}
+    try{
+      showTab(map[route],true);
+      if(route==='notifications'&&window.__pf3){
+        window.__pf3.PF.view='settings';window.__pf3.render(true);
+        document.getElementById('pf3-s-nt')?.scrollIntoView();
+      }
+    }catch(_){}
+  }
+  async function nativeEvent(d){
+    if(!d||typeof d!=='object')return;
+    if(d.type==='openRoute'){openRoute(d.route);return;}
+    if(d.type==='nativeReady'){load();return;}
+    if(d.type==='pushPermission'){
+      S.permission=String(d.status||'unknown');
+      if(['denied','notDetermined'].includes(S.permission)&&S.enableRequested&&S.permission==='denied'){
+        S.enableRequested=false;S.registering=false;status('Уведомления запрещены в настройках iPhone');rerender();
+      }
+      if(NT.ch.push&&S.loaded&&S.available&&!S.registered&&!S.registering&&!S.enableRequested&&['granted','provisional','ephemeral'].includes(S.permission)){S.registering=true;post({type:'requestPushPermission'});}
+      return;
+    }
+    if(d.type==='pushDisabled'){
+      const token=String(d.token||'');if(token&&user()&&!S.closing)try{await window.yadroApi('push_unregister',{token});}catch(_){}
+      return;
+    }
+    if(d.type==='pushError'){S.registering=false;S.enableRequested=false;status('iPhone не смог зарегистрировать push');rerender();return;}
+    if(d.type!=='pushToken')return;
+    S.registering=false;
+    const token=String(d.token||'').trim().toLowerCase(), env=d.environment;
+    if(!/^[a-f0-9]{32,512}$/.test(token)||!['sandbox','production'].includes(env))return;
+    const id=S.uid;if(!same(id)||!S.server||!S.available||(!NT.ch.push&&!S.enableRequested))return;
+    if(S.registered&&S.deviceToken===token&&!S.enableRequested)return;
+    S.deviceToken=token;
+    try{
+      await window.yadroApi('push_register',{token,environment:env});
+      if(!same(id))return;
+      S.registered=true;
+      if(S.enableRequested){NT.ch.push=1;S.enableRequested=false;if(!await save()){NT.ch.push=0;S.registered=false;post({type:'disablePush'});status('Не удалось включить push. Повторите.');return;}}
+      status('Push на этом iPhone подключены');rerender();
+    }catch(_){if(same(id)){S.enableRequested=false;S.registered=false;status('Не удалось подключить этот iPhone');rerender();}}
+  }
+  function profileHtml(){
+    const real=user(), n=!!native(), push=!!NT.ch.push, dis=(!real||!S.loaded||!S.available||!n)?' disabled':'';
+    if(!real)return '<p class="pf3-note">Настройки уведомлений доступны после входа в собственный аккаунт.</p>';
+    const sw=(k,on,disabled='')=>'<label class="pf3-sw"><input type="checkbox" role="switch" data-yd-pref="'+k+'" '+(on?'checked':'')+disabled+' aria-label="'+k+'"></label>';
+    const ln=(t,d,x)=>'<div class="pf3-r"><span>'+t+'<small>'+d+'</small></span>'+x+'</div>';
+    let h=ln('Внутри Ядра','Всплывающие сообщения в дневнике',sw('app',!!NT.ch.app));
+    h+=ln('Push на iPhone',n?(S.available?'Системные уведомления, даже если приложение закрыто':'Ожидается активация сервера'):'Только в приложении iPhone',sw('push',push,dis));
+    h+=ln('Звук push','Системный звук', '<select class="pf3-in" data-yd-pref="sound" aria-label="Звук push"><option value="soft"'+(NT.sound!=='off'?' selected':'')+'>Включён</option><option value="off"'+(NT.sound==='off'?' selected':'')+'>Без звука</option></select>');
+    if(n&&real&&real.role==='student'){
+      h+='<div class="pf3-r"><span><b>Виджеты iPhone</b><small>Данные обновляются при входе и синхронизации, таймер урока — по расписанию.</small></span></div>';
+      h+=ln('Оценки на домашнем экране','Не показывать оценки на экране блокировки',sw('showGrades',!!S.local.showGrades));
+      h+=ln('Живой таймер урока','Live Activity на экране блокировки',sw('liveActivity',!!S.local.liveActivity));
+    }
+    h+='<p class="pf3-note" data-yd-notify-status role="status">'+clean(S.status,130).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p>';
+    return h;
+  }
+  document.addEventListener('change',e=>{
+    const el=e.target;if(!el||!el.dataset||!el.dataset.ydPref)return;
+    const k=el.dataset.ydPref,u=user();if(!u)return;
+    if(k==='app'){NT.ch.app=el.checked?1:0;changed();}
+    else if(k==='push'){togglePush(el.checked);}
+    else if(k==='sound'){NT.sound=el.value==='off'?'off':'soft';changed();}
+    else if(['showGrades','liveActivity'].includes(k)){
+      S.local[k]=!!el.checked;put(keyOf(u,'widgets'),S.local);S.widgetSig='';scheduleWidget();
+    }
+  });
+  const cleanId=(x)=>String(x||'').slice(0,100);
+  function sourceData(){
+    const u=user();
+    if(!u||u.role!=='student'||CN.isAdmin||!S.ready.schedule)return null;
+    const now=new Date(), days=[];
+    const day0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    for(let i=0;i<8;i++){
+      const d=new Date(day0);d.setDate(d.getDate()+i);
+      try{if(isSchoolDay(d))days.push(...lessonsFor(d).map(l=>({subject:l.sub.name,room:l.room,date:d,time:l.time,off:l.off,change:l.ch})));}catch(_){}
+    }
+    const homework=S.ready.hw?HW.map(h=>({id:cleanId(h.id),subject:subjName(h.s),text:h.text,due:+h.dueD,done:isDone(h)})):[];
+    const rawTests=(window.__yadroRealTests||[]).map(t=>({subject:subjName(t.s),due:t.due,text:t.title}));
+    const grades=S.ready.grades&&S.local.showGrades?gnKeys().map(x=>({subject:subjName(x.sid),value:x.g.v,date:+x.g.date,kind:x.g.label,latest:GN.fresh.some(z=>z.key===x.key)})):[];
+    return {now:+now,lessons:days,homework,tests:rawTests,grades,showGrades:!!S.local.showGrades,liveActivity:!!S.local.liveActivity};
+  }
+  function scheduleWidget(){
+    if(!native())return;
+    clearTimeout(S.widgetTimer);
+    S.widgetTimer=setTimeout(()=>{
+      if(!S.loaded||!user())return;
+      const d=sourceData();if(!d)return;
+      const snapshot=makeSnapshot(d);
+      const sig=JSON.stringify({...snapshot,generatedAt:0});
+      if(sig===S.widgetSig)return;
+      S.widgetSig=sig;post({type:'widgetSnapshot',snapshot});
+    },180);
+  }
+  const eventText={hw:'Новое домашнее задание',test:'Новая контрольная',sched:'Расписание изменилось',chat:'Новое сообщение'};
+  function inApp(type){try{return S.loaded&&!!user()&&allowed(NT,type,'app',new Date());}catch(_){return false;}}
+  function changeEvents(type,items){
+    const u=user();if(!u||!S.loaded||!Array.isArray(items))return;
+    const k=keyOf(u,'seen:'+type), prior=get(k,null);
+    put(k,items.map(x=>x.key).slice(0,180));
+    const found=newItems(prior,items);
+    if(inApp(type)&&found.length&&eventText[type])try{tgToast(eventText[type]+(found.length>1?' · '+found.length:''));}catch(_){}
+  }
+  async function assessment(){
+    const u=user();if(!u||!S.loaded||!['student','parent'].includes(u.role)||S.assessmentBusy||Date.now()-S.assessmentAt<15*60000||document.hidden)return;
+    const id=String(u.id);let child='';
+    try{if(u.role==='parent')child=String(parKid()?.id||'');}catch(_){}
+    S.assessmentAt=Date.now();S.assessmentBusy=true;
+    try{
+      const j=await window.yadroApi('assessment_feed',child?{child}:{});
+      if(!same(id))return;
+      const raw=(j.items||[]).flatMap(t=>{
+        const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t.date||''));
+        if(!m||!t.s||!['journal','homework'].includes(t.source))return [];
+        const date=new Date(+m[1],+m[2]-1,+m[3]);if(date.getFullYear()!=+m[1]||date.getMonth()!=+m[2]-1||date.getDate()!=+m[3])return [];
+        return [{id:clean(t.id,100),s:clean(t.s,80),due:+date,title:t.source==='journal'?'Контрольная работа':'Подготовиться к работе',source:t.source}];
+      });
+      window.__yadroRealTests=raw;
+      if(u.role==='student'){
+        TESTS.length=0;raw.filter(t=>t.source==='journal').forEach(t=>TESTS.push({id:t.id,s:t.s,d:new Date(t.due),type:t.title,topic:'Тема не указана',w:2}));
+        try{renderTests();renderOverview();renderSchedule();}catch(_){}
+        changeEvents('test',raw.map(t=>({key:t.id+'|'+t.due})));
+      }
+      scheduleWidget();
+    }catch(_){}finally{if(same(id))S.assessmentBusy=false;}
+  }
+  function mark(kind,uid=null){
+    const u=user();if(!u)return;
+    const id=String(u.id);
+    if(uid!=null&&String(uid)!==id&&u.role==='student')return;
+    if(S.uid!==id){load();} 
+    if(S.uid!==id)return;
+    S.ready[kind]=true;
+    if(kind==='hw'){
+      changeEvents('hw',HW.filter(h=>diff(h.dueD)>=0).slice(0,180).map(h=>({key:cleanId(h.id)+'|'+String(+h.dueD)})));
+      assessment();
+    }else if(kind==='schedule'&&u.role==='student'){
+      const d=sourceData();if(d)changeEvents('sched',d.lessons.filter(l=>l.change).map(l=>({key:String(+l.date)+'|'+l.subject+'|'+JSON.stringify(l.change).slice(0,200)})));
+    }else if(kind==='chats'){
+      const chats=RCH.chats||[];changeEvents('chat',chats.filter(c=>c.unread>0&&c.last&&c.last.by!==RCH.me).slice(0,150).map(c=>({key:String(c.id)+'|'+String(c.last.id||c.last.t||c.v)})));
+      // Native system delivery handles notifications while backgrounded; don't poll more often.
+    }
+    scheduleWidget();
+  }
+  window.yadroNotifyPrefs={changed,profileHtml,mark,inApp,beforeLogout,refresh:scheduleWidget};
+  window.addEventListener('yadro-native',e=>nativeEvent(e.detail));
+  window.addEventListener('visibilitychange',()=>{if(!document.hidden){load();scheduleWidget();}});
+  let lastRefresh=Date.now();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();scheduleWidget();const u=user();if(u&&['student','parent'].includes(u.role)&&Date.now()-lastRefresh>300000){lastRefresh=Date.now();try{hwFeedPull();}catch(_){}}}});
+  setInterval(()=>{load();if(!document.hidden)scheduleWidget();},30000);
+  setTimeout(load,0);setTimeout(load,1800);
+  post({type:'ready'});
+})(typeof window==='undefined'?null:window,function(){
+  'use strict';
+  const CATS=['grade','low','hw','test','sched','chat','abs','mod'];
+  const DEF={grade:1,low:1,hw:1,test:1,sched:1,chat:1,abs:0,mod:1};
+  const clean=(x,max=100)=>String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
+  const hh=x=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(x))?String(x):null;
+  function normalPrefs(raw={}){
+    raw=raw&&typeof raw==='object'?raw:{};let ev={},ch={app:1,push:0};
+    for(const k of CATS)ev[k]=typeof raw.ev?.[k]==='boolean'||[0,1].includes(raw.ev?.[k])?+!!raw.ev[k]:DEF[k];
+    for(const k of Object.keys(ch))if(typeof raw.ch?.[k]==='boolean'||[0,1].includes(raw.ch?.[k]))ch[k]=+!!raw.ch[k];
+    return {ev,ch,quiet:raw.quiet===0||raw.quiet===false?0:1,qf:hh(raw.qf)||'21:00',qt:hh(raw.qt)||'07:00',sound:['off','soft','bright'].includes(raw.sound)?raw.sound:'soft',digest:'off'};
+  }
+  const min=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+  function allowed(p,type,channel,date){
+    const n=normalPrefs(p);if(!n.ch[channel]||!n.ev[type])return false;
+    if(!n.quiet)return true;let h=0;
+    try{const u=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Yekaterinburg',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);h=min(u);}
+    catch(_){h=date.getHours()*60+date.getMinutes();}
+    const a=min(n.qf),b=min(n.qt);return a===b||!(a<b?(h>=a&&h<b):(h>=a||h<b));
+  }
+  const time=(d,t)=>{const a=/^(\d{1,2})[:.](\d{2})$/.exec(String(t||'').trim());if(!a||+a[1]>23||+a[2]>59)return NaN;const out=new Date(d);out.setHours(+a[1],+a[2],0,0);return +out;};
+  function makeSnapshot(data){
+    const now=Number(data.now)||Date.now();const d0=new Date(now);d0.setHours(0,0,0,0);const nextDay=new Date(d0);nextDay.setDate(nextDay.getDate()+1);
+    const day=+d0,next=+nextDay;
+    const lessons=(data.lessons||[]).flatMap(l=>{
+      const start=time(l.date,l.time?.[0]),end=time(l.date,l.time?.[1]),subject=clean(l.subject,64);
+      if(l.off||!subject||!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end-start>4*3600e3)return [];
+      return [{subject,start,end,room:clean(l.room,28)}];
+    }).sort((a,b)=>a.start-b.start);
+    const today=lessons.filter(l=>l.start>=day&&l.start<next),current=today.find(l=>l.start<=now&&now<l.end);
+    const future=lessons.filter(l=>l.start>now),tomorrow=lessons.find(l=>l.start>=next);
+    let homework=(data.homework||[]).filter(h=>Number.isFinite(h.due)&&h.due>=day-7*864e5&&h.due<=day+14*864e5).map(h=>({id:clean(h.id,80),subject:clean(h.subject,64),text:clean(h.text,180),due:+h.due,done:!!h.done})).filter(h=>h.id&&h.subject).sort((a,b)=>Number(a.done)-Number(b.done)||a.due-b.due).slice(0,24);
+    let tests=(data.tests||[]).filter(t=>Number.isFinite(t.due)&&t.due>=day&&t.due<=day+30*864e5).map(t=>({subject:clean(t.subject,64),due:+t.due,text:clean(t.text,120)})).filter(t=>t.subject).sort((a,b)=>a.due-b.due);
+    const testKeys=new Set();tests=tests.filter(x=>{const k=x.subject+'|'+x.due+'|'+x.text;if(testKeys.has(k))return false;testKeys.add(k);return true;}).slice(0,12);
+    const grades=data.showGrades?(data.grades||[]).filter(g=>Number.isFinite(g.date)&&g.date>=day-7*864e5&&g.date<=next&&Number.isFinite(g.value)&&g.value>=1&&g.value<=10).sort((a,b)=>Number(b.latest)-Number(a.latest)||b.date-a.date).slice(0,10).map(g=>({subject:clean(g.subject,64),value:g.value,date:g.date,kind:clean(g.kind,50)})):[];
+    const changes=(data.lessons||[]).filter(l=>l.change).map(l=>({subject:clean(l.subject,64),date:+new Date(l.date),text:l.off?'Урок отменён':'Изменение расписания'+(l.room?' · '+clean(l.room,28):'')})).filter(x=>x.subject&&Number.isFinite(x.date)&&x.date>=day).slice(0,12);
+    const completed=today.filter(l=>l.end<=now).length;
+    return {schemaVersion:1,generatedAt:now,role:'student',...(current?{currentLesson:current}:{}),...(future[0]?{nextLesson:future[0]}:{}),schedule:lessons.filter(l=>l.end>now).slice(0,26),homework,tests,grades,changes,day:{totalLessons:today.length,completedLessons:completed,...(today.length?{end:today[today.length-1].end}:{}),...(tomorrow?{tomorrowFirst:tomorrow}:{})},showGrades:!!data.showGrades,liveActivity:!!data.liveActivity};
+  }
+  function newItems(previous,items){if(!Array.isArray(previous))return [];const seen=new Set(previous);return items.filter(x=>x.key&&!seen.has(x.key));}
+  return {clean,normalPrefs,allowed,makeSnapshot,newItems};
+});
+</script>
 </body></html>
