@@ -21,6 +21,8 @@
 	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>YadroPushCapabilityEnabled</key>
+	<false/>
 	<key>YadroAPNsEnvironment</key>
 	<string>$(YADRO_APNS_ENVIRONMENT)</string>
 	<key>CFBundleDisplayName</key>

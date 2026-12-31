@@ -99,7 +99,10 @@ Workflow `.github/workflows/ios-testflight.yml` собирает приложе�
 2. Существующий виджет `ru.yadroed.schedule` остаётся доступен в старых размещениях. Новые конфигурации:
    расписание, текущий урок, домашка, контрольные, новые оценки, замены, «Мой день»; для экрана блокировки —
    только урок/таймер/число задач. Golos Text и Unbounded поставляются в расширении, лицензии OFL в BrandFonts.
-3. APNs: разрешить Push Notifications на существующем App ID в Apple Developer; обновить подпись, не менять идентификатор
+3. APNs **отложен в текущей бете**: `YadroPushCapabilityEnabled=false`, системного разрешения не запрашиваем, App.entitlements
+   оставлены как в предыдущей сборке. Когда сервер готов, разрешить Push Notifications на существующем App ID в Apple Developer;
+   вернуть `aps-environment=$(YADRO_APNS_ENVIRONMENT)` в App.entitlements, поставить `YadroPushCapabilityEnabled=true`,
+   обновить подпись, не менять идентификатор
    и webcredentials:yadro-ed.ru. Настроить серверный APNs key (не App Store Connect API key) без передачи секрета в репозиторий.
 4. На физическом iPhone после согласованной тестовой сборки: синтетические ученик A/B, новый токен, отключение типов уведомлений,
    выход и повторный вход; таймер, 3 размера, dark mode, экран блокировки без оценок и ФИО, протухание снимка и deep link.

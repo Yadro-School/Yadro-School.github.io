@@ -150,12 +150,26 @@ import ActivityKit
     private func permission(_ status: UNAuthorizationStatus) {
         emit(["type": "pushPermission", "status": Self.statusName(status)])
     }
+    private static var pushCapabilityEnabled: Bool {
+        Bundle.main.object(forInfoDictionaryKey: "YadroPushCapabilityEnabled") as? Bool == true
+    }
     private func getPermission() {
+        guard Self.pushCapabilityEnabled else {
+            emit(["type": "pushPermission", "status": "unavailable"])
+            return
+        }
         UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
             DispatchQueue.main.async { self?.permission(settings.authorizationStatus) }
         }
     }
     private func requestPush() {
+        // This beta intentionally preserves the shipped entitlements. Real APNs will be enabled
+        // in a later signed build after the Apple capability and backend credentials are verified.
+        guard Self.pushCapabilityEnabled else {
+            emit(["type": "pushPermission", "status": "unavailable"])
+            emit(["type": "pushError", "code": "capabilityDisabled"])
+            return
+        }
         pushRequested = true
         let requestGeneration = generation
         UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in

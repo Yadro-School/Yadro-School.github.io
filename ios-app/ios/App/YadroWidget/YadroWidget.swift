@@ -57,6 +57,8 @@ private extension View {
 
 struct SchoolWidget: Widget {
     let mode: SchoolWidgetMode
+    init() { mode = .schedule }
+    init(mode: SchoolWidgetMode) { self.mode = mode }
     var families: [WidgetFamily] {
         switch mode {
         case .schedule:
