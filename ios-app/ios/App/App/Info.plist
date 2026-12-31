@@ -10,6 +10,19 @@
 	<array>
 		<string>ru</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>ru.yadroed.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>yadro</string></array>
+		</dict>
+	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>YadroAPNsEnvironment</key>
+	<string>$(YADRO_APNS_ENVIRONMENT)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Ядро</string>
 	<key>CFBundleExecutable</key>

@@ -15,8 +15,6 @@ class MainViewController: CAPBridgeViewController {
     private var downloadTargets: [ObjectIdentifier: URL] = [:]
     private var launchCover: UIView?
     private var pendingTheme: String?
-    private var pendingTab: String?
-    private var pageLoaded = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -66,24 +64,11 @@ class MainViewController: CAPBridgeViewController {
 
     /// Открыть раздел (виджет просит «Расписание»). Если страница ещё загружается, раздел откроется следом.
     func open(tab: String) {
-        pendingTab = tab
-        if pageLoaded { openPendingTab() }
+        _ = WidgetBridge.open(route: tab)
     }
 
-    fileprivate func pageStarted() {
-        pageLoaded = false
-    }
-
-    fileprivate func pageFinished() {
-        pageLoaded = true
-        openPendingTab()
-    }
-
-    private func openPendingTab() {
-        guard let tab = pendingTab, tab == "schedule" else { return }
-        pendingTab = nil
-        webView?.evaluateJavaScript("window.yadroOpenTab && window.yadroOpenTab('\(tab)')")
-    }
+    fileprivate func pageStarted() { WidgetBridge.pageStarted() }
+    fileprivate func pageFinished() { WidgetBridge.pageFinished() }
 
     // MARK: - Тема и строка состояния
 

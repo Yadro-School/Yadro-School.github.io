@@ -163,7 +163,7 @@ jobs:
           test -d "$WIDGET" || { echo "::error::В архиве нет виджета"; exit 1; }
           # Без подписи Xcode не подставляет Team ID в права: делаем это сами.
           for f in "$ENTITLEMENTS" "$WIDGET_ENTITLEMENTS"; do
-            sed "s/\$(AppIdentifierPrefix)/${APPLE_TEAM_ID}./" "$f" > "$RUNNER_TEMP/$(basename "$f")"
+            sed "s/\$(AppIdentifierPrefix)/${APPLE_TEAM_ID}./; s/\$(YADRO_APNS_ENVIRONMENT)/production/" "$f" > "$RUNNER_TEMP/$(basename "$f")"
           done
           codesign --force --sign - --timestamp=none --entitlements "$RUNNER_TEMP/$(basename "$WIDGET_ENTITLEMENTS")" "$WIDGET"
           codesign --force --sign - --timestamp=none --entitlements "$RUNNER_TEMP/$(basename "$ENTITLEMENTS")" "$APP"
