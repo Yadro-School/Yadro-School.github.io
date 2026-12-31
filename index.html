@@ -31470,7 +31470,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
       try{if(isSchoolDay(d))days.push(...lessonsFor(d).map(l=>({subject:l.sub.name,room:l.room,date:d,time:l.time,off:l.off,change:l.ch})));}catch(_){}
     }
     const homework=S.ready.hw?HW.map(h=>({id:cleanId(h.id),subject:subjName(h.s),text:h.text,due:+h.dueD,done:isDone(h)})):[];
-    const rawTests=(window.__yadroRealTests||[]).map(t=>({subject:subjName(t.s),due:t.due,text:t.title}));
+    const rawTests=S.server?(window.__yadroRealTests||[]).map(t=>({subject:subjName(t.s),due:t.due,text:t.title})):S.ready.hw?HW.filter(h=>String(h.type||'').trim()==='Подготовиться к работе').map(h=>({subject:subjName(h.s),due:+h.dueD,text:'Подготовиться к работе'})):[];
     const grades=S.ready.grades&&S.local.showGrades?gnKeys().map(x=>({subject:subjName(x.sid),value:x.g.v,date:+x.g.date,kind:x.g.label,latest:GN.fresh.some(z=>z.key===x.key)})):[];
     return {now:+now,lessons:days,homework,tests:rawTests,grades,showGrades:!!S.local.showGrades,liveActivity:!!S.local.liveActivity};
   }
@@ -31527,7 +31527,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
     S.ready[kind]=true;
     if(kind==='hw'){
       changeEvents('hw',HW.filter(h=>diff(h.dueD)>=0).slice(0,180).map(h=>({key:cleanId(h.id)+'|'+String(+h.dueD)})));
-      assessment();
+      if(!S.server)changeEvents('test',HW.filter(h=>String(h.type||'').trim()==='Подготовиться к работе'&&diff(h.dueD)>=0).map(h=>({key:cleanId(h.id)+'|'+String(+h.dueD)})));assessment();
     }else if(kind==='schedule'&&u.role==='student'){
       const d=sourceData();if(d)changeEvents('sched',d.lessons.filter(l=>l.change).map(l=>({key:String(+l.date)+'|'+l.subject+'|'+JSON.stringify(l.change).slice(0,200)})));
     }else if(kind==='chats'){
