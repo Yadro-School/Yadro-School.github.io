@@ -17,6 +17,7 @@ import ActivityKit
     private var lastWidgetReload: Date = .distantPast
     private var token: String?
     private var pushRequested = false
+    private var showForegroundPush = false
     private var permissionPending = false
     private var generation = 0
 
@@ -73,6 +74,9 @@ import ActivityKit
             ready = true
             flushRoute()
             getPermission()
+            emit(["type": "nativeReady"])
+        case "setForegroundPush":
+            showForegroundPush = data["show"] as? Bool == true
         case "getPushPermission":
             ready = true
             flushRoute()
@@ -91,6 +95,8 @@ import ActivityKit
             apply(snapshot)
         case "disablePush":
             disablePush(emitAlways: true)
+        case "clearWidgets":
+            clearWidgets()
         case "clearSession":
             clearWidgets()
             disablePush()
@@ -195,6 +201,7 @@ import ActivityKit
         let previous = token
         let hadRegistration = pushRequested || previous != nil || UIApplication.shared.isRegisteredForRemoteNotifications
         pushRequested = false
+        showForegroundPush = false
         token = nil
         if hadRegistration {
             UIApplication.shared.unregisterForRemoteNotifications()
@@ -210,6 +217,15 @@ import ActivityKit
         guard !value.isEmpty else { return }
         self.token = value
         self.emitToken(value)
+    }
+    static func foregroundReceived(route: String?, category: String?) -> UNNotificationPresentationOptions {
+        guard let self = current, self.pushRequested else { return [] }
+        var detail: [String: Any] = ["type": "pushReceived"]
+        if let route = route, let normalized = normalizedRoute(route) { detail["route"] = normalized }
+        let allowedCategories = ["grade", "low", "hw", "test", "sched", "chat", "abs", "mod"]
+        if let category = category, allowedCategories.contains(category) { detail["category"] = category }
+        self.emit(detail)
+        return self.showForegroundPush ? [.banner, .list, .sound] : []
     }
     static func registrationFailed() {
         guard let self = current, self.pushRequested else { return }

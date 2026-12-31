@@ -60,10 +60,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         WidgetBridge.registrationFailed()
     }
 
-    // Foreground Yaдро already shows new assessments inside the app; don't duplicate them in a banner.
+    // Refresh the foreground UI; only opt-in to a banner when its in-app channel is disabled.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([])
+        let payload = notification.request.content.userInfo
+        let route = payload["route"] as? String
+        let category = payload["event"] as? String ?? payload["category"] as? String
+        DispatchQueue.main.async {
+            completionHandler(WidgetBridge.foregroundReceived(route: route, category: category))
+        }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,

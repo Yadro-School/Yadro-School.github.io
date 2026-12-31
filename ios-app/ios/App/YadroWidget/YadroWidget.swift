@@ -93,7 +93,7 @@ struct SchoolLiveWidget: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     if context.isStale { Text("Завершено").font(.caption2) }
-                    else { Text(timerInterval: context.state.start...max(context.state.start, context.state.end), countsDown: true, showsHours: false).monospacedDigit().foregroundColor(pen) }
+                    else { Text(timerInterval: context.state.start...max(context.state.start, context.state.end), pauseTime: context.state.end, countsDown: true, showsHours: false).monospacedDigit().foregroundColor(pen) }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text(context.isStale ? "Откройте Ядро" : context.state.subject).font(BrandTypography.text(20, .semibold)).lineLimit(1)
@@ -102,7 +102,7 @@ struct SchoolLiveWidget: Widget {
                 AtomMark(color: pen).frame(width: 18, height: 18)
             } compactTrailing: {
                 if context.isStale { Image(systemName: "checkmark") }
-                else { Text(timerInterval: context.state.start...max(context.state.start, context.state.end), countsDown: true, showsHours: false).font(.caption2).monospacedDigit().frame(maxWidth: 42) }
+                else { Text(timerInterval: context.state.start...max(context.state.start, context.state.end), pauseTime: context.state.end, countsDown: true, showsHours: false).font(.caption2).monospacedDigit().frame(maxWidth: 42) }
             } minimal: {
                 AtomMark(color: pen).frame(width: 18, height: 18)
             }
@@ -120,13 +120,15 @@ struct SchoolLiveWidget: Widget {
                     .font(BrandTypography.text(22, .semibold)).lineLimit(1).minimumScaleFactor(0.7).foregroundColor(ink)
                 Spacer(minLength: 3)
                 if !context.isStale {
-                    Text(timerInterval: context.state.start...max(context.state.start, context.state.end), countsDown: true, showsHours: false)
+                    Text(timerInterval: context.state.start...max(context.state.start, context.state.end), pauseTime: context.state.end, countsDown: true, showsHours: false)
                         .font(.system(size: 24, weight: .semibold)).monospacedDigit().foregroundColor(pen)
                 }
             }
             if context.isStale { Text("Откройте Ядро для следующего урока").font(BrandTypography.text(12)).foregroundColor(ink) }
             else {
-                ProgressView(timerInterval: context.state.start...max(context.state.start, context.state.end), countsDown: false)
+                ProgressView(timerInterval: context.state.start...max(context.state.start, context.state.end), countsDown: false) {
+                    EmptyView()
+                } currentValueLabel: { EmptyView() }
                     .tint(pen)
                     .foregroundColor(ink)
             }

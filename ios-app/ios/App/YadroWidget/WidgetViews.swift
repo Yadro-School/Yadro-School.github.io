@@ -143,7 +143,7 @@ struct SchoolCard: View {
         }
     }
     private func timer(_ end: Date) -> some View {
-        Text(timerInterval: moment.now...max(moment.now, end), countsDown: true, showsHours: false)
+        Text(timerInterval: moment.now...max(moment.now, end), pauseTime: end, countsDown: true, showsHours: false)
             .font(BrandTypography.text(15, .semibold)).monospacedDigit().foregroundColor(p.pen)
     }
     private func progress(_ lesson: SchoolSnapshot.Lesson) -> some View {
@@ -168,7 +168,7 @@ struct SchoolCard: View {
                 Text(focus.subject).font(BrandTypography.text(small ? 19 : 23, .semibold))
                     .foregroundColor(p.ink).lineLimit(small ? 2 : 1).minimumScaleFactor(0.65)
                 Text([small ? "" : SchoolMoment.time(focus.begins) + "–" + SchoolMoment.time(focus.ends),
-                      focus.room.map { "Каб. " + $0 } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                      focus.room.map { $0.first?.isNumber == true ? "Каб. " + $0 : $0 } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(BrandTypography.text(12)).foregroundColor(p.muted).lineLimit(1).minimumScaleFactor(0.75)
                 if moment.current != nil {
                     HStack(spacing: 4) {
@@ -352,9 +352,9 @@ struct SchoolLockView: View {
             VStack(spacing: 1) {
                 Image(systemName: "clock")
                 if let lesson = moment.current {
-                    Text(timerInterval: moment.now...max(moment.now, lesson.ends), countsDown: true, showsHours: false).font(.caption).monospacedDigit()
+                    Text(timerInterval: moment.now...max(moment.now, lesson.ends), pauseTime: lesson.ends, countsDown: true, showsHours: false).font(.caption).monospacedDigit()
                 } else if let next = moment.next, Calendar.current.isDate(next.begins, inSameDayAs: moment.now) {
-                    Text(timerInterval: moment.now...max(moment.now, next.begins), countsDown: true, showsHours: false).font(.caption).monospacedDigit()
+                    Text(timerInterval: moment.now...max(moment.now, next.begins), pauseTime: next.begins, countsDown: true, showsHours: false).font(.caption).monospacedDigit()
                 } else { Text("—").font(.headline) }
             }
         } else if let item = moment.focus {
