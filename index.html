@@ -9807,7 +9807,7 @@ async function rchPoll(force){
   if(!rchLive() || RCH.busy) return; if(!force && document.hidden) return; RCH.busy = true;
   try {
     const j = await rchApi("chat_poll", {}); const was = RCH.on, sig = JSON.stringify(RCH.chats.map(c => [c.id, c.v, c.unread]));
-    RCH.on = !j.off; RCH.me = j.me || RCH.me; RCH.write = j.write !== false; RCH.dm = j.dm !== false; RCH.chats = j.chats || []; window.yadroNotifyPrefs?.mark("chats");
+    RCH.on = !j.off; RCH.me = j.me || RCH.me; RCH.write = j.write !== false; RCH.dm = j.dm !== false; RCH.chats = j.chats || []; window.__ydPreloadReady?.("chats");
     if(!was && RCH.on){ if(String(CHAT.open).startsWith("s:") === false && !["ai", "bot"].includes(CHAT.open)) CHAT.open = RCH.chats[0] ? "s:" + RCH.chats[0].id : "ai"; rchPaint(); }
     const cur = String(CHAT.open || ""); let changed = sig !== JSON.stringify(RCH.chats.map(c => [c.id, c.v, c.unread]));
     if(cur.startsWith("s:")){ const c = RCH.chats.find(x => "s:" + x.id === cur); if(c && RCH.lv[cur] !== c.v && CHAT.view === "chat") { await rchLoad(cur); changed = false; } }
@@ -11896,7 +11896,7 @@ function hwFeedPull(){
   window.yadroTg("hw_feed", (() => { try { const k = ME_ROLE === "parent" ? parKid() : null; return k && k.cls ? { cls: k.cls, child: k.id } : {}; } catch(_) { return {}; } })()).then(j => {
     if(!j || !Array.isArray(j.items)) return; hwDoneMerge(j);
     HW.length = 0; j.items.forEach(h => { try { HW.push({ ...h, files: Array.isArray(h.files) ? h.files : [], dueD: dd(h.due), givenD: dd(h.given) }); } catch(_) {} });
-    try { window.yadroNotifyPrefs?.mark("hw"); renderAll(); } catch(_) {}
+    try { window.__ydPreloadReady?.("hw"); renderAll(); } catch(_) {}
   }).catch(() => {});
 }
 function hwFeedStart(){ if(HWF.on) return; HWF.on = true; hwFeedPull(); }
@@ -11906,6 +11906,7 @@ function monEmpty(){
 }
 /* настоящий ученик или родитель (не владелец): демо-данные владельца не показываем, оценки приходят из журнала */
 const ROLE_STAFF = ["teacher", "methodist", "zavuch", "deputy", "director", "controller", "admin"];
+window.__ydPreloadReady = function(kind,uid){ try { const m=ME_INFO;if(m&&m.id&&(!uid||m.role!=="student"||String(uid)===String(m.id))){ const id=String(m.id),old=window.__ydNotifyPreload;window.__ydNotifyPreload={uid:id,ready:{...(old&&old.uid===id?old.ready:{}),[kind]:true}}; } } catch(_){} try { window.yadroNotifyPrefs?.mark(kind,uid); } catch(_){} };
 const roleNone = m => !!m && !CN.isAdmin && !["student", "parent"].includes(m.role) && !ROLE_STAFF.includes(m.role);   // роль пустая или неизвестная
 /* аккаунт без роли: вместо чужих демо-данных — понятная полоса «роль не назначена» */
 function noRoleBar(on){
@@ -11937,7 +11938,7 @@ async function gradesForMe(uid){
   try {
     const snap = await DB.collection("grades/" + uid).get(); const out = {};
     const sig = JSON.stringify(snap.docs.map(d => [d.id, d.data()])); GN.at = Date.now();
-    if(sig === GN.sig){ window.yadroNotifyPrefs?.mark("grades",uid); return; } // ничего не изменилось: не перерисовываем страницу
+    if(sig === GN.sig){ window.__ydPreloadReady?.("grades",uid); return; } // ничего не изменилось: не перерисовываем страницу
     GN.sig = sig;
     snap.docs.forEach(d => { const x = d.data(), G = gDoc(x); if(!G) return; const subj = String(x.key).split("|")[0];
       (out[subj] = out[subj] || []);
@@ -11947,7 +11948,7 @@ async function gradesForMe(uid){
     Object.keys(DATA.subjects).forEach(id => { ALLG[id] = (out[id] || []).sort((a, b) => a.date - b.date); });
     STATS.length = 0; try { statsFor(CUR).forEach(x => STATS.push(x)); } catch(_) {}
     try { Object.keys(ST).forEach(k => { delete ST[k]; }); STATS.forEach(x => { ST[x.id] = x; }); } catch(_) {}
-    try { gnCheck(uid); window.yadroNotifyPrefs?.mark("grades",uid); } catch(_) {}
+    try { gnCheck(uid); window.__ydPreloadReady?.("grades",uid); } catch(_) {}
     try { renderAll(); } catch(e) {}
   } catch(e) {}
 }
@@ -12105,7 +12106,7 @@ let SCH_LIVE = null;
 async function schForStudent(cls, sheetOnly){
   if(!DB) return;
   if(!SCH_LIVE){ SCH_LIVE = [cls, sheetOnly]; setInterval(() => { if(!document.hidden) schForStudent(SCH_LIVE[0], SCH_LIVE[1]); }, 15 * 60000); }   // замены подтягиваются сами
-  try { const snap = await DB.doc(schKey(cls)).get(), d = snap.exists ? snap.data() : {}; if(sheetOnly && d.source !== "sheet") return; DATA.timetable = d.timetable || {}; DATA.weeks = Object.assign({}, d.weeks || {}); if(d.subjects){ Object.assign(DATA.subjects, d.subjects); Object.keys(d.subjects).forEach(id => { if(!ALLG[id]) ALLG[id] = []; }); } window.yadroNotifyPrefs?.mark("schedule"); }
+  try { const snap = await DB.doc(schKey(cls)).get(), d = snap.exists ? snap.data() : {}; if(sheetOnly && d.source !== "sheet") return; DATA.timetable = d.timetable || {}; DATA.weeks = Object.assign({}, d.weeks || {}); if(d.subjects){ Object.assign(DATA.subjects, d.subjects); Object.keys(d.subjects).forEach(id => { if(!ALLG[id]) ALLG[id] = []; }); } window.__ydPreloadReady?.("schedule"); }
   catch(e) { DATA.timetable = {}; }
   try { renderAll(); } catch(e) {}
 }
@@ -14409,7 +14410,7 @@ document.addEventListener("click", e => {
 const NT_DEF = { ev: { grade: 1, low: 1, hw: 1, test: 1, sched: 1, chat: 1, abs: 0, mod: 1 }, ch: { app: 1, push: 0, tg: 0, mail: 0 }, quiet: 1, qf: "21:00", qt: "07:00", digest: "off", sound: "soft" };
 let NT = JSON.parse(JSON.stringify(NT_DEF)); // Настройки загружаются отдельно для фактического аккаунта.
 const ntSave = () => { try { window.yadroNotifyPrefs?.changed(); } catch(e) {} };
-const NT_EV = [["grade", "Новая оценка", "Сразу, как только учитель поставил"], ["low", "Оценка ниже 4", "Отдельное, более заметное предупреждение"], ["hw", "Домашка и сроки", "Новое задание и напоминание за день"], ["test", "Контрольные", "За 3 дня и накануне"], ["sched", "Изменения в расписании", "Замены, отмены, перенос уроков"], ["chat", "Сообщения в чатах", "Упоминания и ответы вам"], ["abs", "Пропуски", "Когда в журнале отмечено «н»"], ["mod", "Решения модератора", "Предупреждения и рапорты"]];
+const NT_EV = [["grade", "Новая оценка", "Сразу, как только учитель поставил"], ["low", "Оценка ниже 4", "Отдельное, более заметное предупреждение"], ["hw", "Домашка и сроки", "Новое задание и напоминание за день"], ["test", "Контрольные", "За 3 дня и накануне"], ["sched", "Изменения в расписании", "Замены, отмены, перенос уроков"], ["chat", "Сообщения в чатах", "Упоминания и ответы вам"], ["abs", "Пропуски", "Когда в журнале отмечено «н»"], ["mod", "Решения модератора", "Пока нет push-доставки"]];
 const NT_CH = [["app", "В платформе", "Колокольчик и значки на вкладках", 0], ["push", "Push на телефон", "Уведомление поверх экрана", 1], ["tg", "Telegram", "Сообщение от бота «Ядра»", 1], ["mail", "Почта", "Письмо со сводкой", 1]];
 const NT_DIG = { off: "Выключена", morning: "Каждое утро, 7:30", evening: "Каждый вечер, 19:00", week: "Раз в неделю, в пятницу" };
 const NT_SND = { off: "Без звука", soft: "Мягкий", bright: "Яркий" };
@@ -31262,7 +31263,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
   const post=msg=>{try{if(native()){native().postMessage(msg);return true;}}catch(_){}return false;};
   const get=(k,f=null)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f;}catch(_){return f;}};
   const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
-  const S={uid:'',account:'',ready:{},loaded:false,server:false,available:false,busy:false,permission:'unknown',deviceToken:'',registered:false,enableRequested:false,registering:false,assessmentAt:0,assessmentBusy:false,saveTimer:0,version:0,widgetTimer:0,widgetSig:'',route:'',local:{showGrades:false,liveActivity:false},status:'Настройки загружаются',closing:false};
+  const S={uid:'',account:'',ready:{},loaded:false,server:false,available:false,busy:false,permission:'unknown',deviceToken:'',registered:false,enableRequested:false,registering:false,assessmentAt:0,assessmentBusy:false,saveTimer:0,version:0,widgetTimer:0,widgetSig:'',route:'',local:{showGrades:false,liveActivity:false},status:'Настройки загружаются',closing:false,initialClear:false,saveChain:Promise.resolve()};
   function user(){
     try{
       const u=window.__ydUser, m=ME_INFO;
@@ -31292,14 +31293,14 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
   function same(id){const u=user();return !!u&&String(u.id)===id&&S.uid===id&&!S.closing;}
   async function load(){
     const u=user();
-    if(!u){try{if(typeof VA!=='undefined'&&VA.role&&window.__ydUser&&String(window.__ydUser.id)===S.uid)return;}catch(_){}if(S.uid)clear();return;}
+    if(!u){try{if(typeof VA!=='undefined'&&VA.role&&window.__ydUser&&String(window.__ydUser.id)===S.uid)return;if(!S.initialClear&&(!localStorage.getItem('yadro-token')||document.getElementById('yd-login'))){S.initialClear=true;post({type:'clearSession'});}}catch(_){}if(S.uid)clear();return;}
     const id=String(u.id);
     if(S.uid===id&&S.loaded){assessment();return;}
     if(S.uid===id&&S.busy)return;
     if(S.uid&&S.uid!==id)clear();
     if(S.closing)return;
     const generation=++S.version;
-    S.uid=id;S.busy=true;S.loaded=false;S.server=false;S.available=false;
+    S.uid=id;S.busy=true;S.loaded=false;S.server=false;S.available=false;const pre=window.__ydNotifyPreload;if(pre&&pre.uid===id)Object.assign(S.ready,pre.ready);
     S.local={showGrades:false,liveActivity:false,...get(keyOf(u,'widgets'),{})};
     NT=normalPrefs(get(keyOf(u,'prefs'),{}));
     status('Загрузка настроек…');
@@ -31329,8 +31330,9 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
     put(keyOf(u,'prefs'),cfg);
     if(!S.server){status('Сохранено только на этом устройстве');return false;}
     status('Сохраняем настройки…');
+    const pending=S.saveChain.catch(()=>{}).then(()=>{if(!same(id))throw Error('session changed');return window.yadroApi('notify_prefs_set',{prefs:cfg});});S.saveChain=pending.catch(()=>{});
     try{
-      const j=await window.yadroApi('notify_prefs_set',{prefs:cfg});
+      const j=await pending;
       if(!same(id))return false;
       S.available=!!j.push_available;
       status('Настройки сохранены');
@@ -31386,7 +31388,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
     if(d.type==='openRoute'){openRoute(d.route);return;}
     if(d.type==='nativeReady'){load();return;}
     if(d.type==='pushPermission'){
-      S.permission=String(d.status||'unknown');
+      S.permission=String(d.status||'unknown');if(S.permission==='denied')status('Уведомления запрещены в настройках iPhone');
       if(['denied','notDetermined'].includes(S.permission)&&S.enableRequested&&S.permission==='denied'){
         S.enableRequested=false;S.registering=false;status('Уведомления запрещены в настройках iPhone');rerender();
       }
@@ -31467,7 +31469,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
     },180);
   }
   const eventText={hw:'Новое домашнее задание',test:'Новая контрольная',sched:'Расписание изменилось',chat:'Новое сообщение'};
-  function inApp(type){try{return S.loaded&&!!user()&&allowed(NT,type,'app',new Date());}catch(_){return false;}}
+  function inApp(type){try{return S.loaded&&!document.hidden&&!!user()&&allowed(NT,type,'app',new Date());}catch(_){return false;}}
   function changeEvents(type,items){
     const u=user();if(!u||!S.loaded||!Array.isArray(items))return;
     const k=keyOf(u,'seen:'+type), prior=get(k,null);
@@ -31476,7 +31478,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
     if(inApp(type)&&found.length&&eventText[type])try{tgToast(eventText[type]+(found.length>1?' · '+found.length:''));}catch(_){}
   }
   async function assessment(){
-    const u=user();if(!u||!S.loaded||!['student','parent'].includes(u.role)||S.assessmentBusy||Date.now()-S.assessmentAt<15*60000||document.hidden)return;
+    const u=user();if(!u||!S.loaded||!S.server||!['student','parent'].includes(u.role)||S.assessmentBusy||Date.now()-S.assessmentAt<15*60000||document.hidden)return;
     const id=String(u.id);let child='';
     try{if(u.role==='parent')child=String(parKid()?.id||'');}catch(_){}
     S.assessmentAt=Date.now();S.assessmentBusy=true;
