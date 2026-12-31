@@ -31263,7 +31263,7 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
   const post=msg=>{try{if(native()){native().postMessage(msg);return true;}}catch(_){}return false;};
   const get=(k,f=null)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f;}catch(_){return f;}};
   const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
-  const S={uid:'',account:'',ready:{},loaded:false,server:false,available:false,busy:false,permission:'unknown',deviceToken:'',registered:false,enableRequested:false,registering:false,assessmentAt:0,assessmentBusy:false,saveTimer:0,version:0,widgetTimer:0,widgetSig:'',lastWidgetAt:0,route:'',local:{showGrades:false,liveActivity:false},status:'Настройки загружаются',closing:false,initialClear:false,saveChain:Promise.resolve()};
+  const S={uid:'',account:'',ready:{},loaded:false,server:false,available:false,busy:false,permission:'unknown',deviceToken:'',registered:false,enableRequested:false,registering:false,assessmentAt:0,assessmentBusy:false,saveTimer:0,version:0,widgetTimer:0,widgetSig:'',lastWidgetAt:0,widgetScope:null,route:'',local:{showGrades:false,liveActivity:false},status:'Настройки загружаются',closing:false,initialClear:false,saveChain:Promise.resolve()};
   function user(){
     try{
       const u=window.__ydUser, m=ME_INFO;
@@ -31283,9 +31283,10 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
     try{if(state.tab==='settings')renderSettings(true);}catch(_){}
   };
   const status=t=>{S.status=t;document.querySelectorAll('[data-yd-notify-status]').forEach(x=>{x.textContent=t;});};
+  function scopeWidgets(u){const scope=u&&u.role==='student'&&!CN.isAdmin?'student:'+String(u.id):'not-student';if(S.widgetScope===scope)return;S.widgetScope=scope;S.widgetSig='';S.lastWidgetAt=0;post({type:'clearWidgets'});}
   function clear(){
     clearTimeout(S.saveTimer);clearTimeout(S.widgetTimer);
-    S.ready={};S.uid='';S.account='';S.loaded=false;S.server=false;S.available=false;S.deviceToken='';S.registered=false;S.enableRequested=false;S.registering=false;S.assessmentAt=0;S.assessmentBusy=false;S.busy=false;window.__yadroRealTests=[];S.widgetSig='';S.lastWidgetAt=0;S.permission='unknown';S.version++;
+    S.ready={};S.uid='';S.account='';S.loaded=false;S.server=false;S.available=false;S.deviceToken='';S.registered=false;S.enableRequested=false;S.registering=false;S.assessmentAt=0;S.assessmentBusy=false;S.busy=false;window.__yadroRealTests=[];S.widgetSig='';S.lastWidgetAt=0;S.widgetScope=null;S.permission='unknown';S.version++;
     S.local={showGrades:false,liveActivity:false};
     try{NT=normalPrefs({});}catch(_){}
     post({type:'clearSession'});
@@ -31293,8 +31294,8 @@ html[data-motion="off"] #bnav[data-tap] .bn-ic *{animation:none!important}
   function same(id){const u=user();return !!u&&String(u.id)===id&&S.uid===id&&!S.closing;}
   async function load(){
     const u=user();
-    if(!u){try{if(typeof VA!=='undefined'&&VA.role&&window.__ydUser&&String(window.__ydUser.id)===S.uid)return;if(!S.initialClear&&(!localStorage.getItem('yadro-token')||document.getElementById('yd-login'))){S.initialClear=true;post({type:'clearSession'});}}catch(_){}if(S.uid)clear();return;}
-    const id=String(u.id);
+    if(!u){try{if(typeof VA!=='undefined'&&VA.role&&window.__ydUser&&String(window.__ydUser.id)===S.uid){scopeWidgets(null);return;}if(!S.initialClear&&(!localStorage.getItem('yadro-token')||document.getElementById('yd-login'))){S.initialClear=true;post({type:'clearSession'});}}catch(_){}if(S.uid)clear();return;}
+    const id=String(u.id);scopeWidgets(u);
     if(S.uid===id&&S.loaded){assessment();return;}
     if(S.uid===id&&S.busy)return;
     if(S.uid&&S.uid!==id)clear();
