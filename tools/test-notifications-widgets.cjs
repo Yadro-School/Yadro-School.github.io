@@ -8,7 +8,7 @@ function integration(file){
  const h=fs.readFileSync(path.join(root,file),'utf8');
  const m=h.match(/<script id="yd-notify-widgets-v1">([\s\S]*?)<\/script>/);
  assert.ok(m,'native integration must be bundled: '+file);
- for(const name of ['push_register','push_unregister','notify_prefs_get','assessment_feed','window.yadroNotifyPrefs?.mark("schedule")','window.yadroNotifyPrefs?.profileHtml()'])assert.ok(h.includes(name),name);
+ for(const name of ['push_register','push_unregister','notify_prefs_get','assessment_feed','window.__ydPreloadReady?.("schedule")','window.yadroNotifyPrefs?.profileHtml()'])assert.ok(h.includes(name),name);
  return m[1];
 }
 const js=integration('app/index.html');
