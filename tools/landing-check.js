@@ -30,7 +30,7 @@ const ok = (name, cond, info) => { total++; if(!cond) fails++; console.log((cond
     await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { const u = r.request().url();
       if(/fonts\.googleapis\.com/.test(u)) return FD && FI ? r.fulfill({ status: 200, contentType: "text/css", body: FCSS }) : r.abort();
       const m = u.match(/fonts\.gstatic\.com\/local\/([ui])\/(.+\.woff2)$/); if(m && FD && FI) return r.fulfill({ status: 200, contentType: "font/woff2", headers: { "Access-Control-Allow-Origin": "*" }, body: fs.readFileSync(path.join(m[1] === "u" ? FD : FI, m[2])) });
-      if(/d4emaagg63hplr8c38ok/.test(u)){ let b = {}; try { b = JSON.parse(r.request().postData() || "{}"); } catch(e) {} p.sent.push(b); return r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(b.a === "support_send" || b.a === "lead_send" ? { ok: true, id: "x" } : { ok: false, error: "стенд" }) }); }
+      if(/api\.yadro-ed\.ru/.test(u)){ let b = {}; try { b = JSON.parse(r.request().postData() || "{}"); } catch(e) {} p.sent.push(b); return r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(b.a === "support_send" || b.a === "lead_send" ? { ok: true, id: "x" } : { ok: false, error: "стенд" }) }); }
       return r.abort(); });
     if(o.ls) await p.addInitScript(ls => { try { for(const k in ls) localStorage.setItem(k, ls[k]); } catch(e) {} }, o.ls);
     await p.goto(o.plain ? base + (o.q || "") : url + (o.q ? o.q.replace(/^\?/, "&") : "")); await p.waitForTimeout(o.wait || 1500); await p.evaluate(() => document.fonts.ready); return p; };

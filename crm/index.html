@@ -2,7 +2,7 @@
 <html data-web="true" lang="ru" data-color-mode="dark">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; connect-src https://functions.yandexcloud.net; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; connect-src https://functions.yandexcloud.net https://api.yadro-ed.ru; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="dark light">
@@ -3988,7 +3988,7 @@ if(platformHost){
 // который сайт уже хранит в этом браузере (тот же адрес — то же хранилище), и обращается к серверу Ядра напрямую.
 // Сервер отдаёт данные только администратору, поэтому без входа страница показывает лишь приглашение войти на сайте.
 // Набор действий тот же, что у локального сервера platform.mjs: чтение снимка и три действия по кнопке владельца.
-const WEB_API='https://functions.yandexcloud.net/d4emaagg63hplr8c38ok'
+const WEB_API='https://api.yadro-ed.ru'
 const WEB_TOKEN='yadro-token'
 let webPaused=false
 function webError(status,message){const e=new Error(message);e.status=status;return e}

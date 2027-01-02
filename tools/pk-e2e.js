@@ -38,7 +38,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
     const cx = await br.newContext({ viewport: { width: opt.w || 1300, height: 900 }, userAgent: opt.ua, colorScheme: opt.dark ? "dark" : "light" });
     const page = await cx.newPage(), st = { log: [], delay: {}, drop: {}, errs: [], page, cx };
     page.on("pageerror", e => st.errs.push(e.message.slice(0, 200)));
-    await page.route(/functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok/, async route => {
+    await page.route(/api\.yadro-ed\.ru/, async route => {
       const req = route.request(); let a = ""; const body = req.postData() || "{}"; try { a = JSON.parse(body).a; } catch(e) {}
       st.log.push(a);
       if(st.delay[a]) await sleep(st.delay[a]);
@@ -46,7 +46,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; if(c) console.log("ok:", t); e
       const r = await M.handler({ httpMethod: req.method(), headers: { origin: ORIGIN, "User-Agent": "Mozilla/5.0" }, body, requestContext: { identity: { sourceIp: "10.1.1." + (opt.ip || 7) } } });
       await route.fulfill({ status: r.statusCode, headers: Object.assign({}, r.headers, { "Access-Control-Allow-Origin": ORIGIN }), body: r.body });
     });
-    await page.route(/^https?:\/\/(?!localhost|functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok)/, r => r.abort());
+    await page.route(/^https?:\/\/(?!localhost|api\.yadro-ed\.ru)/, r => r.abort());
     await page.addInitScript(o => {
       /* токен подкладывается один раз на вкладку: после «Выйти» перезагрузка должна показать экран входа; счётчики вызовов переживают перезагрузку */
       try { if(o.token && !sessionStorage.getItem("__tk")){ localStorage.setItem("yadro-token", o.token); localStorage.setItem("yd-howin-t", String(Date.now())); sessionStorage.setItem("__tk", "1"); } localStorage.setItem("bai-theme", o.dark ? "dark" : "light"); } catch(e) {}   // сборка 701: с токеном окно «Как входить дальше?» уже отложено — оно проверяется в А, В, О
