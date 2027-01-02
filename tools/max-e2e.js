@@ -56,14 +56,14 @@ function totp(sec, shift = 0){ let bits = 0, val = 0; const k = []; for(const ch
     const cx = await br.newContext({ viewport: { width: opt.w || 1300, height: opt.h || 900 }, userAgent: opt.ua || UA_PC, colorScheme: opt.dark ? "dark" : "light" });
     const page = await cx.newPage(), st = { errs: [], page, cx, log: [] };
     page.on("pageerror", e => st.errs.push(e.message.slice(0, 200)));
-    await page.route(/functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok/, async route => {
+    await page.route(/api\.yadro-ed\.ru/, async route => {
       const req = route.request(), body = req.postData() || "{}"; let a = ""; try { a = JSON.parse(body).a; } catch(e) {}
       st.log.push(a);
       const r = await M.handler({ httpMethod: req.method(), headers: { origin: ORIGIN, "User-Agent": opt.ua || UA_PC }, body, requestContext: { identity: { sourceIp: "10.1.1." + (opt.ip || 7) } } });
       if(/^(max_begin|max_link_begin|l2_max_begin)$/.test(a)){ try { const j = JSON.parse(r.body); if(j.rid) rids.push({ a, rid: j.rid, link: j.link }); } catch(e) {} }
       await route.fulfill({ status: r.statusCode, headers: Object.assign({}, r.headers, { "Access-Control-Allow-Origin": ORIGIN }), body: r.body });
     });
-    await page.route(/^https?:\/\/(?!localhost|functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok)/, r => r.abort());
+    await page.route(/^https?:\/\/(?!localhost|api\.yadro-ed\.ru)/, r => r.abort());
     await page.addInitScript(o => { try { if(o.token && !sessionStorage.getItem("__tk")){ localStorage.setItem("yadro-token", o.token); sessionStorage.setItem("__tk", "1"); } localStorage.setItem("bai-theme", o.dark ? "dark" : "light"); } catch(e) {} }, { token: opt.token || "", dark: !!opt.dark });
     return st;
   }
@@ -71,7 +71,7 @@ function totp(sec, shift = 0){ let bits = 0, val = 0; const k = []; for(const ch
   async function miniApp(maxId, rid, shot){
     const cx = await br.newContext({ viewport: { width: 390, height: 760 }, userAgent: UA_IPHONE });
     const page = await cx.newPage(), errs = []; page.on("pageerror", e => errs.push(e.message));
-    await page.route(/functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok/, async route => {
+    await page.route(/api\.yadro-ed\.ru/, async route => {
       const r = await M.handler({ httpMethod: "POST", headers: { origin: ORIGIN, "User-Agent": UA_IPHONE }, body: route.request().postData() || "{}", requestContext: { identity: { sourceIp: "10.9.9.9" } } });
       await route.fulfill({ status: r.statusCode, headers: Object.assign({}, r.headers, { "Access-Control-Allow-Origin": ORIGIN }), body: r.body });
     });
@@ -220,7 +220,7 @@ function totp(sec, shift = 0){ let bits = 0, val = 0; const k = []; for(const ch
   {
     const B = await A.max_begin({ email: "ivan@yandex.ru" }, null, sctx());
     const cx = await br.newContext({ viewport: { width: 390, height: 760 }, userAgent: UA_IPHONE }); const page = await cx.newPage();
-    await page.route(/functions\.yandexcloud\.net\/d4emaagg63hplr8c38ok/, async route => { const r = await M.handler({ httpMethod: "POST", headers: { origin: ORIGIN, "User-Agent": UA_IPHONE }, body: route.request().postData() || "{}", requestContext: { identity: { sourceIp: "10.9.9.8" } } }); await route.fulfill({ status: r.statusCode, headers: Object.assign({}, r.headers, { "Access-Control-Allow-Origin": ORIGIN }), body: r.body }); });
+    await page.route(/api\.yadro-ed\.ru/, async route => { const r = await M.handler({ httpMethod: "POST", headers: { origin: ORIGIN, "User-Agent": UA_IPHONE }, body: route.request().postData() || "{}", requestContext: { identity: { sourceIp: "10.9.9.8" } } }); await route.fulfill({ status: r.statusCode, headers: Object.assign({}, r.headers, { "Access-Control-Allow-Origin": ORIGIN }), body: r.body }); });
     await page.route(/st\.max\.ru/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await page.route(/^https?:\/\/(?!localhost|functions\.yandexcloud\.net)/, r => r.abort());
     const init = initData(111, B.rid);

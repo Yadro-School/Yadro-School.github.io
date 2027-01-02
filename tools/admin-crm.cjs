@@ -28,7 +28,7 @@ async function check(browser,width,school){
       const f=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
       return f.startsWith(root+path.sep)&&fs.existsSync(f)?r.fulfill({path:f}):r.abort()
     }
-    if(u.hostname==='functions.yandexcloud.net' && r.request().method()==='POST'){
+    if(u.hostname==='api.yadro-ed.ru' && r.request().method()==='POST'){
       const data=r.request().postDataJSON(),a=data.a
       calls.push(a)
       const denied=school&&a==='lead_list'

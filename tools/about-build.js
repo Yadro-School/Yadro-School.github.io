@@ -11,7 +11,7 @@ const CSS = pick(/<style id="landing-css">([\s\S]*?)<\/style>/, "landing-css");
 const LAND = pick(/<script id="landing">([\s\S]*?)<\/script>/, "landing");
 const SUP = pick(/<script id="support-form">([\s\S]*?)<\/script>/, "support-form");
 const API = (SUP.match(/var API = "([^"]+)"/) || [])[1];
-if(!API || !/^https:\/\/functions\.yandexcloud\.net\//.test(API)) throw new Error("адрес сервера в форме поддержки не найден");
+if(!API || !/^https:\/\/api\.yadro-ed\.ru(?:\/|$)/.test(API)) throw new Error("адрес сервера в форме поддержки не найден");
 const BUILD = pick(/BUILD *= *"(\d+)"/, "BUILD");
 if(/<\/script/i.test(LAND + SUP)) throw new Error("вложенные закрывающие теги");
 
@@ -19,7 +19,7 @@ const page = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src https://functions.yandexcloud.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.yadro-ed.ru; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ядро — электронный дневник школы</title>
